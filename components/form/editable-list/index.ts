@@ -382,9 +382,11 @@ export class EditableList extends EditableListBase {
         })
     }
     protected syncView(): void {
-        const items = this.normalizedItems()
-        for (const [id, entry] of this.renderedBodies)
-            if (!items.includes(entry.item)) this.renderedBodies.delete(id)
+        if (this.renderedBodies.size) {
+            const items = new Set(this.normalizedItems())
+            for (const [id, entry] of this.renderedBodies)
+                if (!items.has(entry.item)) this.renderedBodies.delete(id)
+        }
         this.syncListForm()
         this.dataset.variant = this.variant === 'chips' ? 'chips' : 'rows'
         this.toggleAttribute('data-invalid', Boolean(this.validationError()))

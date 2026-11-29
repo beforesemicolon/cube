@@ -84,6 +84,9 @@ const booleanProperties = new Set([
     'inverted',
     'loading',
     'uploadEnabled',
+    'pickerEnabled',
+    'removable',
+    'selection',
     'uploading',
     'loop',
     'multi',
@@ -398,6 +401,7 @@ const tagOptions: Readonly<
         searchable: [true, false],
     },
     'cb-artboard': { previewMode: ['width', 'device'] },
+    'cb-file-queue': { pickerPresentation: ['button', 'dropzone'] },
     'cb-key-value-pairs': { direction: ['stacked', 'aligned'] },
     'cb-grid': {
         dividers: ['none', 'horizontal', 'vertical', 'both'],
