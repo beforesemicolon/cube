@@ -24,11 +24,10 @@ Apply Cube theme tokens to a subtree. Choose a light, dark, or system appearance
 
 ## Default text and choice sizing
 
-Cube uses 16px for body text and 14px for form text and general supporting copy.
+Cube uses 14px for body text, 12px for standard component text, and 11px for captions. Form control text is at least 14px.
 Use `--typography-body-font-size` for body text that reads the typography scale,
 `--component-font-size` for general Cube component text, and
-`--component-field-font-size` for forms. Use a compact size or a specific
-component token for intentionally smaller text.
+`--component-field-font-size` to increase form control text. Compact size variants do not reduce the field text below 14px.
 
 The default checkbox and radio indicator is 28px; large is 36px. Indicator
 sizes are separate from the click and touch area. Override the shared scale

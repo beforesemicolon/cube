@@ -158,7 +158,7 @@ input[type='range'][part~='control']:disabled {
 }
 [part~='choice-description'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 [part~='choice'] [part~='control'] {
     inline-size: 16px;
@@ -566,7 +566,7 @@ cb-button[part~='token']::part(control) {
     min-block-size: 1lh;
 }
 [part~='error'] {
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
     color: var(--color-danger);
     margin: 0;
 }

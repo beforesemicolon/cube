@@ -3,7 +3,6 @@
 :host {
     display: grid;
     min-inline-size: 0;
-    font-size: var(--component-field-font-size, 14px);
     gap: var(--spacing-sm, 8px);
 }
 [part='items'] {

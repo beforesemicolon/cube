@@ -62,7 +62,7 @@ slot[name^='item-actions-'] {
 }
 [part~='item-description'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 [part~='item-actions'],
 [part~='add-row'],
@@ -92,11 +92,11 @@ slot[name^='item-actions-'] {
 }
 [part~='help'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 [part~='error'] {
     color: var(--color-danger-foreground, var(--color-danger));
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 ::slotted([slot='entry-extra']) {
     flex: 0 1 150px;

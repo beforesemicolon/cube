@@ -83,7 +83,7 @@
 }
 [part~=field-label] {
   color: var(--color-muted-foreground, #606B73);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
   font-weight: 600;
 }
 [part~=field-control] {

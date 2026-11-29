@@ -18,4 +18,4 @@ Provide entries in the order to display. Give every entry a stable ID. Use an IS
 
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/collaboration--activity-feed)
 
-The bold actor name and small timestamp share a line next to the avatar. The activity description appears below at 16px by default.
+The bold actor name and small timestamp share a line next to the avatar. The activity description appears below at the standard component text size.

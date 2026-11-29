@@ -34,11 +34,11 @@ componentContract('cb-tabs', 'navigation--tabs', async ({ host }) => {
                 name: 'Release tab',
                 exact: true,
             })
-            await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '16px')
-            await expect(tab.locator('[part=tab-description]')).toHaveCSS('font-size', '12px')
+            await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '12px')
+            await expect(tab.locator('[part=tab-description]')).toHaveCSS('font-size', '10.2px')
             if (icon) {
                 const glyph = tab.locator('cb-icon')
-                await expect(glyph).toHaveCSS('margin-block-start', '4px')
+                await expect(glyph).toHaveCSS('margin-block-start', '0.4px')
                 const labelBounds = await tab.locator('[part=tab-label]').boundingBox()
                 const glyphBounds = await glyph.boundingBox()
                 expect(labelBounds && glyphBounds &&

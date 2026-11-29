@@ -51,7 +51,7 @@ the available space, the tab strip scrolls instead of wrapping descriptions.
 
 ## Typography and icon alignment
 
-Tab labels default to 16px and descriptions to 12px. Set
+Tab labels use the standard component size (12px by default). Descriptions use 85% of the tab text size. Set
 `--component-tabs-label-font-size`, `--component-tabs-label-line-height`
 (a length), or `--component-tabs-description-font-size` to override them.
 The icon centers on the label line, not on the label and description together.

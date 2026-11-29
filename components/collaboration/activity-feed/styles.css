@@ -18,7 +18,7 @@
     min-inline-size: 0;
 }
 [part="description"] {
-    font-size: var(--component-activity-feed-description-font-size, var(--typography-body-font-size, 16px));
+    font-size: var(--component-activity-feed-description-font-size, inherit);
 }
 [part="timestamp"], [part="empty"], [part="separator"] { color: var(--color-muted-foreground, #606b73); }
 [part="timestamp"] { font-size: var(--component-activity-feed-timestamp-font-size, var(--typography-font-size-xs, .75rem)); }

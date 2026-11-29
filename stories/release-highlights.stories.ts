@@ -13,7 +13,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const storyText = 'color:var(--color-foreground);font:var(--typography-body-font-size,16px)/var(--typography-body-line-height,1.5) var(--typography-body-font-family,system-ui,sans-serif)'
+const storyText = 'color:var(--color-foreground);font:var(--typography-body-font-size,14px)/var(--typography-body-line-height,1.5) var(--typography-body-font-family,system-ui,sans-serif)'
 
 const members: readonly PresenceItem[] = [
     { id: 'maya', label: 'Maya Chen', initials: 'MC', description: 'maya@example.com', removable: false },

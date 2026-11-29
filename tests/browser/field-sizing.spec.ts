@@ -69,3 +69,29 @@ test('textual controls share padding and single-row height, including custom spa
         }
     }
 })
+
+test('form text has a 14px floor without enlarging surrounding copy', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-text-input')))
+    await page.locator('#fixture').evaluate(fixture => {
+        fixture.innerHTML = `
+            <cb-field label="Contact">
+                <cb-text-input value="Example" size="xs"></cb-text-input>
+            </cb-field>
+            <cb-button size="sm">Cancel</cb-button>
+        `
+    })
+    const input = page.getByRole('textbox')
+    const field = page.locator('cb-field')
+    const cancel = page.getByRole('button', { name: 'Cancel' })
+    await expect(input).toHaveCSS('font-size', '14px')
+    await expect(field.locator('[part~=label]')).toHaveCSS('font-size', '12px')
+    await expect(cancel).toHaveCSS('font-size', '12px')
+    for (const [override, expected] of [['10px', '14px'], ['18px', '18px']]) {
+        await page.locator('cb-text-input').evaluate((host, size) => {
+            if (!(host instanceof HTMLElement)) throw new Error('Expected an HTML control')
+            host.style.setProperty('--component-field-font-size', size)
+        }, override)
+        await expect(input).toHaveCSS('font-size', expected)
+    }
+})

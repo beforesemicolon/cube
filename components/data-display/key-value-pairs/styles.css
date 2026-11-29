@@ -35,12 +35,12 @@
 }
 [part='label'] {
     color: var(--color-foreground, #20262b);
-    font-size: var(--component-key-value-label-font-size, 1rem);
+    font-size: var(--component-key-value-label-font-size, inherit);
     font-weight: var(--component-key-value-label-font-weight, 600);
 }
 [part='value'] {
     color: var(--color-muted-foreground, #606b73);
-    font-size: var(--component-key-value-value-font-size, .875rem);
+    font-size: var(--component-key-value-value-font-size, inherit);
 }
 [part='group-label'] {
     font-weight: 600;

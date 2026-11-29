@@ -63,5 +63,5 @@
 }
 [part~=error] {
   color: var(--color-danger);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
 }

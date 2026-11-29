@@ -1,7 +1,7 @@
 @import "../../theme/editor.css";
 :host {
-  --cb-tabs-label-font-size: var(--component-tabs-label-font-size, 16px);
-  --cb-tabs-label-line-height: var(--component-tabs-label-line-height, calc(var(--cb-tabs-label-font-size) * 1.5));
+  --cb-tabs-label-font-size: var(--component-tabs-label-font-size, var(--component-font-size, 12px));
+  --cb-tabs-label-line-height: var(--component-tabs-label-line-height, calc(var(--cb-tabs-label-font-size) * var(--component-line-height, 1.4)));
   display: block;
 }
 [part=tablist] {
@@ -75,7 +75,7 @@
 }
 [part=tab-description] {
   color: var(--color-muted-foreground,#606b73);
-  font-size: var(--component-tabs-description-font-size, 12px);
+  font-size: var(--component-tabs-description-font-size, .85em);
   font-weight: 400;
 }
 [part=tab][aria-selected=true] {

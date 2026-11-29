@@ -35,7 +35,7 @@
 }
 [part~=code] {
   color: var(--component-code-foreground,var(--color-foreground));
-  font: 400 var(--component-code-font-size,14px)/1.65 var(--typography-mono-font-family);
+  font: 400 var(--component-code-font-size,12px)/1.65 var(--typography-mono-font-family);
   white-space: pre;
   tab-size: 2;
 }

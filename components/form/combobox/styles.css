@@ -142,7 +142,7 @@
 }
 [part~='option-description'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 [part~='option-badge'],
 [part~='option-icon'],
