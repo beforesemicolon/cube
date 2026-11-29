@@ -116,3 +116,48 @@ test('editable list can replace row bodies while retaining keyed controls', asyn
     await expect(host.locator('[part=item-label]')).toHaveText('First')
     await expect(host.locator('[part=item-icon]')).toHaveCount(1)
 })
+
+test('editable list keeps built-in and slotted row actions at the trailing edge', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.evaluate(async () => {
+        await customElements.whenDefined('cb-editable-list')
+        const list = document.createElement('cb-editable-list') as EditableList
+        Object.assign(list, {
+            items: [
+                { id: 'home', label: '/home', description: 'Homepage alias' },
+                { id: 'pricing', label: '/pricing', icon: 'file', description: 'Pricing campaign' },
+            ],
+            editLabel: 'Edit',
+            moveUpLabel: 'Move up',
+            moveDownLabel: 'Move down',
+            saveLabel: 'Save',
+            cancelLabel: 'Cancel',
+        } satisfies Partial<EditableList>)
+        const inspect = document.createElement('button')
+        inspect.slot = 'item-actions-home'
+        inspect.textContent = 'Inspect'
+        list.append(inspect)
+        document.querySelector('#fixture')?.append(list)
+    })
+    const host = page.locator('cb-editable-list')
+    for (const dir of ['ltr', 'rtl']) {
+        await host.evaluate((node, direction) => node.setAttribute('dir', direction), dir)
+        for (const id of ['home', 'pricing']) {
+            const row = host.locator(`[data-id=${id}]`)
+            const actions = row.locator('[part=item-actions]')
+            const inset = await actions.evaluate((node, direction) => {
+                const row = node.parentElement?.getBoundingClientRect()
+                const rect = node.getBoundingClientRect()
+                if (!row) return -1
+                return direction === 'ltr' ? row.right - rect.right : rect.left - row.left
+            }, dir)
+            expect(inset).toBeCloseTo(9, 0)
+        }
+    }
+    const home = host.locator('[data-id=home]')
+    await expect(host.getByRole('button', { name: 'Inspect' })).toBeVisible()
+    await home.getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(home.locator('[part=edit-input]')).toBeVisible()
+    await home.getByRole('button', { name: 'Cancel' }).click()
+    await expect(home.locator('[part=item-actions]')).toBeVisible()
+})

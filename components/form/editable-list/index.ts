@@ -183,8 +183,8 @@ export class EditableList extends EditableListBase {
                         </span>`
                 )}
             </slot>
-            <slot name=${`item-actions-${item.id}`}></slot>
             <div part="item-actions">
+                <slot name=${`item-actions-${item.id}`}></slot>
                 ${when(
                     () => !bool(this.controlled),
                     () => html`

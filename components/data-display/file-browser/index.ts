@@ -300,7 +300,7 @@ export class FileBrowser extends FileBrowserBase {
                             () =>
                                 html`<cb-dropdown
                                     part="entry-actions"
-                                    icon="more"
+                                    icon="three-dots-vertical"
                                     icon-only
                                     size="sm"
                                     label=${this.props.actionMenuLabel}

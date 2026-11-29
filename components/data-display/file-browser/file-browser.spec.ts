@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test'
 import type { FileBrowser } from './index.js'
 import { componentContract } from '../../../tests/component-contract.js'
 
-componentContract('cb-file-browser', 'data-display--file-browser', async ({ host }) => {
+componentContract('cb-file-browser', 'data-display--file-browser', async ({ page, host }) => {
+    const cardActions = host.locator('[data-id=logo] [part=entry-actions]')
+    await expect(cardActions.locator('cb-icon[name=three-dots-vertical] svg')).toBeVisible()
+    await cardActions.getByRole('button', { name: 'File actions' }).click()
+    await expect(cardActions.getByRole('menuitem', { name: 'Move' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(cardActions.getByRole('menu')).toBeHidden()
     await host.evaluate(node => { Object.assign(node, {"query":"tokens"} satisfies Partial<FileBrowser>) })
     await expect(host.locator('[part~=entry]')).toHaveCount(1)
     await expect(host.getByText('tokens.json', { exact: true })).toBeVisible()
