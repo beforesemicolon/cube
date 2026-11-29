@@ -770,6 +770,12 @@ cb-button[part~='token']::part(control) {
         padding-inline: 1px;
     }
 }
+@container (max-width:52px) {
+    [part~='unit-static'],
+    [part~='unit-select']::part(trigger-control) {
+        padding-inline: 0;
+    }
+}
 [part~='field-affix'][data-side='start'] {
     border-inline: 1px solid var(--cb-field-border);
     border-inline-end: 0;

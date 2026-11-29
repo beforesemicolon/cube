@@ -13,6 +13,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+const storyText = 'color:var(--color-foreground);font:var(--typography-body-font-size,16px)/var(--typography-body-line-height,1.5) var(--typography-body-font-family,system-ui,sans-serif)'
+
 const members: readonly PresenceItem[] = [
     { id: 'maya', label: 'Maya Chen', initials: 'MC', description: 'maya@example.com', removable: false },
     { id: 'ana', label: 'Ana Martins', initials: 'AM', description: 'ana@example.com' },
@@ -41,7 +43,7 @@ export const ProjectWorkspace: Story = {
             setStatus(`Removed ${event.detail.item.label}`)
         }
         const root = document.createElement('div')
-        root.style.cssText = 'max-inline-size:1100px;margin-inline:auto'
+        root.style.cssText = `max-inline-size:1100px;margin-inline:auto;${storyText}`
         html`
             <cb-page accessible-label="Project workspace" height="400px" style="border:1px solid var(--color-border);border-radius:var(--radius-lg)">
                 <cb-row slot="action-bar" padding="12px 16px" gap="12px" justify="space-between" align-items="center" wrap>
@@ -119,7 +121,7 @@ export const FileWorkflow: Story = {
             if (command?.label) setLastAction(`Selected: ${command.label}`)
         }
         const root = document.createElement('div')
-        root.style.cssText = 'max-inline-size:1100px;margin-inline:auto'
+        root.style.cssText = `max-inline-size:1100px;margin-inline:auto;${storyText}`
         html`
             <cb-col gap="20px">
                 <cb-row gap="16px" align-items="center" wrap>
@@ -155,7 +157,7 @@ export const TypographyAndChoices: Story = {
     parameters: { docs: { description: { story: 'Compare the default body and form text, the tab label and description, and the checkbox and radio size scale.' } } },
     render: () => {
         const root = document.createElement('div')
-        root.style.cssText = 'max-inline-size:720px;margin-inline:auto;color:var(--color-foreground);font:var(--typography-body-font-size,16px)/var(--typography-body-line-height,1.5) var(--typography-body-font-family,system-ui,sans-serif)'
+        root.style.cssText = `max-inline-size:720px;margin-inline:auto;${storyText}`
         html`
             <cb-col gap="24px">
                 <cb-heading label="Notification preferences" description="Choose how your team receives updates."></cb-heading>

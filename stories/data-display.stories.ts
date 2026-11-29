@@ -478,7 +478,7 @@ export const KeyValuePairsCustomValues: Story = {
     parameters: { docs: { description: { story: 'Use renderValue to compose Cube components, links, and interactive values alongside plain text and numbers. Narrow the canvas to stack the columns.' } } },
     render: () => {
         const root = document.createElement('div')
-        root.style.maxInlineSize = '820px'
+        root.style.cssText = 'max-inline-size:820px;padding:16px;border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-foreground)'
         const [expanded, setExpanded] = state(false)
         html`<cb-key-value-pairs accessible-label="Service details" columns=${2} items=${[
             { id: 'owner', label: 'Owner', value: 'Maya Chen' },
