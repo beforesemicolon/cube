@@ -12,7 +12,7 @@
 [part=icon] {
   inline-size: 32px;
   block-size: 32px;
-  font-size: var(--component-empty-state-icon-font-size,32px);
+  font-size: 32px;
   color: var(--color-primary);
 }
 [part=heading] {

@@ -96,29 +96,38 @@ test('form text has a 14px floor without enlarging surrounding copy', async ({ p
     }
 })
 
-test('theme tokens control compact copy, form text and component overrides', async ({ page }) => {
+test('shared theme roles and sizes apply without losing component overrides', async ({ page }) => {
     await page.goto('/tests/browser/fixture.html')
-    await page.waitForFunction(() => Boolean(customElements.get('cb-badge')))
+    await page.waitForFunction(() => Boolean(customElements.get('cb-theme-provider')))
     await page.locator('#fixture').evaluate(fixture => {
         if (!(fixture instanceof HTMLElement)) throw new Error('Expected an HTML fixture')
-        fixture.style.setProperty('--component-font-size', '15px')
-        fixture.style.setProperty('--component-caption-font-size', '13px')
-        fixture.style.setProperty('--component-micro-font-size', '12px')
-        fixture.style.setProperty('--component-field-font-size', '17px')
         fixture.innerHTML = `
-            <cb-button size="sm">Save</cb-button>
-            <cb-badge size="xs">New</cb-badge>
-            <cb-badge size="sm">Draft</cb-badge>
-            <cb-text-input value="Example"></cb-text-input>
+            <cb-theme-provider id="custom-type">
+                <cb-heading size="md" label="Heading"></cb-heading>
+                <cb-heading size="lg" label="Large heading"></cb-heading>
+                <cb-text-input value="Example"></cb-text-input>
+                <cb-button>Save</cb-button>
+            </cb-theme-provider>
         `
+        Object.assign(fixture.querySelector('#custom-type')!, {
+            theme: {
+                schemaVersion: '1.0',
+                name: 'Custom type scale',
+                tokens: {
+                    color: { primary: '#2563eb' },
+                    typography: {
+                        body: { fontSize: '15px' },
+                        form: { fontSize: '17px' },
+                        heading: { fontSize: '22px' },
+                        fontSize: { xl: '28px' },
+                    },
+                    component: { button: { fontSize: '13px' } },
+                },
+            },
+        })
     })
-    await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('font-size', '15px')
-    await expect(page.locator('cb-badge[size=xs] [part~=badge]')).toHaveCSS('font-size', '12px')
-    await expect(page.locator('cb-badge[size=sm] [part~=badge]')).toHaveCSS('font-size', '13px')
+    await expect(page.getByRole('heading', { name: 'Heading', exact: true })).toHaveCSS('font-size', '22px')
+    await expect(page.getByRole('heading', { name: 'Large heading', exact: true })).toHaveCSS('font-size', '28px')
     await expect(page.getByRole('textbox')).toHaveCSS('font-size', '17px')
-    await page.locator('#fixture').evaluate(fixture => {
-        if (!(fixture instanceof HTMLElement)) throw new Error('Expected an HTML fixture')
-        fixture.style.setProperty('--component-badge-font-size-sm', '16px')
-    })
-    await expect(page.locator('cb-badge[size=sm] [part~=badge]')).toHaveCSS('font-size', '16px')
+    await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('font-size', '13px')
 })

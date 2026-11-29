@@ -24,27 +24,20 @@ Apply Cube theme tokens to a subtree. Choose a light, dark, or system appearance
 
 ## Default text and choice sizing
 
-Cube uses 14px for body text, 12px for standard component text, and 11px for captions. Form control text is at least 14px.
-Use `--typography-body-font-size` for body text that reads the typography scale,
-`--component-font-size` for general Cube component text, and
-`--component-field-font-size` to increase form control text. Compact size variants do not reduce the field text below 14px.
+Set the shared text roles under `tokens.typography`:
 
-Set sizes in the theme rather than in individual component styles. For
-example, these keys under `tokens.component` set the value for all
-components in a theme provider:
-
-| Key | Default | Where it applies |
+| Role | Theme path | Default |
 | --- | --- | --- |
-| `fontSize` | 12px | Standard component text |
-| `title.fontSize` | 14px | Component titles |
-| `caption.fontSize` | 11px | Captions and metadata |
-| `micro.fontSize` | 10px | Keycaps and compact editor labels |
-| `field.fontSize` | 14px | Editable form controls |
-| `field.minFontSize` | 14px | Minimum text size in those controls |
+| Body | `body.fontSize` | 14px |
+| Heading | `heading.fontSize` | Uses `fontSize.lg` (1.25rem) for the default heading |
+| Form | `form.fontSize` | 14px, with a 14px minimum for editable controls |
+| Shared sizes | `fontSize.xs`, `sm`, `md`, `lg`, `xl` | .75rem, .875rem, 1rem, 1.25rem, 1.5rem |
 
-Body text uses `tokens.typography.body.fontSize` (14px). Components that
-support specific overrides read those before the shared role. Inline links
-inherit surrounding paragraph text unless an explicit link override is set.
+Standard component text stays at 12px and captions at 11px. The theme can
+also override a specific component when it exposes a CSS token. For example,
+`tokens.component.button.fontSize` maps to `--component-button-font-size`.
+Existing overrides such as `--component-field-font-size` still take precedence
+over the shared form size, subject to the 14px minimum.
 
 The default checkbox and radio indicator is 28px; large is 36px. Indicator
 sizes are separate from the click and touch area. Override the shared scale

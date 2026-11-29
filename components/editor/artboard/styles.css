@@ -191,7 +191,7 @@
   border-radius: var(--radius-sm,6px);
   background: var(--color-surface-raised, #FFFFFF);
   color: var(--color-muted-foreground, #606B73);
-  font: var(--component-code-font,var(--component-micro-font-size,10px)/1.4 var(--typography-mono-font-family,ui-monospace,monospace));
+  font: var(--component-code-font,10px/1.4 ui-monospace,monospace);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
@@ -202,7 +202,7 @@
 
 [part~=header] > [part~=name] { min-inline-size: 0; flex: 0 1 auto; }
 [part~=name-select] { font: inherit; color: inherit; }
-[part~=name-description] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(1em * var(--component-description-font-scale,.85)); }
+[part~=name-description] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85em; }
 [part~=header-actions] { margin-inline-start: auto; flex: none; }
 
 /* Empty header space must not mask the frame's six-pixel edge hit targets. */

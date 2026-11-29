@@ -25,7 +25,7 @@
 [part~=language],
 [part~=position] {
   color: var(--color-muted-foreground);
-  font: 600 var(--component-caption-font-size,11px)/1.4 var(--typography-mono-font-family);
+  font: 600 11px/1.4 var(--typography-mono-font-family);
 }
 [part~=editor] {
   display: grid;
@@ -39,7 +39,7 @@
   border-inline-end: 1px solid var(--color-separator);
   background: var(--color-surface-muted);
   color: var(--color-muted-foreground);
-  font: 400 max(var(--component-field-min-font-size,14px),var(--component-code-editor-font-size,var(--component-code-font-size,var(--cb-field-font-size))))/1.65 var(--typography-mono-font-family);
+  font: 400 max(14px,var(--component-code-font-size,var(--cb-field-font-size)))/1.65 var(--typography-mono-font-family);
   text-align: end;
   user-select: none;
   white-space: pre;
@@ -57,7 +57,7 @@
 }
 [part~=highlight],
 [part~=control] {
-  font: 400 max(var(--component-field-min-font-size,14px),var(--component-code-editor-font-size,var(--component-code-font-size,var(--cb-field-font-size))))/1.65 var(--typography-mono-font-family);
+  font: 400 max(14px,var(--component-code-font-size,var(--cb-field-font-size)))/1.65 var(--typography-mono-font-family);
   tab-size: var(--code-tab-size,2);
   white-space: pre;
   margin: 0;

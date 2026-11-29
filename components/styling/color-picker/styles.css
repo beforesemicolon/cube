@@ -99,7 +99,7 @@
 }
 [part~=channel-label] {
   color: var(--color-muted-foreground, #606B73);
-  font-size: var(--component-micro-font-size,10px);
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: .04em;
 }

@@ -223,7 +223,7 @@
 [part~=tab-heading]::part(description) {
   margin: 2px 0 0;
   color: var(--color-muted-foreground);
-  font-size: var(--component-description-font-size,var(--component-caption-font-size,11px));
+  font-size: var(--component-description-font-size,11px);
 }
 :host([data-mobile]) {
   grid-template-columns: minmax(0, 1fr);

@@ -100,7 +100,7 @@
   border: 1px solid var(--color-separator, #DAE0E4);
   border-radius: var(--radius-sm,6px);
   background: var(--color-surface-muted, #F5F6F5);
-  font: var(--component-code-font,var(--component-caption-font-size,11px)/1.5 var(--typography-mono-font-family,ui-monospace,monospace));
+  font: var(--component-code-font,11px/1.5 ui-monospace,monospace);
   white-space: nowrap;
 }
 [part~=preview] {
