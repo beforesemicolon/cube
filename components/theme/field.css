@@ -3,7 +3,7 @@
 /* Scoped field language: never apply this treatment to arbitrary control parts
    (editor canvases and headless action targets use that part too). */
 :host {
-  --cb-field-font-size: max(14px,var(--component-field-font-size,14px));
+  --cb-field-font-size: max(var(--component-field-min-font-size,14px),var(--component-field-font-size,14px));
   --cb-field-background: var(--component-field-background,var(--color-surface,#fff));
   --cb-field-hover: var(--component-field-hover,var(--cb-field-background));
   --cb-field-border: var(--component-field-border,var(--color-separator,#D6D6D6));
@@ -16,7 +16,7 @@
 }
 
 /* Studio shares these styles with display-only surfaces and action buttons. */
-:host(:not(cb-button,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree)) {
+:host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree)) {
   font-size: var(--cb-field-font-size);
 }
 

@@ -16,7 +16,7 @@
     border-radius: var(--component-badge-radius, 5px);
     background: var(--component-badge-background, var(--color-surface-muted));
     color: var(--component-badge-foreground, var(--color-foreground));
-    font-size: var(--component-badge-font-size-sm, 11px);
+    font-size: var(--component-badge-font-size-sm, var(--component-caption-font-size,11px));
     font-weight: var(--component-badge-font-weight, 600);
     line-height: var(--component-badge-line-height, 1.2);
 }
@@ -25,19 +25,19 @@
     min-block-size: var(--component-badge-height-xs, 16px);
     padding: var(--component-badge-padding-block-xs, 1px)
         var(--component-badge-padding-inline-xs, 5px);
-    font-size: var(--component-badge-font-size-xs, 10px);
+    font-size: var(--component-badge-font-size-xs, var(--component-micro-font-size,10px));
 }
 :host([data-size='md']) [part~='badge'] {
     min-block-size: var(--component-badge-height-md, 24px);
     padding: var(--component-badge-padding-block-md, 3px)
         var(--component-badge-padding-inline-md, 8px);
-    font-size: var(--component-badge-font-size-md, 12px);
+    font-size: var(--component-badge-font-size-md, var(--component-font-size,12px));
 }
 :host([data-size='lg']) [part~='badge'] {
     min-block-size: var(--component-badge-height-lg, 28px);
     padding: var(--component-badge-padding-block-lg, 4px)
         var(--component-badge-padding-inline-lg, 10px);
-    font-size: var(--component-badge-font-size-lg, 14px);
+    font-size: var(--component-badge-font-size-lg, var(--component-title-font-size,14px));
 }
 [part~='badge'][data-tone='info'] {
     --component-badge-background: var(

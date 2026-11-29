@@ -151,7 +151,11 @@ export class ChartView {
         // Resolve var() aliases through a real CSS property, as SVG/canvas engines do not resolve token strings.
         const probe = this.node('probe');
         const color = (key: string) => { probe.style.color = ''; probe.style.color = `var(${key}, ${lightTokens[key]})`; return getComputedStyle(probe).color; };
-        const skin = { palette: [1, 2, 3, 4, 5, 6].map(n => color(`--custom-chart-series-${n}`)), text: color('--color-foreground'), muted: color('--color-muted-foreground'), border: color('--color-separator'), surface: color('--color-surface'), font: read('--typography-body-font-family'), fontSize: parseFloat(read('--component-chart-font-size')) || 12, motionDuration: cssMilliseconds(read('--motion-duration-normal')), reducedMotion: this.reduced?.matches ?? false };
+        const fontSize = (key: string): number => {
+            probe.style.fontSize = `var(${key}, ${lightTokens[key]})`;
+            return parseFloat(getComputedStyle(probe).fontSize);
+        };
+        const skin = { palette: [1, 2, 3, 4, 5, 6].map(n => color(`--custom-chart-series-${n}`)), text: color('--color-foreground'), muted: color('--color-muted-foreground'), border: color('--color-separator'), surface: color('--color-surface'), font: read('--typography-body-font-family'), fontSize: fontSize('--component-chart-font-size'), donutTitleFontSize: fontSize('--component-chart-donut-title-font-size'), motionDuration: cssMilliseconds(read('--motion-duration-normal')), reducedMotion: this.reduced?.matches ?? false };
 
         return skin;
     }

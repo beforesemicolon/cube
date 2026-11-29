@@ -4,7 +4,7 @@
     --cb-link-color: var(--color-signal-text, #1d50b3);
     --cb-link-hover-color: var(--color-primary-hover, #1d50b3);
     --cb-link-decoration: underline;
-    --cb-link-font-scale: 1;
+    --cb-link-font-scale: var(--component-link-font-scale-sm, 1);
     display: inline;
     container-type: normal;
     vertical-align: baseline;
@@ -20,23 +20,23 @@
 }
 
 :host([data-size='tiny']) {
-    --cb-link-font-scale: 0.625;
+    --cb-link-font-scale: var(--component-link-font-scale-tiny, 0.625);
 }
 
 :host([data-size='xs']) {
-    --cb-link-font-scale: 0.75;
+    --cb-link-font-scale: var(--component-link-font-scale-xs, 0.75);
 }
 
 :host([data-size='md']) {
-    --cb-link-font-scale: 1;
+    --cb-link-font-scale: var(--component-link-font-scale-md, 1);
 }
 
 :host([data-size='lg']) {
-    --cb-link-font-scale: 1.25;
+    --cb-link-font-scale: var(--component-link-font-scale-lg, 1.25);
 }
 
 :host([data-size='xl']) {
-    --cb-link-font-scale: 1.5;
+    --cb-link-font-scale: var(--component-link-font-scale-xl, 1.5);
 }
 
 :host([data-bare]) {

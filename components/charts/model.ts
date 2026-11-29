@@ -5,7 +5,7 @@ export interface Datum { x?: number | string | Date; y?: number | null; size?: n
 export interface Series { id?: string; name?: string; type?: 'line' | 'spline' | 'area' | 'areaspline' | 'bar' | 'column' | 'scatter' | 'bubble' | 'errorbar' | 'x-threshold' | 'y-threshold'; data?: Array<number | null | Datum>; color?: string; linkedTo?: string; yAxis?: string; value?: number }
 export interface Segment { id?: string; name?: string; value?: number | null; y?: number | null; color?: string }
 export interface PieSeries { id?: string; name?: string; type?: 'pie' | 'donut'; data?: Segment[] }
-export interface ChartSkin { palette: string[]; text: string; muted: string; border: string; surface: string; font: string; fontSize: number; reducedMotion: boolean; motionDuration?: number }
+export interface ChartSkin { palette: string[]; text: string; muted: string; border: string; surface: string; font: string; fontSize: number; donutTitleFontSize?: number; reducedMotion: boolean; motionDuration?: number }
 export interface ChartPoint { key: string; itemId: string; seriesId: string; seriesName: string; index: number; x: string | number; y: number | null; low?: number; high?: number; size?: number; percentage?: number }
 export interface LegendItem { id: string; name: string; color: string; visible: boolean }
 export interface ChartModel { option: Record<string, unknown>; points: ChartPoint[]; legend: LegendItem[]; issues: string[]; empty: boolean; noMatch: boolean; pie: boolean }
@@ -144,6 +144,6 @@ export function pieModel(input: PieOptions, skin: ChartSkin, visible?: ReadonlyS
     const donut = input.variant === 'donut' || (input.variant !== 'pie' && s.type === 'donut')
     return { option: { ...base(skin), series: [{ id, name, type: 'pie', radius: donut ? ['52%', '78%'] : ['0%', '78%'],
         stillShowZeroSum: false, minAngle: 0, data, label: { show: false }, emphasis: { scale: false }, selectedMode: 'single' }],
-        title: donut ? { text: text(input.innerTitle), subtext: text(input.innerDescription), left: 'center', top: 'center', textStyle: { color: skin.text, fontSize: 20 }, subtextStyle: { color: skin.muted } } : undefined,
+        title: donut ? { text: text(input.innerTitle), subtext: text(input.innerDescription), left: 'center', top: 'center', textStyle: { color: skin.text, fontSize: skin.donutTitleFontSize ?? 20 }, subtextStyle: { color: skin.muted } } : undefined,
     }, points, legend, issues, empty: !normalized.some(d => d.value > 0), noMatch: normalized.some(d => d.value > 0) && !shown.some(d => d.value > 0), pie: true }
 }

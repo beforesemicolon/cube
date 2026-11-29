@@ -44,7 +44,7 @@ cb-button[part=navigator]::part(description) {
   min-width: 0;
 }
 [part=instructions] {
-  font-size: .85em;
+  font-size: calc(1em * var(--component-description-font-scale,.85));
 }
 [part=details] {
   min-height: 1.5em;

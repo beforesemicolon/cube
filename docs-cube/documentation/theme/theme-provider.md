@@ -29,6 +29,23 @@ Use `--typography-body-font-size` for body text that reads the typography scale,
 `--component-font-size` for general Cube component text, and
 `--component-field-font-size` to increase form control text. Compact size variants do not reduce the field text below 14px.
 
+Set sizes in the theme rather than in individual component styles. For
+example, these keys under `tokens.component` set the value for all
+components in a theme provider:
+
+| Key | Default | Where it applies |
+| --- | --- | --- |
+| `fontSize` | 12px | Standard component text |
+| `title.fontSize` | 14px | Component titles |
+| `caption.fontSize` | 11px | Captions and metadata |
+| `micro.fontSize` | 10px | Keycaps and compact editor labels |
+| `field.fontSize` | 14px | Editable form controls |
+| `field.minFontSize` | 14px | Minimum text size in those controls |
+
+Body text uses `tokens.typography.body.fontSize` (14px). Components that
+support specific overrides read those before the shared role. Inline links
+inherit surrounding paragraph text unless an explicit link override is set.
+
 The default checkbox and radio indicator is 28px; large is 36px. Indicator
 sizes are separate from the click and touch area. Override the shared scale
 with `--component-choice-size-md` or use `--component-checkbox-size` and

@@ -117,7 +117,7 @@ cb-link[part='item']::part(label) {
 }
 [part='description'] {
     grid-column: 2/-1;
-    font-size: 0.85em;
+    font-size: calc(1em * var(--component-description-font-scale,.85));
 }
 [part='item-copy'],
 [part='shortcut'],
@@ -135,7 +135,7 @@ cb-link[part='item']::part(label) {
 }
 [part='shortcut'] {
     color: var(--color-muted-foreground, #606b73);
-    font: 500 0.8em/1
+    font: 500 calc(1em * var(--component-menu-shortcut-font-scale,.8))/1
         var(--typography-mono-font-family, ui-monospace, monospace);
 }
 [part='icon'] {

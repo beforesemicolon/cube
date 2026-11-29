@@ -15,7 +15,7 @@
   border-radius: 999px;
   background: var(--color-selection);
   color: var(--color-signal-text);
-  font-size: 10px;
+  font-size: var(--component-micro-font-size,10px);
 }
 [part~=reset] {
   flex: none;

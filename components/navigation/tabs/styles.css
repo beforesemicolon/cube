@@ -75,7 +75,7 @@
 }
 [part=tab-description] {
   color: var(--color-muted-foreground,#606b73);
-  font-size: var(--component-tabs-description-font-size, .85em);
+  font-size: var(--component-tabs-description-font-size, calc(1em * var(--component-description-font-scale,.85)));
   font-weight: 400;
 }
 [part=tab][aria-selected=true] {
