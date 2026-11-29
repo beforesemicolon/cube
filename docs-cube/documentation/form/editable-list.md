@@ -29,3 +29,27 @@ with `{ id }` without mutating caller-owned items. `adding`, `loading`, item
 `removing`, `rows`/`chips` variants, and the `entry`, `entry-extra`,
 `suggestions`, `item-content-<id>`, and `item-actions-<id>` slots cover async
 and rich collection composition.
+
+## Custom row body
+
+Assign a `renderItem` JavaScript property to render the body of each
+display row. It receives the normalized item and
+returns a Cube template, DOM node, plain text, number, or null. Set it to
+`null` to restore the standard icon, label, and description. A slotted
+`item-content-<id>` element still overrides the body for that item. Cube
+retains the surrounding keyed row and owns the edit, reorder, and remove
+controls.
+
+```js
+list.items = [{ id: 'draft', label: 'Draft', value: 'draft' }]
+list.renderItem = (item) => {
+    const label = document.createElement('strong')
+    label.textContent = item.label
+    return label
+}
+list.allowReorder = false
+```
+
+Set `allowReorder` to false (or `allow-reorder="false"`) to hide reorder
+buttons and block moves. Controlled lists still let the application own
+updates and do not show the list's built-in reorder buttons.

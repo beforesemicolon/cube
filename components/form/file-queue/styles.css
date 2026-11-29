@@ -1,0 +1,46 @@
+:host {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--spacing-sm, 8px);
+}
+[part='items'] {
+    display: grid;
+    gap: var(--spacing-xs, 4px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+[part='item'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-sm, 8px);
+    padding: var(--spacing-sm, 8px);
+    border: 1px solid var(--color-separator);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--color-surface);
+}
+[part='details'] {
+    display: grid;
+    gap: var(--spacing-xs, 4px);
+}
+[part='name'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[part='status'],
+[part='empty'] {
+    color: var(--color-muted-foreground);
+}
+[part='empty'] {
+    margin: 0;
+}
+[part='error'] {
+    color: var(--color-danger);
+    overflow-wrap: anywhere;
+}
+[part='progress'] {
+    inline-size: min(100%, 24rem);
+    accent-color: var(--color-primary);
+}

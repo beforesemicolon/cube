@@ -30,8 +30,16 @@ item from the list to update the selection, or supply `clearSelectionLabel`
 to offer a clear-all action. These actions use the normal `selectionchange`
 and cancelable `beforeselectionchange` events.
 
+The grid uses Cube Image for an explicit `thumbnail` URL. Provide a
+browser-viewable image or generated preview URL, not a general download URL.
+For example, an original `design.psd` shows a design icon with no file
+request; an explicit image preview of that design can still render. The
+default icon comes from the filename extension (document, spreadsheet,
+design, archive, audio, video, code, presentation, image, or generic).
+Supply `icon` to override it. Failed preview loads show the same fallback.
+
 If you use separate modules or category scripts instead of the full Cube
-bundle, also load Action, Feedback, Form, Icons, Layout, Navigation, and
-Overlay for the file browser's controls, states, and popovers.
+bundle, also load Action, Feedback, Form, Icons, Layout, Media, Navigation,
+and Overlay for the file browser's controls, states, and popovers.
 
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/data-display--file-browser)

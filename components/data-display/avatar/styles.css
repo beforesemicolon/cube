@@ -9,6 +9,7 @@
         var(--component-avatar-color-0, var(--color-selection))
     );
     display: inline-grid;
+    position: relative;
     place-items: center;
     inline-size: var(--cb-avatar-size);
     block-size: var(--cb-avatar-size);
@@ -171,5 +172,54 @@
 @supports (color: contrast-color(red)) {
     [part~='avatar'] {
         --cb-avatar-contrast: contrast-color(var(--cb-avatar-color));
+    }
+}
+
+[part~='remove-control'] {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -8px;
+    inset-inline-end: -8px;
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+}
+[part~='remove-control']::part(control) {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-foreground);
+}
+[part~='remove-control']::part(icon) {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 16px;
+    block-size: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: inherit;
+    font-size: 11px;
+}
+[part~='remove-control']:hover:not([disabled])::part(icon) {
+    background: var(--color-danger-soft);
+}
+@media (forced-colors: active) {
+    [part~='remove-control']::part(icon) {
+        border-color: ButtonText;
+        background: ButtonFace;
+        color: ButtonText;
+    }
+    [part~='remove-control'][disabled]::part(icon) {
+        color: GrayText;
     }
 }

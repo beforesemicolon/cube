@@ -1,5 +1,5 @@
 import { Component, type ComponentProps } from '../../core/Component.js'
-import { clamp, finite } from '../../core/value.js'
+import { bool, clamp, finite, scalarText } from '../../core/value.js'
 
 export type ResizablePanelValue = number | string
 
@@ -13,6 +13,10 @@ export interface ResizablePanelProps extends ComponentProps {
     placement?: 'start' | 'end'
     resizeLabel?: string
     collapseAt?: number
+    collapsible?: boolean
+    expanded?: boolean
+    expandLabel?: string
+    collapseLabel?: string
     variant?: 'panel' | 'plain'
 }
 
@@ -31,6 +35,10 @@ export abstract class ResizablePanelBase<
         'placement',
         'resize-label',
         'collapse-at',
+        'collapsible',
+        'expanded',
+        'expand-label',
+        'collapse-label',
         'variant',
     ]
     value: ResizablePanelValue = 320
@@ -42,7 +50,32 @@ export abstract class ResizablePanelBase<
     placement: 'start' | 'end' = 'end'
     resizeLabel = ''
     collapseAt = 0
+    collapsible = false
+    expanded = true
+    expandLabel = ''
+    collapseLabel = ''
     variant: 'panel' | 'plain' = 'panel'
+
+    protected isCollapsible = (): boolean => bool(this.collapsible)
+    protected isExpanded = (): boolean =>
+        !this.isCollapsible() || bool(this.expanded)
+    protected toggleText = (): string => {
+        const expanded = this.isExpanded()
+        const label = scalarText(expanded ? this.collapseLabel : this.expandLabel)
+        if (label) return label
+        return `${expanded ? 'Collapse' : 'Expand'} ${this.accessibleName() || 'panel'}`
+    }
+
+    toggle(originalEvent?: Event): boolean {
+        if (!this.isCollapsible() || this.unavailable) return false
+        const expanded = !this.isExpanded()
+        const detail = { expanded, originalEvent }
+        if (!this.request('beforetoggle', detail)) return false
+        this.expanded = expanded
+        this.syncView()
+        this.emit('toggle', detail)
+        return true
+    }
 
     protected maximumSize = (): number => {
         const configuredMaximum = finite(this.max, 640)
@@ -58,10 +91,12 @@ export abstract class ResizablePanelBase<
     protected currentSize = (): number => {
         if (
             typeof this.value === 'number' ||
-            /^\d+(?:\.\d+)?(?:px)?$/.test(this.value)
+            /^\d+(?:\.\d+)?(?:px)?$/.test(this.value.trim())
         )
             return clamp(
-                finite(this.value, 320),
+                typeof this.value === 'number'
+                    ? finite(this.value, 320)
+                    : Number.parseFloat(this.value),
                 finite(this.min, 180),
                 this.maximumSize()
             )
@@ -69,15 +104,23 @@ export abstract class ResizablePanelBase<
         return clamp(rendered || 320, finite(this.min, 180), this.maximumSize())
     }
     protected cssSize = (): string => {
-        if (typeof this.value === 'number') return `${this.currentSize()}px`
+        if (
+            typeof this.value === 'number' ||
+            /^\d+(?:\.\d+)?(?:px)?$/.test(this.value.trim())
+        )
+            return `${this.currentSize()}px`
         const value = this.value.trim()
-        if (/^\d+(?:\.\d+)?(?:px|%|rem|em|vw|vh)$/.test(value)) return value
-        if (/^\d+(?:\.\d+)?$/.test(value)) return `${this.currentSize()}px`
+        if (/^\d+(?:\.\d+)?(?:%|rem|em|vw|vh)$/.test(value)) return value
         return '320px'
     }
     protected resize(value: number, originalEvent?: Event): boolean {
         const next = clamp(value, finite(this.min, 180), this.maximumSize())
-        if (this.unavailable || next === this.currentSize()) return false
+        if (
+            this.unavailable ||
+            !this.isExpanded() ||
+            next === this.currentSize()
+        )
+            return false
         const detail = { value: next, originalEvent }
         if (!this.request('beforeresize', detail)) return false
         this.value = next

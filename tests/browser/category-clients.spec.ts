@@ -157,7 +157,7 @@ for (const category of componentGroups) {
 
 test('matching category clients provide alert and file-browser controls without the full bundle', async ({ page }) => {
     await page.goto('/tests/browser/runtime.html')
-    for (const category of ['action', 'icons', 'form', 'layout', 'navigation', 'overlay', 'feedback', 'data-display']) {
+    for (const category of ['action', 'icons', 'form', 'layout', 'navigation', 'overlay', 'feedback', 'media', 'data-display']) {
         await page.addScriptTag({ url: `/dist/${category}-client.js` })
     }
     await page.evaluate(() => {

@@ -3,6 +3,7 @@ import {
     type FieldControlProps,
     type FormRestoreValue,
 } from '../FormControlBase.js'
+import { state, type Template } from '../../core/runtime.js'
 import { bool, finite, scalarText } from '../../core/value.js'
 
 export interface EditableListItem {
@@ -16,9 +17,11 @@ export interface EditableListItem {
     removing?: boolean
     removeLabel?: string
 }
+export type EditableListRenderer = (item: Readonly<EditableListItem>) => Template | Node | string | number | null
 export type EditableListChangeReason = 'add' | 'edit' | 'remove' | 'reorder'
 export interface EditableListProps extends FieldControlProps {
     items?: readonly EditableListItem[]
+    renderItem?: EditableListRenderer | null
     controlled?: boolean
     draftValue?: string
     minItems?: number
@@ -74,6 +77,17 @@ function normalizedItems(
               ]
           })
         : []
+}
+
+function sameItem(left: EditableListItem, right: EditableListItem): boolean {
+    return left.label === right.label &&
+        left.value === right.value &&
+        left.description === right.description &&
+        left.disabled === right.disabled &&
+        left.icon === right.icon &&
+        left.removable === right.removable &&
+        left.removing === right.removing &&
+        left.removeLabel === right.removeLabel
 }
 
 /** Editable collection behavior with form submission, validation and reorder operations. */
@@ -134,9 +148,25 @@ export abstract class EditableListBase<
     lockedLabel = ''
     helpText = ''
     private sequence = 0
+    private sourceItems?: readonly EditableListItem[]
+    private cachedItems: readonly EditableListItem[] = []
+
+    // Keep the function in a boxed state so it is not called as a state updater.
+    private readonly rendererState = state<{ render: EditableListRenderer | null }>({ render: null })
+    get renderItem(): EditableListRenderer | null { return this.rendererState[0]().render }
+    set renderItem(render: EditableListRenderer | null) { this.rendererState[1]({ render }) }
 
     normalizedItems = (): readonly EditableListItem[] => {
-        return normalizedItems(this.items)
+        const source = this.items
+        if (this.sourceItems !== source) {
+            this.sourceItems = source
+            const previous = new Map(this.cachedItems.map(item => [item.id, item]))
+            this.cachedItems = normalizedItems(source).map(item => {
+                const cached = previous.get(item.id)
+                return cached && sameItem(cached, item) ? cached : item
+            })
+        }
+        return this.cachedItems
     }
     protected fieldElement(): undefined {
         return undefined

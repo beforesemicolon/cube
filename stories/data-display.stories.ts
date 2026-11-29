@@ -462,3 +462,12 @@ export const LayerTree: Story = componentStory('cb-layer-tree', {
         },
     ],
 })
+
+export const KeyValuePairs: Story = componentStory('cb-key-value-pairs', {
+    direction: 'aligned', columns: 2,
+    items: [
+        { id: 'owner', label: 'Owner', value: 'Maya Chen' },
+        { id: 'status', label: 'Status', value: 'Published' },
+    ],
+    groups: [{ id: 'hosting', label: 'Hosting', items: [{ id: 'region', label: 'Region', value: 'United States' }] }],
+})

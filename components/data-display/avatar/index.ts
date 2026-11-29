@@ -1,8 +1,10 @@
 import { register } from '../../core/Component.js'
 import componentStylesheet from './styles.css?inline'
-import { isNot, is, html, state, type Template } from '../../core/runtime.js'
+import { isNot, is, html, state, when, type Template } from '../../core/runtime.js'
 
 import { resolvedAvatarForeground, supportsNativeContrast } from './contrast.js'
+
+import { bool } from '../../core/value.js'
 
 import { AvatarBase } from './AvatarBase.js'
 
@@ -26,7 +28,27 @@ export class Avatar extends AvatarBase {
                 </span>
                 <span part="status" aria-hidden="true" data-status="${() => this.avatarStatus}"
                     hidden="${is(() => this.avatarStatus, 'none')}" title="${() => this.avatarStatusLabel}"></span>
-            </span>`
+            </span>
+            ${when(this.props.removable, () => html`
+                <cb-button
+                    ref="control"
+                    part="remove-control"
+                    exportparts="control:remove-button,icon:remove-icon"
+                    type="button"
+                    icon="close"
+                    icon-only
+                    size="tiny"
+                    variant="ghost"
+                    accessible-label=${this.removalLabel}
+                    disabled=${() => this.unavailable}
+                    onclick=${(event: MouseEvent) => event.stopPropagation()}
+                    onbeforeaction=${(event: Event) => event.stopPropagation()}
+                    onaction=${(event: CustomEvent<{ originalEvent?: Event }>) => {
+                        event.stopPropagation()
+                        this.removeAvatar(event.detail.originalEvent)
+                    }}
+                ></cb-button>
+            `)}`
     }
     private contrastPending = false
     protected mount(): void {
@@ -38,7 +60,7 @@ export class Avatar extends AvatarBase {
         this.cleanup(() => observer.disconnect())
     }
     protected syncView(): void {
-        this.toggleAttribute('aria-hidden', this.avatarDecorative)
+        this.toggleAttribute('aria-hidden', this.avatarDecorative && !bool(this.removable))
         if (supportsNativeContrast(this.ownerDocument) || this.contrastPending) return
         this.contrastPending = true
         queueMicrotask(() => {
@@ -53,6 +75,6 @@ export class Avatar extends AvatarBase {
     }
 }
 export { AvatarBase };
-export type { AvatarProps, AvatarStatus, AvatarVariant } from './AvatarBase.js';
+export type { AvatarProps, AvatarRemoveDetail, AvatarStatus, AvatarVariant } from './AvatarBase.js';
 
 register('cb-avatar', Avatar)

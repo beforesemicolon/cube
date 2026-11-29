@@ -144,6 +144,16 @@ function seedPreview(tag: string, node: HTMLElement, args: PreviewArgs): void {
         node.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))'; node.style.gap = '8px'
         node.append(demoSurface('1'), demoSurface('2'), demoSurface('3'), demoSurface('4'), demoSurface('5'), demoSurface('6'))
     } else if (tag === 'cb-sidebar') node.append(demoSurface('Pages and layers'))
+    else if (tag === 'cb-page') {
+        const bar = document.createElement('cb-action-bar')
+        bar.slot = 'action-bar'
+        bar.append(demoButton('Refresh'))
+        const body = document.createElement('div')
+        body.style.cssText = 'display:grid;gap:12px;padding:12px'
+        for (const label of ['Overview', 'Files', 'Notes', 'Settings', 'Activity', 'Team'])
+            body.append(demoSurface(label))
+        node.append(bar, body)
+    }
     else if (tag === 'cb-resizable-panel') node.append(demoSurface('Drag the outside edge or focus it and use arrow keys.'))
     else if (tag === 'cb-docked-panel') node.append(demoSurface('Docked inspector content'))
     else if (tag === 'cb-panel-header') {

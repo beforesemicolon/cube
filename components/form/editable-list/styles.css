@@ -98,3 +98,10 @@ slot[name^='item-actions-'] {
     padding: 0 var(--spacing-sm, 8px);
     background: var(--color-surface-subtle, var(--color-surface));
 }
+
+[part~='item-body'] {
+    min-inline-size: 0;
+}
+[part~='item']:has([part~='item-body']) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}

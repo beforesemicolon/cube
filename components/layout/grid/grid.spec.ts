@@ -84,3 +84,69 @@ test('grid variants supply columns until the caller sets an explicit track list'
     })
     await expect.poll(() => occupiedColumns('#cards-wide')).toBe(3)
 })
+
+test('grid dividers follow occupied cells and drop vertical edges when cards wrap', async ({
+    page,
+}) => {
+    await page.goto('/tests/browser/module.html')
+    await page.addScriptTag({
+        type: 'module',
+        content: `import '/components/layout/grid/index.ts'`,
+    })
+    await page.waitForFunction(() => Boolean(customElements.get('cb-grid')))
+    await page.evaluate(() => {
+        const grid = document.createElement('cb-grid')
+        grid.setAttribute('variant', 'cards')
+        grid.setAttribute('width', '550px')
+        grid.setAttribute('gap', '16px')
+        grid.setAttribute('dividers', 'both')
+        for (const label of ['First', 'Second', 'Third']) {
+            const cell = document.createElement('div')
+            cell.textContent = label
+            cell.style.height = '40px'
+            grid.append(cell)
+        }
+        document.body.append(grid)
+    })
+
+    const grid = page.locator('cb-grid')
+    const overlay = grid.locator('[part="dividers"]')
+    const lines = overlay.locator('[part="divider"]')
+    const directionCounts = () => lines.evaluateAll(nodes => ({
+        vertical: nodes.filter(line => line.getAttribute('data-axis') === 'vertical').length,
+        horizontal: nodes.filter(line => line.getAttribute('data-axis') === 'horizontal').length,
+    }))
+    await expect(overlay).toHaveAttribute('aria-hidden', 'true')
+    await expect.poll(directionCounts).toEqual({ vertical: 1, horizontal: 1 })
+    const insetHeight = await lines.first().evaluate(line =>
+        line.getBoundingClientRect().height
+    )
+    expect(insetHeight).toBeCloseTo(34)
+    await grid.evaluate((node) => node.setAttribute('width', '245px'))
+    await expect.poll(directionCounts).toEqual({ vertical: 0, horizontal: 2 })
+    await grid.evaluate((node) => node.setAttribute('dividers', 'vertical'))
+    await expect(lines).toHaveCount(0)
+    await grid.evaluate((node) => node.setAttribute('dividers', 'horizontal'))
+    await expect.poll(directionCounts).toEqual({ vertical: 0, horizontal: 2 })
+    await grid.evaluate((node) => {
+        const cell = node.lastElementChild
+        if (cell instanceof HTMLElement) cell.hidden = true
+    })
+    await expect.poll(directionCounts).toEqual({ vertical: 0, horizontal: 1 })
+    await grid.evaluate((node) => {
+        const cell = node.lastElementChild
+        if (cell instanceof HTMLElement) {
+            cell.hidden = false
+            cell.style.gridColumn = '1 / -1'
+        }
+    })
+    await expect(lines).toHaveCount(0)
+    await grid.evaluate((node) => {
+        const cell = node.lastElementChild
+        if (cell instanceof HTMLElement) cell.style.removeProperty('grid-column')
+    })
+    await expect.poll(directionCounts).toEqual({ vertical: 0, horizontal: 2 })
+    await grid.evaluate((node) => node.removeAttribute('dividers'))
+    await expect(lines).toHaveCount(0)
+    await expect(overlay).toBeHidden()
+})

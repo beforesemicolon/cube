@@ -1,6 +1,8 @@
 import { BoxBase, layoutSpacing, type BoxProps } from '../box/BoxBase.js'
 import { bool, scalarText } from '../../core/value.js'
 
+export type GridDividers = 'none' | 'horizontal' | 'vertical' | 'both'
+
 export interface GridProps extends BoxProps {
     empty?: boolean
     variant?:
@@ -28,6 +30,7 @@ export interface GridProps extends BoxProps {
     justifyContent?: string
     columnGap?: string
     rowGap?: string
+    dividers?: GridDividers
 }
 
 /** Grid track behavior without imposing child markup. */
@@ -56,6 +59,7 @@ export abstract class GridBase<
         'justify-content',
         'column-gap',
         'row-gap',
+        'dividers',
     ]
     empty = false
     variant: GridProps['variant'] = ''
@@ -77,6 +81,7 @@ export abstract class GridBase<
     justifyContent = ''
     columnGap = ''
     rowGap = ''
+    dividers: GridDividers = 'none'
 
     protected syncLayout(): void {
         super.syncLayout()
@@ -129,5 +134,13 @@ export abstract class GridBase<
         this.style.columnGap = layoutSpacing(this.columnGap) || gap
         this.style.rowGap = layoutSpacing(this.rowGap) || gap
         this.toggleAttribute('data-empty', bool(this.empty))
+        const hasDividers =
+            !bool(this.empty) &&
+            (!variant || variant === 'cards') &&
+            this.autoFlow === 'row' &&
+            (this.dividers === 'horizontal' ||
+                this.dividers === 'vertical' ||
+                this.dividers === 'both')
+        this.toggleAttribute('data-dividers', hasDividers)
     }
 }

@@ -29,3 +29,5 @@ caret-free trigger. Custom slotted triggers retain their own content.
 ## Popup sizing
 
 {{t.cube.popupConstraintsBody}}
+
+Dropdown menu items accept an optional `shortcut` string to display the same keycaps as Menu. The hint does not register the command.

@@ -39,3 +39,5 @@ export const Workspace: Story = componentStory('cb-workspace', {
     closeStartLabel: 'Close pages and layers', openEndLabel: 'Open properties', closeEndLabel: 'Close properties',
     openBottomLabel: 'Open timeline', closeBottomLabel: 'Close timeline', closeMobileLabel: 'Close open panel',
 })
+
+export const Page: Story = componentStory('cb-page', { accessibleLabel: 'Results page', height: '360px' })

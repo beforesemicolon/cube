@@ -204,6 +204,7 @@ const numberProperties = new Set([
 ])
 
 const objectProperties = new Set([
+    'groups',
     'suggestions',
     'previewPresets',
     'previewLabels',
@@ -397,7 +398,9 @@ const tagOptions: Readonly<
         searchable: [true, false],
     },
     'cb-artboard': { previewMode: ['width', 'device'] },
+    'cb-key-value-pairs': { direction: ['stacked', 'aligned'] },
     'cb-grid': {
+        dividers: ['none', 'horizontal', 'vertical', 'both'],
         variant: [
             '',
             'cards',
@@ -1260,6 +1263,7 @@ const cssDimensionTags = new Set([
     'cb-row',
     'cb-col',
     'cb-grid',
+    'cb-page',
     'cb-card',
 ])
 
@@ -1392,6 +1396,7 @@ function controlFor(tag: string, property: string): StoryControl['control'] {
         (property === 'rows' || property === 'columns')
     )
         return { type: 'number', min: 1, max: 12, step: 1 }
+    if (tag === 'cb-key-value-pairs' && property === 'columns') return { type: 'number', min: 1, max: 6, step: 1 }
     if (tag === 'cb-table' && property === 'columns') return 'object'
     if (booleanProperties.has(property)) return 'boolean'
     if (numberProperties.has(property)) return numberControl(property)
