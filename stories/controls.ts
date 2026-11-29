@@ -301,7 +301,7 @@ const tagOptions: Readonly<
     },
     'cb-badge': { size: ['tiny', 'xs', 'sm', 'md', 'lg'] },
     'cb-button': {
-        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
+        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'inline'],
         size: ['tiny', 'xs', 'sm', 'md', 'lg'],
     },
     'cb-dropdown': {

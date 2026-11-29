@@ -26,6 +26,7 @@ export type ButtonVariant =
     | 'ghost'
     | 'destructive'
     | 'link'
+    | 'inline'
 export type ButtonIconOnlyBreakpoint = '' | 'sm' | 'md' | 'lg'
 export interface ButtonProps
     extends FormControlProps<string>, ActionAccessibilityProps {
