@@ -135,7 +135,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
 }
 [part~='selection-check'] {
     position: absolute;
@@ -156,7 +156,7 @@
 }
 [part~='selection-toolbar'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 14px);
+    font-size: var(--component-caption-font-size, 11px);
     margin-block-end: var(--spacing-sm, 8px);
 }
 [part~='selected-files'] {

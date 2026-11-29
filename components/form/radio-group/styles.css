@@ -33,7 +33,7 @@
 }
 [part~=option-description] {
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
 }
 [part~=radio] {
   appearance: none;
@@ -79,7 +79,7 @@
   opacity: .56;
 }
 [part~=error] {
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
   color: var(--color-danger);
   margin: 0;
 }

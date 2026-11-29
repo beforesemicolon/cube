@@ -4,7 +4,7 @@ import { componentContract } from '../../../tests/component-contract.js'
 
 componentContract('cb-file-queue', 'form--file-queue', async ({ host }) => {
     await expect(host.getByRole('button', { name: 'Choose files' })).toBeVisible()
-    await expect(host.locator('[part=name]').first()).toHaveCSS('font-size', '14px')
+    await expect(host.locator('[part=name]').first()).toHaveCSS('font-size', '12px')
     await expect(host.locator('[part=name]').first()).toHaveCSS('font-family', /Inter.*sans-serif/)
     await expect(host.locator('cb-progress')).toBeVisible()
     await expect(host.locator('cb-progress [part=progress-heading]')).toHaveCount(0)

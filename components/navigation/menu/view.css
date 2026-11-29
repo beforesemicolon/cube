@@ -3,7 +3,7 @@
     --cb-menu-scale: 1;
     --cb-menu-font-size: var(
         --component-menu-font-size,
-        calc(var(--typography-body-font-size, 16px) * var(--cb-menu-scale))
+        calc(var(--typography-body-font-size, 14px) * var(--cb-menu-scale))
     );
     --cb-menu-icon-size: var(
         --component-menu-icon-size,

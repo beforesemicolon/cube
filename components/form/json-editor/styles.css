@@ -18,7 +18,7 @@
 [part~=status] {
   margin-inline-end: auto;
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
 }
 [part~=status][data-invalid] {
   color: var(--color-danger);

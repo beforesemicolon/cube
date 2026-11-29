@@ -69,3 +69,65 @@ test('textual controls share padding and single-row height, including custom spa
         }
     }
 })
+
+test('form text has a 14px floor without enlarging surrounding copy', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-text-input')))
+    await page.locator('#fixture').evaluate(fixture => {
+        fixture.innerHTML = `
+            <cb-field label="Contact">
+                <cb-text-input value="Example" size="xs"></cb-text-input>
+            </cb-field>
+            <cb-button size="sm">Cancel</cb-button>
+        `
+    })
+    const input = page.getByRole('textbox')
+    const field = page.locator('cb-field')
+    const cancel = page.getByRole('button', { name: 'Cancel' })
+    await expect(input).toHaveCSS('font-size', '14px')
+    await expect(field.locator('[part~=label]')).toHaveCSS('font-size', '12px')
+    await expect(cancel).toHaveCSS('font-size', '12px')
+    for (const [override, expected] of [['10px', '14px'], ['18px', '18px']]) {
+        await page.locator('cb-text-input').evaluate((host, size) => {
+            if (!(host instanceof HTMLElement)) throw new Error('Expected an HTML control')
+            host.style.setProperty('--component-field-font-size', size)
+        }, override)
+        await expect(input).toHaveCSS('font-size', expected)
+    }
+})
+
+test('shared theme roles and sizes apply without losing component overrides', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-theme-provider')))
+    await page.locator('#fixture').evaluate(fixture => {
+        if (!(fixture instanceof HTMLElement)) throw new Error('Expected an HTML fixture')
+        fixture.innerHTML = `
+            <cb-theme-provider id="custom-type">
+                <cb-heading size="md" label="Heading"></cb-heading>
+                <cb-heading size="lg" label="Large heading"></cb-heading>
+                <cb-text-input value="Example"></cb-text-input>
+                <cb-button>Save</cb-button>
+            </cb-theme-provider>
+        `
+        Object.assign(fixture.querySelector('#custom-type')!, {
+            theme: {
+                schemaVersion: '1.0',
+                name: 'Custom type scale',
+                tokens: {
+                    color: { primary: '#2563eb' },
+                    typography: {
+                        body: { fontSize: '15px' },
+                        form: { fontSize: '17px' },
+                        heading: { fontSize: '22px' },
+                        fontSize: { xl: '28px' },
+                    },
+                    component: { button: { fontSize: '13px' } },
+                },
+            },
+        })
+    })
+    await expect(page.getByRole('heading', { name: 'Heading', exact: true })).toHaveCSS('font-size', '22px')
+    await expect(page.getByRole('heading', { name: 'Large heading', exact: true })).toHaveCSS('font-size', '28px')
+    await expect(page.getByRole('textbox')).toHaveCSS('font-size', '17px')
+    await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('font-size', '13px')
+})

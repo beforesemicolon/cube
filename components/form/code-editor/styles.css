@@ -39,7 +39,7 @@
   border-inline-end: 1px solid var(--color-separator);
   background: var(--color-surface-muted);
   color: var(--color-muted-foreground);
-  font: 400 var(--component-code-font-size,14px)/1.65 var(--typography-mono-font-family);
+  font: 400 max(14px,var(--component-code-font-size,var(--cb-field-font-size)))/1.65 var(--typography-mono-font-family);
   text-align: end;
   user-select: none;
   white-space: pre;
@@ -57,7 +57,7 @@
 }
 [part~=highlight],
 [part~=control] {
-  font: 400 var(--component-code-font-size,14px)/1.65 var(--typography-mono-font-family);
+  font: 400 max(14px,var(--component-code-font-size,var(--cb-field-font-size)))/1.65 var(--typography-mono-font-family);
   tab-size: var(--code-tab-size,2);
   white-space: pre;
   margin: 0;

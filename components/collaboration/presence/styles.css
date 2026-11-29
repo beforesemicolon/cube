@@ -80,13 +80,13 @@
   min-inline-size: 0;
   overflow: hidden;
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 [part~=empty] {
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
 }
 @media (forced-colors: active) {
   [part~=participant] cb-avatar {

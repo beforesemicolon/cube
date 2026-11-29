@@ -15,7 +15,7 @@
   border-radius: var(--radius-sm,6px);
   background: var(--color-foreground,#20262b);
   color: var(--color-background,#fff);
-  font-size: var(--component-caption-font-size,14px);
+  font-size: var(--component-caption-font-size,11px);
   line-height: 1.4;
   white-space: normal;
   overflow-wrap: anywhere;

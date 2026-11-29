@@ -10,7 +10,7 @@ componentContract('cb-activity-feed', 'collaboration--activity-feed', async ({ h
     await expect(first.locator('[part=separator]')).toHaveAttribute('aria-hidden', 'true')
     await expect(first.locator('[part=actor]')).toHaveCSS('font-weight', '600')
     await expect(first.locator('[part=timestamp]')).toHaveCSS('font-size', '12px')
-    await expect(first.locator('[part=description]')).toHaveCSS('font-size', '16px')
+    await expect(first.locator('[part=description]')).toHaveCSS('font-size', '12px')
     const actor = await first.locator('[part=actor]').boundingBox()
     const time = await first.locator('time').boundingBox()
     const description = await first.locator('[part=description]').boundingBox()

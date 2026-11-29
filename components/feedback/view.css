@@ -49,13 +49,13 @@
 [part~=description] {
   margin: 8px 0 0;
   color: var(--color-muted-foreground);
-  font-size: var(--component-feedback-font-size,14px);
+  font-size: var(--component-feedback-font-size,12px);
   line-height: 1.4;
 }
 [part~=content] {
   margin-block-start: 8px;
   color: var(--color-foreground);
-  font-size: var(--component-feedback-font-size,14px);
+  font-size: var(--component-feedback-font-size,12px);
   line-height: 1.4;
 }
 [part~=content][hidden] {
@@ -97,7 +97,7 @@
   block-size: 8px;
 }
 [data-component=status] [part~=status-title] {
-  font-size: var(--component-feedback-font-size,14px);
+  font-size: var(--component-feedback-font-size,12px);
   line-height: 1.4;
   font-weight: 400;
   gap: 8px;
@@ -169,7 +169,7 @@
   border-width: var(--component-spinner-stroke-lg,4px);
 }
 [data-component=spinner] [part~=status-title] {
-  font-size: var(--component-feedback-font-size,14px);
+  font-size: var(--component-feedback-font-size,12px);
   line-height: 1.4;
   font-weight: 400;
 }
@@ -179,7 +179,7 @@
 }
 [part~=progress-heading] [part~=status-title] {
   display: block;
-  font-size: var(--component-feedback-font-size,14px);
+  font-size: var(--component-feedback-font-size,12px);
   line-height: 1.4;
   font-weight: 400;
 }
