@@ -113,7 +113,7 @@ export function createMenuView<P extends BaseMenuProps>(
                     ${when(
                         item.shortcut,
                         () =>
-                            html`<span part="shortcut">${item.shortcut}</span>`,
+                            html`<cb-shortcut part="shortcut" keys="${item.shortcut}"></cb-shortcut>`,
                         () =>
                             when(
                                 item.children?.length,

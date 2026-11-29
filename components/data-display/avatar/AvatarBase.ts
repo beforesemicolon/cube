@@ -4,6 +4,11 @@ import { bool, scalarText } from '../../core/value.js'
 export type AvatarStatus = 'none' | 'online' | 'idle' | 'busy' | 'offline'
 export type AvatarVariant = 'round' | 'boxy'
 
+export interface AvatarRemoveDetail {
+    readonly name: string
+    readonly originalEvent?: Event
+}
+
 export interface AvatarProps extends ComponentProps {
     variant?: AvatarVariant
     name?: string
@@ -13,6 +18,8 @@ export interface AvatarProps extends ComponentProps {
     status?: AvatarStatus
     statusLabel?: string
     decorative?: boolean
+    removable?: boolean
+    removeLabel?: string
 }
 
 const avatarStatuses: ReadonlySet<string> = new Set(['none', 'online', 'idle', 'busy', 'offline'])
@@ -48,6 +55,7 @@ export abstract class AvatarBase extends Component<AvatarProps> {
     static observedAttributes = [
         ...Component.observedAttributes,
         'name', 'src', 'initials', 'color', 'status', 'status-label', 'decorative', 'variant',
+        'removable', 'remove-label',
     ]
 
     name = ''
@@ -58,6 +66,8 @@ export abstract class AvatarBase extends Component<AvatarProps> {
     status: AvatarStatus = 'none'
     statusLabel = ''
     decorative = false
+    removable = false
+    removeLabel = ''
 
     get avatarInitials(): string {
         const supplied = scalarText(this.initials).trim()
@@ -80,4 +90,17 @@ export abstract class AvatarBase extends Component<AvatarProps> {
     get avatarColor(): string { return scalarText(this.color).trim() }
     get avatarColorIndex(): number { return colorIndex(scalarText(this.name) || this.avatarInitials) }
     get avatarDecorative(): boolean { return bool(this.decorative) }
+
+    protected removalLabel = (): string => {
+        const identity = this.accessibleName() || scalarText(this.name) || this.avatarInitials
+        return scalarText(this.removeLabel).trim() || (identity ? `Remove ${identity}` : 'Remove avatar')
+    }
+
+    removeAvatar(originalEvent?: Event): boolean {
+        if (!bool(this.removable) || this.unavailable) return false
+        const detail: AvatarRemoveDetail = { name: scalarText(this.name), originalEvent }
+        if (!this.request('beforeremove', detail)) return false
+        this.emit('remove', detail)
+        return true
+    }
 }

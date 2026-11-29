@@ -66,13 +66,17 @@ export const ContextMenu: Story = componentStory('cb-context-menu', {
 })
 
 export const Dropdown: Story = componentStory('cb-dropdown', {
-    label: 'Dropdown',
+    label: 'Project actions',
     value: '',
     loading: false,
-    items,
+    items: [
+        { id: 'open', label: 'Open project', icon: 'folder2-open', shortcut: 'Shift+O' },
+        { id: 'edit', label: 'Edit project', icon: 'pencil', shortcut: 'Shift+E' },
+        { id: 'archive', label: 'Archive project', icon: 'archive', disabled: true },
+    ],
     open: false,
     placement: 'bottom-start',
-    icon: '',
+    icon: 'three-dots-vertical',
     caretPosition: 'end',
     variant: 'secondary',
     iconOnly: false,

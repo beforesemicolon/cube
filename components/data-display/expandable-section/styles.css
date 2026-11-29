@@ -74,14 +74,14 @@ button[part~=trigger]:active:not(:disabled) {
 }
 [part~=counter] {
   color: var(--color-muted-foreground, #606B73);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
   font-variant-numeric: tabular-nums;
 }
 [part~=description] {
   display: block;
   margin-block-start: var(--spacing-xs,4px);
   color: var(--color-muted-foreground, #606B73);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
 }
 [part~=header-extras] {
   grid-column: 2;

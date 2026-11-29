@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('default Storybook choices use medium dimensions beside the text field', async ({ page }) => {
+test('default Storybook choices use the smaller medium indicators beside the text field', async ({ page }) => {
     const heights: number[] = []
     for (const [story, tag, selector] of [
         ['text-input', 'cb-text-input', 'input'],
@@ -13,7 +13,7 @@ test('default Storybook choices use medium dimensions beside the text field', as
         heights.push((await control.boundingBox())!.height)
     }
     expect(heights[0]).toBeGreaterThan(28)
-    expect(heights.slice(1)).toEqual([36, 36])
+    expect(heights.slice(1)).toEqual([28, 28])
 })
 
 test('checkbox and radio indicators use medium defaults and honor explicit sizes', async ({ page }) => {
@@ -33,7 +33,7 @@ test('checkbox and radio indicators use medium defaults and honor explicit sizes
             fixture.append(row)
         }
     })
-    for (const size of ['default', 'xs', 'sm', 'md', 'lg']) {
+    for (const [size, indicatorSize] of [['default', 28], ['xs', 20], ['sm', 24], ['md', 28], ['lg', 36]] as const) {
         const row = page.locator(`[data-test-size=${size}]`)
         const input = (await row.locator('cb-text-input input').boundingBox())!
         const expectedInputHeight = await row.locator('cb-text-input input').evaluate(node => {
@@ -44,17 +44,22 @@ test('checkbox and radio indicators use medium defaults and honor explicit sizes
             return Math.max(38, Number.parseFloat(style.getPropertyValue('--cb-height')), content + padding + border)
         })
         expect(input.height).toBeCloseTo(expectedInputHeight, 1)
-        const height = await row.locator('cb-text-input').evaluate(node => Number.parseFloat(getComputedStyle(node).getPropertyValue('--cb-height')))
+        await expect(row.locator('cb-text-input input')).toHaveCSS('font-size', '14px')
         for (const tag of ['cb-checkbox', 'cb-radio', 'cb-radio-group']) {
             const indicator = row.locator(`${tag} input`)
             await expect(indicator).toBeChecked()
             const bounds = (await indicator.boundingBox())!
-            expect(bounds.height).toBe(height)
-            expect(bounds.width).toBe(height)
+            expect(bounds.height).toBe(indicatorSize)
+            expect(bounds.width).toBe(indicatorSize)
             // Fields grow with their padding; choices retain the requested square size.
             expect(bounds.height).toBeLessThanOrEqual(input.height)
             expect(bounds.y + bounds.height / 2).toBeCloseTo(input.y + input.height / 2, 0)
         }
     }
-    await page.screenshot({ path: '/tmp/cube-choice-sizing.png' })
+    const checkbox = page.locator('[data-test-size=default] cb-checkbox')
+    await checkbox.evaluate(node => node.style.setProperty('--component-checkbox-size', '18px'))
+    await expect(checkbox.locator('input')).toHaveCSS('width', '18px')
+    const radio = page.locator('[data-test-size=default] cb-radio')
+    await radio.evaluate(node => node.style.setProperty('--component-choice-size-md', '22px'))
+    await expect(radio.locator('input')).toHaveCSS('width', '22px')
 })

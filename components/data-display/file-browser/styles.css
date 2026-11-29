@@ -104,13 +104,14 @@
     border-radius: var(--radius-sm);
     background: var(--color-surface-muted);
 }
-[part~='entry-preview'] img {
+[part~='entry-thumbnail'] {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
-    object-fit: cover;
+    --component-image-placeholder-color: var(--color-primary);
 }
+[part~='entry-thumbnail']::part(fallback-icon),
 [part~='entry-icon'] {
     --component-icon-size: 32px;
     inline-size: 32px;
@@ -134,7 +135,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 11px);
+    font-size: var(--component-caption-font-size, 14px);
 }
 [part~='selection-check'] {
     position: absolute;
@@ -155,7 +156,7 @@
 }
 [part~='selection-toolbar'] {
     color: var(--color-muted-foreground);
-    font-size: var(--component-caption-font-size, 11px);
+    font-size: var(--component-caption-font-size, 14px);
     margin-block-end: var(--spacing-sm, 8px);
 }
 [part~='selected-files'] {

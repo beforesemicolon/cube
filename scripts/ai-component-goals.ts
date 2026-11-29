@@ -22,12 +22,14 @@ export const componentGoals: Record<string, readonly [intent: string, tags: stri
         ['Enter formatted values, multiple tokens, a fixed-length code, or files', 'masked-input token-input verification-code file-picker'],
         ['Edit CSS measurements or change related dimensions together', 'unit-input linked-values css-value-input'],
         ['Edit a collection of labels', 'editable-list'],
+        ['Present a pending file queue with previews, errors and progress', 'file-queue'],
         ['Edit code, structured JSON, or rich text; compose a formatting toolbar', 'code-editor json-editor rich-text-editor rich-text-toolbar'],
     ],
     layout: [
         ['Arrange children horizontally, vertically, or in two-dimensional tracks', 'row col grid'],
         ['Add a surface or divide adjacent content', 'box divider'],
         ['Group contextual actions or provide a named control toolbar', 'action-bar toolbar'],
+        ['Keep an action bar above a scrollable application page body', 'page'],
         ['Compose an editor shell or add a headed, side, docked, or resizable panel', 'workspace panel-header sidebar docked-panel resizable-panel'],
     ],
     navigation: [
@@ -55,6 +57,7 @@ export const componentGoals: Record<string, readonly [intent: string, tags: stri
         ['Identify a person or label an item with a status', 'avatar badge'],
         ['Group content, reveal one section, or reveal several sections', 'card expandable-section accordion'],
         ['Display source code without editing it', 'code-preview'],
+        ['Present read-only labels and values in grouped or aligned columns', 'key-value-pairs'],
     ],
     media: [
         ['Play audio or video with ready-made transport controls', 'audio-player video-player'],
@@ -73,6 +76,7 @@ export const componentGoals: Record<string, readonly [intent: string, tags: stri
     ],
     collaboration: [
         ['Show collaborators and their pointers or open a threaded discussion', 'presence remote-cursor comment-pin comment-thread'],
+        ['Display audit or activity entries with actor, time, and description', 'activity-feed'],
     ],
     icons: [
         ['Render a built-in, image, or custom SVG icon', 'icon'],

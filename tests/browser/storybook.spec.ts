@@ -126,7 +126,7 @@ for(const scenario of [
     {story:'modal',label:'Open modal',component:'cb-modal',event:'open'},
     {story:'alert-dialog',label:'Open alert dialog',component:'cb-alert-dialog',event:'open'},
     {story:'command-palette',label:'Open command palette',component:'cb-command-palette',event:'openchange'},
-    {story:'dropdown',label:'Dropdown',component:'cb-dropdown',event:'openchange'},
+    {story:'dropdown',label:'Project actions',component:'cb-dropdown',event:'openchange'},
     {story:'hover-card',label:'Hover or focus',component:'cb-hover-card',event:'openchange'},
     {story:'tooltip',label:'Hover or focus',component:'cb-tooltip',event:'openchange'},
     {story:'context-menu',label:'Right-click this area',component:'cb-context-menu',event:'openchange'},

@@ -20,6 +20,8 @@ Use a button for actions and form submission. Set `pressed` to make it a toggle 
 
 ## API
 
+Use `<cb-button variant="inline" label="Edit name"></cb-button>` for an action in a table cell or next to text. It keeps the button font and keyboard focus, with primary-colored text and no background or padding. Hover changes only the text color. For navigation, use a link instead.
+
 Set a button's optional `pressed` property when the action represents a persistent on/off state. The same `<cb-button>` then exposes `aria-pressed`, toggles on click or keyboard activation, and emits `change`. Leave `pressed` undefined for a normal action button that emits `action`.
 
 Set `indicator` to show a small theme-colored status dot on `<cb-button>`, and provide `indicator-label` to describe that status to assistive technology (default: “Modified”). The dot is available through `::part(indicator)`.

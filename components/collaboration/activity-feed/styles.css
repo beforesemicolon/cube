@@ -1,0 +1,25 @@
+@import "../../theme/editor.css";
+:host { display: block; min-inline-size: 0; }
+[part="list"] { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-md, 16px); }
+[part="item"] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--spacing-sm, 8px); }
+[part="body"] { display: grid; gap: var(--spacing-xxs, 2px); overflow-wrap: anywhere; }
+[part="metadata"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-xs, 4px);
+    min-inline-size: 0;
+}
+[part="actor"] { font-weight: 600; }
+[part="time-group"] {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--spacing-xs, 4px);
+    min-inline-size: 0;
+}
+[part="description"] {
+    font-size: var(--component-activity-feed-description-font-size, var(--typography-body-font-size, 16px));
+}
+[part="timestamp"], [part="empty"], [part="separator"] { color: var(--color-muted-foreground, #606b73); }
+[part="timestamp"] { font-size: var(--component-activity-feed-timestamp-font-size, var(--typography-font-size-xs, .75rem)); }
+[part="empty"]:empty { display: none; }

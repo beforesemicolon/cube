@@ -115,19 +115,22 @@ test('field tokens are overridable and invalid/disabled/read-only states retain 
     await expect(editableInput).toHaveCSS('border-top-color', 'rgb(214, 214, 214)')
 })
 
-test('narrow unit inputs retain space for two-digit values and selectable units', async ({ page }) => {
+for (const font of ['Inter, system-ui, sans-serif', 'monospace']) test(`narrow unit inputs retain space for two digits with ${font}`, async ({ page }) => {
     await mount(page)
     const unit = page.locator('cb-unit-input'), number = unit.getByRole('spinbutton', { name: 'Width', exact: true })
-    await unit.evaluate(node => {
+    await unit.evaluate((node, family) => {
         Object.assign(node, { value: 48, units: ['px', 'em', 'rem'], unit: 'px', unitLabel: 'Width unit' })
         node.style.setProperty('--component-studio-control-min-width', '0px')
-    })
+        node.style.setProperty('--typography-body-font-family', family)
+    }, font)
     for (const width of [50, 60, 80, 112]) {
         await unit.evaluate((node, width) => { node.style.inlineSize = `${width}px` }, width)
         for (const suffix of ['px', 'rem']) {
             await unit.getByRole('button', { name: /^Width unit:/ }).click()
             await unit.getByRole('option', { name: suffix, exact: true }).click()
             await expect(number).toHaveValue('48')
+            await expect(number).toHaveCSS('font-size', '14px')
+            await expect(unit.getByRole('button', { name: `Width unit: ${suffix}` })).toBeVisible()
             await expect.poll(() => number.evaluate(node => {
                 const style = getComputedStyle(node), canvas = document.createElement('canvas'), context = canvas.getContext('2d')!
                 context.font = style.font
@@ -136,4 +139,32 @@ test('narrow unit inputs retain space for two-digit values and selectable units'
         }
         expect(await unit.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
     }
+})
+
+test('a long unit label does not take the number’s space in a 50px column', async ({ page }) => {
+    await mount(page)
+    const unit = page.locator('cb-unit-input')
+    const number = unit.getByRole('spinbutton', { name: 'Width', exact: true })
+    await unit.evaluate(node => {
+        Object.assign(node, {
+            value: 48,
+            units: [{ value: 'px', label: 'px' }, { value: 'rem', label: 'Root em units' }],
+            unit: 'px',
+            unitLabel: 'Width unit',
+        })
+        node.style.inlineSize = '50px'
+        node.style.setProperty('--component-studio-control-min-width', '0px')
+    })
+    await unit.getByRole('button', { name: /^Width unit:/ }).click()
+    await unit.getByRole('option', { name: 'Root em units' }).click()
+    await expect(unit.getByRole('button', { name: 'Width unit: Root em units' })).toBeVisible()
+    await expect(number).toHaveValue('48')
+    const space = await number.evaluate(node => {
+        const style = getComputedStyle(node)
+        const canvas = document.createElement('canvas').getContext('2d')!
+        canvas.font = style.font
+        return node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - canvas.measureText('48').width
+    })
+    expect(space).toBeGreaterThanOrEqual(0)
+    expect(await unit.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
 })

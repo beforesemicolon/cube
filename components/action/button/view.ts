@@ -129,6 +129,7 @@ export function buttonView<P extends ButtonProps>(
             'ghost',
             'destructive',
             'link',
+            'inline',
         ].includes(host.variant ?? '')
             ? host.variant!
             : 'secondary'

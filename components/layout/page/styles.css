@@ -1,0 +1,31 @@
+@import '../../theme/box-sizing.css';
+
+:host {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    min-inline-size: 0;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+[part='action-bar'] {
+    display: block;
+    min-inline-size: 0;
+    grid-row: 1;
+}
+
+[part='body'] {
+    grid-row: 2;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: auto;
+}
+
+[part='body']:focus-visible {
+    outline: 2px solid var(--color-primary, currentColor);
+    outline-offset: -2px;
+}

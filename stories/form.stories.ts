@@ -391,3 +391,10 @@ export const LinkedValues: Story = componentStory('cb-linked-values', {
     linkLabel: 'Link dimensions',
     unlinkLabel: 'Unlink dimensions',
 })
+
+export const FileQueue: Story = componentStory('cb-file-queue', {
+    accessibleLabel: 'Selected files', fileLabel: 'Choose files',
+    pickerEnabled: true, pickerPresentation: 'button', multiple: true,
+    accept: '*/*', progressLabel: 'Uploading {file}', removeLabel: 'Remove {file}',
+    items: [{ id: '1', name: 'report.pdf', status: 'uploading', progress: 45 }],
+})

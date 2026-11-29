@@ -34,6 +34,16 @@ componentContract('cb-tabs', 'navigation--tabs', async ({ host }) => {
                 name: 'Release tab',
                 exact: true,
             })
+            await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '16px')
+            await expect(tab.locator('[part=tab-description]')).toHaveCSS('font-size', '12px')
+            if (icon) {
+                const glyph = tab.locator('cb-icon')
+                await expect(glyph).toHaveCSS('margin-block-start', '4px')
+                const labelBounds = await tab.locator('[part=tab-label]').boundingBox()
+                const glyphBounds = await glyph.boundingBox()
+                expect(labelBounds && glyphBounds &&
+                    Math.abs((labelBounds.y + labelBounds.height / 2) - (glyphBounds.y + glyphBounds.height / 2))).toBeLessThan(1)
+            }
             await expect(tab.locator('[part=tab-description]')).toHaveText(
                 'Release details'
             )
@@ -60,6 +70,18 @@ componentContract('cb-tabs', 'navigation--tabs', async ({ host }) => {
                 .toBe(true)
         }
     }
+    await host.evaluate(node => {
+        node.style.setProperty('--component-tabs-label-font-size', '20px')
+        node.style.setProperty('--component-tabs-label-line-height', '32px')
+        node.style.setProperty('--component-tabs-description-font-size', '14px')
+    })
+    await expect(host.locator('[part=tab-label]')).toHaveCSS('font-size', '20px')
+    await expect(host.locator('[part=tab-description]')).toHaveCSS('font-size', '14px')
+    await expect(host.locator('cb-icon')).toHaveCSS('margin-block-start', '8px')
+    await host.evaluate(node => {
+        node.style.setProperty('--component-tabs-icon-offset', '2px')
+    })
+    await expect(host.locator('cb-icon')).toHaveCSS('margin-block-start', '2px')
     await host.evaluate((node) => {
         const panel = document.createElement('p')
         panel.slot = 'release'

@@ -66,3 +66,5 @@ when using menu separators. Separators are skipped by keyboard navigation.
     items='[{"id":"rename","label":"Rename"},{"id":"section","separator":true,"label":"Danger zone"},{"id":"delete","label":"Delete","tone":"danger"}]'>
 </cb-menu>
 :::
+
+Use an item's optional `shortcut` string to display compact keycaps. This is a visual hint; bind the command in your application.

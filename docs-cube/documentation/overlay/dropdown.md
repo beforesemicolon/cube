@@ -29,3 +29,8 @@ caret-free trigger. Custom slotted triggers retain their own content.
 ## Popup sizing
 
 {{t.cube.popupConstraintsBody}}
+
+Dropdown menu items accept an optional `shortcut` string to display the same keycaps as Menu. The hint does not register the command.
+
+Text-only menus do not reserve an icon column. If an item supplies `icon` or
+`iconSrc`, the menu aligns all labels beside the shared icon column.

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Avatar } from './index.js'
 import { componentContract } from '../../../tests/component-contract.js'
 
@@ -26,4 +26,37 @@ componentContract('cb-avatar', 'data-display--avatar', async ({ host }) => {
     await expect(host.locator('[part~=surface]')).toHaveCSS('background-color', 'rgb(1, 2, 3)')
     await host.evaluate(node => { (node as Avatar).size = 'xl' })
     await expect(host).toHaveCSS('width', '64px')
+})
+
+test('avatar requests optional removal by keyboard with a cancelable event', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    const host = page.locator('cb-avatar')
+    await page.evaluate(async () => {
+        await customElements.whenDefined('cb-avatar')
+        document.querySelector('#fixture')?.append(document.createElement('cb-avatar'))
+    })
+    await host.evaluate(node => {
+        const avatar = node as Avatar
+        avatar.name = 'Maya Chen'
+        avatar.decorative = true
+        avatar.removable = true
+        avatar.removeLabel = 'Remove Maya Chen'
+        avatar.addEventListener('remove', (event: Event) => {
+            if (event instanceof CustomEvent) node.dataset.removed = event.detail.name
+        })
+        avatar.addEventListener('beforeremove', event => event.preventDefault(), { once: true })
+    })
+    const remove = host.getByRole('button', { name: 'Remove Maya Chen' })
+    await remove.focus()
+    await expect(remove).toBeFocused()
+    await expect(remove).toHaveCSS('width', '24px')
+    await remove.press('Enter')
+    await expect(host).not.toHaveAttribute('data-removed', 'Maya Chen')
+    await remove.press('Space')
+    await expect(host).toHaveAttribute('data-removed', 'Maya Chen')
+    await expect(host.getByRole('img')).toHaveCount(0)
+    await host.evaluate(node => { (node as Avatar).disabled = true })
+    await expect(remove).toBeDisabled()
+    await host.evaluate(node => { (node as Avatar).removable = false })
+    await expect(remove).toHaveCount(0)
 })

@@ -84,7 +84,8 @@ export class Image extends ImageBase {
         alt="${this.props.alt}"
         loading="${this.normalizedLoading}"
         decoding="${this.normalizedDecoding}"
-        hidden="${isNot(is(this.status[0], 'loaded'))}"
+        data-pending="${isNot(is(this.status[0], 'loaded'))}"
+        aria-hidden="${when(isNot(is(this.status[0], 'loaded')), 'true', null)}"
         onload="${this.handleLoad}"
         onerror="${this.handleError}"
     />`

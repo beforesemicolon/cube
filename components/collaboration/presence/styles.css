@@ -80,13 +80,13 @@
   min-inline-size: 0;
   overflow: hidden;
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 [part~=empty] {
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
 }
 @media (forced-colors: active) {
   [part~=participant] cb-avatar {
@@ -95,4 +95,15 @@
   [part~=participant]:hover cb-avatar {
     box-shadow: 0 0 0 2px Highlight;
   }
+}
+
+[part~=selections] {
+  flex-wrap: wrap;
+  gap: var(--spacing-sm,8px);
+  padding-block: var(--spacing-2xs,4px);
+}
+[part~=selected-member],
+[part~=add-member] {
+  display: block;
+  flex: 0 0 auto;
 }

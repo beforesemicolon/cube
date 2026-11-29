@@ -8,7 +8,7 @@ import {
     type Template,
     when,
 } from '../../core/runtime.js'
-import { safeHref } from '../../core/url.js'
+import { fileThumbnailIcon, fileThumbnailUrl } from './file-thumbnail.js'
 import { scalarText } from '../../core/value.js'
 import type { TableColumn, TableRecord } from '../table/TableBase.js'
 import {
@@ -254,17 +254,19 @@ export class FileBrowser extends FileBrowserBase {
                         >
                             <span part="entry-preview">
                                 ${when(
-                                    is(() =>
-                                        safeHref(entry.thumbnail, this.baseURI)
-                                    ),
+                                    is(() => this.entryThumbnail(entry)),
                                     () =>
-                                        html`<img
-                                            src=${() => safeHref(entry.thumbnail, this.baseURI)}
+                                        html`<cb-image
+                                            part="entry-thumbnail"
+                                            exportparts="image:entry-image,fallback:entry-fallback,fallback-icon:entry-fallback-icon"
+                                            src=${() => this.entryThumbnail(entry)}
+                                            fallback-icon=${() => this.entryIcon(entry)}
                                             alt=""
-                                        />`,
+                                            onerror=${(event: Event) => event.stopPropagation()}
+                                        ></cb-image>`,
                                     () =>
                                         html`<cb-icon
-                                            name=${entry.icon || (entry.type === 'folder' ? 'folder' : 'file')}
+                                            name=${() => this.entryIcon(entry)}
                                             part="entry-icon icon"
                                             decorative
                                         ></cb-icon>`
@@ -298,7 +300,7 @@ export class FileBrowser extends FileBrowserBase {
                             () =>
                                 html`<cb-dropdown
                                     part="entry-actions"
-                                    icon="more"
+                                    icon="three-dots-vertical"
                                     icon-only
                                     size="sm"
                                     label=${this.props.actionMenuLabel}
@@ -516,7 +518,7 @@ export class FileBrowser extends FileBrowserBase {
                     const entry = this.entryForId(context.item.id)
                     return html`<span part="file-name">
                         <cb-icon
-                            name=${entry?.icon || (context.item.type === 'folder' ? 'folder' : 'file')}
+                            name=${entry ? this.entryIcon(entry) : fileThumbnailIcon(context.item.name)}
                             part="icon"
                             decorative
                         ></cb-icon>
@@ -578,6 +580,16 @@ export class FileBrowser extends FileBrowserBase {
         }
 
         return columns
+    }
+
+    private entryThumbnail(entry: FileBrowserEntry): string {
+        return entry.type === 'file'
+            ? fileThumbnailUrl(entry.thumbnail, this.baseURI, entry.name)
+            : ''
+    }
+
+    private entryIcon(entry: FileBrowserEntry): string {
+        return entry.icon || fileThumbnailIcon(entry.name, entry.type)
     }
 
     private entryForId(id: string): FileBrowserEntry | undefined {

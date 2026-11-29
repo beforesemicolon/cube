@@ -1,4 +1,4 @@
-@import "../../theme/editor.css";
+@import "../../theme/field.css";
 :host {
   display: block;
   inline-size: var(--component-json-editor-width,720px);
@@ -18,7 +18,7 @@
 [part~=status] {
   margin-inline-end: auto;
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
 }
 [part~=status][data-invalid] {
   color: var(--color-danger);

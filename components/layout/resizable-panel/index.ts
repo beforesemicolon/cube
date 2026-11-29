@@ -1,6 +1,6 @@
 import { register } from '../../core/Component.js'
 import componentStylesheet from './styles.css?inline'
-import { type Template, html } from '../../core/runtime.js'
+import { type Template, html, when } from '../../core/runtime.js'
 
 import { finite } from '../../core/value.js'
 import { ResizablePanelBase } from './ResizablePanelBase.js'
@@ -14,12 +14,36 @@ export class ResizablePanel extends ResizablePanelBase {
     }
     private startX = 0
     private startSize = 0
+    private onToggle = (event: Event): void => {
+        event.stopPropagation()
+        this.toggle(event)
+    }
+    private onBeforeToggleAction = (event: Event): void => {
+        event.stopPropagation()
+    }
     render(): Template {
         return html`<section part="panel" aria-label=${this.accessibleName}>
                 <header part="header">
                     <slot name="heading" part="heading"
                         >${this.props.label}</slot
                     >
+                    ${when(
+                        this.isCollapsible,
+                        html`<cb-button
+                            part="toggle"
+                            exportparts="control:toggle-control"
+                            ref="control"
+                            size="sm"
+                            variant="ghost"
+                            icon="right"
+                            icon-only
+                            accessible-label=${this.toggleText}
+                            aria-expanded=${when(this.isExpanded, 'true', 'false')}
+                            disabled=${() => this.unavailable}
+                            onbeforeaction=${this.onBeforeToggleAction}
+                            onaction=${this.onToggle}
+                        ></cb-button>`
+                    )}
                 </header>
                 <slot part="content"></slot>
             </section>
@@ -39,14 +63,21 @@ export class ResizablePanel extends ResizablePanelBase {
             ></div>`
     }
     protected syncView(): void {
+        const collapsed = !this.isExpanded()
+        if (collapsed && !this.hasAttribute('data-panel-collapsed')) {
+            const active = this.activeNode() ?? this.ownerDocument.activeElement
+            if (active && active !== this && this.contains(active))
+                this.focus()
+            else if (active === this.handle) this.focus()
+        }
         this.style.setProperty(
             '--component-resizable-panel-size',
             this.cssSize()
         )
         this.dataset.placement = this.placement === 'start' ? 'start' : 'end'
         this.dataset.variant = this.variant === 'plain' ? 'plain' : 'panel'
-        this.handle?.setAttribute('aria-valuemax', String(this.maximumSize()))
-        this.handle?.setAttribute('aria-valuenow', String(this.currentSize()))
+        this.toggleAttribute('data-collapsible', this.isCollapsible())
+        this.toggleAttribute('data-panel-collapsed', collapsed)
         const viewportWidth =
             this.ownerDocument.defaultView?.innerWidth ??
             Number.POSITIVE_INFINITY
@@ -55,6 +86,8 @@ export class ResizablePanel extends ResizablePanelBase {
             finite(this.collapseAt, 0) > 0 &&
                 viewportWidth <= finite(this.collapseAt, 0)
         )
+        this.handle?.setAttribute('aria-valuemax', String(this.maximumSize()))
+        this.handle?.setAttribute('aria-valuenow', String(this.currentSize()))
     }
     protected mount(): void {
         const view = this.ownerDocument.defaultView
@@ -71,7 +104,7 @@ export class ResizablePanel extends ResizablePanelBase {
         this.reset(event)
     }
     private beginResize = (event: PointerEvent): void => {
-        if (this.unavailable || !this.handle) return
+        if (this.unavailable || !this.isExpanded() || !this.handle) return
         this.startX = event.clientX
         this.startSize = this.currentSize()
         this.handle.dataset.resizing = ''

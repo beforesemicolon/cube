@@ -84,6 +84,9 @@ const booleanProperties = new Set([
     'inverted',
     'loading',
     'uploadEnabled',
+    'pickerEnabled',
+    'removable',
+    'selection',
     'uploading',
     'loop',
     'multi',
@@ -204,6 +207,7 @@ const numberProperties = new Set([
 ])
 
 const objectProperties = new Set([
+    'groups',
     'suggestions',
     'previewPresets',
     'previewLabels',
@@ -301,7 +305,7 @@ const tagOptions: Readonly<
     },
     'cb-badge': { size: ['tiny', 'xs', 'sm', 'md', 'lg'] },
     'cb-button': {
-        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
+        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'inline'],
         size: ['tiny', 'xs', 'sm', 'md', 'lg'],
     },
     'cb-dropdown': {
@@ -397,7 +401,10 @@ const tagOptions: Readonly<
         searchable: [true, false],
     },
     'cb-artboard': { previewMode: ['width', 'device'] },
+    'cb-file-queue': { pickerPresentation: ['button', 'dropzone'] },
+    'cb-key-value-pairs': { direction: ['stacked', 'aligned'] },
     'cb-grid': {
+        dividers: ['none', 'horizontal', 'vertical', 'both'],
         variant: [
             '',
             'cards',
@@ -1074,7 +1081,7 @@ const taggedDefaults: Readonly<
         offset: 100,
         renderItem: null,
     },
-    'cb-avatar': { status: 'none', variant: 'round' },
+    'cb-avatar': { status: 'none', variant: 'round', removable: false },
     'cb-badge': { tone: 'neutral' },
     'cb-accordion': { variant: 'simple' },
     'cb-expandable-section': { variant: 'default' },
@@ -1085,7 +1092,7 @@ const taggedDefaults: Readonly<
         position: 'center',
     },
     'cb-device-frame': { device: 'desktop', orientation: 'landscape' },
-    'cb-presence': { maxVisible: 2 },
+    'cb-presence': { maxVisible: 2, selection: false },
     'cb-button': { variant: 'secondary', size: 'md' },
     'cb-heading': { variant: 'h2' },
     'cb-button-group': { variant: 'secondary' },
@@ -1100,7 +1107,9 @@ const taggedDefaults: Readonly<
     },
     'cb-pie-chart': { status: 'finished', variant: 'pie' },
     'cb-skeleton': { variant: 'text', rows: 3, columns: 3 },
-    'cb-grid': { columns: 'minmax(0, 1fr)', autoFlow: 'row', variant: '' },
+    'cb-grid': { columns: 'minmax(0, 1fr)', autoFlow: 'row', variant: '', dividers: 'none' },
+    'cb-key-value-pairs': { direction: 'stacked', columns: 1, groups: [] },
+    'cb-file-queue': { pickerEnabled: true, pickerPresentation: 'button', fileLabel: 'Choose files', progressLabel: 'Uploading {file}', removeLabel: 'Remove {file}' },
     'cb-resizable-panel': { variant: 'panel' },
     'cb-css-value-input': { expandFunctions: true },
     'cb-select': {
@@ -1260,6 +1269,7 @@ const cssDimensionTags = new Set([
     'cb-row',
     'cb-col',
     'cb-grid',
+    'cb-page',
     'cb-card',
 ])
 
@@ -1392,6 +1402,7 @@ function controlFor(tag: string, property: string): StoryControl['control'] {
         (property === 'rows' || property === 'columns')
     )
         return { type: 'number', min: 1, max: 12, step: 1 }
+    if (tag === 'cb-key-value-pairs' && property === 'columns') return { type: 'number', min: 1, max: 6, step: 1 }
     if (tag === 'cb-table' && property === 'columns') return 'object'
     if (booleanProperties.has(property)) return 'boolean'
     if (numberProperties.has(property)) return numberControl(property)

@@ -1,5 +1,7 @@
 @import "../../theme/editor.css";
 :host {
+  --cb-tabs-label-font-size: var(--component-tabs-label-font-size, 16px);
+  --cb-tabs-label-line-height: var(--component-tabs-label-line-height, calc(var(--cb-tabs-label-font-size) * 1.5));
   display: block;
 }
 [part=tablist] {
@@ -63,9 +65,17 @@
   align-items: flex-start;
   justify-content: flex-start;
 }
+[part=tab-label] {
+  font-size: var(--cb-tabs-label-font-size);
+  line-height: var(--cb-tabs-label-line-height);
+}
+[part=tab]::part(icon) {
+  /* Align the icon to the first line, not to the entire label and description. */
+  margin-block-start: var(--component-tabs-icon-offset, max(0px, calc((var(--cb-tabs-label-line-height) - var(--component-icon-size, 16px)) / 2)));
+}
 [part=tab-description] {
   color: var(--color-muted-foreground,#606b73);
-  font-size: var(--component-tabs-description-font-size, .85em);
+  font-size: var(--component-tabs-description-font-size, 12px);
   font-weight: 400;
 }
 [part=tab][aria-selected=true] {
