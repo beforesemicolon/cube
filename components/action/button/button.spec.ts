@@ -90,7 +90,13 @@ componentContract('cb-button', 'action--button', async ({ page, host }) => {
     await expect(inline).toHaveCSS('text-decoration-line', 'none')
     expect(await inline.boundingBox()).toEqual(bounds)
     await page.mouse.move(0, 0)
-    await inline.focus()
+    await host.evaluate(node => {
+        const previous = document.createElement('button')
+        previous.textContent = 'Before the inline action'
+        node.before(previous)
+        previous.focus()
+    })
+    await page.keyboard.press('Tab')
     await expect(inline).toBeFocused()
     await expect(inline).toHaveCSS('outline-style', 'solid')
     await page.keyboard.press('Enter')
