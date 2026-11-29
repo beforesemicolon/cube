@@ -52,3 +52,10 @@ npm run storybook
 ```
 
 Open the [Playground on localhost](http://localhost:6006) for live controls and usage examples.
+
+Open **What’s new in 1.4** in the Playground sidebar for two interactive demos:
+
+- **Project workspace:** Scroll under a fixed action bar, add or remove teammates,
+  edit a custom milestone list, and resize or collapse the activity panel.
+- **Files and command shortcuts:** Compare image previews and file type icons,
+  pick or remove files without uploading them, and try the action dropdown.
