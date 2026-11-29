@@ -750,15 +750,20 @@ cb-button[part~='token']::part(control) {
     inline-size: max-content;
     min-inline-size: 88px;
 }
-/* Narrow inspector cells still need room for the numeric value. Long unit
-   labels retain their intrinsic width; only the short suffix padding shrinks. */
+/* Reserve two digits plus the input's borders and padding before sizing the
+   unit. Let the selector's label truncate if wider fallback fonts need room. */
 @container (max-width:80px) {
     [part~='field-shell']:not([part~='stepper']) > input {
         padding-inline: var(--component-field-compact-padding-inline, 1px);
     }
+    [part~='field-shell'] > input:has(+ [part~='unit']) {
+        min-inline-size: min(60%, calc(2ch + 2 * var(--component-field-compact-padding-inline, 1px) + 3px));
+        font-variant-numeric: tabular-nums;
+    }
     [part~='unit-select'],
     [part~='unit-static'] {
-        min-inline-size: calc(2ch + 4px);
+        flex: 0 1 auto;
+        min-inline-size: min(40%, calc(2ch + 4px));
     }
     [part~='unit-static'],
     [part~='unit-select']::part(trigger-control) {

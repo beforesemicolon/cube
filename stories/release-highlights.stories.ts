@@ -181,6 +181,15 @@ export const TypographyAndChoices: Story = {
                     <cb-checkbox label="Default" checked="true"></cb-checkbox>
                     <cb-checkbox size="lg" label="Large" checked="true"></cb-checkbox>
                 </cb-grid>
+                <cb-col gap="8px">
+                    <cb-heading label="Compact unit input" size="sm"></cb-heading>
+                    <cb-row gap="12px" align-items="center" wrap>
+                        <cb-unit-input value="48" unit="rem" units=${['px', 'rem']} unit-label="Unit"
+                            accessible-label="Width in a 50px column"
+                            style="inline-size:50px;--component-studio-control-min-width:0px"></cb-unit-input>
+                        <span>50px column, 14px text</span>
+                    </cb-row>
+                </cb-col>
             </cb-col>
         `.render(root)
         return root

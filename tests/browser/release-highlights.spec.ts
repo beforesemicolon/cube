@@ -67,6 +67,7 @@ test('release typography story demonstrates the default text and choice sizes', 
     await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '16px')
     await expect(tab.locator('[part=tab-description]')).toHaveCSS('font-size', '12px')
     await expect(page.getByRole('textbox')).toHaveCSS('font-size', '14px')
+    await expect(page.getByRole('spinbutton', { name: 'Width in a 50px column' })).toHaveValue('48')
     await expect(page.getByRole('checkbox', { name: 'Default' })).toHaveCSS('width', '28px')
     await expect(page.getByRole('checkbox', { name: 'Large' })).toHaveCSS('width', '36px')
     await page.getByRole('tab', { name: 'Security' }).click()
