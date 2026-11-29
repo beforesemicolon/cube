@@ -2,11 +2,17 @@ import { Component, type ComponentProps } from '../../core/Component.js'
 import { finite } from '../../core/value.js'
 import type { Template } from '../../core/runtime.js'
 
+/** Return a template, DOM node, or primitive as the value content. */
+export type KeyValueRenderer = (
+    item: Readonly<KeyValuePairItem>
+) => Template | Node | string | number | null | undefined
+
 export interface KeyValuePairItem {
     id: string
     label: string
-    value?: string
-    renderValue?: () => Template | Node | string
+    value?: string | number
+    /** Use the plain value when the renderer returns null or undefined. */
+    renderValue?: KeyValueRenderer
 }
 
 export interface KeyValuePairGroup {

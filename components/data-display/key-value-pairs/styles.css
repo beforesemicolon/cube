@@ -1,21 +1,62 @@
-@import "../../theme/editor.css";
-:host { display: block; min-inline-size: 0; container-type: inline-size; }
-[part="layout"] { display: grid; gap: var(--spacing-md, 16px); }
-[part="pairs"] {
+@import '../../theme/editor.css';
+
+:host {
+    display: block;
+    min-inline-size: 0;
+    container-type: inline-size;
+}
+[part='layout'] {
+    display: grid;
+    gap: var(--component-key-value-group-gap, var(--spacing-lg, 16px));
+}
+[part='pairs'] {
     display: grid;
     grid-template-columns: repeat(var(--cb-key-value-columns, 1), minmax(0, 1fr));
-    gap: var(--spacing-md, 16px);
+    gap: var(--component-key-value-row-gap, var(--spacing-lg, 16px))
+        var(--component-key-value-column-gap, var(--spacing-xl, 24px));
     margin: 0;
 }
-[part="pair"] { display: grid; min-inline-size: 0; gap: var(--spacing-xs, 4px); }
-[data-direction="aligned"] [part="pair"] {
+[part='pair'] {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    gap: var(--component-key-value-pair-gap, var(--spacing-xs, 4px));
+}
+[data-direction='aligned'] [part='pair'] {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--spacing-sm, 8px);
     align-items: baseline;
 }
-[part="label"] { color: var(--color-muted-foreground, #606b73); }
-[part="label"], [part="value"] { min-inline-size: 0; overflow-wrap: anywhere; margin: 0; }
-[part="group-label"] { font-weight: 600; margin-block-end: var(--spacing-sm, 8px); }
-@container (max-width: 32rem) {
-    [part="pairs"] { grid-template-columns: minmax(0, 1fr); }
+[part='label'],
+[part='value'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+[part='label'] {
+    color: var(--color-foreground, #20262b);
+    font-size: var(--component-key-value-label-font-size, 1rem);
+    font-weight: var(--component-key-value-label-font-weight, 600);
+}
+[part='value'] {
+    color: var(--color-muted-foreground, #606b73);
+    font-size: var(--component-key-value-value-font-size, .875rem);
+}
+[part='group-label'] {
+    font-weight: 600;
+    margin-block-end: var(--spacing-sm, 8px);
+}
+[part='group']:not(:first-child) {
+    border-block-start: 1px solid var(--color-separator, #dae0e4);
+    padding-block-start: var(--component-key-value-group-gap, var(--spacing-lg, 16px));
+}
+@container (max-width: 30rem) {
+    [part='pairs'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@container (max-width: 20rem) {
+    [data-direction='aligned'] [part='pair'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

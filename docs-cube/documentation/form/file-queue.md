@@ -37,7 +37,7 @@ gets a temporary preview; other files show an extension-based icon. A
   its remove button.
 
 If you use separate modules or category scripts, load Media, Icons, and
-Action for previews and picker buttons. The complete Cube bundle includes all
+Action for previews and picker buttons, and Feedback for upload progress. The complete Cube bundle includes all
 dependencies.
 
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/form--file-queue)

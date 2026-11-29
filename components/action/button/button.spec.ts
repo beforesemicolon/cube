@@ -9,13 +9,13 @@ componentContract('cb-button', 'action--button', async ({ page, host }) => {
         button.textContent = 'Default size'
         node.after(button)
     })
-    await expect(page.getByRole('button', { name: 'Default size', exact: true })).toHaveCSS('font-size', '14px')
+    await expect(page.getByRole('button', { name: 'Default size', exact: true })).toHaveCSS('font-size', '16px')
     await host.evaluate(node => { Object.assign(node, { label: 'Button', icon: 'plus', variant: 'primary' } satisfies Partial<Button>) })
     const textColor = await host.locator('[part~=label]').evaluate(node => getComputedStyle(node).color)
     await expect(host.locator('cb-icon')).toHaveCSS('color', textColor)
     await expect(host.locator('cb-icon svg path')).toHaveCSS('stroke', textColor)
     for (const [size, fontSize] of [
-        ['tiny', 10], ['xs', 11], ['sm', 12], ['md', 14], ['lg', 16], ['xl', 18],
+        ['tiny', 10], ['xs', 12], ['sm', 14], ['md', 16], ['lg', 18], ['xl', 20],
     ] as const) {
         await host.evaluate((node, size) => node.setAttribute('size', size), size)
         await expect(host.getByRole('button', { name: 'Button', exact: true })).toHaveCSS('font-size', `${fontSize}px`)
@@ -24,7 +24,7 @@ componentContract('cb-button', 'action--button', async ({ page, host }) => {
         node.style.setProperty('--component-font-size', '18px')
         node.setAttribute('size', 'lg')
     })
-    await expect(host.getByRole('button', { name: 'Button', exact: true })).toHaveCSS('font-size', '24px')
+    await expect(host.getByRole('button', { name: 'Button', exact: true })).toHaveCSS('font-size', '20.25px')
     await host.evaluate(node => {
         node.style.removeProperty('--component-font-size')
     })

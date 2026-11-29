@@ -117,7 +117,7 @@ export const cubeTheme: ThemeDefinition = {
         typography: {
             body: {
                 fontFamily: 'Inter, system-ui, sans-serif',
-                fontSize: '14px',
+                fontSize: '16px',
                 lineHeight: '1.5',
             },
             mono: { fontFamily: 'ui-monospace, monospace' },
@@ -135,11 +135,12 @@ export const cubeTheme: ThemeDefinition = {
                 minHeight: '38px',
                 paddingBlock: '10px',
                 paddingInline: '14px',
+                fontSize: '14px',
             },
-            fontSize: '12px',
+            fontSize: '16px',
             lineHeight: '1.4',
             title: { fontSize: '14px' },
-            caption: { fontSize: '11px' },
+            caption: { fontSize: '14px' },
             icon: { size: '16px' },
             control: {
                 height: '28px',

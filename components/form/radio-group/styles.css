@@ -1,4 +1,5 @@
 @import "../../theme/field.css";
+@import "../../theme/choice.css";
 :host {
   display: inline-block;
   inline-size: var(--component-radio-group-width,auto);
@@ -32,17 +33,17 @@
 }
 [part~=option-description] {
   color: var(--color-muted-foreground);
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
 }
 [part~=radio] {
   appearance: none;
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--component-radio-size,var(--cb-height));
-  block-size: var(--component-radio-size,var(--cb-height));
-  min-inline-size: var(--component-radio-size,var(--cb-height));
-  min-block-size: var(--component-radio-size,var(--cb-height));
+  inline-size: var(--component-radio-size,var(--cb-choice-size));
+  block-size: var(--component-radio-size,var(--cb-choice-size));
+  min-inline-size: var(--component-radio-size,var(--cb-choice-size));
+  min-block-size: var(--component-radio-size,var(--cb-choice-size));
   padding: 0;
   margin: 0;
   border: 1px solid var(--cb-field-border);
@@ -78,7 +79,7 @@
   opacity: .56;
 }
 [part~=error] {
-  font-size: var(--component-caption-font-size,11px);
+  font-size: var(--component-caption-font-size,14px);
   color: var(--color-danger);
   margin: 0;
 }

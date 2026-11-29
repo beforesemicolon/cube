@@ -55,7 +55,7 @@ export function progressView(source: ProgressIndicatorBase): Template {
     const maximum = () => Math.max(1,finite(source.max,100))
     const value = () => Math.max(0,Math.min(maximum(),finite(source.progress)))
     return html`<div part="display progress" data-component="progress" data-tone=${() => toneFor(source.tone)}>
-        <div part="progress-heading"><span part="status-title">${() => source.label}${when(() => source.status,html`<span part="status-copy">${when(() => source.label,' · ','')}${() => source.status}</span>`)}</span></div>
+        ${when(() => source.label || source.status, html`<div part="progress-heading"><span part="status-title">${() => source.label}${when(() => source.status,html`<span part="status-copy">${when(() => source.label,' · ','')}${() => source.status}</span>`)}</span></div>`)}
         <progress part="meter" max=${maximum} value=${when(() => bool(source.indeterminate),null,value)} aria-label=${() => source.accessibleLabel || source.label || null}></progress>
         ${when(() => source.description,html`<p part="description">${() => source.description}</p>`)}
     </div>`

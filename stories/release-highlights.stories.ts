@@ -55,7 +55,10 @@ export const ProjectWorkspace: Story = {
                     <cb-col padding="20px" gap="20px" style="flex:1 1 330px;min-inline-size:0">
                         <cb-heading size="sm" label="Overview"></cb-heading>
                         <cb-key-value-pairs accessible-label="Project summary" columns=${2} items=${[
-                            { id: 'status', label: 'Status', value: 'In progress' },
+                            {
+                                id: 'status', label: 'Status',
+                                renderValue: () => html`<cb-status label="In progress" tone="info"></cb-status>`,
+                            },
                             { id: 'owner', label: 'Owner', value: 'Maya Chen' },
                             { id: 'date', label: 'Target date', value: 'December 8' },
                             { id: 'branch', label: 'Environment', value: 'Preview' },
@@ -140,6 +143,43 @@ export const FileWorkflow: Story = {
                             onfilesrequest=${onFiles} onremoverequest=${onRemove}></cb-file-queue>
                         <cb-button variant="inline" size="sm" label="Reset queue" onaction=${() => setQueue(exampleQueue)}></cb-button>
                     </cb-col>
+                </cb-grid>
+            </cb-col>
+        `.render(root)
+        return root
+    },
+}
+
+export const TypographyAndChoices: Story = {
+    name: 'Typography and choices',
+    parameters: { docs: { description: { story: 'Compare the default body and form text, the tab label and description, and the checkbox and radio size scale.' } } },
+    render: () => {
+        const root = document.createElement('div')
+        root.style.cssText = 'max-inline-size:720px;margin-inline:auto;color:var(--color-foreground);font:var(--typography-body-font-size,16px)/var(--typography-body-line-height,1.5) var(--typography-body-font-family,system-ui,sans-serif)'
+        html`
+            <cb-col gap="24px">
+                <cb-heading label="Notification preferences" description="Choose how your team receives updates."></cb-heading>
+                <p style="margin:0">Your preferences apply to all projects in this workspace.</p>
+                <cb-tabs accessible-label="Preferences" value="notifications" items=${[
+                    { id: 'notifications', label: 'Notifications', description: 'In-app, email and SMS alerts', icon: 'bell' },
+                    { id: 'security', label: 'Security', description: 'Account access', icon: 'shieldCheck' },
+                ]}>
+                    <cb-col slot="notifications" gap="12px">
+                        <cb-field label="Notification email" description="We send alerts to this address.">
+                            <cb-text-input type="email" value="team@example.com"></cb-text-input>
+                        </cb-field>
+                        <cb-checkbox label="Send a weekly summary" checked="true"></cb-checkbox>
+                        <cb-radio-group label="Delivery frequency" name="frequency" value="daily" options=${[
+                            { value: 'daily', label: 'Daily' },
+                            { value: 'weekly', label: 'Weekly' },
+                        ]}></cb-radio-group>
+                    </cb-col>
+                    <p slot="security">Manage who can access the workspace.</p>
+                </cb-tabs>
+                <cb-grid columns="repeat(auto-fit,minmax(130px,1fr))" gap="12px" dividers="vertical">
+                    <cb-checkbox size="sm" label="Small" checked="true"></cb-checkbox>
+                    <cb-checkbox label="Default" checked="true"></cb-checkbox>
+                    <cb-checkbox size="lg" label="Large" checked="true"></cb-checkbox>
                 </cb-grid>
             </cb-col>
         `.render(root)

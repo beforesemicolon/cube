@@ -58,7 +58,7 @@ test('textual controls share padding and single-row height, including custom spa
                 }
             }, custom)
             const reference = await page.locator('cb-text-input input[part~=control]').evaluate(node => node.getBoundingClientRect().height)
-            if (!custom && size !== 'lg') expect(reference).toBeCloseTo(38.8, 1)
+            if (!custom && size !== 'lg') expect(reference).toBeCloseTo(41.6, 1)
             await expect(page.locator('cb-text-input input[part~=control]')).toHaveCSS('border-radius', '4px')
             for (const [tag, shell, padded] of controls) {
                 const host = page.locator(tag)

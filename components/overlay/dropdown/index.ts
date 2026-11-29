@@ -21,6 +21,11 @@ export class Dropdown extends DropdownBase {
         const node = this.refs.menu?.[0]
         return node instanceof HTMLElement ? node : undefined
     }
+    private menuVariant = (): 'both' | 'label' =>
+        this.items?.some((item) => !item.separator && (item.icon || item.iconSrc))
+            ? 'both'
+            : 'label'
+
     private defaultTriggerElement(): HTMLElement | undefined {
         const node = this.refs.defaultTrigger?.[0]
         return node instanceof HTMLElement ? node : undefined
@@ -91,6 +96,8 @@ export class Dropdown extends DropdownBase {
                             ref="menu"
                             part="menu"
                             items="${() => this.items ?? []}"
+                            variant="${this.menuVariant}"
+                            gap="2px"
                             disabled="${() => this.unavailable}"
                             accessible-label="${this.accessibleName}"
                             onbeforeaction="${(event: Event) => event.stopPropagation()}"

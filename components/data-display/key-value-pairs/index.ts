@@ -11,7 +11,7 @@ export class KeyValuePairs extends KeyValuePairsBase {
             ${repeat(
                 items,
                 (item) => html`<div part="pair"><dt part="label">${item.label}</dt>
-                    <dd part="value">${item.renderValue ? item.renderValue() : item.value ?? ''}</dd></div>`,
+                    <dd part="value">${() => item.renderValue?.(item) ?? item.value ?? ''}</dd></div>`,
                 { key: (item) => item.id }
             )}
         </dl>`
@@ -36,5 +36,5 @@ export class KeyValuePairs extends KeyValuePairsBase {
 }
 
 export { KeyValuePairsBase }
-export type { KeyValuePairItem, KeyValuePairGroup, KeyValuePairsProps } from './KeyValuePairsBase.js'
+export type { KeyValuePairItem, KeyValuePairGroup, KeyValuePairsProps, KeyValueRenderer } from './KeyValuePairsBase.js'
 register('cb-key-value-pairs', KeyValuePairs)

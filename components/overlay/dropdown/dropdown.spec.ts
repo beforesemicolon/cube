@@ -68,3 +68,46 @@ componentContract('cb-dropdown', 'overlay--dropdown', async ({ host }) => {
     await expect(customTrigger).toHaveAttribute('aria-expanded', 'true')
     await expect(host.getByText('Signed in as Ada')).toBeVisible()
 })
+
+test('dropdown text starts at the row padding unless items have icons', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-dropdown')))
+    await page.evaluate(() => {
+        const dropdown = document.createElement('cb-dropdown') as Dropdown
+        Object.assign(dropdown, {
+            label: 'Project actions',
+            items: [{ id: 'open', label: 'Open project', shortcut: 'Shift+O' }, { id: 'edit', label: 'Edit project' }],
+        } satisfies Partial<Dropdown>)
+        document.getElementById('fixture')?.append(dropdown)
+    })
+    const host = page.locator('cb-dropdown')
+    await host.getByRole('button', { name: 'Project actions' }).click()
+    const menu = host.locator('cb-menu')
+    const first = host.getByRole('menuitem', { name: 'Open project' })
+    const second = host.getByRole('menuitem', { name: 'Edit project' })
+    const labelOffset = async (): Promise<number> => {
+        const control = await first.boundingBox()
+        const label = await first.locator('[part=item-label]').boundingBox()
+        return control && label ? label.x - control.x : -1
+    }
+    await expect(menu).toHaveJSProperty('variant', 'label')
+    await expect.poll(labelOffset).toBeCloseTo(8, 0)
+    await expect(first.locator('cb-shortcut')).toBeVisible()
+
+    await host.evaluate(node => {
+        const dropdown = node as Dropdown
+        dropdown.items = dropdown.items?.map(item =>
+            item.id === 'open' ? { ...item, icon: 'folder2-open' } : item
+        ) ?? []
+    })
+    await expect(menu).toHaveJSProperty('variant', 'both')
+    await expect(first.locator('cb-icon[part=icon] svg')).toBeVisible()
+    await expect.poll(labelOffset).toBeGreaterThan(16)
+    await expect.poll(async () => {
+        const left = await first.locator('[part=item-label]').boundingBox()
+        const right = await second.locator('[part=item-label]').boundingBox()
+        return left && right ? Math.abs(left.x - right.x) : Infinity
+    }).toBeLessThan(1)
+    await second.click()
+    await expect(host).toHaveJSProperty('value', 'edit')
+})

@@ -21,3 +21,16 @@ Apply Cube theme tokens to a subtree. Choose a light, dark, or system appearance
 :::
 
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/theme--theme-provider)
+
+## Default text and choice sizing
+
+Cube uses 16px for body text and 14px for form text and general supporting copy.
+Use `--typography-body-font-size` for body text that reads the typography scale,
+`--component-font-size` for general Cube component text, and
+`--component-field-font-size` for forms. Use a compact size or a specific
+component token for intentionally smaller text.
+
+The default checkbox and radio indicator is 28px; large is 36px. Indicator
+sizes are separate from the click and touch area. Override the shared scale
+with `--component-choice-size-md` or use `--component-checkbox-size` and
+`--component-radio-size` for a specific control.

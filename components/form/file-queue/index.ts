@@ -83,12 +83,13 @@ export class FileQueue extends FileQueueBase {
             <div part="details">
                 <span part="name" title="${name}">${name}</span>
                 ${when(is(status, 'pending'), html`<span part="status">${this.props.pendingLabel}</span>`)}
-                ${when(is(status, 'uploading'), html`<progress
+                ${when(is(status, 'uploading'), html`<cb-progress
                     part="progress"
-                    max="100"
-                    value="${progress}"
-                    aria-label="${() => this.itemLabel(this.progressLabel, name)}"
-                ></progress>`)}
+                    exportparts="meter:progress-meter"
+                    progress="${progress ?? 0}"
+                    indeterminate="${progress === null}"
+                    accessible-label="${() => this.itemLabel(this.progressLabel, name)}"
+                ></cb-progress>`)}
                 ${when(is(status, 'complete'), html`<span part="status">${this.props.completeLabel}</span>`)}
                 ${when(is(status, 'error'), html`<span part="error">${item.error || this.props.failureLabel}</span>`)}
             </div>

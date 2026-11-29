@@ -49,14 +49,14 @@
 [part~=description] {
   margin: 8px 0 0;
   color: var(--color-muted-foreground);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--component-feedback-font-size,14px);
+  line-height: 1.4;
 }
 [part~=content] {
   margin-block-start: 8px;
   color: var(--color-foreground);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--component-feedback-font-size,14px);
+  line-height: 1.4;
 }
 [part~=content][hidden] {
   display: none;
@@ -97,8 +97,8 @@
   block-size: 8px;
 }
 [data-component=status] [part~=status-title] {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--component-feedback-font-size,14px);
+  line-height: 1.4;
   font-weight: 400;
   gap: 8px;
   color: var(--color-muted-foreground);
@@ -169,8 +169,8 @@
   border-width: var(--component-spinner-stroke-lg,4px);
 }
 [data-component=spinner] [part~=status-title] {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--component-feedback-font-size,14px);
+  line-height: 1.4;
   font-weight: 400;
 }
 [data-component=progress] {
@@ -179,8 +179,8 @@
 }
 [part~=progress-heading] [part~=status-title] {
   display: block;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--component-feedback-font-size,14px);
+  line-height: 1.4;
   font-weight: 400;
 }
 [data-component=progress][data-tone=success] [part~=status-title],

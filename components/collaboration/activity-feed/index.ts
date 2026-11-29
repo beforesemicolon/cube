@@ -16,12 +16,16 @@ export class ActivityFeed extends ActivityFeedBase {
                             initials="${item.initials ?? ''}"></cb-avatar>
                     </span>
                     <div part="body">
-                        ${when(item.actor, html`<span part="actor">${item.actor}</span>`)}
+                        ${when(item.actor || item.timestamp || item.timestampLabel, html`<div part="metadata">
+                            ${when(item.actor, html`<span part="actor">${item.actor}</span>`)}
+                            ${when(item.timestamp || item.timestampLabel, html`<span part="time-group">
+                                ${when(item.actor, html`<span part="separator" aria-hidden="true">·</span>`)}
+                                <time part="timestamp" datetime="${item.timestamp || null}">${item.timestampLabel || item.timestamp}</time>
+                            </span>`)}
+                        </div>`)}
                         ${when(item.description || item.renderDescription, () => html`<div part="description">
                             ${item.renderDescription ? item.renderDescription() : item.description}
                         </div>`)}
-                        ${when(item.timestamp || item.timestampLabel, html`<time part="timestamp"
-                            datetime="${item.timestamp || null}">${item.timestampLabel || item.timestamp}</time>`)}
                     </div>
                 </li>`,
                 { key: (item) => item.id }

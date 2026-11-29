@@ -48,3 +48,11 @@ the available space, the tab strip scrolls instead of wrapping descriptions.
 ```
 
 [Try tabs filling the available width](/playground/?path=/story/examples--filled-settings-tabs)
+
+## Typography and icon alignment
+
+Tab labels default to 16px and descriptions to 12px. Set
+`--component-tabs-label-font-size`, `--component-tabs-label-line-height`
+(a length), or `--component-tabs-description-font-size` to override them.
+The icon centers on the label line, not on the label and description together.
+Set `--component-tabs-icon-offset` only when you want a manual adjustment.

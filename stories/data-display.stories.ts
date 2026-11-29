@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
+import { html, state } from '../components/core/runtime.js'
 import { componentStory } from './controls.js'
 import './setup.js'
 
@@ -464,10 +465,35 @@ export const LayerTree: Story = componentStory('cb-layer-tree', {
 })
 
 export const KeyValuePairs: Story = componentStory('cb-key-value-pairs', {
-    direction: 'aligned', columns: 2,
+    direction: 'stacked', columns: 2,
     items: [
         { id: 'owner', label: 'Owner', value: 'Maya Chen' },
         { id: 'status', label: 'Status', value: 'Published' },
     ],
     groups: [{ id: 'hosting', label: 'Hosting', items: [{ id: 'region', label: 'Region', value: 'United States' }] }],
 })
+
+export const KeyValuePairsCustomValues: Story = {
+    name: 'Key-value pairs / Custom values',
+    parameters: { docs: { description: { story: 'Use renderValue to compose Cube components, links, and interactive values alongside plain text and numbers. Narrow the canvas to stack the columns.' } } },
+    render: () => {
+        const root = document.createElement('div')
+        root.style.maxInlineSize = '820px'
+        const [expanded, setExpanded] = state(false)
+        html`<cb-key-value-pairs accessible-label="Service details" columns=${2} items=${[
+            { id: 'owner', label: 'Owner', value: 'Maya Chen' },
+            { id: 'replicas', label: 'Running instances', value: 4 },
+            { id: 'health', label: 'Health', renderValue: () => html`<cb-status label="Healthy" tone="success"></cb-status>` },
+            {
+                id: 'maintenance', label: 'Maintenance window',
+                renderValue: () => html`<cb-button variant="inline" size="sm" label=${() => expanded() ? 'Hide schedule' : 'Show schedule'}
+                    onaction=${() => setExpanded(!expanded())}></cb-button>
+                    <p style="margin:4px 0 0" hidden=${() => !expanded()}>Sunday, 02:00–04:00 UTC</p>`,
+            },
+        ]} groups=${[{ id: 'network', label: 'Network', items: [
+            { id: 'region', label: 'Region', value: 'US East' },
+            { id: 'hostname', label: 'Hostname', value: 'studio.example.com' },
+        ] }]}></cb-key-value-pairs>`.render(root)
+        return root
+    },
+}
