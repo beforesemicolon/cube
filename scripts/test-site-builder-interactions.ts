@@ -751,3 +751,51 @@ export async function exerciseCanvasMarker(page: Page, slug: 'remote-cursor' | '
     await expect(host).toHaveAttribute('data-before', '2')
     return { eventParity: true }
 }
+
+export async function exerciseCollection(page: Page, slug: 'tree' | 'comment-thread'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    const list = host.getByRole(slug === 'tree' ? 'tree' : 'listbox')
+    const role = slug === 'tree' ? 'treeitem' : 'option'
+    await host.evaluate(node => Object.assign(node, { accessibleLabel: 'Updates', emptyLabel: 'Nothing here' }))
+    await expect(list).toHaveAccessibleName('Updates')
+    await expect(list.getByRole('status')).toHaveText('Nothing here')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            value: ['id-b'],
+            items: [
+                { id: 'a', label: 'First', description: 'More details', value: 7 },
+                { id: 'b', label: 'Blocked', disabled: true, value: 'id-b' },
+                { id: 'c', label: 'Last', selected: true },
+            ],
+        })
+        node.addEventListener('beforeaction', event => {
+            if (event.target !== node) return
+            const count = Number(node.dataset.requests ?? 0)
+            node.dataset.requests = String(count + 1)
+            if (!count) event.preventDefault()
+        })
+        node.addEventListener('action', event => {
+            if (event.target !== node || !(event instanceof CustomEvent)) return
+            node.dataset.selected = JSON.stringify(event.detail.item)
+        })
+    })
+    const first = list.getByRole(role, { name: 'First More details' })
+    const last = list.getByRole(role, { name: 'Last' })
+    await expect(first).toBeVisible()
+    await expect(list.getByRole(role, { name: 'Blocked' })).toHaveAttribute('aria-selected', 'true')
+    await expect(last).toHaveAttribute('aria-selected', 'false')
+    await first.press('End')
+    await expect(last).toBeFocused()
+    await last.press('ArrowUp')
+    await expect(first).toBeFocused()
+    await first.click()
+    await expect(host).toHaveJSProperty('value', ['id-b'])
+    await first.click()
+    await expect(host).toHaveJSProperty('value', 7)
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+    await expect(last).toHaveAttribute('aria-selected', 'true')
+    await expect(host).toHaveAttribute('data-selected', JSON.stringify({ id: 'a', label: 'First', description: 'More details', value: 7 }))
+    await host.evaluate(node => Object.assign(node, { items: [] }))
+    await expect(list.getByRole('status')).toHaveText('Nothing here')
+    return { selection: true }
+}

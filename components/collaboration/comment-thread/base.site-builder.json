@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CommentThreadBase",
+    "extends": "CollectionBase",
+    "description": "Selection state for comment thread.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-comment-thread-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "collaboration"
+                }
+            }
+        }
+    }
+}

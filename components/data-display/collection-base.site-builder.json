@@ -1,0 +1,184 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CollectionBase",
+    "extends": "StudioViewBase",
+    "description": "Shared single-level collection selection and keyboard behavior.",
+    "props": {
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                "null",
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            ],
+            "default": ""
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "label": "string",
+                    "description": "string",
+                    "disabled": "boolean",
+                    "selected": "boolean",
+                    "value": {
+                        "oneOf": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                }
+            },
+            "default": []
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-collection-base",
+            "computed": {
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "rows": {
+                    "op": "collection-items",
+                    "value": {
+                        "get": "props.items"
+                    },
+                    "selection": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activateItem": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "row.item.disabled"
+                                },
+                                true
+                            ]
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforeaction",
+                    "detail": {
+                        "item": "{{row.item}}",
+                        "value": "{{row.value}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true
+                }
+            },
+            {
+                "use": "component.props.set",
+                "path": "value",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "row.item.disabled"
+                                },
+                                true
+                            ]
+                        }
+                    ]
+                },
+                "with": {
+                    "value": "{{row.value}}",
+                    "retainInput": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "row.item.disabled"
+                                },
+                                true
+                            ]
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "item": "{{row.item}}",
+                        "value": "{{row.value}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.collection.navigate",
+                "with": {
+                    "part": "item"
+                }
+            }
+        ]
+    }
+}

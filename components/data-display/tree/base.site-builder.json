@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TreeBase",
+    "extends": "CollectionBase",
+    "description": "Selection state for tree.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-tree-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "collection"
+                }
+            }
+        }
+    }
+}

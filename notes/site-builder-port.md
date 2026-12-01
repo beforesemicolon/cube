@@ -210,3 +210,9 @@ RemoteCursor and CommentPin share a generated StudioCanvasBase stylesheet
 and event handlers. Both pass their unchanged component contracts and the
 focused Chromium tests for named regions, marker graphics, disabled focus
 state, cancelable activation, and keyboard nudge in light and dark.
+
+Tree and CommentThread preserve the shared CollectionBase, including native
+keyboard navigation, selected and disabled items, cancelable activation,
+and an accessible empty message. Their unchanged Chromium contracts passed
+against handwritten and generated definitions. The two collections and the
+canvas markers also share one generated StudioViewBase stylesheet.

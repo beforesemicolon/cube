@@ -1,0 +1,207 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CommentThread",
+    "extends": "CommentThreadBase",
+    "category": "collaboration",
+    "description": "Show an accessible comment thread.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-comment-thread"
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "comment-thread"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "label-row row"
+                    },
+                    "children": [
+                        {
+                            "name": "label",
+                            "attributes": {
+                                "part": "label",
+                                "hidden": {
+                                    "$when": {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "props.label"
+                                            }
+                                        }
+                                    },
+                                    "then": true,
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                "{{props.label}}"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "collaboration list",
+                                "data-layout": "default",
+                                "role": "listbox",
+                                "aria-label": "{{computed.accessibleName}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "item row",
+                                        "exportparts": "control:item-control",
+                                        "data-bare": "",
+                                        "data-semantic-host": "",
+                                        "data-item-id": "{{row.id}}",
+                                        "role": "option",
+                                        "aria-selected": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.selected"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": "false"
+                                        },
+                                        "accessible-label": "{{row.label}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "eq": [
+                                                            {
+                                                                "get": "row.item.disabled"
+                                                            },
+                                                            true
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "item-main"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "item-copy"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "item-label"
+                                                            },
+                                                            "children": [
+                                                                "{{row.item.label}}"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "item-description description"
+                                            },
+                                            "children": [
+                                                "{{row.item.description}}"
+                                            ],
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "row.item.description"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.rows}}",
+                                        "item": "row",
+                                        "key": "row.id"
+                                    },
+                                    "events": {
+                                        "action": "activateItem"
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "empty",
+                                        "role": "status"
+                                    },
+                                    "children": [
+                                        "{{props.emptyLabel}}"
+                                    ],
+                                    "when": {
+                                        "empty": {
+                                            "get": "computed.rows"
+                                        }
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "keydown": "navigate"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "description",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.description"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.description}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "error",
+                        "role": "alert",
+                        "hidden": true
+                    }
+                }
+            ]
+        }
+    ]
+}
