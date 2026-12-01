@@ -6,7 +6,28 @@
     "description": "Show determinate or indeterminate progress with supporting text.",
     "config": {
         "webComponent": {
-            "tag": "cb-progress"
+            "tag": "cb-progress",
+            "computed": {
+                "maximum": {
+                    "op": "number",
+                    "value": {
+                        "get": "props.max"
+                    },
+                    "default": 100,
+                    "min": 1
+                },
+                "amount": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.progress"
+                    },
+                    "default": 0,
+                    "min": 0,
+                    "max": {
+                        "get": "computed.maximum"
+                    }
+                }
+            }
         }
     },
     "styles": [
@@ -20,7 +41,54 @@
             "attributes": {
                 "part": "display progress",
                 "data-component": "progress",
-                "data-tone": "{{props.tone}}"
+                "data-tone": {
+                    "$when": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "neutral"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "info"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "success"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "warning"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "danger"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": "{{props.tone}}",
+                    "else": "info"
+                }
             },
             "children": [
                 {
@@ -105,201 +173,27 @@
                 },
                 {
                     "name": "progress",
-                    "when": {
-                        "all": [
-                            {
+                    "attributes": {
+                        "part": "meter",
+                        "max": "{{computed.maximum}}",
+                        "value": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.indeterminate"
+                                }
+                            },
+                            "then": null,
+                            "else": "{{computed.amount}}"
+                        },
+                        "aria-label": {
+                            "$when": {
                                 "truthy": {
                                     "get": "props.accessibleLabel"
                                 }
                             },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    false
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}",
-                        "value": "{{props.progress}}",
-                        "aria-label": "{{props.accessibleLabel}}"
-                    }
-                },
-                {
-                    "name": "progress",
-                    "when": {
-                        "all": [
-                            {
-                                "truthy": {
-                                    "get": "props.accessibleLabel"
-                                }
-                            },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    true
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}",
-                        "aria-label": "{{props.accessibleLabel}}"
-                    }
-                },
-                {
-                    "name": "progress",
-                    "when": {
-                        "all": [
-                            {
-                                "all": [
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.accessibleLabel"
-                                            }
-                                        }
-                                    },
-                                    {
-                                        "truthy": {
-                                            "get": "props.label"
-                                        }
-                                    }
-                                ]
-                            },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    false
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}",
-                        "value": "{{props.progress}}",
-                        "aria-label": "{{props.label}}"
-                    }
-                },
-                {
-                    "name": "progress",
-                    "when": {
-                        "all": [
-                            {
-                                "all": [
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.accessibleLabel"
-                                            }
-                                        }
-                                    },
-                                    {
-                                        "truthy": {
-                                            "get": "props.label"
-                                        }
-                                    }
-                                ]
-                            },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    true
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}",
-                        "aria-label": "{{props.label}}"
-                    }
-                },
-                {
-                    "name": "progress",
-                    "when": {
-                        "all": [
-                            {
-                                "all": [
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.accessibleLabel"
-                                            }
-                                        }
-                                    },
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.label"
-                                            }
-                                        }
-                                    }
-                                ]
-                            },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    false
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}",
-                        "value": "{{props.progress}}"
-                    }
-                },
-                {
-                    "name": "progress",
-                    "when": {
-                        "all": [
-                            {
-                                "all": [
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.accessibleLabel"
-                                            }
-                                        }
-                                    },
-                                    {
-                                        "not": {
-                                            "truthy": {
-                                                "get": "props.label"
-                                            }
-                                        }
-                                    }
-                                ]
-                            },
-                            {
-                                "eq": [
-                                    {
-                                        "get": "props.indeterminate"
-                                    },
-                                    true
-                                ]
-                            }
-                        ]
-                    },
-                    "attributes": {
-                        "part": "meter",
-                        "max": "{{props.max}}"
+                            "then": "{{props.accessibleLabel}}",
+                            "else": "{{props.label}}"
+                        }
                     }
                 },
                 {

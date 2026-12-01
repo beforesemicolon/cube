@@ -241,7 +241,7 @@ async function main(): Promise<void> {
     if (requested) assert.equal(cases.length, requested.length, 'Select unique component slugs from the Cube catalog')
     assert(cases.length, 'No Cube component cases selected')
     const entryPoints: Record<string, FixtureNode> = Object.fromEntries(cases.map(entry => [entry.slug, wrapFixture([componentFixture(entry)])]))
-    const usesCubeFoundation = cases.some(entry => entry.slug === 'toolbar')
+    const usesCubeFoundation = Boolean(candidate && cases.some(entry => entry.slug === 'toolbar'))
     if (usesCubeFoundation) {
         const pair = cubeCases.filter(entry => entry.slug === 'toolbar' || entry.slug === 'badge')
         assert.equal(pair.length, 2, 'The shared foundation test needs both controls')

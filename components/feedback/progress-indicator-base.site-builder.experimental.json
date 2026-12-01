@@ -1,0 +1,40 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ProgressIndicatorBase",
+    "extends": "BaseComponent",
+    "description": "Shared Cube progress indicator inputs.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-progress-indicator-base"
+        }
+    },
+    "props": {
+        "progress": {
+            "type": "number",
+            "default": 0
+        },
+        "max": {
+            "type": "number",
+            "default": 100
+        },
+        "status": {
+            "type": "string",
+            "default": ""
+        },
+        "tone": {
+            "type": "enum",
+            "options": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger"
+            ],
+            "default": "info"
+        },
+        "indeterminate": {
+            "type": "boolean",
+            "default": false
+        }
+    }
+}

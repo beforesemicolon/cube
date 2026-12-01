@@ -30,7 +30,54 @@
             },
             "attributes": {
                 "part": "display token badge",
-                "data-tone": "{{props.tone}}",
+                "data-tone": {
+                    "$when": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "neutral"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "info"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "success"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "warning"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "danger"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": "{{props.tone}}",
+                    "else": "neutral"
+                },
                 "role": "status",
                 "aria-label": "{{props.accessibleLabel}}"
             },
@@ -61,7 +108,7 @@
                         ]
                     },
                     "children": [
-                        "{{props.value}}"
+                        "{{computed.badgeValue}}"
                     ]
                 },
                 {
@@ -117,7 +164,54 @@
             },
             "attributes": {
                 "part": "display token badge",
-                "data-tone": "{{props.tone}}",
+                "data-tone": {
+                    "$when": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "neutral"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "info"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "success"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "warning"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "danger"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": "{{props.tone}}",
+                    "else": "neutral"
+                },
                 "role": "status",
                 "aria-label": "{{props.label}}"
             },
@@ -148,7 +242,7 @@
                         ]
                     },
                     "children": [
-                        "{{props.value}}"
+                        "{{computed.badgeValue}}"
                     ]
                 },
                 {
@@ -206,7 +300,54 @@
             },
             "attributes": {
                 "part": "display token badge",
-                "data-tone": "{{props.tone}}",
+                "data-tone": {
+                    "$when": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "neutral"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "info"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "success"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "warning"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.tone"
+                                    },
+                                    "danger"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": "{{props.tone}}",
+                    "else": "neutral"
+                },
                 "role": "status"
             },
             "children": [
@@ -236,7 +377,7 @@
                         ]
                     },
                     "children": [
-                        "{{props.value}}"
+                        "{{computed.badgeValue}}"
                     ]
                 },
                 {

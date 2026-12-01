@@ -5,7 +5,16 @@
     "description": "Internal Cube Badge contract. Use Badge to render the control.",
     "config": {
         "webComponent": {
-            "tag": "cb-cube-badge-base"
+            "tag": "cb-cube-badge-base",
+            "computed": {
+                "badgeValue": {
+                    "op": "join",
+                    "value": {
+                        "get": "props.value"
+                    },
+                    "separator": ", "
+                }
+            }
         }
     },
     "props": {

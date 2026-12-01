@@ -80,5 +80,6 @@ generated output to the current component behavior. Set
 `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try compiler changes
 without changing Cube's dependency lock, set `CUBE_SITE_BUILDER_ROOT` to the
 root of a locally built checkout. This also includes definitions that need
-changes not available in the released builder yet. Browser parity results, not generated source
-similarity, determine compatibility.
+changes not available in the released builder yet. The released builder exports
+the Toolbar prototype only; a local candidate also enables Badge and Progress.
+Browser parity results, not generated source similarity, determine compatibility.
