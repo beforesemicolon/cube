@@ -96,3 +96,13 @@ tone fallback. The independent Button cancellation probe passes accepted and
 cancelled clicks. These are focused tests, not a complete catalog or full
 Button port. Badge and Progress JSON remain candidate-only until the required
 compiler capabilities are released.
+
+The local compiler keeps a form-associated control's effective fieldset
+disabled state separate from its authored `disabled` property. The real
+Chromium regression confirms that the generated Button probe enables again
+when its fieldset enables. The full Button port remains open.
+
+Spinner now has standalone JSON and a shared SpinnerBase. Its original
+`spinner.spec.ts` passes unchanged against handwritten Cube and the generated
+component in light and dark. The focused parity run now covers four components
+and eight appearance comparisons.

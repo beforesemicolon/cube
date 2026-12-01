@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SpinnerBase",
+    "extends": "BaseComponent",
+    "description": "Shared status inputs for the Cube spinner.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-spinner-base"
+        }
+    },
+    "props": {
+        "status": {
+            "type": "string",
+            "default": ""
+        }
+    }
+}
