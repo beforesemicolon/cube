@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1.0",
+    "name": "EmptyStateBase",
+    "extends": "BaseComponent",
+    "description": "Shared presentation inputs for empty content.",
+    "props": {
+        "heading": {
+            "type": "string",
+            "default": ""
+        },
+        "icon": {
+            "type": "string",
+            "default": "plus"
+        },
+        "iconSrc": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-empty-state-base"
+        }
+    }
+}

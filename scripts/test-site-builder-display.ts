@@ -323,3 +323,25 @@ export async function exerciseKeyValuePairs(page: Page): Promise<object> {
     await expect(items.nth(1).getByRole('link', { name: 'Open Noah' })).toBeVisible()
     return { renderers: await host.locator('dd').allTextContents() }
 }
+
+export async function exerciseEmptyState(page: Page): Promise<object> {
+    const host = page.locator('cb-empty-state[data-cube-parity="empty-state"]')
+    const iconBox = host.locator('[part="icon-box"]')
+    const heading = host.getByRole('heading', { name: 'No orders' })
+    const copy = host.getByText('Orders appear here after checkout.')
+    await host.evaluate(node => {
+        const action = document.createElement('button')
+        action.textContent = 'View inventory'
+        node.append(action)
+        Object.assign(node, { heading: 'No orders', description: 'Orders appear here after checkout.', icon: 'check' })
+    })
+    await expect(heading).toBeVisible()
+    await expect(copy).toBeVisible()
+    await expect(iconBox).toBeVisible()
+    await expect(host.getByRole('button', { name: 'View inventory' })).toBeVisible()
+    await host.evaluate(node => Object.assign(node, { heading: '', icon: '', iconSrc: '' }))
+    await expect(heading).toHaveCount(0)
+    await expect(iconBox).toBeHidden()
+    await expect(host.getByRole('button', { name: 'View inventory' })).toBeVisible()
+    return { keepsSlottedActionWhenHeadingIsCleared: true }
+}

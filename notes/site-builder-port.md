@@ -191,3 +191,8 @@ Chromium contracts. Their generated controls preserve controlled step
 selection, keyboard focus and touch layout, cancelable disclosure and reset,
 slotted extras, and accessible disclosure IDs. PropertyGroup isolates events
 from nested disclosures. The draft now has 38 of 114 controls.
+
+EmptyState preserves live heading and icon changes, including keeping the
+slotted action visible when the heading and icon are cleared. It composes the
+generated Col, Row, Heading and Icon, and passes its original Chromium
+contract and the focused light and dark comparison.
