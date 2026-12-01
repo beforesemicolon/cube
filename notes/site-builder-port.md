@@ -111,3 +111,7 @@ Heading also passes the original `heading.spec.ts` unchanged against the
 handwritten and generated builds in Chromium. Its JSON inherits HeadingBase,
 keeps native heading elements (including the default fallback), and hides
 the description when empty. It passed both light and dark comparisons.
+
+The Button toggle probe now mutates and checks the public `pressed` property,
+not a private stand-in. With the local compiler, allowed clicks update both
+the public property and ARIA; canceled clicks leave both unchanged.

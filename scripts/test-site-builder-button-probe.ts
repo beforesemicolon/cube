@@ -23,18 +23,18 @@ const definition: ComponentDefinitionV1 = {
     name: 'Button',
     runtime: 'web-component',
     config: { webComponent: { tag: 'cb-button' } },
-    state: { pressed: { type: 'boolean', default: false } },
+    props: { pressed: { type: 'boolean', default: false } },
     events: { beforechange: event, change: { ...event, cancelable: false } },
     handlers: {
         toggle: [
             { use: 'emit', with: { name: 'beforechange', stopOnCancel: true } },
-            { use: 'component.state.toggle', path: 'pressed' },
-            { use: 'emit', with: { name: 'change', detail: { value: '{{state.pressed}}' } } },
+            { use: 'component.props.toggle', path: 'pressed' },
+            { use: 'emit', with: { name: 'change', detail: { value: '{{props.pressed}}' } } },
         ],
     },
     content: [{
         name: 'button',
-        attributes: { type: 'button', 'aria-pressed': '{{state.pressed}}' },
+        attributes: { type: 'button', 'aria-pressed': '{{props.pressed}}' },
         events: { click: 'toggle' },
         children: ['Pin'],
     }],
@@ -108,6 +108,7 @@ try {
             before: element.dataset.before,
             change: element.dataset.change,
             pressed: element.shadowRoot?.querySelector('button')?.getAttribute('aria-pressed'),
+            publicPressed: Reflect.get(element, 'pressed'),
         }))
     }
 
@@ -115,8 +116,8 @@ try {
     const generated = { permitted: await run('/', false), cancelled: await run('/', true) }
     assert.deepEqual(errors, [])
     assert.deepEqual(native, {
-        permitted: { before: '1', change: '1', pressed: 'true' },
-        cancelled: { before: '1', change: '0', pressed: 'false' },
+        permitted: { before: '1', change: '1', pressed: 'true', publicPressed: true },
+        cancelled: { before: '1', change: '0', pressed: 'false', publicPressed: false },
     })
     assert.deepEqual(generated, native, 'A cancelled beforechange must stop the toggle and suppress change')
     console.log('PASS: generated toggle preserves permitted and cancelled Cube Button behavior.')
