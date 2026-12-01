@@ -799,3 +799,47 @@ export async function exerciseCollection(page: Page, slug: 'tree' | 'comment-thr
     await expect(list.getByRole('status')).toHaveText('Nothing here')
     return { selection: true }
 }
+
+export async function exerciseTokenInput(page: Page): Promise<object> {
+    const host = page.locator('cb-token-input[data-cube-parity="token-input"]')
+    const forms = () => host.evaluate(node => {
+        const control = node as HTMLElement & { form: HTMLFormElement; validationMessage: string }
+        return { values: new FormData(control.form).getAll('colors'), validation: control.validationMessage }
+    })
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        node.before(form)
+        form.append(node)
+        Object.assign(node, {
+            name: 'colors', required: true, emptyLabel: 'No tokens',
+            items: [{ id: 'red', label: 'Red' }, { id: 'blue', label: 'Blue', value: 'ocean' }, { id: 'disabled', label: 'Waiting', disabled: true }],
+        })
+    })
+    await expect(host.getByRole('button', { name: 'Waiting' })).toBeDisabled()
+    await expect.poll(forms).toEqual({ values: [], validation: 'Please select at least one value.' })
+    await host.getByRole('button', { name: 'Red' }).click()
+    await host.getByRole('button', { name: 'Blue' }).click()
+    await expect.poll(forms).toEqual({ values: ['red', 'ocean'], validation: '' })
+    await expect(host).toHaveJSProperty('value', ['red', 'ocean'])
+    await host.evaluate(node => node.addEventListener('beforechange', event => {
+        if (event.target === node) event.preventDefault()
+    }, { once: true }))
+    await host.evaluate(node => {
+        const control = node as HTMLElement & { setValue(value: string[]): boolean }
+        node.dataset.canceled = String(!control.setValue([]))
+    })
+    await expect(host).toHaveAttribute('data-canceled', 'true')
+    await expect.poll(forms).toEqual({ values: ['red', 'ocean'], validation: '' })
+    await host.evaluate(node => Object.assign(node, { readOnly: true }))
+    await expect(host.getByRole('button', { name: 'Red' })).toBeDisabled()
+    await expect.poll(forms).toEqual({ values: ['red', 'ocean'], validation: '' })
+    await host.evaluate(node => Object.assign(node, { readOnly: false, disabled: true }))
+    await expect.poll(async () => (await forms()).values).toEqual([])
+    await host.evaluate(node => {
+        Object.assign(node, { disabled: false })
+        const control = node as HTMLElement & { form: HTMLFormElement }
+        control.form.reset()
+    })
+    await expect.poll(forms).toEqual({ values: [], validation: 'Please select at least one value.' })
+    return { formValuesAndReset: true }
+}

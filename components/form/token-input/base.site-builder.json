@@ -1,0 +1,114 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TokenInputBase",
+    "extends": "FieldControlBase",
+    "description": "Multiple tokens with form association and cancelable changes.",
+    "props": {
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                "null",
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            ],
+            "default": ""
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "label": "string",
+                    "description": "string",
+                    "disabled": "boolean",
+                    "selected": "boolean",
+                    "value": {
+                        "oneOf": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                }
+            },
+            "default": []
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "list"
+        },
+        "webComponent": {
+            "tag": "cb-cube-token-input-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "tokens"
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.errorText"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "host.data-field-invalid"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "computed": {
+                "rows": {
+                    "op": "collection-items",
+                    "value": {
+                        "get": "props.items"
+                    },
+                    "selection": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "toggleToken": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.list.toggle",
+                "with": {
+                    "value": "{{row.value}}"
+                }
+            }
+        ]
+    }
+}

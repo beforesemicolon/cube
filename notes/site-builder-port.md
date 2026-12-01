@@ -216,3 +216,8 @@ keyboard navigation, selected and disabled items, cancelable activation,
 and an accessible empty message. Their unchanged Chromium contracts passed
 against handwritten and generated definitions. The two collections and the
 canvas markers also share one generated StudioViewBase stylesheet.
+
+TokenInput composes generated buttons and uses a form-associated list to
+submit repeated values under the same name. The original spec and additional
+Chromium tests verify both appearances, multiple values, required validation,
+cancelable changes, read-only behavior, and form reset.
