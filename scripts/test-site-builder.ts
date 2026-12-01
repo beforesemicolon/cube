@@ -10,6 +10,7 @@ import {
     componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
+import { exerciseDisplay } from './test-site-builder-display.js'
 import { exerciseInteractions, exerciseToolbar } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
@@ -188,12 +189,15 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
     assert.equal(actual.tag, entry.tag, `${entry.tag} actual authored tag`)
     assert.equal(actual.upgraded, true, `${entry.tag} was registered by Site Builder code`)
     assert.equal(actual.surface, flattenTheme(cubeTheme, mode)['--color-surface'], `Cube ${mode} token`)
-    assert.deepEqual(actual, baseline, `${entry.tag} in ${mode} appearance`)
-    if (entry.slug === 'toolbar') {
-        const nativeAfter = await exerciseToolbar(native)
-        const builtAfter = await exerciseToolbar(built)
-        assert.deepEqual(builtAfter, nativeAfter, 'Toolbar property updates and slotted controls')
-    }
+    const { slug } = entry
+    const probe = slug === 'toolbar'
+        ? exerciseToolbar
+        : slug === 'badge' || slug === 'progress'
+            ? (page: Page) => exerciseDisplay(page, slug)
+            : undefined
+    const nativeAfter = probe ? await probe(native) : undefined
+    const builtAfter = probe ? await probe(built) : undefined
+    assert.deepEqual({ initial: actual, live: builtAfter }, { initial: baseline, live: nativeAfter }, `${entry.tag} in ${mode} appearance`)
 }
 
 async function assertSharedBase(built: Page): Promise<void> {

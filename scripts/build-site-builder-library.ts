@@ -1,15 +1,23 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { posix, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import type { ComponentDefinitionV1, ThemeDefinitionV1 } from '@beforesemicolon/site-builder'
-import { validateComponents } from '@beforesemicolon/site-builder/validate-components'
+import { validateComponents as releasedValidator } from '@beforesemicolon/site-builder/validate-components'
 import { compatibilityEntries, componentDocsEntries } from './component-entries.js'
 
+const candidate = process.env.CUBE_SITE_BUILDER_ROOT
+const validateComponents: typeof releasedValidator = candidate
+    ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/component-validator.js')).href)).validateComponents
+    : releasedValidator
 const root = 'components'
 const destination = 'dist/site-builder'
 const catalog = new Set([...componentDocsEntries, ...compatibilityEntries].map(({ name }) => `cb-${name}`))
 const allowIncomplete = process.argv.includes('--allow-incomplete')
-const files = (await readdir(root, { recursive: true })).filter(file => /(?:[./])site-builder\.json$/.test(file)).sort()
+const files = (await readdir(root, { recursive: true }))
+    .filter(file => /(?:[./])site-builder\.json$/.test(file)
+        || Boolean(candidate && /(?:[./])site-builder\.experimental\.json$/.test(file)))
+    .sort()
 assert(files.length, 'No Cube Site Builder definitions found')
 const definitions: ComponentDefinitionV1[] = await Promise.all(
     files.map(async file => JSON.parse(await readFile(posix.join(root, file), 'utf8'))),

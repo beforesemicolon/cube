@@ -78,5 +78,6 @@ all registered components. Run `npm run test:site-builder` to compare the
 generated output to the current component behavior. Set
 `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try compiler changes
 without changing Cube's dependency lock, set `CUBE_SITE_BUILDER_ROOT` to the
-root of a locally built checkout. Browser parity results, not generated source
+root of a locally built checkout. This also includes definitions that need
+changes not available in the released builder yet. Browser parity results, not generated source
 similarity, determine compatibility.

@@ -54,3 +54,29 @@ declaratively. A helper does not register an element or render a component.
 
 The first release remains additive. The existing Cube TypeScript, styles, npm
 entry points, Storybook, and browser contracts are not removed.
+
+## First experiments
+
+These cases use real Chromium and two builds: normal Cube and Site Builder
+output from JSON. No candidate imports the existing Cube class.
+
+- **Toolbar:** Site Builder 1.18.0 renders the slot, accessible name and
+  compared styles in both themes. Its initial and changed host size do not
+  match. The local host binding patch passed the focused light and dark
+  comparisons including size, disabled state, live label and click.
+- **Badge:** Text, label fallback, size and slotted content matched in the
+  local candidate. Array values lose separators and an invalid tone does not
+  fall back to neutral. The focused test keeps both differences visible.
+- **Progress:** The released builder does not recognize the standard native
+  `<progress>` element. A local compiler patch lets it compile. Ordinary
+  updates match; toggling determinate mode replaces the native node, and
+  computed clamping and tone fallback still differ. This definition is only
+  included when a local builder is selected.
+- **Button cancellation probe:** The generated action pipeline continues
+  after a listener cancels `beforechange`. Current Cube leaves the state
+  unchanged and does not emit `change`. Run the independent Chromium probe
+  with `node --import tsx scripts/test-site-builder-button-probe.ts`.
+  The probe is not the full Button definition and is not exported.
+
+The complete catalog is 114 registered tags. A case's structural match is
+not enough to mark it complete. The draft is not a release candidate.

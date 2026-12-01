@@ -42,7 +42,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
         src: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22/%3E',
         alt: 'Example image',
     },
-    progress: { value: '45' },
+    progress: { progress: '45' },
     'color-swatch': { value: '#5689e0' },
 }
 
