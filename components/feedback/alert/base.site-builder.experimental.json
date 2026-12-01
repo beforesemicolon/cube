@@ -1,0 +1,116 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AlertBase",
+    "description": "Cancelable alert dismissal and native feedback state.",
+    "extends": "MessageBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-alert-base",
+            "computed": {
+                "title": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.trimmedLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.trimmedValue"
+                    }
+                },
+                "copy": {
+                    "op": "distinct-text",
+                    "value": {
+                        "get": "computed.title"
+                    },
+                    "items": [
+                        {
+                            "get": "computed.value"
+                        },
+                        {
+                            "get": "props.status"
+                        }
+                    ],
+                    "separator": " · "
+                },
+                "trimmedDismiss": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.dismissLabel"
+                    }
+                },
+                "dismissName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.trimmedDismiss"
+                    },
+                    "fallback": "Dismiss alert"
+                }
+            },
+            "commands": {
+                "dismiss": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "props.dismissible"
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "host.hidden"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "before": "beforedismiss",
+                    "hidden": true,
+                    "after": "dismiss"
+                }
+            }
+        }
+    },
+    "props": {
+        "dismissible": {
+            "type": "boolean",
+            "default": false
+        },
+        "dismissLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforedismiss": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "dismiss": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "dismissFromButton": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "dismiss"
+                }
+            }
+        ]
+    }
+}

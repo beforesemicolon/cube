@@ -1,0 +1,34 @@
+{
+    "schemaVersion": "1.0",
+    "name": "StatusBase",
+    "description": "Shared feedback inputs for status.",
+    "extends": "MessageBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-status-base",
+            "computed": {
+                "title": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.value"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "copy": {
+                    "op": "distinct-text",
+                    "value": {
+                        "get": "computed.title"
+                    },
+                    "items": [
+                        {
+                            "get": "props.status"
+                        }
+                    ],
+                    "separator": " · "
+                }
+            }
+        }
+    }
+}

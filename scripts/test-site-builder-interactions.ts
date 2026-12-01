@@ -219,3 +219,36 @@ export async function exerciseButton(page: Page): Promise<object> {
     await expect(embedded).toHaveAttribute('data-count', '3')
     return { events, embeddedActions: await embedded.getAttribute('data-count') }
 }
+
+export async function exerciseLink(page: Page): Promise<object> {
+    const host = page.locator('cb-link[data-cube-parity="link"]')
+    const anchor = host.locator('a')
+    await host.evaluate(node => {
+        Object.assign(node, { href: '#details', target: '_blank', download: 'attachment.txt' })
+        node.addEventListener('beforenavigate', event => event.preventDefault(), { once: true })
+        node.addEventListener('navigate', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.setAttribute('data-navigation', JSON.stringify({
+                href: event.detail.href,
+                event: event.detail.originalEvent?.type,
+            }))
+        })
+    })
+    await expect(anchor).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(anchor).toHaveAttribute('download', 'attachment.txt')
+    await host.evaluate(node => Object.assign(node, { target: '', download: '' }))
+    await anchor.click()
+    await expect(host).not.toHaveAttribute('data-navigation')
+    expect(new URL(page.url()).hash).toBe('')
+    await anchor.click()
+    await expect(host).toHaveAttribute('data-navigation', '{"href":"#details","event":"click"}')
+    await expect.poll(() => new URL(page.url()).hash).toBe('#details')
+    await host.evaluate(node => Object.assign(node, { href: 'javascript:void(0)', pressed: false }))
+    await expect(anchor).toHaveAttribute('href', '')
+    await expect(anchor).not.toHaveAttribute('aria-pressed')
+    expect(await host.evaluate(node => (node.constructor as typeof HTMLElement & { observedAttributes: string[] }).observedAttributes.includes('pressed'))).toBe(false)
+    await host.evaluate(node => Object.assign(node, { disabled: true }))
+    await expect(anchor).toHaveAttribute('aria-disabled', 'true')
+    await expect(anchor).not.toHaveAttribute('href')
+    return { hash: new URL(page.url()).hash }
+}

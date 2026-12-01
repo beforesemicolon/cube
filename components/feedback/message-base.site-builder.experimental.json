@@ -1,0 +1,75 @@
+{
+    "schemaVersion": "1.0",
+    "name": "MessageBase",
+    "extends": "BaseComponent",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-message-base",
+            "computed": {
+                "value": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "trimmedValue": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "trimmedLabel": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.label"
+                    }
+                },
+                "tone": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.tone"
+                    },
+                    "entries": {
+                        "info": "info",
+                        "neutral": "neutral",
+                        "success": "success",
+                        "warning": "warning",
+                        "danger": "danger"
+                    },
+                    "fallback": "info"
+                }
+            },
+            "observeSlots": [
+                "content",
+                "actions"
+            ]
+        }
+    },
+    "props": {
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "object"
+            ],
+            "default": ""
+        },
+        "status": {
+            "type": "string",
+            "default": ""
+        },
+        "tone": {
+            "type": "enum",
+            "options": [
+                "info",
+                "neutral",
+                "success",
+                "warning",
+                "danger"
+            ],
+            "default": "info"
+        }
+    }
+}

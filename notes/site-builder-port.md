@@ -143,3 +143,12 @@ submitter data, validation, reset, and inherited fieldset disabling. The
 local compiler emits event bindings without inline handlers so they work
 under the normal site security policy. Ten controls passed the focused
 comparison in both themes. The catalog remains incomplete.
+
+Link, ActionBar, Status, Banner, Toast, and Alert passed their original
+browser contracts against handwritten and generated components. Link
+keeps native navigation, inherited inline typography and wrapping, and
+cancelable navigation. ActionBar exercises its real generated Button.
+The feedback family shares MessageBase to observe slotted content and
+derive supporting copy without duplicates. Alert matches cancelable button
+dismissal and the synchronous public dismiss method. All 32 focused
+comparisons passed across light and dark themes (16 of 114 components).

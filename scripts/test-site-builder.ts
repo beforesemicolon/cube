@@ -10,8 +10,8 @@ import {
     componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
-import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon } from './test-site-builder-display.js'
-import { exerciseInteractions, exerciseToolbar, exerciseButton } from './test-site-builder-interactions.js'
+import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert } from './test-site-builder-display.js'
+import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -193,13 +193,23 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
     assert.equal(actual.upgraded, true, `${entry.tag} was registered by Site Builder code`)
     assert.equal(actual.surface, flattenTheme(cubeTheme, mode)['--color-surface'], `Cube ${mode} token`)
     const { slug } = entry
-    const probe = slug === 'toolbar'
-        ? exerciseToolbar
-        : slug === 'badge' || slug === 'progress'
-            ? (page: Page) => exerciseDisplay(page, slug)
-            : slug === 'divider' || slug === 'shortcut'
-                ? (page: Page) => exerciseDividerAndShortcut(page, slug)
-                : slug === 'skeleton' ? exerciseSkeleton : slug === 'icon' ? exerciseIcon : slug === 'button' ? exerciseButton : undefined
+    const probes: Readonly<Record<string, (page: Page) => Promise<object>>> = {
+        toolbar: exerciseToolbar,
+        badge: (page) => exerciseDisplay(page, 'badge'),
+        progress: (page) => exerciseDisplay(page, 'progress'),
+        divider: (page) => exerciseDividerAndShortcut(page, 'divider'),
+        shortcut: (page) => exerciseDividerAndShortcut(page, 'shortcut'),
+        skeleton: exerciseSkeleton,
+        icon: exerciseIcon,
+        button: exerciseButton,
+        link: exerciseLink,
+        'action-bar': exerciseActionBar,
+        alert: exerciseAlert,
+        banner: (page) => exerciseMessage(page, 'banner'),
+        status: (page) => exerciseMessage(page, 'status'),
+        toast: (page) => exerciseMessage(page, 'toast'),
+    }
+    const probe = probes[slug]
     const nativeAfter = probe ? await probe(native) : undefined
     const builtAfter = probe ? await probe(built) : undefined
     assert.deepEqual({ initial: actual, live: builtAfter }, { initial: baseline, live: nativeAfter }, `${entry.tag} in ${mode} appearance`)

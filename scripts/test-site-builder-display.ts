@@ -133,3 +133,78 @@ export async function exerciseIcon(page: Page): Promise<object> {
     await expect(path).toHaveAttribute('d', '')
     return { knownPath }
 }
+
+export async function exerciseActionBar(page: Page): Promise<object> {
+    const host = page.locator('cb-action-bar[data-cube-parity="action-bar"]')
+    const bar = host.getByRole('toolbar')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Project actions', wrap: true })
+        const input = document.createElement('input')
+        input.slot = 'start'
+        input.setAttribute('aria-label', 'Search')
+        const button = document.createElement('cb-button')
+        button.slot = 'actions'
+        button.textContent = 'Save'
+        node.replaceChildren(input, button)
+    })
+    await expect(bar).toHaveAccessibleName('Project actions')
+    await expect(host.getByRole('textbox', { name: 'Search' })).toBeVisible()
+    await expect(host.getByRole('button', { name: 'Save' })).toHaveCSS('height', '36px')
+    await expect(host.locator('[part="actions"]')).toHaveCSS('flex-wrap', 'wrap')
+    await host.evaluate(node => Object.assign(node, { accessibleLabel: 'Edit project', actionsOnly: true }))
+    await expect(bar).toHaveAccessibleName('Edit project')
+    await expect(host.locator('[part="start"]')).toHaveCSS('display', 'none')
+    return { actionsOnly: await host.getAttribute('data-actions-only') }
+}
+
+export async function exerciseMessage(page: Page, slug: 'banner' | 'status' | 'toast'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    const title = host.locator('[part~="status-title"]')
+    const copy = host.locator('[part~="status-copy"]')
+    const slot = host.locator('[part="content"]')
+    await expect(slot).toHaveAttribute('hidden', /^.*$/)
+    await host.evaluate(node => {
+        Object.assign(node, { value: 'Ready', label: '  Title  ', status: 'Second', tone: 'unknown', description: 'Details' })
+        node.textContent = 'Shared content'
+    })
+    await expect(slot).not.toHaveAttribute('hidden')
+    await expect(host.getByText('Shared content')).toBeVisible()
+    await expect(title).toHaveText(slug === 'status' ? 'Ready' : 'Title')
+    await expect(copy).toHaveText(slug === 'status' ? 'Second' : 'Ready · Second')
+    await expect(host.locator('[part~="display"]')).toHaveAttribute('data-tone', 'info')
+    await host.evaluate(node => {
+        Object.assign(node, { status: 'Ready', tone: 'danger' })
+        node.replaceChildren()
+    })
+    await expect(slot).toHaveAttribute('hidden', /^.*$/)
+    if (slug === 'status') await expect(copy).toHaveCount(0)
+    else await expect(copy).toHaveText('Ready')
+    await expect(host.locator('[part~="display"]')).toHaveAttribute('data-tone', 'danger')
+    return { title: await title.textContent() }
+}
+
+export async function exerciseAlert(page: Page): Promise<object> {
+    const host = page.locator('cb-alert[data-cube-parity="alert"]')
+    const root = host.locator('[part~="display"]')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Inventory warning', tone: 'warning', dismissible: true, dismissLabel: ' ' })
+        node.addEventListener('beforedismiss', event => event.preventDefault(), { once: true })
+        node.addEventListener('dismiss', () => {
+            node.setAttribute('data-dismiss-count', String(Number(node.getAttribute('data-dismiss-count') ?? '0') + 1))
+        })
+    })
+    await expect(root).toHaveAttribute('role', 'alert')
+    await expect(root).toHaveAttribute('aria-live', 'assertive')
+    const action = host.getByRole('button', { name: 'Dismiss alert' })
+    await action.press('Enter')
+    await expect(host).toBeVisible()
+    await expect(host).not.toHaveAttribute('data-dismiss-count')
+    const direct = await host.evaluate(node => ({
+        dismissed: Reflect.get(node, 'dismiss').call(node),
+        alreadyHidden: Reflect.get(node, 'dismiss').call(node),
+    }))
+    expect(direct).toEqual({ dismissed: true, alreadyHidden: false })
+    await expect(host).toBeHidden()
+    await expect(host).toHaveAttribute('data-dismiss-count', '1')
+    return direct
+}

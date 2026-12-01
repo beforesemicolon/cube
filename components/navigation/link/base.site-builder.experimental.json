@@ -1,0 +1,168 @@
+{
+    "schemaVersion": "1.0",
+    "name": "LinkBase",
+    "extends": "ButtonBase",
+    "props": {
+        "href": {
+            "type": "string",
+            "default": ""
+        },
+        "target": {
+            "type": "string",
+            "default": ""
+        },
+        "download": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "default": "primary",
+            "options": [
+                "primary",
+                "secondary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ]
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-link-base",
+            "delegatesFocus": true,
+            "semanticHostAction": null,
+            "omitObservedProps": [
+                "pressed"
+            ],
+            "computed": {
+                "destination": {
+                    "op": "link-source",
+                    "value": {
+                        "get": "props.href"
+                    }
+                },
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "primary": "primary",
+                        "secondary": "secondary",
+                        "outline": "outline",
+                        "ghost": "ghost",
+                        "destructive": "destructive",
+                        "link": "link",
+                        "inline": "inline"
+                    },
+                    "fallback": "primary"
+                }
+            }
+        }
+    },
+    "events": {
+        "beforenavigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "navigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "stopImmediately": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforenavigate",
+                    "detail": {
+                        "href": "{{props.href}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "navigate",
+                    "detail": {
+                        "href": "{{props.href}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}
