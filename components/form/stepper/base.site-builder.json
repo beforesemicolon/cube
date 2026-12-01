@@ -1,0 +1,107 @@
+{
+    "schemaVersion": "1.0",
+    "name": "StepperBase",
+    "extends": "NumericInputBase",
+    "description": "Numeric step actions and button labels.",
+    "props": {
+        "decrementLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "incrementLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-stepper-base",
+            "computed": {
+                "amount": {
+                    "op": "number-coerce",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "minus": {
+                    "op": "offset",
+                    "value": {
+                        "get": "computed.amount"
+                    },
+                    "amount": {
+                        "get": "props.step"
+                    },
+                    "factor": -1
+                },
+                "plus": {
+                    "op": "offset",
+                    "value": {
+                        "get": "computed.amount"
+                    },
+                    "amount": {
+                        "get": "props.step"
+                    },
+                    "factor": 1
+                },
+                "decrease": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "computed.minus"
+                    },
+                    "min": {
+                        "get": "props.min"
+                    },
+                    "max": 9007199254740991,
+                    "default": 0
+                },
+                "increase": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "computed.plus"
+                    },
+                    "min": -9007199254740991,
+                    "max": {
+                        "get": "props.max"
+                    },
+                    "default": 0
+                }
+            }
+        }
+    },
+    "handlers": {
+        "decrease": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.number.set",
+                "when": {
+                    "neq": [
+                        {
+                            "get": "computed.amount"
+                        },
+                        null
+                    ]
+                },
+                "with": "{{computed.decrease}}"
+            }
+        ],
+        "increase": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.number.set",
+                "when": {
+                    "neq": [
+                        {
+                            "get": "computed.amount"
+                        },
+                        null
+                    ]
+                },
+                "with": "{{computed.increase}}"
+            }
+        ]
+    }
+}

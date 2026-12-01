@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "NumberInputBase",
+    "extends": "NumericInputBase",
+    "description": "Shared placeholder and numeric inputs.",
+    "props": {
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-number-input-base"
+        }
+    }
+}

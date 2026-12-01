@@ -180,3 +180,8 @@ required validation, fieldset disabling, and canceled keyboard input checks.
 Radio grouping respects the form and shadow root. DeviceFrame preserves
 cancelable orientation changes and its public method. The draft now covers
 33 of 114 controls; all 66 focused theme comparisons passed.
+
+NumberInput and Stepper passed their original tests and additional behavior
+checks for cancelable edits, native bounds and step validity, submission,
+form reset, disabled fieldsets, and keyboard/button stepping. The source and
+release checks now track 35 of 114 controls.

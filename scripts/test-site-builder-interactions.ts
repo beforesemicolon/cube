@@ -515,3 +515,70 @@ export async function exerciseRadio(page: Page): Promise<object> {
     await expect(high).not.toBeChecked()
     return { values: await serialize() }
 }
+
+export async function exerciseNumberInput(page: Page): Promise<object> {
+    await page.locator('cb-number-input[data-cube-parity="number-input"]').evaluate(existing => {
+        const form = document.createElement('form')
+        form.id = 'numeric-form'
+        const fieldset = document.createElement('fieldset')
+        const number = document.createElement('cb-number-input')
+        number.id = 'numeric-control'
+        Object.assign(number, { name: 'quantity', label: 'Quantity', value: 12, min: 10, max: 20, step: 2, required: true })
+        number.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        form.addEventListener('change', event => {
+            if (!(event instanceof CustomEvent)) return
+            number.setAttribute('data-change', JSON.stringify([event.detail.previousValue, event.detail.value]))
+        })
+        fieldset.append(number)
+        form.append(fieldset)
+        existing.after(form)
+    })
+    const form = page.locator('#numeric-form')
+    const control = page.locator('#numeric-control')
+    const input = control.getByRole('spinbutton', { name: 'Quantity' })
+    const values = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)])
+    await expect(input).toHaveValue('12')
+    expect(await values()).toEqual([['quantity', '12']])
+    await input.fill('14')
+    await expect(input).toHaveValue('12')
+    await expect(control).not.toHaveAttribute('data-change')
+    await input.fill('14')
+    await expect(control).toHaveAttribute('data-change', '[12,14]')
+    expect(await values()).toEqual([['quantity', '14']])
+    await input.fill('13')
+    expect(await control.evaluate(node => Reflect.get(node, 'validity').stepMismatch)).toBe(true)
+    await form.evaluate((node: HTMLFormElement) => node.reset())
+    await expect(input).toHaveValue('12')
+    await form.locator('fieldset').evaluate((node: HTMLFieldSetElement) => { node.disabled = true })
+    await expect(input).toBeDisabled()
+    expect(await values()).toEqual([])
+    return { value: await control.evaluate(node => Reflect.get(node, 'value')) }
+}
+
+export async function exerciseStepper(page: Page): Promise<object> {
+    const host = page.locator('cb-stepper[data-cube-parity="stepper"]')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Seats', value: 12, min: 10, max: 16, step: 2, decrementLabel: 'Remove seats', incrementLabel: 'Add seats' })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        node.addEventListener('change', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.setAttribute('data-change', JSON.stringify([event.detail.previousValue, event.detail.value]))
+        })
+    })
+    const input = host.getByRole('spinbutton', { name: 'Seats' })
+    const more = host.getByRole('button', { name: 'Add seats' })
+    await more.click()
+    await expect(input).toHaveValue('12')
+    await expect(host).not.toHaveAttribute('data-change')
+    await more.press('Enter')
+    await expect(input).toHaveValue('14')
+    await expect(host).toHaveAttribute('data-change', '[12,14]')
+    await more.click()
+    await expect(input).toHaveValue('16')
+    await expect(more).toBeDisabled()
+    await host.getByRole('button', { name: 'Remove seats' }).click()
+    await expect(input).toHaveValue('14')
+    await host.evaluate(node => Object.assign(node, { readOnly: true }))
+    await expect(more).toBeDisabled()
+    return { value: await input.inputValue() }
+}

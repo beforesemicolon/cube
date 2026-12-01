@@ -1,0 +1,111 @@
+{
+    "schemaVersion": "1.0",
+    "name": "NumericInputBase",
+    "extends": "FieldControlBase",
+    "description": "Numeric value normalization and native validation.",
+    "props": {
+        "value": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "min": {
+            "type": "number",
+            "default": 0
+        },
+        "max": {
+            "type": "number",
+            "default": 100
+        },
+        "step": {
+            "type": "number",
+            "default": 1
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "number",
+            "valueProp": "value"
+        },
+        "webComponent": {
+            "tag": "cb-cube-numeric-input-base",
+            "controlPart": "control",
+            "computed": {
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "help": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "props.description"
+                        },
+                        {
+                            "get": "props.errorText"
+                        }
+                    ],
+                    "separator": " "
+                }
+            },
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "number"
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.errorText"
+                                }
+                            },
+                            {
+                                "neq": [
+                                    {
+                                        "get": "attributes.data-field-invalid"
+                                    },
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "commitNumber": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.number.commit"
+            }
+        ]
+    }
+}
