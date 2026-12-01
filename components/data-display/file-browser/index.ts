@@ -66,6 +66,7 @@ export class FileBrowser extends FileBrowserBase {
                         <div part="toolbar-actions">
                             <cb-button
                                 part="refresh"
+                                variant="ghost"
                                 icon="reset"
                                 icon-only
                                 label=${this.props.refreshLabel}
@@ -80,6 +81,32 @@ export class FileBrowser extends FileBrowserBase {
                                     this.requestRefresh(event)
                                 }}
                             ></cb-button>
+                            <cb-segmented-control
+                                part="view-toggle"
+                                accessible-label=${this.accessibleName}
+                                value=${this.props.view}
+                                disabled=${() => this.unavailable}
+                                items=${() => [
+                                    {
+                                        id: 'grid',
+                                        label: this.gridViewLabel,
+                                        icon: 'grid',
+                                    },
+                                    {
+                                        id: 'table',
+                                        label: this.tableViewLabel,
+                                        icon: 'layers',
+                                    },
+                                ]}
+                                onchange=${(
+                                    event: CustomEvent<{
+                                        value: FileBrowserView
+                                    }>
+                                ) => {
+                                    event.stopPropagation()
+                                    this.setView(event.detail.value, event)
+                                }}
+                            ></cb-segmented-control>
                             <cb-button
                                 part="create-folder"
                                 icon="folderAdd"
@@ -127,32 +154,6 @@ export class FileBrowser extends FileBrowserBase {
                                         }}
                                     ></cb-dropdown>`
                             )}
-                            <cb-segmented-control
-                                part="view-toggle"
-                                accessible-label=${this.accessibleName}
-                                value=${this.props.view}
-                                disabled=${() => this.unavailable}
-                                items=${() => [
-                                    {
-                                        id: 'grid',
-                                        label: this.gridViewLabel,
-                                        icon: 'grid',
-                                    },
-                                    {
-                                        id: 'table',
-                                        label: this.tableViewLabel,
-                                        icon: 'layers',
-                                    },
-                                ]}
-                                onchange=${(
-                                    event: CustomEvent<{
-                                        value: FileBrowserView
-                                    }>
-                                ) => {
-                                    event.stopPropagation()
-                                    this.setView(event.detail.value, event)
-                                }}
-                            ></cb-segmented-control>
                         </div>
                     </cb-action-bar>`
             )}
