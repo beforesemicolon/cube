@@ -1,0 +1,169 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PropertyGroupBase",
+    "extends": "BaseComponent",
+    "description": "Manage inspector disclosure, reset requests and mixed values.",
+    "props": {
+        "expanded": {
+            "type": "boolean",
+            "default": true
+        },
+        "collapsible": {
+            "type": "boolean",
+            "default": true
+        },
+        "dirty": {
+            "type": "boolean",
+            "default": false
+        },
+        "mixed": {
+            "type": "boolean",
+            "default": false
+        },
+        "resetLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "mixedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-property-group-base",
+            "hostAttributes": {
+                "data-dirty": "props.dirty",
+                "data-mixed": "props.mixed"
+            },
+            "commands": {
+                "toggle": {
+                    "when": {
+                        "all": [
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.collapsible"
+                                }
+                            }
+                        ]
+                    },
+                    "before": "beforeexpansionchange",
+                    "toggle": {
+                        "prop": "expanded"
+                    },
+                    "after": "expansionchange"
+                },
+                "reset": {
+                    "when": {
+                        "all": [
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.dirty"
+                                }
+                            }
+                        ]
+                    },
+                    "eventOnly": true,
+                    "before": "beforereset",
+                    "after": "reset"
+                }
+            },
+            "computed": {
+                "toggleLabel": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.expanded"
+                    },
+                    "then": {
+                        "get": "props.collapseLabel"
+                    },
+                    "else": {
+                        "get": "props.expandLabel"
+                    }
+                },
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.toggleLabel"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        },
+        "beforereset": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "reset": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "toggleGroup": [
+            {
+                "use": "component.event.claim-target"
+            },
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "toggle"
+                }
+            }
+        ],
+        "resetGroup": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "reset"
+                }
+            }
+        ]
+    }
+}

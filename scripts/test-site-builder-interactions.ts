@@ -582,3 +582,87 @@ export async function exerciseStepper(page: Page): Promise<object> {
     await expect(more).toBeDisabled()
     return { value: await input.inputValue() }
 }
+
+export async function exerciseProgressSteps(page: Page): Promise<object> {
+    const host = page.locator('cb-progress-steps[data-cube-parity="progress-steps"]')
+    await host.evaluate(node => {
+        Object.assign(node, { totalSteps: 4, activeIndex: 1, lastReachableIndex: 2, label: 'Progress', stepLabel: 'Page {step}' })
+        const clicked: number[] = []
+        node.addEventListener('click', event => {
+            clicked.push(event instanceof CustomEvent ? event.detail.index : -1)
+            node.setAttribute('data-step-clicks', JSON.stringify(clicked))
+        })
+    })
+    await expect(host.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'step')
+    await expect(host.getByRole('button', { name: 'Page 4' })).toBeDisabled()
+    await host.getByRole('button', { name: 'Page 1' }).click()
+    await host.getByRole('button', { name: 'Page 2' }).press('Enter')
+    await expect(host).toHaveAttribute('data-step-clicks', '[0,1]')
+    await host.evaluate(node => Object.assign(node, { activeIndex: 2, variant: 'lines', stepLabels: ['Business', 'Materials'] }))
+    await expect(host.getByRole('button', { name: 'Materials' })).toBeFocused()
+    await expect(host.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'step')
+    await expect(host.locator('[part="dot"]').first()).toHaveCSS('width', '28px')
+    return { clickEvents: await host.getAttribute('data-step-clicks') }
+}
+
+export async function exerciseExpandableSection(page: Page): Promise<object> {
+    const host = page.locator('cb-expandable-section[data-cube-parity="expandable-section"]')
+    const panel = host.locator('div[part="panel"]')
+    const extras = host.locator('[part="header-extras"]')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Settings', counter: '2', headingLevel: 3, variant: 'container' })
+        node.addEventListener('beforeexpansionchange', event => event.preventDefault(), { once: true })
+        const info = document.createElement('span')
+        info.slot = 'header-info'
+        info.textContent = 'Available'
+        node.append(info)
+    })
+    const trigger = host.getByRole('button', { name: 'Settings 2' })
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(trigger).toHaveAttribute('aria-controls', (await panel.getAttribute('id'))!)
+    await expect(panel).toHaveAttribute('aria-labelledby', (await trigger.getAttribute('id'))!)
+    await expect(host.getByRole('heading', { name: 'Settings', level: 3 })).toBeVisible()
+    await expect(extras).not.toHaveAttribute('hidden')
+    await expect(host.getByText('Available')).toBeVisible()
+    await expect(panel).toBeHidden()
+    await trigger.press('Enter')
+    await expect(panel).toBeHidden()
+    const opened = await host.evaluate(node => Reflect.get(node, 'expand').call(node))
+    expect(opened).toBe(true)
+    await expect(panel).toBeVisible()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const unchanged = await host.evaluate(node => Reflect.get(node, 'expand').call(node))
+    expect(unchanged).toBe(false)
+    await trigger.press('Space')
+    await expect(panel).toBeHidden()
+    await expect(panel).toHaveAttribute('inert', '')
+    return { opened, unchanged }
+}
+
+export async function exercisePropertyGroup(page: Page): Promise<object> {
+    const host = page.locator('cb-property-group[data-cube-parity="property-group"]')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Layout', mixed: true, mixedLabel: 'Mixed values', dirty: true, resetLabel: 'Reset layout' })
+        node.addEventListener('beforereset', event => event.preventDefault(), { once: true })
+        node.addEventListener('reset', () => node.setAttribute('data-reset', 'accepted'))
+        const child = document.createElement('cb-expandable-section')
+        child.setAttribute('label', 'Nested')
+        child.textContent = 'Nested content'
+        node.append(child)
+    })
+    await expect(host.getByText('Mixed values')).toBeVisible()
+    await expect(host).toHaveAttribute('data-dirty', '')
+    const reset = host.getByRole('button', { name: 'Reset layout' })
+    await reset.press('Enter')
+    await expect(host).not.toHaveAttribute('data-reset')
+    const accepted = await host.evaluate(node => Reflect.get(node, 'reset').call(node))
+    expect(accepted).toBe(true)
+    await expect(host).toHaveAttribute('data-reset', 'accepted')
+    await host.getByRole('button', { name: 'Nested', exact: true }).click()
+    await expect(host.getByText('Nested content')).toBeVisible()
+    await expect(host.locator('cb-expandable-section[part="section"]')).toHaveAttribute('data-expanded', '')
+    const toggled = await host.evaluate(node => Reflect.get(node, 'toggle').call(node))
+    expect(toggled).toBe(true)
+    await expect(host.locator('cb-expandable-section[part="section"]')).not.toHaveAttribute('data-expanded')
+    return { accepted, toggled }
+}

@@ -35,7 +35,8 @@ const baseTags = new Set([
     'cb-cube-box-base', 'cb-cube-card-base', 'cb-cube-page-base', 'cb-cube-row-base', 'cb-cube-col-base', 'cb-cube-panel-header-base', 'cb-cube-docked-panel-base', 'cb-cube-image-base',
     'cb-cube-key-value-pairs-base', 'cb-cube-button-group-base', 'cb-cube-pagination-base', 'cb-cube-breadcrumb-base', 'cb-cube-sidebar-base', 'cb-cube-device-frame-base',
     'cb-cube-field-control-base', 'cb-cube-choice-control-base', 'cb-cube-checkbox-base', 'cb-cube-switch-base', 'cb-cube-radio-base',
-    'cb-cube-numeric-input-base', 'cb-cube-number-input-base', 'cb-cube-stepper-base',
+    'cb-cube-numeric-input-base', 'cb-cube-number-input-base', 'cb-cube-stepper-base', 'cb-cube-progress-steps-base',
+    'cb-cube-expandable-section-base', 'cb-cube-property-group-base',
 ])
 const tags = new Set<string>()
 const components: string[] = []

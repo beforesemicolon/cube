@@ -1,0 +1,107 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ProgressSteps",
+    "extends": "ProgressStepsBase",
+    "category": "navigation",
+    "description": "Display controlled progress and allow activation of reachable steps.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-progress-steps"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/navigation/progress-steps/styles.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n}\n[part=steps] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--component-progress-steps-gap, var(--cb-progress-steps-default-gap, 8px));\n  padding: 0;\n  margin: 0;\n  list-style: none;\n}\n[part=target]::part(control) {\n  display: grid;\n  place-items: center;\n  box-sizing: border-box;\n  inline-size: max(24px, var(--component-progress-steps-target-size, 28px), var(--cb-progress-steps-line-width, 0px));\n  block-size: max(24px, var(--component-progress-steps-target-size, 28px));\n  min-inline-size: 0;\n  min-block-size: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 100%;\n  background: transparent;\n  color: var(--cb-progress-steps-color, var(--component-progress-steps-pending-color, var(--color-foreground, #20262b)));\n  cursor: pointer;\n}\n[part=target]::part(control):disabled {\n  opacity: 1;\n  cursor: not-allowed;\n}\n[part=target]::part(control):focus-visible {\n  outline: 2px solid var(--color-foreground, #20262b);\n  outline-offset: 1px;\n}\n[part=dot] {\n  box-sizing: border-box;\n  inline-size: var(--component-progress-steps-dot-size, 10px);\n  block-size: var(--component-progress-steps-dot-size, 10px);\n  border: 2px solid currentColor;\n  border-radius: 50%;\n}\n[part=target]:is([data-state=complete], [data-state=current]) {\n  --cb-progress-steps-color: var(--component-progress-steps-active-color, var(--color-primary, #2563eb));\n}\n[data-state=complete] [part=dot] {\n  background: currentColor;\n}\n[data-state=current] [part=dot] {\n  outline: 2px solid currentColor;\n  outline-offset: 2px;\n  background: currentColor;\n}\n[data-variant=lines] {\n  --cb-progress-steps-default-gap: 6px;\n  --cb-progress-steps-line-width: var(--component-progress-steps-line-width, 28px);\n}\n[data-variant=lines] [part=dot] {\n  inline-size: var(--cb-progress-steps-line-width);\n  block-size: var(--component-progress-steps-line-height, 4px);\n  border-width: 1px;\n  border-radius: 999px;\n  outline: none;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "nav",
+            "attributes": {
+                "part": "navigation",
+                "aria-label": "{{computed.name}}",
+                "data-variant": "{{computed.variant}}"
+            },
+            "children": [
+                {
+                    "name": "ol",
+                    "attributes": {
+                        "part": "steps",
+                        "role": "list"
+                    },
+                    "children": [
+                        {
+                            "name": "li",
+                            "attributes": {},
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "target",
+                                        "exportparts": "control",
+                                        "data-bare": "",
+                                        "icon-only": "true",
+                                        "type": "button",
+                                        "accessible-label": "{{computed.steps.@stepIndex.label}}",
+                                        "aria-current": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.steps.@stepIndex.current"
+                                                }
+                                            },
+                                            "then": "step",
+                                            "else": null
+                                        },
+                                        "data-state": "{{computed.steps.@stepIndex.state}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "computed.steps.@stepIndex.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "dot",
+                                                "slot": "prefix",
+                                                "aria-hidden": "true"
+                                            }
+                                        }
+                                    ],
+                                    "events": {
+                                        "beforeaction": [
+                                            {
+                                                "use": "component.event.stop"
+                                            }
+                                        ],
+                                        "action": "activate"
+                                    }
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.indices}}",
+                                "item": "stepIndex",
+                                "index": "ordinal",
+                                "key": "stepIndex"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -185,3 +185,9 @@ NumberInput and Stepper passed their original tests and additional behavior
 checks for cancelable edits, native bounds and step validity, submission,
 form reset, disabled fieldsets, and keyboard/button stepping. The source and
 release checks now track 35 of 114 controls.
+
+ProgressSteps, ExpandableSection, and PropertyGroup also pass the original
+Chromium contracts. Their generated controls preserve controlled step
+selection, keyboard focus and touch layout, cancelable disclosure and reset,
+slotted extras, and accessible disclosure IDs. PropertyGroup isolates events
+from nested disclosures. The draft now has 38 of 114 controls.

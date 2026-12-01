@@ -1,0 +1,204 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ExpandableSectionBase",
+    "extends": "BaseComponent",
+    "description": "Controlled expanded state and cancelable disclosure commands.",
+    "props": {
+        "expanded": {
+            "type": "boolean",
+            "default": false
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "default",
+                "container",
+                "footer"
+            ],
+            "default": "default"
+        },
+        "headingLevel": {
+            "type": "number",
+            "default": 2
+        },
+        "counter": {
+            "type": "string",
+            "default": ""
+        },
+        "disableContentPadding": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-expandable-section-base",
+            "observeSlots": [
+                "info",
+                "actions"
+            ],
+            "elementOnlySlots": [
+                "info",
+                "actions"
+            ],
+            "hostAttributes": {
+                "data-variant": "computed.variant",
+                "data-expanded": "props.expanded",
+                "data-disable-content-padding": "props.disableContentPadding"
+            },
+            "commands": {
+                "toggle": {
+                    "before": "beforeexpansionchange",
+                    "toggle": {
+                        "prop": "expanded"
+                    },
+                    "after": "expansionchange",
+                    "when": {
+                        "not": {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        }
+                    }
+                },
+                "expand": {
+                    "before": "beforeexpansionchange",
+                    "toggle": {
+                        "prop": "expanded"
+                    },
+                    "after": "expansionchange",
+                    "when": {
+                        "all": [
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.expanded"
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                },
+                "collapse": {
+                    "before": "beforeexpansionchange",
+                    "toggle": {
+                        "prop": "expanded"
+                    },
+                    "after": "expansionchange",
+                    "when": {
+                        "all": [
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.expanded"
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "computed": {
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "container": "container",
+                        "footer": "footer"
+                    },
+                    "fallback": "default"
+                },
+                "trigger": {
+                    "op": "id",
+                    "value": "cb-expandable-trigger"
+                },
+                "panel": {
+                    "op": "id",
+                    "value": "cb-expandable-panel"
+                },
+                "level": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.headingLevel"
+                    },
+                    "default": 2,
+                    "min": 1,
+                    "max": 6,
+                    "round": true
+                },
+                "heading": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.label"
+                    },
+                    "fallback": {
+                        "get": "props.accessibleLabel"
+                    }
+                },
+                "triggerName": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "props.label"
+                        },
+                        {
+                            "get": "props.counter"
+                        },
+                        {
+                            "get": "props.description"
+                        },
+                        {
+                            "get": "props.accessibleLabel"
+                        }
+                    ],
+                    "separator": " ",
+                    "unique": false
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "toggleSection": [
+            {
+                "use": "component.event.cancel"
+            },
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "toggle"
+                }
+            }
+        ]
+    }
+}

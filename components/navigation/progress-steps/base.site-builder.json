@@ -1,0 +1,138 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ProgressStepsBase",
+    "extends": "BaseComponent",
+    "description": "Controlled accessible progress step state.",
+    "props": {
+        "variant": {
+            "type": "enum",
+            "options": [
+                "dots",
+                "lines"
+            ],
+            "default": "dots"
+        },
+        "totalSteps": {
+            "type": "number",
+            "default": 0
+        },
+        "activeIndex": {
+            "type": "number",
+            "default": 0
+        },
+        "lastReachableIndex": {
+            "type": "number",
+            "default": -1
+        },
+        "stepLabel": {
+            "type": "string",
+            "default": "Step {step}"
+        },
+        "stepLabels": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-progress-steps-base",
+            "computed": {
+                "indices": {
+                    "op": "range",
+                    "value": {
+                        "get": "props.totalSteps"
+                    },
+                    "min": 0,
+                    "max": 1000,
+                    "default": 0
+                },
+                "steps": {
+                    "op": "step-items",
+                    "value": {
+                        "get": "props.totalSteps"
+                    },
+                    "current": {
+                        "get": "props.activeIndex"
+                    },
+                    "lastReachable": {
+                        "get": "props.lastReachableIndex"
+                    },
+                    "labels": {
+                        "get": "props.stepLabels"
+                    },
+                    "pattern": {
+                        "get": "props.stepLabel"
+                    }
+                },
+                "authoredName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.authoredName"
+                    },
+                    "fallback": "Progress"
+                },
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "lines": "lines"
+                    },
+                    "fallback": "dots"
+                }
+            }
+        }
+    },
+    "events": {
+        "click": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.event.claim-mouse",
+                "with": {
+                    "event": "{{input.originalEvent}}"
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "click",
+                    "detail": {
+                        "index": "{{stepIndex}}",
+                        "originalEvent": "{{input.originalEvent}}"
+                    }
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "computed.steps.@stepIndex.disabled"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}
