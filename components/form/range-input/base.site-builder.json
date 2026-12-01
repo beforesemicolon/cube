@@ -1,0 +1,155 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RangeInputBase",
+    "extends": "NumericInputBase",
+    "description": "Form-associated native scalar and ordered-range values.",
+    "props": {
+        "valueText": {
+            "type": "string",
+            "default": ""
+        },
+        "startLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "endLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "startValue": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "endValue": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "single",
+                "double"
+            ],
+            "default": "single"
+        },
+        "componentName": {
+            "type": "string",
+            "default": "range-input"
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "range"
+        },
+        "webComponent": {
+            "tag": "cb-cube-range-input-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "range"
+                }
+            },
+            "computed": {
+                "bounds": {
+                    "op": "range-bounds",
+                    "value": {
+                        "get": "props.variant"
+                    }
+                },
+                "endpoints": {
+                    "op": "range-endpoints",
+                    "value": {
+                        "get": "props.variant"
+                    }
+                },
+                "startDefault": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.accessibleName"
+                        },
+                        "Minimum"
+                    ],
+                    "separator": ": "
+                },
+                "startName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.startLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.startDefault"
+                    }
+                },
+                "endDefault": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.accessibleName"
+                        },
+                        "Maximum"
+                    ],
+                    "separator": ": "
+                },
+                "endName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.endLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.endDefault"
+                    }
+                },
+                "disabledFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.disabled"
+                    }
+                },
+                "readOnlyFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.readOnly"
+                    }
+                },
+                "requiredFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.required"
+                    }
+                }
+            }
+        }
+    },
+    "handlers": {
+        "start": [
+            {
+                "use": "component.range.thumb",
+                "with": {
+                    "thumb": "start"
+                }
+            }
+        ],
+        "end": [
+            {
+                "use": "component.range.thumb",
+                "with": {
+                    "thumb": "end"
+                }
+            }
+        ],
+        "track": [
+            {
+                "use": "component.range.track"
+            }
+        ]
+    }
+}

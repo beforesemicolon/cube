@@ -1,0 +1,18 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RangeSlider",
+    "extends": "RangeInput",
+    "category": "form",
+    "description": "Compatibility alias for RangeInput.",
+    "props": {
+        "componentName": {
+            "type": "string",
+            "default": "range-slider"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-range-slider"
+        }
+    }
+}

@@ -1,0 +1,153 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SliderBase",
+    "extends": "FieldControlBase",
+    "description": "Legacy scalar range with native free or stepped movement.",
+    "props": {
+        "value": {
+            "type": "number",
+            "default": 0
+        },
+        "min": {
+            "type": "number",
+            "default": 0
+        },
+        "max": {
+            "type": "number",
+            "default": 100
+        },
+        "step": {
+            "oneOf": [
+                "number",
+                {
+                    "type": "enum",
+                    "options": [
+                        "any"
+                    ]
+                }
+            ],
+            "default": 1
+        },
+        "stacked": {
+            "type": "boolean",
+            "default": false
+        },
+        "valueText": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "legacy-slider"
+        },
+        "webComponent": {
+            "tag": "cb-cube-slider-base",
+            "controlPart": "control",
+            "hostAttributes": {
+                "data-stacked": "computed.stackedFlag"
+            },
+            "computed": {
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "range": {
+                    "op": "range-scalar",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "orientation": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.stackedFlag"
+                    },
+                    "then": "vertical",
+                    "else": "horizontal"
+                },
+                "help": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "props.description"
+                        },
+                        {
+                            "get": "props.errorText"
+                        }
+                    ],
+                    "separator": " "
+                },
+                "disabledFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.disabled"
+                    }
+                },
+                "readOnlyFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.readOnly"
+                    }
+                },
+                "requiredFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.required"
+                    }
+                },
+                "stackedFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.stacked"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "commit": [
+            {
+                "use": "component.range.legacy",
+                "with": {
+                    "action": "commit"
+                }
+            }
+        ],
+        "start": [
+            {
+                "use": "component.range.legacy",
+                "with": {
+                    "action": "start"
+                }
+            }
+        ],
+        "finish": [
+            {
+                "use": "component.range.legacy",
+                "with": {
+                    "action": "finish"
+                }
+            }
+        ]
+    }
+}

@@ -270,3 +270,11 @@ manual and automatic roving activation, named panels, dirty markers,
 close events, and custom headers supplied as DOM nodes or Markup templates.
 The separate Markup runtime bridge keeps the template lifecycle intact.
 The original 12 Chromium runs and the focused light/dark comparison passed.
+
+RangeInput and its RangeSlider compatibility alias preserve scalar versus
+paired native form values. Both generated controls passed focused checks
+for bounded keyboard input, cancelable events, and changing variants.
+The separate legacy Slider keeps its scalar API, native step="any",
+vertical layout, and pointer interaction state. The original browser
+contracts passed for keyboard and touch, range taps and dragging, value
+normalization, ordered form values, fieldsets, restoration and reset.

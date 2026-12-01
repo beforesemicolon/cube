@@ -1218,3 +1218,65 @@ export async function exerciseTabs(page: Page): Promise<object> {
     await expect(host.getByText('Log contents')).toBeHidden()
     return { selected: await host.evaluate(node => (node as HTMLElement & { value: string }).value) }
 }
+
+export async function exerciseRangeInput(page: Page, tag: 'range-input' | 'range-slider'): Promise<object> {
+    const host = page.locator(`cb-${tag}[data-cube-parity]`)
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { accessibleLabel: 'Price', name: 'price', min: 0, max: 9.9, step: 0.5, value: 1, startValue: 2, endValue: 7, variant: 'double' })
+        const form = document.createElement('form')
+        form.id = 'range-form'
+        node.parentElement!.append(form)
+        form.append(node)
+        node.addEventListener('change', (e: Event) => {
+            const {value, previousValue, thumb} = (e as CustomEvent).detail
+            node.dataset.change = JSON.stringify({value, previousValue, thumb})
+        })
+        node.addEventListener('beforechange', (e: Event) => e.preventDefault(), { once: true })
+    }][0])
+    const form = page.locator('#range-form')
+    const from = host.getByRole('slider', { name: 'Price: Minimum' })
+    const to = host.getByRole('slider', { name: 'Price: Maximum' })
+    await expect(from).toHaveValue('2')
+    await expect(to).toHaveValue('7')
+    await from.press('ArrowRight')
+    await expect(from).toHaveValue('2')
+    await from.press('ArrowRight')
+    await expect(from).toHaveValue('2.5')
+    await expect(host).toHaveAttribute('data-change', JSON.stringify({ value: [2.5,7], previousValue: [2,7], thumb: 'start' }))
+    await to.press('End')
+    await expect(to).toHaveValue('9.5')
+    const values = await form.evaluate(node => new FormData(node as HTMLFormElement).getAll('price'))
+    assert.deepEqual(values, ['2.5','9.5'])
+    await host.evaluate([(node: HTMLElement) => { Object.assign(node, { variant: 'single' }) }][0])
+    await expect(host.getByRole('slider', { name: 'Price', exact: true })).toHaveValue('1')
+    return { values, event: await host.getAttribute('data-change') }
+}
+
+export async function exerciseLegacySlider(page: Page): Promise<object> {
+    const host = page.locator('cb-slider[data-cube-parity]')
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { stacked: true, label: 'Gain', min: 0, max: 1, step: 'any', value: 0.375, valueText: 'Quarter level' })
+    }][0])
+    const slider = host.getByRole('slider', { name: 'Gain' })
+    await expect(slider).toHaveAttribute('aria-orientation', 'vertical')
+    await expect(slider).toHaveAttribute('step', 'any')
+    await expect(slider).toHaveValue('0.375')
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Quarter level')
+    const userResult = await host.evaluate([(node: HTMLElement) => {
+        const control = node as HTMLElement & { value: number; setValue(value: number): boolean; stepUp(): void; interacting: boolean }
+        const field = control.shadowRoot!.querySelector('input')!
+        field.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+        const active = control.interacting
+        document.dispatchEvent(new PointerEvent('pointercancel'))
+        const afterCancel = control.interacting
+        control.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        const vetoed = control.setValue(0.625)
+        const accepted = control.setValue(0.625)
+        Object.assign(control, { stacked: false, step: 0.125 })
+        control.stepUp()
+        return { active, afterCancel, vetoed, accepted, value: control.value }
+    }][0])
+    assert.deepEqual(userResult, { active: true, afterCancel: false, vetoed: false, accepted: true, value: 0.75 })
+    await expect(slider).toHaveValue('0.75')
+    return userResult
+}

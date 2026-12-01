@@ -1,0 +1,337 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RangeInput",
+    "extends": "RangeInputBase",
+    "category": "form",
+    "description": "A range field with one value or two ordered endpoints.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-range-input"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n\n/* Scoped field language: never apply this treatment to arbitrary control parts\n   (editor canvases and headless action targets use that part too). */\n:host {\n  --cb-field-font-size: max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)));\n  --cb-field-background: var(--component-field-background,var(--color-surface,#fff));\n  --cb-field-hover: var(--component-field-hover,var(--cb-field-background));\n  --cb-field-border: var(--component-field-border,var(--color-separator,#D6D6D6));\n  --cb-field-border-hover: var(--component-field-border-hover,#B5B5B5);\n  --cb-field-radius: var(--component-field-radius,4px);\n  --cb-field-padding-inline: var(--component-field-padding-inline,var(--spacing-md,14px));\n  --cb-field-padding-block: var(--component-field-padding-block,10px);\n  --cb-field-line-height: var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)));\n  --cb-field-height: var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)));\n}\n\n/* Studio shares these styles with display-only surfaces and action buttons. */\n:host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree)) {\n  font-size: var(--cb-field-font-size);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part] {\n  font-size: var(--cb-field-font-size);\n  min-block-size: var(--cb-field-height);\n  padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n  line-height: var(--cb-field-line-height);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part] {\n  appearance: none;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--cb-field-radius);\n  background: var(--cb-field-background);\n  box-shadow: none;\n  transition: background-color var(--motion-duration-fast,100ms) ease-out,\n              border-color var(--motion-duration-fast,100ms) ease-out;\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-border-hover);\n  background: var(--cb-field-hover);\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-focus,var(--color-primary,#2563EB));\n  background: var(--cb-field-background);\n}\n:where(input,textarea)[readonly] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  box-shadow: none;\n}\n:where(input,textarea,select):disabled,\n:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),\ncb-button[part~=trigger][part~=control][aria-disabled=true] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  color: var(--color-muted-foreground,#606B73);\n  box-shadow: none;\n}\n:where(input:not([type=checkbox],[type=radio]),textarea,select):disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:host([data-invalid]) {\n  --cb-field-border: var(--color-danger,#B4233C);\n  --cb-field-border-hover: var(--color-danger,#B4233C);\n  --cb-field-focus: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)[part][aria-invalid=true],\n[part~=shell][data-invalid] {\n  border-color: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)::placeholder {\n  color: var(--color-muted-foreground,#606B73);\n  opacity: 1;\n}\n@media (forced-colors: active) {\n  :where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control]) {\n    border-color: ButtonText;\n    background: Canvas;\n    box-shadow: none;\n  }\n}\n\n/* Keep the visible choice separate from the button and touch target height. */\n:host {\n  --cb-choice-size: var(--component-choice-size-md, 28px);\n}\n:host([data-size=tiny]) {\n  --cb-choice-size: var(--component-choice-size-tiny, 16px);\n}\n:host([data-size=xs]) {\n  --cb-choice-size: var(--component-choice-size-xs, 20px);\n}\n:host([data-size=sm]) {\n  --cb-choice-size: var(--component-choice-size-sm, 24px);\n}\n:host([data-size=lg]) {\n  --cb-choice-size: var(--component-choice-size-lg, 36px);\n}\n:host([data-size=xl]) {\n  --cb-choice-size: var(--component-choice-size-xl, 44px);\n}\n\n:host {\n    inline-size: var(--component-studio-inline-size, auto);\n    min-inline-size: 0;\n    container-type: inline-size;\n}\n:host([data-kind='text']),\n:host([data-kind='textarea']),\n:host([data-kind='number']),\n:host([data-kind='search']),\n:host([data-kind='select']),\n:host([data-kind='range']),\n:host([data-kind='file']),\n:host([data-kind='color']),\n:host([data-kind='tokens']) {\n    inline-size: var(--component-studio-control-width, 320px);\n    max-inline-size: 100%;\n    min-inline-size: min(\n        100%,\n        var(--component-studio-control-min-width, 240px)\n    );\n}\n:host([data-kind='file'][presentation='button']) {\n    inline-size: fit-content;\n    min-inline-size: 0;\n    container-type: normal;\n}\n:host([data-kind='range']) {\n    inline-size: var(\n        --component-range-input-width,\n        var(--component-range-slider-width, var(--component-studio-control-width, 320px))\n    );\n    max-inline-size: 100%;\n    min-inline-size: min(100%, var(--component-range-input-min-width, var(--component-range-slider-min-width, 240px)));\n}\n:host([data-kind='choice']) {\n    display: inline-block;\n    inline-size: fit-content;\n    max-inline-size: 100%;\n    container-type: normal;\n}\n:host([data-kind='tokens']) {\n    inline-size: var(\n        --component-token-input-width,\n        var(--component-studio-control-width, 320px)\n    );\n    max-inline-size: 100%;\n    min-inline-size: min(\n        100%,\n        var(\n            --component-token-input-min-width,\n            var(--component-studio-control-min-width, 240px)\n        )\n    );\n}\n:host([data-kind='collection']),\n:host([data-kind='collaboration']),\n:host([data-kind='status']),\n:host([data-kind='progress']),\n:host([data-kind='display']),\n:host([data-kind='panel']),\n:host([data-kind='editor']) {\n    inline-size: min(100%, var(--component-studio-panel-width, 360px));\n}\n:host([data-kind='canvas']),\n:host([data-kind='shell']) {\n    inline-size: min(100%, var(--component-studio-canvas-width, 520px));\n}\n[part~='root'] {\n    display: grid;\n    gap: var(--spacing-xs, 4px);\n    min-inline-size: 0;\n}\n[part~='label-row'] {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--spacing-sm, 8px);\n    min-inline-size: 0;\n}\n[part~='body'] {\n    min-inline-size: 0;\n}\n[part~='control'] {\n    inline-size: 100%;\n    min-inline-size: 0;\n}\ntextarea[part~='control'] {\n    resize: vertical;\n}\ninput[type='range'][part~='control'] {\n    display: block;\n    appearance: none;\n    inline-size: 100%;\n    min-block-size: var(--cb-height);\n    padding: 0;\n    border: 0;\n    background: transparent;\n    cursor: pointer;\n}\ninput[type='range'][part~='control']::-webkit-slider-runnable-track {\n    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));\n    border-radius: 999px;\n    background: linear-gradient(\n        to right,\n        var(--color-primary) var(--cb-range-fill, 0%),\n        var(--color-track) var(--cb-range-fill, 0%)\n    );\n}\ninput[type='range'][part~='control']::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));\n    block-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));\n    margin-block-start: calc(\n        (\n                var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px)) -\n                    var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))\n            ) /\n            2\n    );\n    border: 2px solid var(--color-primary);\n    border-radius: 50%;\n    background: var(--color-primary);\n}\ninput[type='range'][part~='control']::-moz-range-track {\n    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));\n    border-radius: 999px;\n    background: var(--color-track);\n}\ninput[type='range'][part~='control']::-moz-range-progress {\n    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));\n    border-radius: 999px;\n    background: var(--color-primary);\n}\ninput[type='range'][part~='control']::-moz-range-thumb {\n    inline-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));\n    block-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));\n    border: 2px solid var(--color-primary);\n    border-radius: 50%;\n    background: var(--color-primary);\n}\ninput[type='range'][part~='control']:disabled {\n    cursor: not-allowed;\n    opacity: var(--component-disabled-opacity, 0.5);\n}\n[part~='choice'] {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--spacing-sm, 8px);\n    min-block-size: var(--cb-height);\n    cursor: pointer;\n}\n[part~='choice-copy'] {\n    display: grid;\n    gap: 1px;\n    min-inline-size: 0;\n}\n[part~='choice-description'] {\n    color: var(--color-muted-foreground);\n    font-size: var(--component-caption-font-size, 11px);\n}\n[part~='choice'] [part~='control'] {\n    inline-size: 16px;\n    min-block-size: 16px;\n    padding: 0;\n    accent-color: var(--color-primary);\n}\n[part~='choice-control']:not(.visual-control) {\n    inline-size: var(--component-checkbox-size, var(--cb-choice-size));\n    block-size: var(--component-checkbox-size, var(--cb-choice-size));\n    min-inline-size: var(--component-checkbox-size, var(--cb-choice-size));\n    min-block-size: var(--component-checkbox-size, var(--cb-choice-size));\n    flex: none;\n    margin: 0;\n    appearance: none;\n    display: inline-grid;\n    place-items: center;\n    border: 1px solid var(--cb-field-border);\n    border-radius: 4px;\n    background: var(--cb-field-background);\n    box-shadow: none;\n}\n[part~='choice']:hover\n    [part~='choice-control']:not(.visual-control):not(:disabled):not(\n        :checked\n    ):not(:indeterminate) {\n    border-color: var(--cb-field-border-hover);\n}\n[part~='choice-control']:not(.visual-control)::before {\n    content: '';\n    inline-size: 60%;\n    block-size: 60%;\n    background: var(--color-primary-foreground, #fff);\n    clip-path: polygon(12% 45%, 25% 32%, 43% 51%, 77% 15%, 91% 29%, 43% 80%);\n    scale: 0;\n}\n[part~='choice-control']:not(.visual-control):is(:checked, :indeterminate) {\n    border-color: var(--color-primary);\n    background: var(--color-primary);\n    box-shadow: none;\n}\n[part~='choice-control']:not(.visual-control):is(\n        :checked,\n        :indeterminate\n    )::before {\n    scale: 1;\n}\n[part~='choice-control']:not(.visual-control):indeterminate::before {\n    clip-path: inset(40% 8%);\n}\n/* Style the visible choice, including switches whose native input is hidden.\n   Native :disabled also covers controls disabled by a containing form. */\n[part~='choice']:has([part~='choice-control']:disabled) {\n    cursor: not-allowed;\n    color: var(--color-muted-foreground);\n}\n[part~='choice-control']:disabled:not(.visual-control),\n[part~='choice-control']:disabled + [part~='switch-track'] {\n    opacity: var(--component-disabled-opacity, 0.5);\n    filter: grayscale(1);\n}\n[part~='choice']:has([part~='choice-control']:disabled) [part~='choice-copy'] {\n    opacity: var(--component-disabled-opacity, 0.5);\n}\n[data-component='radio'] [part~='choice-control'] {\n    inline-size: var(--component-radio-size, var(--cb-choice-size));\n    block-size: var(--component-radio-size, var(--cb-choice-size));\n    min-inline-size: var(--component-radio-size, var(--cb-choice-size));\n    min-block-size: var(--component-radio-size, var(--cb-choice-size));\n    border-radius: 50%;\n}\n[data-component='radio'] [part~='choice-control']:not(.visual-control)::before {\n    inline-size: var(--component-radio-dot-size, 44%);\n    block-size: var(--component-radio-dot-size, 44%);\n    border-radius: 50%;\n    background: var(--color-primary);\n    clip-path: none;\n}\n[data-component='radio'] [part~='choice-control']:not(.visual-control):checked {\n    background: var(--cb-field-background);\n}\n[part~='list'] {\n    display: grid;\n    gap: 2px;\n    margin: 0;\n    padding: var(--spacing-xs, 4px);\n    list-style: none;\n    border: 1px solid var(--color-border);\n    border-radius: var(--radius-sm);\n    background: var(--color-surface);\n    max-block-size: 240px;\n    overflow: auto;\n}\n[part~='item'] {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--spacing-sm, 8px);\n    inline-size: 100%;\n    text-align: start;\n    border-color: transparent;\n    background: transparent;\n}\n[part~='item']::part(control) {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--spacing-sm, 8px);\n    inline-size: 100%;\n    padding: var(--spacing-xs, 4px) var(--spacing-md, 14px);\n    text-align: inherit;\n}\n[part~='item']::part(button-label) {\n    display: contents;\n}\n[part~='item'] {\n    min-block-size: var(--cb-height);\n    border: 1px solid transparent;\n    border-radius: var(--radius-sm);\n}\n[part~='item']:hover:not([data-disabled]) {\n    background: var(--color-active);\n}\n[part~='item-main'] {\n    display: flex;\n    align-items: center;\n    gap: var(--spacing-sm, 8px);\n    min-inline-size: 0;\n}\n[part~='item-copy'] {\n    display: grid;\n    gap: 1px;\n    min-inline-size: 0;\n}\n[part~='item-description'] {\n    margin-inline-start: auto;\n    white-space: nowrap;\n}\n[part~='item-icon'] {\n    inline-size: 16px;\n    block-size: 16px;\n    color: var(--color-muted-foreground);\n    flex: none;\n}\n[part~='item'][aria-selected='true'],\n[part~='item'][aria-pressed='true'] {\n    background: var(--color-selection);\n    border-color: var(--color-primary);\n}\n[part~='list'][data-layout='segmented'] {\n    display: flex;\n    gap: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: visible;\n}\n[part~='list'][data-layout='segmented'] [part~='item'] {\n    justify-content: center;\n    min-inline-size: 52px;\n    border-color: var(--color-border);\n    border-radius: 0;\n    margin-inline-start: -1px;\n}\n[part~='list'][data-layout='segmented'] [part~='item']:first-child {\n    margin-inline-start: 0;\n    border-start-start-radius: var(--radius-sm);\n    border-end-start-radius: var(--radius-sm);\n}\n[part~='list'][data-layout='segmented'] [part~='item']:last-child {\n    border-start-end-radius: var(--radius-sm);\n    border-end-end-radius: var(--radius-sm);\n}\n[part~='list'][data-layout='trail'] {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: auto;\n}\n[part~='list'][data-layout='trail'] [part~='item'] {\n    inline-size: auto;\n    padding-inline: 4px;\n}\n[part~='separator'] {\n    color: var(--color-muted-foreground);\n}\n[part~='list'][data-layout='table'] {\n    padding: 0;\n    gap: 0;\n    border-radius: var(--radius-sm);\n    overflow: hidden;\n}\n[part~='table-header'],\n[part~='list'][data-layout='table'] [part~='item'] {\n    display: grid;\n    grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr);\n    gap: 12px;\n    min-block-size: 30px;\n    align-items: center;\n    padding: 4px 10px;\n    border: 0;\n    border-block-end: 1px solid var(--color-separator);\n    border-radius: 0;\n}\n[part~='table-header'] {\n    background: var(--color-surface-muted);\n    font-size: 11px;\n    font-weight: 650;\n    color: var(--color-muted-foreground);\n}\n[part~='list'][data-layout='tree'] {\n    padding: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    max-block-size: none;\n    overflow: visible;\n}\n[part~='list'][data-layout='tree'] [part~='item'] {\n    justify-content: flex-start;\n}\n[part~='list'][data-layout='tree'] [part~='item']:nth-of-type(n + 3) {\n    padding-inline-start: 28px;\n}\n[part~='list'][data-layout='grid'] {\n    grid-template-columns: repeat(3, minmax(72px, 1fr));\n    gap: 8px;\n    padding: 8px;\n    max-block-size: none;\n}\n[part~='list'][data-layout='grid'] [part~='item'] {\n    display: grid;\n    justify-items: start;\n    gap: 8px;\n    min-block-size: 82px;\n    padding: 10px;\n    border-color: var(--color-separator);\n    background: var(--color-surface-muted);\n}\n[part~='list'][data-layout='grid'] [part~='item-icon'] {\n    inline-size: 28px;\n    block-size: 28px;\n    color: var(--color-primary);\n}\n[part~='panel'],\n[part~='shell'],\n[part~='canvas'],\n[part~='editor'],\n[part~='collaboration'] {\n    border: 1px solid var(--color-border);\n    border-radius: var(--radius-md);\n    background: var(--color-surface);\n    padding: var(--spacing-md, 14px);\n    min-inline-size: 0;\n}\n[part~='display'] {\n    min-inline-size: 0;\n}\n[part~='panel-header'] {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--spacing-sm, 8px);\n    padding-block-end: var(--spacing-sm, 8px);\n    border-block-end: 1px solid var(--color-separator);\n}\n[part~='content'] {\n    display: block;\n    min-block-size: var(--cb-height);\n    padding-block: var(--spacing-sm, 8px);\n}\n[part~='composed-content'] > slot {\n    display: contents;\n}\n[part~='panel-content'] {\n    display: grid;\n    gap: var(--spacing-sm, 8px);\n}\n[part~='canvas'] {\n    position: relative;\n    display: grid;\n    place-items: center;\n    aspect-ratio: var(--component-canvas-aspect-ratio, 16/9);\n    overflow: hidden;\n    background-color: var(--color-surface-muted);\n    background-image:\n        linear-gradient(var(--color-separator) 1px, transparent 1px),\n        linear-gradient(90deg, var(--color-separator) 1px, transparent 1px);\n    background-size: 16px 16px;\n}\n[part~='canvas'][tabindex='0'] {\n    cursor: pointer;\n}\n[part~='canvas-stage'] {\n    position: relative;\n    inline-size: 76%;\n    block-size: 66%;\n    border: 1px solid var(--color-separator);\n    background: var(--color-surface);\n    box-shadow: none;\n}\n[part~='canvas-marker'] {\n    position: absolute;\n    inset: 24% 20%;\n    border: 1px solid var(--color-primary);\n    background: color-mix(in srgb, var(--color-selection) 70%, transparent);\n    border-radius: 2px;\n}\n[part~='handle'] {\n    position: absolute;\n    inline-size: 7px;\n    block-size: 7px;\n    border: 1px solid var(--color-primary);\n    background: var(--color-surface);\n    border-radius: 1px;\n}\n[part~='handle']:nth-child(2) {\n    inset: -4px auto auto -4px;\n}\n[part~='handle']:nth-child(3) {\n    inset: -4px -4px auto auto;\n}\n[part~='handle']:nth-child(4) {\n    inset: auto auto -4px -4px;\n}\n[part~='handle']:nth-child(5) {\n    inset: auto -4px -4px auto;\n}\n[part~='guide'] {\n    position: absolute;\n    background: var(--color-danger);\n    opacity: 0.85;\n}\n[part~='guide'][data-axis='x'] {\n    inset: 50% 0 auto;\n    block-size: 1px;\n}\n[part~='guide'][data-axis='y'] {\n    inset: 0 auto 0 50%;\n    inline-size: 1px;\n}\n[part~='cursor-label'] {\n    position: absolute;\n    inset: 22% auto auto 58%;\n    padding: 2px 6px;\n    border-radius: 3px;\n    background: var(--color-primary);\n    color: var(--color-primary-foreground);\n    font-size: 10px;\n}\n[part~='cursor-icon'] {\n    position: absolute;\n    inset: 34% auto auto 53%;\n    color: var(--color-primary);\n    inline-size: 20px;\n    block-size: 20px;\n}\n[part~='meter'] {\n    inline-size: 100%;\n    accent-color: var(--color-primary);\n}\n[part~='swatch'] {\n    inline-size: var(--cb-height);\n    block-size: var(--cb-height);\n    border-radius: var(--radius-sm);\n    border: 1px solid var(--color-border);\n    background: var(--cb-studio-color, transparent);\n    flex: none;\n}\n[part~='token'] {\n    display: inline-flex;\n    align-items: center;\n    gap: var(--spacing-xs, 4px);\n    border: 1px solid var(--color-border);\n    border-radius: 999px;\n    padding: 2px var(--spacing-sm, 8px);\n    background: var(--color-surface-muted);\n}\ncb-button[part~='token'] {\n    inline-size: auto;\n    border: 0;\n    padding: 0;\n    background: transparent;\n}\ncb-button[part~='token']::part(control) {\n    min-inline-size: 0;\n    min-block-size: var(--cb-field-line-height);\n    block-size: var(--cb-field-line-height);\n    line-height: 1;\n    border-radius: 999px;\n    padding: 0 var(--spacing-sm, 8px);\n}\n[part~='token-list'] {\n    display: flex;\n    flex-wrap: wrap;\n    gap: var(--spacing-xs, 4px);\n    align-items: center;\n    min-block-size: var(--cb-field-height);\n    padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n}\n[part~='status'] {\n    min-block-size: 1lh;\n}\n[part~='error'] {\n    font-size: var(--component-caption-font-size, 11px);\n    color: var(--color-danger);\n    margin: 0;\n}\n:host([data-invalid]) [part~='control'],\n:host([data-invalid]) [part~='field-shell'],\n:host([data-invalid]) [part~='panel'] {\n    border-color: var(--color-danger);\n}\n[part~='status-card'] {\n    display: grid;\n    grid-template-columns: auto minmax(0, 1fr);\n    gap: 10px;\n    align-items: start;\n    min-inline-size: min(320px, 100%);\n}\n[part~='status-icon'] {\n    inline-size: 20px;\n    block-size: 20px;\n    color: var(--color-primary);\n}\n[part~='status-title'] {\n    font-weight: 650;\n}\n[part~='status-copy'] {\n    color: var(--color-muted-foreground);\n    font-size: 11px;\n}\n[part~='empty-illustration'] {\n    display: grid;\n    place-items: center;\n    inline-size: 42px;\n    block-size: 42px;\n    border-radius: 10px;\n    background: var(--color-selection);\n    color: var(--color-primary);\n}\n[part~='skeleton-line'] {\n    display: block;\n    block-size: 8px;\n    border-radius: 999px;\n    background: var(--color-track);\n    margin-block: 5px;\n}\n[part~='skeleton-line']:last-child {\n    inline-size: 68%;\n}\n[part~='spinner-ring'] {\n    display: inline-block;\n    inline-size: 22px;\n    block-size: 22px;\n    border: 2px solid var(--color-track);\n    border-inline-end-color: var(--color-primary);\n    border-radius: 50%;\n    animation: cb-studio-spin 0.8s linear infinite;\n}\n[part~='field-shell'] {\n    display: flex;\n    align-items: stretch;\n    min-inline-size: 0;\n}\n[part~='field-shell'] [part~='control'] {\n    flex: 1;\n    min-inline-size: 0;\n    inline-size: 0;\n    border-radius: var(--cb-field-radius) 0 0 var(--cb-field-radius);\n}\n[part~='field-shell']:not([part~='stepper']) > input {\n    padding-inline: var(--cb-field-padding-inline);\n    appearance: textfield;\n}\n[part~='field-shell']:not([part~='stepper']) > input::-webkit-inner-spin-button,\n[part~='field-shell']:not([part~='stepper'])\n    > input::-webkit-outer-spin-button {\n    appearance: none;\n    margin: 0;\n}\n[part~='field-shell'][part~='stepper'] {\n    isolation: isolate;\n}\n[part~='field-shell'][part~='stepper'] > * {\n    position: relative;\n}\n[part~='field-shell'][part~='stepper'] > * + * {\n    margin-inline-start: -1px;\n}\n[part~='field-shell'][part~='stepper'] [part~='control'] {\n    flex: 1;\n    text-align: center;\n    border-radius: 0;\n    appearance: textfield;\n}\n[part~='field-shell'][part~='stepper']\n    [part~='control']::-webkit-inner-spin-button,\n[part~='field-shell'][part~='stepper']\n    [part~='control']::-webkit-outer-spin-button {\n    margin: 0;\n    appearance: none;\n}\n[part~='field-shell'][part~='stepper'] [part~='stepper-button'] {\n    display: block;\n    flex: none;\n    inline-size: var(--cb-height);\n    min-inline-size: var(--cb-height);\n}\n[part~='stepper-button']::part(control) {\n    block-size: 100%;\n}\n[part~='field-shell'][part~='stepper'] [part~='decrement-button'] {\n    --component-button-radius-start-start: var(--cb-field-radius);\n    --component-button-radius-start-end: 0;\n    --component-button-radius-end-end: 0;\n    --component-button-radius-end-start: var(--cb-field-radius);\n}\n[part~='field-shell'][part~='stepper'] [part~='increment-button'] {\n    --component-button-radius-start-start: 0;\n    --component-button-radius-start-end: var(--cb-field-radius);\n    --component-button-radius-end-end: var(--cb-field-radius);\n    --component-button-radius-end-start: 0;\n}\n[part~='field-shell'][part~='stepper'] > :hover {\n    z-index: 1;\n}\n[part~='field-shell'][part~='stepper'] > :focus-within {\n    z-index: 2;\n}\n:host([data-invalid]) [part~='field-shell'][part~='stepper'] [part~='control'],\n:host([data-invalid]) [part~='decrement-button']::part(control),\n:host([data-invalid]) [part~='increment-button']::part(control) {\n    border-color: var(--color-danger);\n}\n[part~='field-affix'] {\n    display: grid;\n    place-items: center;\n    min-inline-size: 42px;\n    padding-inline: 8px;\n    border: 1px solid var(--cb-field-border);\n    border-inline-start: 0;\n    border-radius: 0 var(--cb-field-radius) var(--cb-field-radius) 0;\n    background: var(--cb-field-background);\n    box-shadow: none;\n    color: var(--color-muted-foreground);\n}\n[part~='unit-select'] {\n    --component-select-width: auto;\n    display: block;\n    inline-size: max-content;\n    min-inline-size: calc(3ch + 13px);\n    flex: none;\n}\n[part~='unit-static'] {\n    min-inline-size: calc(3ch + 13px);\n    padding-inline: 6px;\n}\n[part~='unit-select']::part(indicator) {\n    display: none;\n}\n[part~='unit-select']::part(root) {\n    display: block;\n    block-size: 100%;\n}\n[part~='unit-select']::part(native) {\n    display: none;\n}\n[part~='unit-select']::part(trigger) {\n    block-size: 100%;\n    min-block-size: var(--cb-height);\n    padding-inline: 0;\n    border-inline-start: 0;\n    border-start-start-radius: 0;\n    border-end-start-radius: 0;\n    background: var(--cb-field-background);\n    color: var(--color-muted-foreground);\n}\n[part~='unit-select']::part(trigger-control) {\n    padding-inline: 6px;\n}\n[part~='unit-select']::part(trigger-label) {\n    justify-content: center;\n}\n[part~='unit-select']::part(popup) {\n    inline-size: max-content;\n    min-inline-size: 88px;\n}\n@container (max-width:80px) {\n    [part~='field-shell']:not([part~='stepper']) > input {\n        padding-inline: var(--component-field-compact-padding-inline, 1px);\n    }\n}\n/* Reserve two digits plus the input's borders and padding before sizing the\n   unit. Let the selector's label truncate if wider fallback fonts need room. */\n@container (max-width:112px) {\n    [part~='field-shell'] > input:has(+ [part~='unit']) {\n        padding-inline: var(--component-field-compact-padding-inline, 1px);\n        min-inline-size: min(60%, calc(2ch + 2 * var(--component-field-compact-padding-inline, 1px) + 3px));\n        font-variant-numeric: tabular-nums;\n    }\n    [part~='unit-select'],\n    [part~='unit-static'] {\n        flex: 0 1 auto;\n        min-inline-size: min(40%, calc(2ch + 4px));\n    }\n    [part~='unit-static'],\n    [part~='unit-select']::part(trigger-control) {\n        padding-inline: 1px;\n    }\n}\n@container (max-width:52px) {\n    [part~='unit-static'],\n    [part~='unit-select']::part(trigger-control) {\n        padding-inline: 0;\n    }\n}\n[part~='field-affix'][data-side='start'] {\n    border-inline: 1px solid var(--cb-field-border);\n    border-inline-end: 0;\n    border-radius: var(--cb-field-radius) 0 0 var(--cb-field-radius);\n}\n[part~='field-shell'][data-prefix] [part~='control'] {\n    border-radius: 0 var(--cb-field-radius) var(--cb-field-radius) 0;\n}\n[part~='text-input-shell']:not([data-prefix]) [part~='control'] {\n    border-radius: var(--cb-field-radius);\n}\n[part~='input-icon'] {\n    min-inline-size: var(--cb-height);\n    padding-inline: 0;\n}\n[part~='input-icon-glyph'] {\n    inline-size: 16px;\n    block-size: 16px;\n}\n[part~='textarea'] {\n    max-block-size: calc(\n        var(--cb-textarea-max-rows, 1000) * 1.25em + 1em + 2px\n    );\n}\n[part~='suggestions'] {\n    margin-block-start: 4px;\n}\n[part~='switch-track'] {\n    position: relative;\n    inline-size: 32px;\n    block-size: 18px;\n    border-radius: 999px;\n    background: var(--color-track);\n    transition: background-color var(--motion-duration-fast) ease-out;\n}\n[part~='switch-thumb'] {\n    position: absolute;\n    inset: 2px auto 2px 2px;\n    inline-size: 14px;\n    border-radius: 50%;\n    background: var(--color-surface);\n    box-shadow: none;\n    transition: translate var(--motion-duration-fast) ease-out;\n}\n[part~='choice-control']:checked + [part~='switch-track'] {\n    background: var(--color-primary);\n}\n[part~='choice-control']:checked\n    + [part~='switch-track']\n    [part~='switch-thumb'] {\n    translate: 14px 0;\n}\n[part~='choice-control'].visual-control {\n    position: absolute;\n    opacity: 0;\n    pointer-events: none;\n}\n[part~='dropzone'] {\n    display: grid;\n    place-items: center;\n    gap: 6px;\n    min-inline-size: 280px;\n    min-block-size: 104px;\n    padding: 16px;\n    border: 1px dashed var(--color-border);\n    border-radius: var(--radius-md);\n    background: var(--color-surface-muted);\n    text-align: center;\n    cursor: pointer;\n}\n[part~='dropzone-icon'] {\n    inline-size: 22px;\n    block-size: 22px;\n    color: var(--color-primary);\n}\n[part~='editor-grid'] {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 8px;\n    min-inline-size: min(320px, 100%);\n}\n[part~='editor-field'] {\n    display: grid;\n    gap: 3px;\n}\n[part~='editor-field-label'] {\n    font-size: 10px;\n    color: var(--color-muted-foreground);\n}\n[part~='editor-field-value'] {\n    min-block-size: 28px;\n    padding: 5px 8px;\n    border: 1px solid var(--color-border);\n    border-radius: var(--radius-sm);\n    background: var(--color-surface-muted);\n}\n[part~='preview-block'] {\n    display: grid;\n    place-items: center;\n    min-block-size: 86px;\n    border: 1px solid var(--color-separator);\n    border-radius: var(--radius-sm);\n    background: var(--color-surface-muted);\n    color: var(--color-muted-foreground);\n}\n[part~='panel-toolbar'] {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    padding: 4px;\n    border: 1px solid var(--color-separator);\n    border-radius: var(--radius-sm);\n    background: var(--color-surface-muted);\n}\n[part~='panel-toolbar'] [part~='tool'] {\n    min-inline-size: 56px;\n}\n[part~='panel-toolbar'] [part~='tool']::part(control) {\n    inline-size: 100%;\n}\n[part~='shell-bar'] {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    min-inline-size: min(520px, 100%);\n}\n[part~='shell-group'] {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n}\n@keyframes cb-studio-spin {\n    to {\n        rotate: 1turn;\n    }\n}\n@container (max-width:240px) {\n    [part~='panel-header'] {\n        flex-wrap: wrap;\n    }\n}\n\n\n[part~='range-track'] {\n    --cb-dual-thumb-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));\n    position: relative;\n    display: grid;\n    align-items: center;\n    min-block-size: var(--cb-height);\n    cursor: pointer;\n}\n\n[part~='range-rail'] {\n    position: absolute;\n    inset-inline: calc(var(--cb-dual-thumb-size) / 2);\n    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));\n    border-radius: 999px;\n    background: var(--color-track);\n    pointer-events: none;\n}\n\n[part~='range-fill'] {\n    position: absolute;\n    inset-block: 0;\n    inset-inline-start: var(--cb-range-start);\n    inset-inline-end: calc(100% - var(--cb-range-end));\n    border-radius: inherit;\n    background: var(--color-primary);\n}\n\n[part~='range-track'] input[type='range'][part~='control'] {\n    grid-area: 1 / 1;\n    position: relative;\n    margin: 0;\n    pointer-events: none;\n    outline: none;\n}\n\n[part~='range-track'] input[type='range']:focus {\n    z-index: 1;\n}\n\n[part~='range-track']\n    input[type='range'][part~='control']::-webkit-slider-runnable-track {\n    background: transparent;\n}\n\n[part~='range-track'] input[type='range'][part~='control']::-moz-range-track,\n[part~='range-track']\n    input[type='range'][part~='control']::-moz-range-progress {\n    background: transparent;\n}\n\n[part~='range-track'] input[type='range']:enabled::-webkit-slider-thumb {\n    pointer-events: auto;\n    cursor: grab;\n}\n\n[part~='range-track'] input[type='range']:enabled::-moz-range-thumb {\n    pointer-events: auto;\n    cursor: grab;\n}\n\n[part~='range-track'] input[type='range']:focus-visible::-webkit-slider-thumb {\n    outline: 2px solid var(--color-primary);\n    outline-offset: 2px;\n}\n\n[part~='range-track'] input[type='range']:focus-visible::-moz-range-thumb {\n    outline: 2px solid var(--color-primary);\n    outline-offset: 2px;\n}\n\n:host([data-disabled]) [part~='range-track'] {\n    cursor: not-allowed;\n    opacity: var(--component-disabled-opacity, 0.5);\n}\n\n:host([data-disabled])\n    [part~='range-track']\n    input[type='range'][part~='control']:disabled {\n    opacity: 1;\n}\n\n[part~='range-track'][data-read-only] {\n    cursor: default;\n}\n\n@media (forced-colors: active) {\n    [part~='range-rail'],\n    [part~='range-fill'] {\n        forced-color-adjust: none;\n    }\n\n    [part~='range-rail'] {\n        background: GrayText;\n    }\n\n    [part~='range-fill'] {\n        background: Highlight;\n    }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "{{props.componentName}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "input",
+                            "attributes": {
+                                "type": "range",
+                                "aria-invalid": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.errorText"
+                                                }
+                                            },
+                                            {
+                                                "neq": [
+                                                    {
+                                                        "get": "attributes.data-field-invalid"
+                                                    },
+                                                    null
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "then": "true",
+                                    "else": null
+                                },
+                                "aria-readonly": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.readOnlyFlag"
+                                        }
+                                    },
+                                    "then": "true",
+                                    "else": null
+                                },
+                                "disabled": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "computed.disabledFlag"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "then": true,
+                                    "else": null
+                                },
+                                "aria-description": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.help"
+                                        }
+                                    },
+                                    "then": "{{computed.help}}",
+                                    "else": null
+                                },
+                                "part": "control input",
+                                "min": "{{props.min}}",
+                                "max": "{{props.max}}",
+                                "step": "{{props.step}}",
+                                "value": "{{props.value}}",
+                                "aria-label": "{{computed.accessibleName}}",
+                                "aria-valuetext": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "props.valueText"
+                                        }
+                                    },
+                                    "then": "{{props.valueText}}",
+                                    "else": null
+                                },
+                                "placeholder": "",
+                                "readonly": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.readOnlyFlag"
+                                        }
+                                    },
+                                    "then": true,
+                                    "else": null
+                                },
+                                "required": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.requiredFlag"
+                                        }
+                                    },
+                                    "then": true,
+                                    "else": null
+                                }
+                            },
+                            "events": {
+                                "input": "commitNumber"
+                            },
+                            "when": {
+                                "not": {
+                                    "eq": [
+                                        {
+                                            "get": "props.variant"
+                                        },
+                                        "double"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "range-track",
+                                "data-read-only": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.readOnlyFlag"
+                                        }
+                                    },
+                                    "then": "true",
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "range-rail",
+                                        "aria-hidden": "true"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "range-fill"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "type": "range",
+                                        "aria-invalid": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.errorText"
+                                                        }
+                                                    },
+                                                    {
+                                                        "neq": [
+                                                            {
+                                                                "get": "attributes.data-field-invalid"
+                                                            },
+                                                            null
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.readOnlyFlag"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "computed.disabledFlag"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "form.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.help"
+                                                }
+                                            },
+                                            "then": "{{computed.help}}",
+                                            "else": null
+                                        },
+                                        "part": "control start-thumb",
+                                        "min": "{{computed.bounds.min}}",
+                                        "max": "{{computed.bounds.max}}",
+                                        "step": "{{computed.bounds.step}}",
+                                        "value": "{{computed.endpoints.start}}",
+                                        "aria-label": "{{computed.startName}}",
+                                        "aria-valuemin": "{{computed.bounds.min}}",
+                                        "aria-valuemax": "{{computed.endpoints.end}}"
+                                    },
+                                    "events": {
+                                        "input": "start"
+                                    }
+                                },
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "type": "range",
+                                        "aria-invalid": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.errorText"
+                                                        }
+                                                    },
+                                                    {
+                                                        "neq": [
+                                                            {
+                                                                "get": "attributes.data-field-invalid"
+                                                            },
+                                                            null
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.readOnlyFlag"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "computed.disabledFlag"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "form.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.help"
+                                                }
+                                            },
+                                            "then": "{{computed.help}}",
+                                            "else": null
+                                        },
+                                        "part": "control end-thumb",
+                                        "min": "{{computed.bounds.min}}",
+                                        "max": "{{computed.bounds.max}}",
+                                        "step": "{{computed.bounds.step}}",
+                                        "value": "{{computed.endpoints.end}}",
+                                        "aria-label": "{{computed.endName}}",
+                                        "aria-valuemin": "{{computed.endpoints.start}}",
+                                        "aria-valuemax": "{{computed.bounds.max}}"
+                                    },
+                                    "events": {
+                                        "input": "end"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "eq": [
+                                    {
+                                        "get": "props.variant"
+                                    },
+                                    "double"
+                                ]
+                            },
+                            "events": {
+                                "pointerdown": "track"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
