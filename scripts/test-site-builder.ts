@@ -10,8 +10,8 @@ import {
     componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
-import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily } from './test-site-builder-display.js'
-import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink } from './test-site-builder-interactions.js'
+import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily, exerciseRowCol, exerciseImage } from './test-site-builder-display.js'
+import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -201,10 +201,15 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         shortcut: (page) => exerciseDividerAndShortcut(page, 'shortcut'),
         skeleton: exerciseSkeleton,
         icon: exerciseIcon,
+        image: exerciseImage,
         button: exerciseButton,
         link: exerciseLink,
         'action-bar': exerciseActionBar,
+        'panel-header': (page) => exerciseDisclosure(page, 'panel-header'),
+        'docked-panel': (page) => exerciseDisclosure(page, 'docked-panel'),
         alert: exerciseAlert,
+        row: (page) => exerciseRowCol(page, 'row'),
+        col: (page) => exerciseRowCol(page, 'col'),
         box: (page) => exerciseBoxFamily(page, 'box'),
         card: (page) => exerciseBoxFamily(page, 'card'),
         page: (page) => exerciseBoxFamily(page, 'page'),

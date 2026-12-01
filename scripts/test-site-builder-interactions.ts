@@ -252,3 +252,30 @@ export async function exerciseLink(page: Page): Promise<object> {
     await expect(anchor).not.toHaveAttribute('href')
     return { hash: new URL(page.url()).hash }
 }
+
+export async function exerciseDisclosure(page: Page, slug: 'panel-header' | 'docked-panel'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    await host.evaluate(node => {
+        Object.assign(node, { collapsible: true, expanded: true, label: 'Inspector', collapseLabel: 'Collapse panel', expandLabel: 'Expand panel' })
+        node.addEventListener('beforetoggle', event => event.preventDefault(), { once: true })
+        node.addEventListener('toggle', event => {
+            if (event instanceof CustomEvent) node.setAttribute('data-toggle', String(event.detail.expanded))
+        })
+    })
+    const collapse = host.getByRole('button', { name: 'Collapse panel' })
+    await expect(collapse, 'Initial or current expanded disclosure').toHaveAttribute('aria-expanded', 'true')
+    await collapse.click()
+    await expect(collapse, 'Initial or current expanded disclosure').toHaveAttribute('aria-expanded', 'true')
+    await expect(host).not.toHaveAttribute('data-toggle')
+    await collapse.press('Space')
+    const expand = host.getByRole('button', { name: 'Expand panel' })
+    await expect(expand).toHaveAttribute('aria-expanded', 'false')
+    await expect(host).toHaveAttribute('data-toggle', 'false')
+    await expect(host).not.toHaveAttribute('expanded')
+    if (slug === 'docked-panel') await expect(host.locator('div[part="content"]')).toBeHidden()
+    await expand.press('Enter')
+    await expect(host).toHaveAttribute('data-toggle', 'true')
+    await expect(collapse, 'Initial or current expanded disclosure').toHaveAttribute('aria-expanded', 'true')
+    if (slug === 'docked-panel') await expect(host.locator('div[part="content"]')).toBeVisible()
+    return { expanded: await collapse.getAttribute('aria-expanded') }
+}

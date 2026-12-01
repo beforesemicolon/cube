@@ -1,0 +1,166 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Image",
+    "extends": "ImageBase",
+    "category": "media",
+    "description": "Display images with lazy loading and fallback content.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-image"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/media/image/styles.css */\n:host {\n  position: relative;\n  display: inline-block;\n  inline-size: var(--component-image-width, auto);\n  block-size: var(--component-image-height, auto);\n  aspect-ratio: var(--component-image-aspect-ratio, auto);\n  overflow: hidden;\n  vertical-align: middle;\n}\n:host([data-variant=\"thumbnail\"]) {\n  inline-size: var(--component-image-thumbnail-size, 40px);\n  block-size: var(--component-image-thumbnail-size, 40px);\n  aspect-ratio: 1;\n  border: var(--component-image-thumbnail-border, 1px solid var(--color-separator));\n  border-radius: var(--component-image-thumbnail-radius, var(--radius-sm, 6px));\n  background: var(--component-image-thumbnail-background, var(--color-surface-muted));\n}\n:host([data-variant=\"thumbnail\"][data-size=\"tiny\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-tiny-size, 20px);\n}\n:host([data-variant=\"thumbnail\"][data-size=\"xs\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-xs-size, 28px);\n}\n:host([data-variant=\"thumbnail\"][data-size=\"sm\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-sm-size, 32px);\n}\n:host([data-variant=\"thumbnail\"][data-size=\"md\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-md-size, 40px);\n}\n:host([data-variant=\"thumbnail\"][data-size=\"lg\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-lg-size, 56px);\n}\n:host([data-variant=\"thumbnail\"][data-size=\"xl\"]) {\n  --component-image-thumbnail-size: var(--component-image-thumbnail-xl-size, 88px);\n}\n[part~=image],\n[part~=loading],\n[part~=fallback] {\n  inline-size: 100%;\n  block-size: 100%;\n}\n[part~=image] {\n  display: block;\n  object-fit: var(--component-image-fit, cover);\n  object-position: var(--component-image-position, center);\n}\n[part~=image][data-pending=true] {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  pointer-events: none;\n}\n[part~=loading],\n[part~=fallback] {\n  display: grid;\n  place-items: center;\n  color: var(--component-image-placeholder-color, var(--color-muted-foreground));\n  background: var(--component-image-placeholder-background, var(--color-surface-muted));\n}\n[part~=spinner] {\n  inline-size: var(--component-image-spinner-size, 18px);\n  block-size: var(--component-image-spinner-size, 18px);\n  border: 2px solid currentColor;\n  border-inline-end-color: transparent;\n  border-radius: 50%;\n  animation: cb-image-spin 0.8s linear infinite;\n}\n@keyframes cb-image-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "img",
+            "attributes": {
+                "part": "image",
+                "src": "{{state.activeSource}}",
+                "alt": "{{props.alt}}",
+                "loading": "{{computed.loading}}",
+                "decoding": "{{computed.decoding}}",
+                "data-pending": {
+                    "$when": {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "loaded"
+                        ]
+                    },
+                    "then": "false",
+                    "else": "true"
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "loaded"
+                        ]
+                    },
+                    "then": null,
+                    "else": "true"
+                }
+            },
+            "when": {
+                "truthy": {
+                    "get": "state.activeSource"
+                }
+            },
+            "events": {
+                "load": "onImageLoad",
+                "error": "onImageError"
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "loading",
+                "role": "status",
+                "aria-label": "{{props.loadingLabel}}"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "spinner",
+                        "aria-hidden": "true"
+                    }
+                }
+            ],
+            "when": {
+                "eq": [
+                    {
+                        "get": "state.status"
+                    },
+                    "loading"
+                ]
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "fallback",
+                "role": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": "img",
+                    "else": null
+                },
+                "aria-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": "{{props.alt}}",
+                    "else": null
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": null,
+                    "else": "true"
+                },
+                "title": "{{props.errorLabel}}"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "data-bfs-observe-slot": "fallback"
+                    }
+                },
+                {
+                    "name": "Icon",
+                    "attributes": {
+                        "part": "fallback-icon",
+                        "name": "{{props.fallbackIcon}}",
+                        "hidden": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "slots.fallback"
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        },
+                        "aria-hidden": "true"
+                    }
+                }
+            ],
+            "when": {
+                "any": [
+                    {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "empty"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "error"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

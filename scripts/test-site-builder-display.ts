@@ -229,3 +229,65 @@ export async function exerciseBoxFamily(page: Page, slug: 'box' | 'card' | 'page
     }
     return { inlineSize: await host.evaluate(node => getComputedStyle(node).inlineSize) }
 }
+
+export async function exerciseRowCol(page: Page, slug: 'row' | 'col'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    await host.evaluate(node => Object.assign(node, {
+        reverse: true, alignItems: 'right, top', alignSelf: 'right, center', gap: 'md',
+    }))
+    await expect(host).toHaveCSS('flex-direction', slug === 'row' ? 'row-reverse' : 'column-reverse')
+    await expect(host).toHaveCSS('align-items', slug === 'row' ? /^(flex|flow)-start$/ : /^(flex|flow)-end$/)
+    await expect(host).toHaveCSS('justify-content', slug === 'row' ? /^(flex|flow)-end$/ : /^(flex|flow)-start$/)
+    await expect(host).toHaveCSS('gap', '14px')
+    await host.evaluate(node => Object.assign(node, { reverse: false, spacing: 'even' }))
+    await expect(host).toHaveCSS('justify-content', 'space-evenly')
+    if (slug === 'row') {
+        await host.evaluate(node => Object.assign(node, { collapseAt: 'sm', width: '440px' }))
+        await expect(host).toHaveAttribute('data-collapsed', '')
+        await expect(host).toHaveCSS('flex-direction', 'column')
+        await host.evaluate(node => Object.assign(node, { width: '520px' }))
+        await expect(host).not.toHaveAttribute('data-collapsed')
+        await expect(host).toHaveCSS('flex-direction', 'row')
+        await host.evaluate(node => Object.assign(node, { width: '440px' }))
+        await expect(host).toHaveAttribute('data-collapsed', '')
+    }
+    return { align: await host.evaluate(node => getComputedStyle(node).alignItems) }
+}
+
+export async function exerciseImage(page: Page): Promise<object> {
+    const host = page.locator('cb-image[data-cube-parity="image"]')
+    const image = host.locator('img')
+    await page.route('**/__cube-image-broken.png', route => route.fulfill({
+        contentType: 'image/png', body: 'Invalid fixture image',
+    }))
+    await page.route('**/__cube-image-fallback.svg', route => route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="blue"/></svg>',
+    }))
+    await host.evaluate(node => {
+        const events: Array<[string, string, boolean?]> = []
+        for (const type of ['load', 'error']) {
+            node.addEventListener(type, event => {
+                if (!(event instanceof CustomEvent)) return
+                events.push([type, event.detail.src, event.detail.willFallback])
+                node.setAttribute('data-image-events', JSON.stringify(events))
+            })
+        }
+        Object.assign(node, {
+            src: '/__cube-image-broken.png', fallbackSrc: '/__cube-image-fallback.svg',
+            alt: 'Project preview', fit: 'contain', variant: 'thumbnail',
+        })
+    })
+    await expect(image).toHaveAttribute('src', '/__cube-image-fallback.svg')
+    await expect(image).toHaveAttribute('alt', 'Project preview')
+    await expect(image).not.toHaveAttribute('aria-hidden', 'true')
+    await expect(image).toHaveCSS('opacity', '1')
+    await expect(image).toHaveCSS('object-fit', 'contain')
+    await expect(host).toHaveCSS('width', '40px')
+    const events = JSON.parse(await host.getAttribute('data-image-events') ?? '[]')
+    expect(events).toEqual([['error', '/__cube-image-broken.png', true], ['load', '/__cube-image-fallback.svg', null]])
+    await host.evaluate(node => Object.assign(node, { src: '', fallbackSrc: '' }))
+    await expect(image).toHaveCount(0)
+    await expect(host.getByRole('img', { name: 'Project preview' })).toBeVisible()
+    return { events }
+}

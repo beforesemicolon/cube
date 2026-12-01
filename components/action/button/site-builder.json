@@ -235,14 +235,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaExpanded"
+                                        "get": "computed.actionAriaExpanded"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaExpanded}}"
+                    "else": "{{computed.actionAriaExpanded}}"
                 },
                 "aria-controls": {
                     "$when": {
@@ -281,14 +281,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaSelected"
+                                        "get": "computed.actionAriaSelected"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaSelected}}"
+                    "else": "{{computed.actionAriaSelected}}"
                 },
                 "aria-current": {
                     "$when": {
@@ -304,14 +304,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaCurrent"
+                                        "get": "computed.actionAriaCurrent"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaCurrent}}"
+                    "else": "{{computed.actionAriaCurrent}}"
                 },
                 "aria-checked": {
                     "$when": {
@@ -327,14 +327,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaChecked"
+                                        "get": "computed.actionAriaChecked"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaChecked}}"
+                    "else": "{{computed.actionAriaChecked}}"
                 },
                 "aria-valuemin": {
                     "$when": {
@@ -350,14 +350,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaValuemin"
+                                        "get": "computed.actionAriaValuemin"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaValuemin}}"
+                    "else": "{{computed.actionAriaValuemin}}"
                 },
                 "aria-valuemax": {
                     "$when": {
@@ -373,14 +373,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaValuemax"
+                                        "get": "computed.actionAriaValuemax"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaValuemax}}"
+                    "else": "{{computed.actionAriaValuemax}}"
                 },
                 "aria-valuenow": {
                     "$when": {
@@ -396,14 +396,14 @@
                             {
                                 "not": {
                                     "truthy": {
-                                        "get": "props.ariaValuenow"
+                                        "get": "computed.actionAriaValuenow"
                                     }
                                 }
                             }
                         ]
                     },
                     "then": null,
-                    "else": "{{props.ariaValuenow}}"
+                    "else": "{{computed.actionAriaValuenow}}"
                 },
                 "aria-valuetext": {
                     "$when": {

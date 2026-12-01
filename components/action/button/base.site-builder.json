@@ -79,6 +79,48 @@
                     "fallback": {
                         "get": "props.indicatorLabel"
                     }
+                },
+                "actionAriaExpanded": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaExpanded"
+                    }
+                },
+                "actionAriaSelected": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaSelected"
+                    }
+                },
+                "actionAriaCurrent": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaCurrent"
+                    }
+                },
+                "actionAriaChecked": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaChecked"
+                    }
+                },
+                "actionAriaValuemin": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaValuemin"
+                    }
+                },
+                "actionAriaValuemax": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaValuemax"
+                    }
+                },
+                "actionAriaValuenow": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.ariaValuenow"
+                    }
                 }
             },
             "hostAttributes": {

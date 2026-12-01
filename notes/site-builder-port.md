@@ -158,3 +158,11 @@ alias precedence and spacing tokens. Their original Chromium contracts passed
 without edits. Page also passed its original narrow-screen test for a wrapping
 action bar above a single keyboard-scrollable region. The focused integration
 count is 19 components and 38 appearance comparisons.
+
+The source catalog uses its final filenames for all definitions, including
+shared bases. Row and Col preserve legacy alignment, spacing and container
+resize behavior. PanelHeader and DockedPanel exercise cancelable disclosure,
+keyboard activation, and nested Button ARIA states. Image matches fallback
+loads, event detail and the accessible placeholder. These five passed their
+original tests unchanged. The focused catalog now covers 24 controls with 48
+comparisons. This remains a draft pending all 114 and the compiler release.

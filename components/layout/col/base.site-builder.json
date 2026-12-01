@@ -1,0 +1,38 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColBase",
+    "extends": "RowBase",
+    "description": "Vertical alignment for a Cube column.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-col-base",
+            "computed": {
+                "legacyCross": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.horizontal"
+                    },
+                    "entries": {
+                        "left": "flex-start",
+                        "right": "flex-end",
+                        "center": "center",
+                        "stretch": "stretch"
+                    },
+                    "fallback": "auto"
+                },
+                "legacyMain": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.vertical"
+                    },
+                    "entries": {
+                        "top": "flex-start",
+                        "bottom": "flex-end",
+                        "center": "center"
+                    },
+                    "fallback": "auto"
+                }
+            }
+        }
+    }
+}

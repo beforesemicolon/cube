@@ -1,0 +1,377 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RowBase",
+    "extends": "BoxBase",
+    "description": "Shared alignment, spacing, and responsive layout controls.",
+    "props": {
+        "align": {
+            "type": "enum",
+            "options": [
+                "stretch",
+                "start",
+                "center",
+                "end",
+                "baseline"
+            ],
+            "default": "stretch"
+        },
+        "alignItems": {
+            "type": "string",
+            "default": ""
+        },
+        "justify": {
+            "type": "enum",
+            "options": [
+                "start",
+                "center",
+                "end",
+                "space-between",
+                "space-around",
+                "space-evenly"
+            ],
+            "default": "start"
+        },
+        "alignSelf": {
+            "type": "string",
+            "default": ""
+        },
+        "spacing": {
+            "type": "enum",
+            "options": [
+                "",
+                "none",
+                "apart",
+                "around",
+                "even",
+                "stretch"
+            ],
+            "default": ""
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "reverse": {
+            "type": "boolean",
+            "default": false
+        },
+        "collapseAt": {
+            "type": "enum",
+            "options": [
+                "",
+                "sm",
+                "md",
+                "lg"
+            ],
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-row-base",
+            "observeHostSize": true,
+            "computed": {
+                "alignment": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.align"
+                    },
+                    "fallback": "stretch"
+                },
+                "legacyAlignment": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.alignItems"
+                    }
+                },
+                "spacing": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.spacing"
+                    },
+                    "entries": {
+                        "none": "start",
+                        "apart": "space-between",
+                        "around": "space-around",
+                        "even": "space-evenly",
+                        "stretch": "space-between"
+                    },
+                    "fallback": ""
+                },
+                "justifyBase": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.justify"
+                    },
+                    "fallback": "start"
+                },
+                "justify": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.spacing"
+                    },
+                    "fallback": {
+                        "get": "computed.justifyBase"
+                    }
+                },
+                "justifyOverridden": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.spacing"
+                    },
+                    "fallback": {
+                        "get": "attributes.justify"
+                    }
+                },
+                "horizontal": {
+                    "op": "token-at",
+                    "value": {
+                        "get": "props.alignItems"
+                    },
+                    "index": 0,
+                    "fallback": ""
+                },
+                "vertical": {
+                    "op": "token-at",
+                    "value": {
+                        "get": "props.alignItems"
+                    },
+                    "index": 1,
+                    "fallback": {
+                        "get": "computed.horizontal"
+                    }
+                },
+                "selfX": {
+                    "op": "token-at",
+                    "value": {
+                        "get": "props.alignSelf"
+                    },
+                    "index": 0,
+                    "fallback": ""
+                },
+                "selfY": {
+                    "op": "token-at",
+                    "value": {
+                        "get": "props.alignSelf"
+                    },
+                    "index": 1,
+                    "fallback": {
+                        "get": "computed.selfX"
+                    }
+                },
+                "hStretch": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.horizontal"
+                    },
+                    "entries": {
+                        "stretch": "stretch"
+                    },
+                    "fallback": "auto"
+                },
+                "legacyCross": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.vertical"
+                    },
+                    "entries": {
+                        "top": "flex-start",
+                        "bottom": "flex-end",
+                        "center": "center",
+                        "stretch": "stretch"
+                    },
+                    "fallback": {
+                        "get": "computed.hStretch"
+                    }
+                },
+                "legacyMain": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.horizontal"
+                    },
+                    "entries": {
+                        "left": "flex-start",
+                        "right": "flex-end",
+                        "center": "center"
+                    },
+                    "fallback": "auto"
+                },
+                "alignItems": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.legacyAlignment"
+                    },
+                    "then": {
+                        "get": "computed.legacyCross"
+                    },
+                    "else": ""
+                },
+                "justifyLegacy": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.justifyOverridden"
+                    },
+                    "then": "",
+                    "else": {
+                        "get": "computed.legacyMain"
+                    }
+                },
+                "justifyContent": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.legacyAlignment"
+                    },
+                    "then": {
+                        "get": "computed.justifyLegacy"
+                    },
+                    "else": ""
+                },
+                "selfVerticalStretch": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfY"
+                    },
+                    "entries": {
+                        "stretch": "stretch"
+                    },
+                    "fallback": "auto"
+                },
+                "selfAlign": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfX"
+                    },
+                    "entries": {
+                        "stretch": "stretch"
+                    },
+                    "fallback": {
+                        "get": "computed.selfVerticalStretch"
+                    }
+                },
+                "start": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfX"
+                    },
+                    "entries": {
+                        "right": "auto",
+                        "center": "auto"
+                    },
+                    "fallback": ""
+                },
+                "end": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfX"
+                    },
+                    "entries": {
+                        "left": "auto",
+                        "center": "auto"
+                    },
+                    "fallback": ""
+                },
+                "top": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfY"
+                    },
+                    "entries": {
+                        "bottom": "auto",
+                        "center": "auto"
+                    },
+                    "fallback": ""
+                },
+                "bottom": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.selfY"
+                    },
+                    "entries": {
+                        "top": "auto",
+                        "center": "auto"
+                    },
+                    "fallback": ""
+                },
+                "gapRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.gap"
+                    }
+                },
+                "gap": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.gapRaw"
+                    },
+                    "entries": {
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "fallback": {
+                        "get": "computed.gapRaw"
+                    }
+                },
+                "collapseWidth": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.collapseAt"
+                    },
+                    "entries": {
+                        "sm": 480,
+                        "md": 720,
+                        "lg": 960
+                    },
+                    "fallback": null
+                }
+            },
+            "hostStyles": {
+                "align-items": "computed.alignItems",
+                "justify-content": "computed.justifyContent",
+                "align-self": "computed.selfAlign",
+                "margin-inline-start": "computed.start",
+                "margin-inline-end": "computed.end",
+                "margin-block-start": "computed.top",
+                "margin-block-end": "computed.bottom",
+                "gap": "computed.gap"
+            },
+            "hostAttributes": {
+                "data-align": "computed.alignment",
+                "data-justify": "computed.justify",
+                "data-wrap": "props.wrap",
+                "data-reverse": "props.reverse",
+                "data-collapsed": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "computed.collapseWidth"
+                                }
+                            },
+                            {
+                                "lte": [
+                                    {
+                                        "get": "host.width"
+                                    },
+                                    {
+                                        "get": "computed.collapseWidth"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

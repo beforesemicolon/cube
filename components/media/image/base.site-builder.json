@@ -1,0 +1,356 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ImageBase",
+    "extends": "BaseComponent",
+    "props": {
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "alt": {
+            "type": "string",
+            "default": ""
+        },
+        "fallbackSrc": {
+            "type": "string",
+            "default": ""
+        },
+        "fallbackIcon": {
+            "type": "string",
+            "default": "image"
+        },
+        "loading": {
+            "type": "enum",
+            "options": [
+                "lazy",
+                "eager"
+            ],
+            "default": "lazy"
+        },
+        "decoding": {
+            "type": "enum",
+            "options": [
+                "async",
+                "sync",
+                "auto"
+            ],
+            "default": "async"
+        },
+        "fit": {
+            "type": "enum",
+            "options": [
+                "cover",
+                "contain",
+                "fill",
+                "none",
+                "scale-down"
+            ],
+            "default": "cover"
+        },
+        "position": {
+            "type": "string",
+            "default": "center"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "image",
+                "thumbnail"
+            ],
+            "default": "image"
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "height": {
+            "type": "string",
+            "default": ""
+        },
+        "aspectRatio": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "errorLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "description": "Shared source, fallback, loading and sizing options for Cube images.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-image-base",
+            "observeSlots": [
+                "fallback"
+            ],
+            "computed": {
+                "src": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.src"
+                    }
+                },
+                "fallback": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.fallbackSrc"
+                    }
+                },
+                "loading": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.loading"
+                    },
+                    "entries": {
+                        "lazy": "lazy",
+                        "eager": "eager"
+                    },
+                    "fallback": "lazy"
+                },
+                "decoding": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.decoding"
+                    },
+                    "entries": {
+                        "async": "async",
+                        "sync": "sync",
+                        "auto": "auto"
+                    },
+                    "fallback": "async"
+                },
+                "fit": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.fit"
+                    },
+                    "entries": {
+                        "contain": "contain",
+                        "cover": "cover",
+                        "fill": "fill",
+                        "none": "none",
+                        "scale-down": "scale-down"
+                    },
+                    "fallback": "cover"
+                },
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "image": "image",
+                        "thumbnail": "thumbnail"
+                    },
+                    "fallback": "image"
+                },
+                "position": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.position"
+                    },
+                    "fallback": "center"
+                },
+                "status": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.src"
+                    },
+                    "then": "loading",
+                    "else": "empty"
+                }
+            },
+            "hostAttributes": {
+                "data-variant": "computed.variant"
+            },
+            "hostStyles": {
+                "--component-image-fit": "computed.fit",
+                "--component-image-position": "computed.position",
+                "--component-image-width": "props.width",
+                "--component-image-height": "props.height",
+                "--component-image-aspect-ratio": "props.aspectRatio"
+            }
+        }
+    },
+    "state": {
+        "activeSource": {
+            "type": "string",
+            "default": ""
+        },
+        "status": {
+            "type": "string",
+            "default": "empty"
+        },
+        "willFallback": false
+    },
+    "events": {
+        "load": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "error": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "lifecycle": {
+        "mount": "resetImage",
+        "update": [
+            {
+                "use": "component.image.reset",
+                "when": {
+                    "any": [
+                        {
+                            "eq": [
+                                {
+                                    "get": "input.name"
+                                },
+                                "src"
+                            ]
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "input.name"
+                                },
+                                "fallbackSrc"
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "handlers": {
+        "resetImage": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.src}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "{{computed.status}}"
+            }
+        ],
+        "component.image.reset": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.src}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "{{computed.status}}"
+            }
+        ],
+        "onImageLoad": [
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "loaded"
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "load",
+                    "detail": {
+                        "src": "{{state.activeSource}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "onImageError": [
+            {
+                "use": "component.state.set",
+                "path": "willFallback",
+                "value": false
+            },
+            {
+                "use": "component.state.set",
+                "path": "willFallback",
+                "value": true,
+                "when": {
+                    "all": [
+                        {
+                            "truthy": {
+                                "get": "computed.fallback"
+                            }
+                        },
+                        {
+                            "neq": [
+                                {
+                                    "get": "computed.fallback"
+                                },
+                                {
+                                    "get": "state.activeSource"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "error",
+                    "detail": {
+                        "src": "{{state.activeSource}}",
+                        "originalEvent": "{{event}}",
+                        "fallbackSrc": "{{computed.fallback}}",
+                        "willFallback": "{{state.willFallback}}"
+                    }
+                }
+            },
+            {
+                "use": "component.image.fallback",
+                "when": {
+                    "truthy": {
+                        "get": "state.willFallback"
+                    }
+                }
+            },
+            {
+                "use": "component.image.error",
+                "unless": {
+                    "truthy": {
+                        "get": "state.willFallback"
+                    }
+                }
+            }
+        ],
+        "component.image.fallback": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.fallback}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "loading"
+            }
+        ],
+        "component.image.error": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": ""
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "error"
+            }
+        ]
+    }
+}

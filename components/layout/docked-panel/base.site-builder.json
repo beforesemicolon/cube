@@ -1,0 +1,180 @@
+{
+    "schemaVersion": "1.0",
+    "name": "DockedPanelBase",
+    "extends": "BaseComponent",
+    "description": "Toggle a disclosure with cancelable events.",
+    "props": {
+        "collapsible": {
+            "type": "boolean",
+            "default": true
+        },
+        "expanded": {
+            "type": "boolean",
+            "default": true
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "placement": {
+            "type": "enum",
+            "options": [
+                "start",
+                "end",
+                "bottom"
+            ],
+            "default": "end"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-docked-panel-base",
+            "computed": {
+                "nextExpanded": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.expanded"
+                    },
+                    "entries": {
+                        "true": false
+                    },
+                    "fallback": true
+                },
+                "toggleLabel": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.expanded"
+                    },
+                    "then": {
+                        "get": "props.collapseLabel"
+                    },
+                    "else": {
+                        "get": "props.expandLabel"
+                    }
+                },
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "placement": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.placement"
+                    },
+                    "entries": {
+                        "start": "start",
+                        "end": "end",
+                        "bottom": "bottom"
+                    },
+                    "fallback": "end"
+                }
+            },
+            "hostAttributes": {
+                "expanded": "props.expanded",
+                "data-placement": "computed.placement"
+            }
+        }
+    },
+    "events": {
+        "beforetoggle": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "toggle": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "changeDisclosure": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "when": {
+                    "all": [
+                        {
+                            "truthy": {
+                                "get": "props.collapsible"
+                            }
+                        },
+                        {
+                            "not": {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforetoggle",
+                    "detail": {
+                        "expanded": "{{computed.nextExpanded}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true
+                }
+            },
+            {
+                "use": "component.props.toggle",
+                "path": "expanded",
+                "when": {
+                    "all": [
+                        {
+                            "truthy": {
+                                "get": "props.collapsible"
+                            }
+                        },
+                        {
+                            "not": {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "emit",
+                "when": {
+                    "all": [
+                        {
+                            "truthy": {
+                                "get": "props.collapsible"
+                            }
+                        },
+                        {
+                            "not": {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "toggle",
+                    "detail": {
+                        "expanded": "{{props.expanded}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}
