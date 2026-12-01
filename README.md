@@ -18,7 +18,7 @@ Import the full library, a category such as `@beforesemicolon/cube/action`, or a
 
 Read the [Cube agent skill](skills/beforesemicolon-cube/SKILL.md) and the [AI quick start](https://cube.beforesemicolon.com/documentation/build-with-ai).
 Find the index at `node_modules/@beforesemicolon/cube/ai/index.json`, or open the
-[version-pinned Cube 1.4.1 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.4.1/ai/index.json)
+[version-pinned Cube 1.5.0-next index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.5.0-next/ai/index.json)
 after publication. Change the version in the URL only to match your installed release.
 The packaged skill includes the offline component guides and local examples for every tag.
 The index points to individual component records, and `custom-elements.json` supplies
@@ -61,31 +61,26 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
   pick or remove files without uploading them, and try the action dropdown.
 - **Typography and choices:** Compare body and form text, icon tabs, and the checkbox and radio sizing.
 
-## Experimental Site Builder JSON
+## Site Builder component library
 
-Cube's Site Builder experiment keeps each JSON definition next to its current
-TypeScript component. The JSON uses Site Builder's own rendering and behavior
-features. It does not load the old Cube class. Existing Cube imports are
-unchanged. The trial components inherit shared JSON bases so each compiled site
-builds one copy of the common component class.
+The `next` branch prepares the Cube `1.5.0-next` prerelease. It will publish
+under npm's `next` tag, without moving the stable `latest` tag.
+
+Each `site-builder.json` definition lives beside its current TypeScript component.
+Site Builder generates the component from JSON without loading the handwritten
+class. Shared bases are emitted once, and the site includes only the components
+and dependencies it uses. Existing Cube imports are unchanged.
 
 Register `"cube": "@beforesemicolon/cube/site-builder"` in
 `componentLibraries`, and use a component such as `"name": "cube:Toolbar"`.
 Set `defaultTheme` to `cube:light`, `cube:dark`, or `cube:system`.
 
-**Not production-ready.** This export is a trial corpus, not the complete Cube
-library. Run `npm run build:site-builder` without flags to check coverage of
-all registered components. Run `npm run test:site-builder` to compare the
-generated output to the current component behavior. Set
-`CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try compiler changes
-without changing Cube's dependency lock, set `CUBE_SITE_BUILDER_ROOT` to the
-root of a locally built checkout. This also includes definitions that need
-changes not available in the released builder yet. The released builder exports
-the Toolbar prototype only; a local candidate also enables Badge and Progress.
-Browser parity results, not generated source similarity, determine compatibility.
+Run `npm run build:site-builder` to validate the complete source catalog.
+Run `npm run test:site-builder` to compare generated and handwritten behavior
+in Chromium. Set `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. Before the
+new compiler is published, set `CUBE_SITE_BUILDER_ROOT` to a locally built
+Site Builder checkout when developing.
 
-
-The draft intentionally cannot pass the release checks. Normal npm packing
-requires the complete JSON catalog. CI and publishing also require the full
-Chromium comparison with the locked Site Builder dependency; a filtered run
-or a local compiler checkout cannot substitute for it.
+Packing and release verification require all component definitions and the
+unfiltered Chromium comparison with the locked compiler. A filtered run or
+local compiler override cannot pass the release gate.

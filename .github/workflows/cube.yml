@@ -1,7 +1,7 @@
 name: Cube design system
 on:
   push:
-    branches: [main, feat/cube-design-system, feat/media-charts-design-system]
+    branches: [main, next, feat/cube-design-system, feat/media-charts-design-system]
   pull_request:
   workflow_dispatch:
   schedule:

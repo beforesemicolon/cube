@@ -31,6 +31,7 @@ for (const scope of ['dependencies', 'devDependencies', 'peerDependencies', 'opt
 }
 assert.equal(manifest.publishConfig.access, 'public', 'Cube is a public scoped package')
 if (manifest.version.includes('-')) assert.notEqual(manifest.publishConfig.tag, 'latest', 'Prereleases must not default to the stable tag')
+if (manifest.version.endsWith('-next')) assert.equal(manifest.publishConfig.tag, 'next', 'The next prerelease must publish under the next dist-tag')
 const artifacts = resolve('release-artifacts')
 await mkdir(artifacts, { recursive: true })
 const [packed]: PackResult[] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', artifacts], { encoding: 'utf8' }))
