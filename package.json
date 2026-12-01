@@ -259,6 +259,7 @@
     "./themes/*": "./dist/themes/*",
     "./icons/*": "./dist/icons/*",
     "./dist/*": "./dist/*",
+    "./site-builder": "./dist/site-builder/manifest.json",
     "./package.json": "./package.json",
     "./ai/*": "./ai/*",
     "./custom-elements.json": "./custom-elements.json"
@@ -272,6 +273,7 @@
     "dist/*-client.js",
     "dist/themes/*.css",
     "dist/themes/*.json",
+    "dist/site-builder/**/*.json",
     "dist/icons/*.svg",
     "dist/icons/*.css",
     "README.md",
@@ -306,7 +308,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.contracts.json",
     "test": "tsc -p tsconfig.unit.json && node --test .test-output/tests/*.spec.js",
-    "build": "tsx scripts/build.ts && npm run build:ai",
+    "build": "tsx scripts/build.ts && npm run build:ai && npm run build:site-builder -- --allow-incomplete",
     "build:package": "npm run typecheck && npm test && npm run build",
     "storybook": "storybook dev -p 6006",
     "start": "storybook dev -p 6006",
@@ -326,7 +328,9 @@
     "build:docs": "tsx scripts/build-docs.ts",
     "build:site": "npm run build && npm run build:docs && npm run build:storybook -- --output-dir website/playground",
     "preview:site": "tsx scripts/preview-site.ts",
-    "build:ai": "node --import tsx scripts/build-ai.ts"
+    "build:ai": "node --import tsx scripts/build-ai.ts",
+    "build:site-builder": "node --import tsx scripts/build-site-builder-library.ts",
+    "test:site-builder": "node --import tsx scripts/test-site-builder.ts"
   },
   "dependencies": {
     "@beforesemicolon/web-component": "^1.21.1",
@@ -339,7 +343,7 @@
     "@babel/parser": "^8.0.7",
     "@babel/types": "^8.0.6",
     "@beforesemicolon/builder": "^2.0.1",
-    "@beforesemicolon/site-builder": "^1.15.0",
+    "@beforesemicolon/site-builder": "1.18.0",
     "@playwright/test": "^1.64.1",
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-docs": "^10.6.2",

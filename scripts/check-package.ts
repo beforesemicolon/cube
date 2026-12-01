@@ -40,6 +40,17 @@ const archive = resolve(artifacts, packed.filename)
 assert.equal(createHash('sha1').update(await readFile(archive)).digest('hex'), packed.shasum, 'The archive must match npm pack metadata')
 const archiveFiles = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n').filter(path => !path.endsWith('/')).map(path => path.replace(/^package\//, ''))
 assert.deepEqual(new Set(archiveFiles), files, 'Inspect the actual archive, not just npm metadata')
+interface SiteBuilderManifest {
+    schemaVersion: string
+    components: string[]
+    themes: string[]
+}
+const siteBuilderPath = 'dist/site-builder/manifest.json'
+const siteBuilder: SiteBuilderManifest = JSON.parse(await readFile(siteBuilderPath, 'utf8'))
+assert.equal(siteBuilder.schemaVersion, '1.0')
+assert(siteBuilder.components.length, 'Site Builder export must contain component definitions')
+const siteBuilderFiles = new Set([siteBuilderPath, ...siteBuilder.components, ...siteBuilder.themes])
+for (const file of siteBuilderFiles) assert(files.has(file), `Missing Site Builder JSON in tarball: ${file}`)
 const documentation = new Set(['package.json', 'README.md', 'LICENSE', 'ai/index.json', 'ai/tokens.json', 'custom-elements.json'])
 const references = JSON.parse(await readFile('ai/index.json', 'utf8'))
 assert.equal(references.version, manifest.version)
@@ -98,7 +109,7 @@ try {
 assert.equal(references.records.length, componentEntries.length + 1)
 for (const record of references.records) documentation.add(`ai/${record.path}`)
 for (const file of files) {
-    assert(documentation.has(file) || /^ai\/assets\/(?:tone\.wav|studio\.webm|poster\.svg)$/.test(file) || /^dist\/(?:esm\/.+\.js|cjs\/(?:.+\.js|package\.json)|types\/.+\.d\.ts|(?:[a-z-]+-)?client\.js|themes\/[^/]+\.(?:css|json)|icons\/[^/]+\.(?:css|svg))$/.test(file), `Unexpected npm payload: ${file}`)
+    assert(siteBuilderFiles.has(file) || documentation.has(file) || /^ai\/assets\/(?:tone\.wav|studio\.webm|poster\.svg)$/.test(file) || /^dist\/(?:esm\/.+\.js|cjs\/(?:.+\.js|package\.json)|types\/.+\.d\.ts|(?:[a-z-]+-)?client\.js|themes\/[^/]+\.(?:css|json)|icons\/[^/]+\.(?:css|svg))$/.test(file), `Unexpected npm payload: ${file}`)
     assert(!/(?:\.spec\.|\/description-row\/|editor-dom|build-report|\.map$)/.test(file), `Unnecessary npm payload: ${file}`)
     assert(!/^dist\/(?:esm|cjs|types)\/(?:(?:[^/]+-)?client\.|core\/browser\.)/.test(file), `Browser bootstraps belong only in the flat browser bundles: ${file}`)
     if (/\.(?:js|ts)$/.test(file)) {

@@ -1,0 +1,300 @@
+import assert from 'node:assert/strict'
+import { access, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { extname, join, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { buildProject as releasedBuildProject } from '@beforesemicolon/site-builder'
+import { chromium, type BrowserContext, type Page } from '@playwright/test'
+import {
+    componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
+    type Appearance, type CubeCase, type FixtureNode,
+} from './test-site-builder-fixtures.js'
+import { exerciseInteractions, exerciseToolbar } from './test-site-builder-interactions.js'
+import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
+
+const repo = resolve(import.meta.dirname, '..')
+const candidate = process.env.CUBE_SITE_BUILDER_ROOT
+const buildProject: typeof releasedBuildProject = candidate
+    ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/index.js')).href)).buildProject
+    : releasedBuildProject
+const require = createRequire(import.meta.url)
+const originFor = (mode: Appearance | 'minimum'): string => `https://cube-${mode}-parity.test`
+const publicFiles: Readonly<Record<string, string>> = {
+    '/__native/web-component.js': join(repo, 'node_modules/@beforesemicolon/web-component/dist/client.js'),
+    '/__native/echarts.js': require.resolve('echarts/dist/echarts.min.js'),
+    '/__native/cube.js': join(repo, 'dist/client.js'),
+    '/__native/theme-light.css': join(repo, 'dist/themes/light.css'),
+    '/__native/theme-dark.css': join(repo, 'dist/themes/dark.css'),
+}
+const mime: Readonly<Record<string, string>> = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+}
+
+async function json(file: string, value: object): Promise<void> {
+    await writeFile(file, JSON.stringify(value), 'utf8')
+}
+
+async function compile(root: string, cases: Record<string, FixtureNode>, appearance: Appearance): Promise<string> {
+    const namespace = join(root, 'node_modules/@beforesemicolon')
+    await Promise.all(['pages', 'router', 'locale'].map(dir => mkdir(join(root, dir), { recursive: true })))
+    await mkdir(namespace, { recursive: true })
+    await symlink(repo, join(namespace, 'cube'), 'junction')
+    await json(join(root, 'site.config.json'), {
+        schemaVersion: '1.0',
+        mode: 'static',
+        defaultTheme: `cube:${appearance}`,
+        componentLibraries: { cube: '@beforesemicolon/cube/site-builder' },
+    })
+    await json(join(root, 'locale/en.json'), {})
+    if (cases.inheritance) {
+        await mkdir(join(root, 'components'), { recursive: true })
+        await Promise.all([
+            json(join(root, 'components/pinned-button.json'), {
+                schemaVersion: '1.0', name: 'PinnedButton', extends: 'cube:Button',
+                config: { webComponent: { tag: 'parity-pinned-button' } },
+                props: { pressed: { type: 'boolean', default: false } },
+            }),
+            json(join(root, 'components/ghost-button.json'), {
+                schemaVersion: '1.0', name: 'GhostButton', extends: 'cube:Button',
+                config: { webComponent: { tag: 'parity-ghost-button' } },
+                props: { variant: { type: 'string', default: 'ghost' } },
+            }),
+        ])
+    }
+    await Promise.all(Object.entries(cases).map(async ([id, fixture]) => {
+        await Promise.all([
+            json(join(root, 'pages', `${id}.json`), {
+                schemaVersion: '1.0', id, type: 'page', metadata: { title: `Cube: ${id}` }, content: [fixture],
+            }),
+            json(join(root, 'router', `${id}.route.json`), {
+                schemaVersion: '1.0', id, path: `/cases/${id}`, page: id,
+            }),
+        ])
+    }))
+    const build = await buildProject({ srcDir: root })
+    assert.equal(build.diagnostics.filter(({ severity }) => severity === 'error').length, 0)
+    return build.publicDir
+}
+
+/** Serve the actual static build bytes over isolated HTTPS origins in Chromium. */
+async function serve(context: BrowserContext, outputs: ReadonlyMap<string, string>, nativeCases: Record<string, FixtureNode>): Promise<void> {
+    await context.route(/^https:\/\/cube-(?:light|dark|minimum)-parity\.test\//, async route => {
+        const url = new URL(route.request().url())
+        const pathname = decodeURIComponent(url.pathname)
+        const root = outputs.get(url.origin)
+        if (!root) return route.fulfill({ status: 404 })
+        const native = /^\/native\/cases\/([^/]+)\/?$/.exec(pathname)
+        if (native) {
+            const fixture = nativeCases[native[1]]
+            return fixture
+                ? route.fulfill({ contentType: mime['.html'], body: nativeDocument(fixture, url.origin === originFor('dark') ? 'dark' : 'light') })
+                : route.fulfill({ status: 404 })
+        }
+        const generated = /^\/cases\/([^/]+)\/?$/.exec(pathname)
+        if (generated) {
+            try {
+                return await route.fulfill({
+                    contentType: mime['.html'],
+                    body: await readBuiltPage(root, `cases/${generated[1]}`),
+                })
+            } catch (error) {
+                return route.fulfill({ status: 404, body: error instanceof Error ? error.message : String(error) })
+            }
+        }
+        const file = publicFiles[pathname] ?? resolve(root, `.${pathname}`)
+        if (!publicFiles[pathname] && !file.startsWith(root + sep)) return route.fulfill({ status: 404 })
+        try { await access(file) }
+        catch { return route.fulfill({ status: pathname === '/favicon.ico' ? 204 : 404 }) }
+        await route.fulfill({ path: file, contentType: mime[extname(file)] ?? 'application/octet-stream' })
+    })
+}
+
+function collectErrors(page: Page, errors: string[]): void {
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+        if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) errors.push(message.text())
+    })
+    page.on('response', response => {
+        if (response.status() >= 400 && new URL(response.url()).hostname.endsWith('-parity.test')) errors.push(`${response.status()} ${response.url()}`)
+    })
+}
+
+async function open(page: Page, url: string, mode: Appearance | 'minimum'): Promise<void> {
+    const result = await page.goto(`${originFor(mode)}${url}`, { waitUntil: 'load' })
+    assert.equal(result?.status(), 200, url)
+}
+
+interface ComponentSnapshot {
+    accessibility: string
+    tag: string
+    upgraded: boolean
+    parts: Array<{
+        tag: string
+        role: string | null
+        part: string | null
+        styles: string[]
+    }>
+    lightText: string
+    surface: string
+    hostState: Record<string, string | boolean>
+}
+
+async function snapshot(page: Page, entry: CubeCase): Promise<ComponentSnapshot> {
+    const target = page.locator(`[data-cube-parity="${entry.slug}"]`)
+    await page.waitForFunction(tag => Boolean(customElements.get(tag)), entry.tag, { timeout: 4000 })
+    const state = await target.evaluate(async node => {
+        await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+        // Compare public parts and accessible controls, not private wrappers,
+        // generated IDs, or the native classes that authored the baseline.
+        const publicParts = [node, ...Array.from(node.shadowRoot?.querySelectorAll('[part],button,input,select,textarea,[role]') ?? [])]
+        const Constructor = customElements.get(node.localName)
+        return {
+            tag: node.localName,
+            upgraded: Boolean(Constructor && node instanceof Constructor),
+            parts: publicParts.map(el => {
+                const css = getComputedStyle(el)
+                return {
+                    tag: el.localName, role: el.getAttribute('role'), part: el.getAttribute('part'),
+                    styles: [
+                        css.display, css.color, css.backgroundColor,
+                        css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight,
+                        css.borderTopColor, css.borderTopWidth, css.borderTopLeftRadius,
+                        css.alignItems, css.justifyContent, css.flexDirection, css.gap,
+                        css.paddingBlock, css.paddingInline,
+                    ],
+                }
+            }),
+            lightText: (node.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            hostState: {
+                size: node.getAttribute('data-size') ?? '',
+                disabled: node.hasAttribute('disabled'),
+                dataDisabled: node.hasAttribute('data-disabled'),
+            },
+            surface: getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim(),
+        }
+    })
+    return { ...state, accessibility: await target.ariaSnapshot() }
+}
+
+async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appearance): Promise<void> {
+    await Promise.all([
+        open(native, `/native/cases/${entry.slug}`, mode),
+        open(built, `/cases/${entry.slug}`, mode),
+    ])
+    const [baseline, actual] = await Promise.all([snapshot(native, entry), snapshot(built, entry)])
+    assert.equal(actual.tag, entry.tag, `${entry.tag} actual authored tag`)
+    assert.equal(actual.upgraded, true, `${entry.tag} was registered by Site Builder code`)
+    assert.equal(actual.surface, flattenTheme(cubeTheme, mode)['--color-surface'], `Cube ${mode} token`)
+    assert.deepEqual(actual, baseline, `${entry.tag} in ${mode} appearance`)
+    if (entry.slug === 'toolbar') {
+        const nativeAfter = await exerciseToolbar(native)
+        const builtAfter = await exerciseToolbar(built)
+        assert.deepEqual(builtAfter, nativeAfter, 'Toolbar property updates and slotted controls')
+    }
+}
+
+async function assertSharedBase(built: Page): Promise<void> {
+    await open(built, '/cases/inheritance', 'light')
+    await built.waitForFunction(() => ['cb-button', 'parity-pinned-button', 'parity-ghost-button'].every(tag => customElements.get(tag)))
+    const sharesParent = await built.evaluate(() => {
+        const base = customElements.get('cb-button')
+        if (!base) return false
+        return ['parity-pinned-button', 'parity-ghost-button'].every(tag => {
+            const variant = customElements.get(tag)
+            return variant && Object.getPrototypeOf(variant.prototype) === base.prototype
+        })
+    })
+    assert.equal(sharesParent, true, 'both generated variants directly inherit one generated Button')
+    const pinned = built.getByRole('button', { name: 'Pinned variant' })
+    await pinned.click()
+    assert.equal(await pinned.getAttribute('aria-pressed'), 'true', 'derived button retains toggle behavior')
+}
+
+async function main(): Promise<void> {
+    const requested = process.env.CUBE_SITE_BUILDER_CASES?.split(',').map(name => name.trim()).filter(Boolean)
+    const cases = requested ? cubeCases.filter(entry => requested.includes(entry.slug)) : cubeCases
+    if (requested) assert.equal(cases.length, requested.length, 'Select unique component slugs from the Cube catalog')
+    assert(cases.length, 'No Cube component cases selected')
+    const entryPoints: Record<string, FixtureNode> = Object.fromEntries(cases.map(entry => [entry.slug, wrapFixture([componentFixture(entry)])]))
+    if (!requested) {
+        entryPoints.interactions = wrapFixture(interactionFixtures)
+        entryPoints.inheritance = wrapFixture([
+            { name: 'PinnedButton', attributes: { id: 'pinned-variant', label: 'Pinned variant' } },
+            { name: 'GhostButton', attributes: { id: 'ghost-variant', label: 'Ghost variant' } },
+        ])
+    }
+    const root = await mkdtemp(join(tmpdir(), 'cube-sb-parity-'))
+    try {
+        await access(publicFiles['/__native/cube.js'])
+        const [light, dark] = await Promise.all([
+            compile(join(root, 'light'), entryPoints, 'light'),
+            compile(join(root, 'dark'), entryPoints, 'dark'),
+        ])
+        const outputs = new Map([[originFor('light'), light], [originFor('dark'), dark]])
+        if (!requested) {
+            const button = cubeCases.find(entry => entry.slug === 'button')
+            assert(button)
+            const output = await compile(join(root, 'single'), { button: wrapFixture([componentFixture(button)]) }, 'dark')
+            outputs.set(originFor('minimum'), output)
+            await access(join(output, 'components/cube-button.js'))
+            await assert.rejects(access(join(output, 'components/cube-file-browser.js')), { code: 'ENOENT' })
+        }
+
+        const browser = await chromium.launch({
+            channel: process.env.CUBE_CHROME_CHANNEL,
+            executablePath: process.env.CUBE_CHROME_EXECUTABLE,
+            headless: true,
+        })
+        try {
+            const context = await browser.newContext({ viewport: { width: 1024, height: 900 }, reducedMotion: 'reduce' })
+            await serve(context, outputs, entryPoints)
+            const [native, built] = await Promise.all([context.newPage(), context.newPage()])
+            const nativeErrors: string[] = [], builtErrors: string[] = []
+            collectErrors(native, nativeErrors)
+            collectErrors(built, builtErrors)
+            const failures: string[] = []
+            for (const entry of cases) {
+                for (const mode of ['light', 'dark'] as const) {
+                    nativeErrors.length = 0
+                    builtErrors.length = 0
+                    try {
+                        await compareOne(native, built, entry, mode)
+                        assert.deepEqual(nativeErrors, [], 'native browser errors')
+                        assert.deepEqual(builtErrors, [], 'built browser errors')
+                        console.log(`PASS ${entry.tag}: ${mode}`)
+                    } catch (error) {
+                        const message = error instanceof Error ? error.message : String(error)
+                        failures.push(`${entry.tag} ${mode}: ${message}\nNative errors: ${nativeErrors.join(' | ')}\nBuilt errors: ${builtErrors.join(' | ')}`)
+                    }
+                }
+            }
+            if (!requested) {
+                nativeErrors.length = 0
+                builtErrors.length = 0
+                await Promise.all([open(native, '/native/cases/interactions', 'light'), open(built, '/cases/interactions', 'light')])
+                const expected = await exerciseInteractions(native)
+                const actual = await exerciseInteractions(built)
+                assert.deepEqual(actual, expected, 'representative keyboard, pointer, form, and event behavior')
+                assert.deepEqual(nativeErrors, [], 'native interaction browser errors')
+                assert.deepEqual(builtErrors, [], 'Site Builder interaction browser errors')
+                await assertSharedBase(built)
+                await open(built, '/cases/button', 'minimum')
+                await built.waitForFunction(() => Boolean(customElements.get('cb-button')))
+                assert.equal(await built.evaluate(() => Boolean(customElements.get('cb-file-browser'))), false, 'unused component was registered')
+                assert.equal(await built.getByRole('button', { name: 'Save changes' }).count(), 1, 'minimal build has a working button')
+            }
+            assert.equal(failures.length, 0, failures.join('\n\n'))
+            console.log(`PASS: ${cases.length} ${requested ? 'selected' : 'catalog'} component registrations and ${cases.length * 2} theme comparisons on Chrome/Chromium ${browser.version()}.`)
+            if (!requested) console.log('PASS: representative interactions, shared generated Button, and unused-component omission.')
+        } finally {
+            await browser.close()
+        }
+    } finally {
+        await rm(root, { recursive: true, force: true })
+    }
+}
+
+await main()

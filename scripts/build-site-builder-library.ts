@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { posix, resolve } from 'node:path'
+import type { ComponentDefinitionV1, ThemeDefinitionV1 } from '@beforesemicolon/site-builder'
+import { validateComponents } from '@beforesemicolon/site-builder/validate-components'
+import { compatibilityEntries, componentDocsEntries } from './component-entries.js'
+
+const root = 'components'
+const destination = 'dist/site-builder'
+const catalog = new Set([...componentDocsEntries, ...compatibilityEntries].map(({ name }) => `cb-${name}`))
+const allowIncomplete = process.argv.includes('--allow-incomplete')
+const files = (await readdir(root, { recursive: true })).filter(file => /(?:[./])site-builder\.json$/.test(file)).sort()
+assert(files.length, 'No Cube Site Builder definitions found')
+const definitions: ComponentDefinitionV1[] = await Promise.all(
+    files.map(async file => JSON.parse(await readFile(posix.join(root, file), 'utf8'))),
+)
+const { valid, diagnostics } = validateComponents(definitions)
+assert(valid, diagnostics.map(({ path, message }) => `${path.join('.')}: ${message}`).join('\n'))
+
+const tags = new Set<string>()
+const components: string[] = []
+for (const definition of definitions) {
+    const config = definition.config?.webComponent
+    assert(config && typeof config === 'object' && !Array.isArray(config), `Missing Web Component config: ${definition.name}`)
+    const tag = config.tag
+    assert(typeof tag === 'string' && catalog.has(tag), `Unknown Cube tag in Site Builder definition: ${definition.name}`)
+    assert(!tags.has(tag), `Duplicate Site Builder definition: ${tag}`)
+    tags.add(tag)
+    assert(definition.content !== undefined || definition.extends !== undefined, `${tag} must implement the component in JSON`)
+    assert(definition.runtime === 'web-component' || definition.extends, `${tag} must generate a Web Component`)
+    assert(!('implementation' in config), `${tag} must not import an existing Cube implementation`)
+    components.push(`${destination}/components/${tag}.json`)
+}
+const missing = [...catalog].filter(tag => !tags.has(tag)).sort()
+assert(allowIncomplete || !missing.length, `Missing ${missing.length} declarative Cube definitions:\n${missing.join('\n')}`)
+
+const themes: string[] = []
+await mkdir(resolve(destination, 'components'), { recursive: true })
+await mkdir(resolve(destination, 'themes'), { recursive: true })
+for (const [index, definition] of definitions.entries()) {
+    await writeFile(components[index]!, JSON.stringify(definition, null, 4) + '\n')
+}
+for (const mode of ['light', 'dark', 'system'] as const) {
+    const base: ThemeDefinitionV1 = JSON.parse(await readFile(`dist/themes/${mode === 'system' ? 'cube' : mode}.json`, 'utf8'))
+    // A named fixed theme is selected by site.config, so its variables must
+    // apply at the root without requiring an unrelated data-theme attribute.
+    const theme: ThemeDefinitionV1 = { schemaVersion: base.schemaVersion, name: mode, tokens: base.tokens }
+    const file = `${destination}/themes/${mode}.json`
+    await writeFile(file, JSON.stringify(theme, null, 4) + '\n')
+    themes.push(file)
+}
+await writeFile(resolve(destination, 'manifest.json'), JSON.stringify({ schemaVersion: '1.0', components, themes }, null, 4) + '\n')
+console.log(`Validated ${definitions.length}/${catalog.size} declarative Cube definitions.${missing.length ? ' Prototype only.' : ''}`)

@@ -1,0 +1,128 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { TemplateNodeV1 } from '@beforesemicolon/site-builder'
+import { compatibilityEntries, componentDocsEntries } from './component-entries.js'
+
+export interface CubeCase {
+    slug: string
+    tag: string
+    className: string
+}
+
+export const cubeCases: readonly CubeCase[] = [
+    ...componentDocsEntries,
+    ...compatibilityEntries,
+].map(entry => ({
+    slug: entry.name,
+    tag: `cb-${entry.name}`,
+    className: 'className' in entry
+        ? entry.className
+        : entry.name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(''),
+}))
+
+export interface FixtureNode extends Omit<TemplateNodeV1, 'children' | 'attributes'> {
+    name: string
+    attributes?: Record<string, string>
+    children?: Array<FixtureNode | string>
+}
+
+const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
+    button: { label: 'Save changes', variant: 'primary' },
+    link: { href: '#example', label: 'Read more' },
+    heading: { label: 'Settings', description: 'Manage this workspace' },
+    toolbar: { 'accessible-label': 'Editor toolbar' },
+    shortcut: { keys: 'Ctrl+K', 'accessible-label': 'Control K' },
+    icon: { name: 'check', 'accessible-label': 'Check' },
+    'text-input': { value: 'Example text', 'accessible-label': 'Name' },
+    'number-input': { value: '12', 'accessible-label': 'Amount' },
+    'verification-code': { value: '0123', 'accessible-label': 'Security code' },
+    card: { heading: 'Project overview' },
+    badge: { value: 'Published' },
+    image: {
+        src: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22/%3E',
+        alt: 'Example image',
+    },
+    progress: { value: '45' },
+    'color-swatch': { value: '#5689e0' },
+}
+
+function libraryName(entry: CubeCase): string {
+    return entry.slug === 'modal-renderer' ? 'CubeModalRenderer' : entry.className
+}
+
+function cubeNode(slug: string, attributes: Record<string, string> = {}, children?: FixtureNode['children']): FixtureNode {
+    const entry = cubeCases.find(candidate => candidate.slug === slug)
+    if (!entry) throw new Error(`Fixture references unknown Cube component "${slug}".`)
+    return { name: `cube:${libraryName(entry)}`, attributes, children }
+}
+
+export function componentFixture(entry: CubeCase): FixtureNode {
+    const children = entry.slug === 'toolbar'
+        ? [{ name: 'button', children: ['Move layer'] }]
+        : new Set(['card', 'box', 'row', 'col', 'page', 'link', 'theme-provider']).has(entry.slug)
+            ? [{ name: 'p', children: ['Visible example content'] }]
+            : undefined
+    return cubeNode(entry.slug, { 'data-cube-parity': entry.slug, ...sampleAttributes[entry.slug] }, children)
+}
+
+export const interactionFixtures: FixtureNode[] = [
+    cubeNode('button', { id: 'toggle', label: 'Pin preview', pressed: 'false', variant: 'primary' }),
+    cubeNode('tabs', { id: 'tabs', 'accessible-label': 'Inspector sections' }),
+    cubeNode('segmented-control', { id: 'segments', 'accessible-label': 'Editor view' }),
+    {
+        name: 'form',
+        attributes: { id: 'profile' },
+        children: [
+            cubeNode('verification-code', { id: 'otp', name: 'otp_code', required: 'true', 'accessible-label': 'Verification code' }),
+            cubeNode('number-input', { id: 'amount', name: 'quantity', value: '12', min: '10', max: '20', step: '2', 'accessible-label': 'Quantity' }),
+        ],
+    },
+    cubeNode('modal', {
+        id: 'modal',
+        heading: 'Create a page',
+        description: 'Add a page to this project.',
+        'cancel-label': 'Cancel',
+    }, [
+        { name: 'span', children: ['Page settings'] },
+        { name: 'div', attributes: { slot: 'footer' }, children: [
+            cubeNode('button', { label: 'Create page', variant: 'primary' }),
+        ] },
+    ]),
+    cubeNode('dropdown', { id: 'dropdown', label: 'Actions' }),
+    cubeNode('file-queue', { id: 'file-queue' }),
+    cubeNode('table', { id: 'table' }),
+    cubeNode('resizable-panel', { id: 'resize', 'accessible-label': 'Inspector' }, [
+        { name: 'p', children: ['Inspector content'] },
+    ]),
+    cubeNode('pagination', { id: 'pagination' }),
+]
+
+export const wrapFixture = (children: FixtureNode[]): FixtureNode =>
+    ({ name: 'main', attributes: { id: 'parity-fixture' }, children })
+
+const htmlEscaped = (value: string): string => value.replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[character] ?? character))
+
+function nativeMarkup(node: FixtureNode | string): string {
+    if (typeof node === 'string') return htmlEscaped(node)
+    const native = cubeCases.find(entry => `cube:${libraryName(entry)}` === node.name)
+    const tag = native?.tag ?? node.name
+    const attrs = Object.entries(node.attributes ?? {}).map(([key, val]) => ` ${key}="${htmlEscaped(val)}"`).join('')
+    return `<${tag}${attrs}>${(node.children ?? []).map(nativeMarkup).join('')}</${tag}>`
+}
+
+export function nativeDocument(tree: FixtureNode, appearance: Appearance): string {
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Native Cube</title><link rel="stylesheet" href="/__native/theme-${appearance}.css">
+<script defer src="/__native/web-component.js"></script><script defer src="/__native/echarts.js"></script><script defer src="/__native/cube.js"></script></head><body>${nativeMarkup(tree)}</body></html>`
+}
+
+export type Appearance = 'light' | 'dark'
+
+export async function readBuiltPage(output: string, route: string): Promise<Buffer> {
+    for (const file of [join(output, route, 'index.html'), join(output, `${route}.html`)]) {
+        try { return await readFile(file) }
+        catch (error) { if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error }
+    }
+    throw new Error(`Site Builder produced no HTML for "${route}".`)
+}

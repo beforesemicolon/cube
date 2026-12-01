@@ -60,3 +60,23 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 - **Files and command shortcuts:** Compare image previews and file type icons,
   pick or remove files without uploading them, and try the action dropdown.
 - **Typography and choices:** Compare body and form text, icon tabs, and the checkbox and radio sizing.
+
+## Experimental Site Builder JSON
+
+Cube's Site Builder experiment keeps each JSON definition next to its current
+TypeScript component. The JSON uses Site Builder's own rendering and behavior
+features. It does not load the old Cube class. Existing Cube imports are
+unchanged.
+
+Register `"cube": "@beforesemicolon/cube/site-builder"` in
+`componentLibraries`, and use a component such as `"name": "cube:Toolbar"`.
+Set `defaultTheme` to `cube:light`, `cube:dark`, or `cube:system`.
+
+**Not production-ready.** This export is a trial corpus, not the complete Cube
+library. Run `npm run build:site-builder` without flags to check coverage of
+all registered components. Run `npm run test:site-builder` to compare the
+generated output to the current component behavior. Set
+`CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try compiler changes
+without changing Cube's dependency lock, set `CUBE_SITE_BUILDER_ROOT` to the
+root of a locally built checkout. Browser parity results, not generated source
+similarity, determine compatibility.

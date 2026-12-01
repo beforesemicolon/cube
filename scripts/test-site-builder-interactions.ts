@@ -1,0 +1,162 @@
+import { expect, type Page } from '@playwright/test'
+import type { FileQueue, FileQueueFileRequestDetail, FileQueueRemoveDetail } from '../components/form/file-queue/index.js'
+
+interface EventSummary {
+    element: string
+    type: string
+    value?: string
+    reason?: string
+    bubbles: boolean
+    composed: boolean
+}
+
+declare global { interface Window {
+    cubeParityEvents: EventSummary[]
+} }
+
+export async function exerciseInteractions(page: Page): Promise<object> {
+    await page.waitForFunction(() => [
+        'cb-button', 'cb-tabs', 'cb-segmented-control', 'cb-verification-code',
+        'cb-number-input', 'cb-modal', 'cb-dropdown', 'cb-file-queue',
+        'cb-table', 'cb-resizable-panel', 'cb-pagination',
+    ].every(tag => customElements.get(tag)))
+    await page.evaluate(() => {
+        const events: EventSummary[] = []
+        ;window.cubeParityEvents = events
+        const ids = ['toggle', 'tabs', 'segments', 'otp', 'modal', 'dropdown', 'file-queue', 'table', 'resize', 'pagination']
+        for (const id of ids) {
+            for (const type of ['action', 'change', 'close', 'cancel', 'selectionchange', 'filesrequest', 'removerequest']) {
+                document.getElementById(id)?.addEventListener(type, event => {
+                    if (!(event instanceof CustomEvent) || event.target !== event.currentTarget) return
+                    const detail: { value?: string | number | boolean; reason?: string } | undefined = event.detail
+                    events.push({
+                        element: id, type, value: detail?.value === undefined ? undefined : String(detail.value),
+                        reason: detail?.reason, bubbles: event.bubbles, composed: event.composed,
+                    })
+                })
+            }
+        }
+        const queue = document.getElementById('file-queue') as FileQueue
+        queue.addEventListener('filesrequest', event => {
+            const { files } = (event as CustomEvent<FileQueueFileRequestDetail>).detail
+            queue.items = [...queue.items, ...files.map(file => ({ id: file.name, name: file.name, file }))]
+        })
+        queue.addEventListener('removerequest', event => {
+            const { id } = (event as CustomEvent<FileQueueRemoveDetail>).detail
+            queue.items = queue.items.filter(item => item.id !== id)
+        })
+        const items = ['Design', 'Preview', 'Code'].map(label => ({ id: label.toLowerCase(), label }))
+        Object.assign(document.getElementById('tabs')!, { items, value: 'design' })
+        Object.assign(document.getElementById('segments')!, { items, value: 'design' })
+        Object.assign(document.getElementById('dropdown')!, { items: [{ id: 'open', label: 'Open' }, { id: 'delete', label: 'Delete' }] })
+        Object.assign(document.getElementById('pagination')!, { page: 2, totalPages: 8, pageLabel: 'Page {page}' })
+        Object.assign(document.getElementById('resize')!, { label: 'Properties', value: 320, min: 240, max: 400, step: 20, resizeLabel: 'Resize properties' })
+        Object.assign(document.getElementById('table')!, {
+            label: 'Pages',
+            items: [{ id: 'home', name: 'Home' }, { id: 'pricing', name: 'Pricing' }],
+            columns: [{ id: 'name', field: 'name', header: 'Name', sortable: true }],
+            itemKey: 'id', sortBy: 'name', sortDirection: 'asc', sortDescendingLabel: 'Sort {column} descending',
+        })
+    })
+
+    const toggle = page.getByRole('button', { name: 'Pin preview' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+    const tabs = page.locator('#tabs')
+    await tabs.getByRole('tab', { name: 'Design' }).press('ArrowRight')
+    await expect(tabs.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true')
+    await tabs.evaluate(node => { Object.assign(node, { stacked: true }) })
+    await expect(tabs.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical')
+    await tabs.getByRole('tab', { name: 'Preview' }).press('ArrowDown')
+    await expect(tabs.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
+
+    const segments = page.locator('#segments')
+    await segments.getByRole('radio', { name: 'Design' }).press('ArrowRight')
+    await segments.getByRole('radio', { name: 'Preview' }).press('Space')
+    await expect(segments.getByRole('radio', { name: 'Preview' })).toHaveAttribute('aria-checked', 'true')
+
+    const form = page.locator('#profile')
+    const otp = form.getByRole('textbox', { name: 'Verification code' })
+    await expect(otp).toHaveValue('')
+    expect(await form.evaluate(node => (node as HTMLFormElement).checkValidity())).toBe(false)
+    await otp.pressSequentially('012345')
+    await expect(otp).toHaveValue('012345')
+    await expect(form.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue('12')
+    await form.getByRole('spinbutton', { name: 'Quantity' }).press('ArrowUp')
+    await expect(form.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue('14')
+    expect(await form.evaluate(node => (node as HTMLFormElement).checkValidity())).toBe(true)
+    const formData = await form.evaluate(node => Array.from(new FormData(node as HTMLFormElement).entries()))
+    expect(formData).toEqual([['otp_code', '012345'], ['quantity', '14']])
+    await form.evaluate(node => (node as HTMLFormElement).reset())
+    await expect(otp).toHaveValue('')
+
+    const modal = page.locator('#modal')
+    await modal.evaluate(node => (node as HTMLElement & { show(): boolean }).show())
+    const dialog = page.getByRole('dialog', { name: 'Create a page' })
+    await expect(dialog).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Create page', exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
+    await modal.evaluate(node => (node as HTMLElement & { show(): boolean }).show())
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+
+    const dropdown = page.locator('#dropdown')
+    const actions = dropdown.getByRole('button', { name: 'Actions' })
+    await actions.click()
+    await expect(actions).toHaveAttribute('aria-expanded', 'true')
+    await dropdown.getByRole('menuitem', { name: 'Open' }).click()
+    await expect(actions).toHaveAttribute('aria-expanded', 'false')
+
+    const queue = page.locator('#file-queue')
+    await queue.locator('input[type="file"]').setInputFiles({ name: 'demo.txt', mimeType: 'text/plain', buffer: Buffer.from('test') })
+    await expect(queue.getByText('demo.txt', { exact: true })).toBeVisible()
+    await queue.getByRole('button', { name: 'Remove demo.txt' }).click()
+    await expect(queue.getByText('demo.txt', { exact: true })).toHaveCount(0)
+
+    const table = page.locator('#table')
+    await expect(table.getByRole('table', { name: 'Pages' })).toBeVisible()
+    await table.getByRole('button', { name: 'Sort Name descending' }).click()
+    await expect(table.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending')
+    const rowOrder = await table.locator('tbody [part~="data-row"]').allTextContents()
+    expect(rowOrder.map(row => row.trim())).toEqual(['Pricing', 'Home'])
+
+    const resize = page.locator('#resize')
+    await resize.getByRole('separator', { name: 'Resize properties' }).press('ArrowRight')
+    await expect(resize).toHaveJSProperty('value', 300)
+
+    const pageThree = page.locator('#pagination').getByRole('button', { name: 'Page 3' })
+    await pageThree.click()
+    await expect(pageThree).toHaveAttribute('aria-current', 'page')
+
+    const events = await page.evaluate(() => window.cubeParityEvents)
+    expect(events).toEqual(expect.arrayContaining([
+        expect.objectContaining({ element: 'toggle', type: 'change' }),
+        expect.objectContaining({ element: 'tabs', type: 'change' }),
+        expect.objectContaining({ element: 'otp', type: 'change', value: '012345' }),
+        expect.objectContaining({ element: 'modal', type: 'close', reason: 'cancelled' }),
+        expect.objectContaining({ element: 'dropdown', type: 'change', value: 'open' }),
+        expect.objectContaining({ element: 'file-queue', type: 'filesrequest' }),
+        expect.objectContaining({ element: 'file-queue', type: 'removerequest' }),
+    ]))
+    return { formData, rowOrder, events }
+}
+
+export async function exerciseToolbar(page: Page): Promise<{ size: string | null; label: string | null; slottedClicks: string | null }> {
+    const toolbar = page.locator('cb-toolbar[data-cube-parity="toolbar"]')
+    await toolbar.evaluate(host => {
+        Object.assign(host, { accessibleLabel: 'Review tools', size: 'sm' })
+        host.querySelector('button')?.addEventListener('click', () => host.setAttribute('data-parity-slotted-clicks', '1'))
+    })
+    const controls = toolbar.getByRole('toolbar', { name: 'Review tools' })
+    await expect(controls).toBeVisible()
+    await page.getByRole('button', { name: 'Move layer' }).click()
+    await expect(toolbar).toHaveAttribute('data-parity-slotted-clicks', '1')
+    return {
+        size: await toolbar.getAttribute('data-size'),
+        label: await controls.getAttribute('aria-label'),
+        slottedClicks: await toolbar.getAttribute('data-parity-slotted-clicks'),
+    }
+}
