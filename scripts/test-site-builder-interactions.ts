@@ -1041,3 +1041,29 @@ export async function exerciseEditableLabel(page: Page): Promise<object> {
     await expect(name('Saved on blur')).toBeDisabled()
     return { editedAndSubmitted: true }
 }
+
+export async function exerciseColorSwatch(page: Page): Promise<object> {
+    const host = page.locator('cb-color-swatch[data-cube-parity="color-swatch"]')
+    await expect(host.getByRole('button', { name: '#5689e0' })).toBeVisible()
+    await host.evaluate(node => {
+        node.style.direction = 'rtl'
+        Object.assign(node, {
+            label: 'Accent color', value: '#fff',
+            options: [{ value: '#fff', label: 'White' }, { value: '#abc', label: 'Blocked', disabled: true }, { value: '#f008', label: 'Red' }],
+        })
+    })
+    const palette = host.getByRole('radiogroup', { name: 'Accent color' })
+    const white = palette.getByRole('radio', { name: 'White' })
+    const red = palette.getByRole('radio', { name: 'Red' })
+    await expect(white).toHaveAttribute('aria-checked', 'true')
+    await expect(white).toHaveAttribute('tabindex', '0')
+    await expect(red).toHaveAttribute('tabindex', '-1')
+    await white.press('ArrowLeft')
+    await expect(red).toBeFocused()
+    await expect(red).toHaveAttribute('aria-checked', 'true')
+    await expect(host).toHaveJSProperty('value', '#ff000088')
+    await expect(red.locator('[part="color"]')).toHaveCSS('background-color', 'rgba(255, 0, 0, 0.533)')
+    await host.evaluate(node => Object.assign(node, { options: [], selected: true }))
+    await expect(host.getByRole('button', { name: 'Accent color' })).toHaveAttribute('aria-pressed', 'true')
+    return { rtlKeyboard: true }
+}

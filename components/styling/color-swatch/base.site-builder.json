@@ -1,0 +1,221 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorSwatchBase",
+    "extends": "FormControlBase",
+    "description": "Normalized color and a native form-associated palette.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": "#2563eb"
+        },
+        "selected": {
+            "type": "boolean",
+            "default": false
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "round",
+                "boxy"
+            ],
+            "default": "boxy"
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    {
+                        "type": "object",
+                        "properties": {
+                            "value": "string",
+                            "label": "string",
+                            "disabled": "boolean"
+                        }
+                    }
+                ]
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "palette"
+        },
+        "webComponent": {
+            "tag": "cb-cube-color-swatch-base",
+            "hostAttributes": {
+                "data-palette": {
+                    "when": {
+                        "not": {
+                            "empty": {
+                                "get": "computed.rawOptions"
+                            }
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "computed": {
+                "rawOptions": {
+                    "op": "array",
+                    "value": {
+                        "get": "props.options"
+                    }
+                },
+                "color": {
+                    "op": "hex-color",
+                    "value": {
+                        "get": "props.value"
+                    },
+                    "fallback": "#00000000"
+                },
+                "paletteOptions": {
+                    "op": "palette-options",
+                    "value": {
+                        "get": "props.options"
+                    },
+                    "selection": {
+                        "get": "computed.color"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "paletteLabel": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.label"
+                    },
+                    "fallback": "Color options"
+                },
+                "swatchLabel": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.label"
+                    },
+                    "fallback": {
+                        "get": "computed.color"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "choose": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.palette.choose",
+                "with": {
+                    "value": "{{row.value}}"
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.palette.navigate"
+            }
+        ],
+        "preview": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "beforeaction",
+                    "detail": {
+                        "value": "{{computed.color}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "value": "{{computed.color}}",
+                        "originalEvent": "{{event}}"
+                    }
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

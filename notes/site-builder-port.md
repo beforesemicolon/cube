@@ -241,3 +241,9 @@ EditableLabel preserves a draft separately from the committed form value,
 including F2 focus, selection, cancelable edits, explicit save and cancel,
 Escape, and an optional save on blur. Its unchanged spec and the focused
 tests passed against the handwritten component and generated light/dark.
+
+ColorSwatch normalizes the full hex palette, retains the alpha byte, and
+supports pointer and keyboard selection in both text directions. Dynamic
+colors respect the normal content security policy. The original test and
+additional Chromium comparisons passed, including accessibility, form
+submission/reset, and disabled fieldset behavior.

@@ -1,0 +1,310 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorSwatch",
+    "extends": "ColorSwatchBase",
+    "category": "styling",
+    "description": "Show a color or pick from a keyboard-accessible palette.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-color-swatch"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/styling/color-swatch/styles.css */\n:host {\n  display: inline-block;\n  inline-size: var(--component-color-swatch-size, var(--cb-height));\n  block-size: var(--component-color-swatch-size, var(--cb-height));\n  min-inline-size: 0;\n  vertical-align: middle;\n}\n:host([data-size=\"tiny\"]) {\n  --cb-height: 14px;\n}\n:host([data-size=\"xl\"]) {\n  --cb-height: 52px;\n}\n:host([data-palette]) {\n  inline-size: fit-content;\n  block-size: auto;\n}\n[part=palette] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--component-color-swatch-gap, var(--spacing-sm, 8px));\n  padding: 2px;\n}\n[part=palette] > [part=control] {\n  flex: none;\n  inline-size: var(--component-color-swatch-size, var(--cb-height));\n  block-size: var(--component-color-swatch-size, var(--cb-height));\n}\n[part=control],\n[part=control]::part(control),\n[part=control]::part(button-label) {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n  min-inline-size: 0;\n  min-block-size: 0;\n  overflow: visible;\n}\n[part=control] {\n  padding: 0;\n  border: 0;\n  background: transparent;\n}\n[part=control]::part(control) {\n  border-radius: var(--component-color-swatch-radius, var(--radius-sm, 6px));\n}\n[part=control][data-shape=round]::part(control) {\n  border-radius: 50%;\n}\n[part=preview] {\n  display: block;\n  position: relative;\n  overflow: hidden;\n  inline-size: 100%;\n  block-size: 100%;\n  padding: 2px;\n  border: 1px solid var(--color-border, #8a959f);\n  border-radius: var(--component-color-swatch-radius, var(--radius-sm, 6px));\n  background: var(--color-surface, #fff);\n}\n[part=preview][data-variant=round] {\n  border-radius: 50%;\n}\n[part=preview][data-selected] {\n  border-color: var(--color-primary, #2563eb);\n  box-shadow: 0 0 0 1px var(--color-primary, #2563eb);\n}\n[part=color] {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n  border-radius: inherit;\n}\n[part=preview]::before {\n  content: \"\";\n  position: absolute;\n  inset: 2px;\n  z-index: -1;\n  border-radius: inherit;\n  background:\n    conic-gradient(\n      var(--color-separator, #dae0e4) 25%,\n      var(--color-surface, #fff) 0 50%,\n      var(--color-separator, #dae0e4) 0 75%,\n      var(--color-surface, #fff) 0) 0 0 / 8px 8px;\n}\n[part=preview] {\n  isolation: isolate;\n}\n@media (pointer: coarse) {\n  :host {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "palette",
+                "role": "radiogroup",
+                "aria-label": "{{computed.paletteLabel}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "control",
+                        "data-bare": "",
+                        "data-semantic-host": "",
+                        "role": "radio",
+                        "data-color": "{{row.value}}",
+                        "data-shape": "{{props.variant}}",
+                        "tabindex": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": "-1",
+                            "else": "{{row.tabIndex}}"
+                        },
+                        "exportparts": "control:button",
+                        "variant": "ghost",
+                        "size": "{{props.size}}",
+                        "accessible-label": "{{row.label}}",
+                        "disabled": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": true,
+                            "else": null
+                        },
+                        "aria-checked": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "row.selected"
+                                }
+                            },
+                            "then": "true",
+                            "else": "false"
+                        },
+                        "aria-disabled": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": "true",
+                            "else": null
+                        },
+                        "aria-keyshortcuts": "{{host.aria-keyshortcuts}}",
+                        "aria-description": "{{host.aria-description}}"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "preview",
+                                "data-variant": "{{props.variant}}",
+                                "data-selected": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "row.selected"
+                                        }
+                                    },
+                                    "then": "",
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "color",
+                                        "data-color": "{{row.value}}"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "events": {
+                        "beforeaction": [
+                            {
+                                "use": "component.event.stop"
+                            }
+                        ],
+                        "action": "choose"
+                    },
+                    "repeat": {
+                        "items": "{{computed.paletteOptions}}",
+                        "item": "row",
+                        "key": "row.value"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "empty": {
+                        "get": "computed.rawOptions"
+                    }
+                }
+            },
+            "events": {
+                "keydown": "navigate"
+            }
+        },
+        {
+            "name": "Button",
+            "attributes": {
+                "part": "control",
+                "data-bare": "",
+                "data-semantic-host": "",
+                "role": "button",
+                "data-color": "{{computed.color}}",
+                "data-shape": "{{props.variant}}",
+                "tabindex": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": "-1",
+                    "else": "0"
+                },
+                "exportparts": "control:button",
+                "variant": "ghost",
+                "size": "{{props.size}}",
+                "accessible-label": "{{computed.swatchLabel}}",
+                "disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                },
+                "aria-pressed": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.selected"
+                        }
+                    },
+                    "then": "true",
+                    "else": "false"
+                },
+                "aria-disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "aria-keyshortcuts": "{{host.aria-keyshortcuts}}",
+                "aria-description": "{{host.aria-description}}"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "preview",
+                        "data-variant": "{{props.variant}}",
+                        "data-selected": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.selected"
+                                }
+                            },
+                            "then": "",
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "color",
+                                "data-color": "{{computed.color}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "events": {
+                "beforeaction": [
+                    {
+                        "use": "component.event.stop"
+                    }
+                ],
+                "action": "preview"
+            },
+            "when": {
+                "not": {
+                    "not": {
+                        "empty": {
+                            "get": "computed.rawOptions"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
