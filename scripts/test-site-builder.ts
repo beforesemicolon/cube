@@ -10,7 +10,7 @@ import {
     componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
-import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton } from './test-site-builder-display.js'
+import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon } from './test-site-builder-display.js'
 import { exerciseInteractions, exerciseToolbar } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
@@ -199,7 +199,7 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
             ? (page: Page) => exerciseDisplay(page, slug)
             : slug === 'divider' || slug === 'shortcut'
                 ? (page: Page) => exerciseDividerAndShortcut(page, slug)
-                : slug === 'skeleton' ? exerciseSkeleton : undefined
+                : slug === 'skeleton' ? exerciseSkeleton : slug === 'icon' ? exerciseIcon : undefined
     const nativeAfter = probe ? await probe(native) : undefined
     const builtAfter = probe ? await probe(built) : undefined
     assert.deepEqual({ initial: actual, live: builtAfter }, { initial: baseline, live: nativeAfter }, `${entry.tag} in ${mode} appearance`)

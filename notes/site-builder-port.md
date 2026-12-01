@@ -124,3 +124,11 @@ eight components in both themes. The local compiler adds bounded value
 operations, conditional host binding branches, and the native kbd element.
 The Skeleton uses stylesheet rules rather than relaxed page CSP for its
 twelve supported column counts. No compiler change has been published yet.
+
+Icon passes its unchanged catalog, filled/outlined SVG, and external image
+contract. The generated implementation uses declarative data for paths and
+aliases; it does not load a handwritten Icon class. Additional Chromium
+checks verify URL handling and live accessible labels. The focused catalog is
+now nine components. The separate Button native-form probe reproduces a
+compiler gap, then verifies native submitter, validation, cancellation, and
+reset behavior after the local fix. It is not a full Button parity result.

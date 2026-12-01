@@ -111,3 +111,25 @@ export async function exerciseSkeleton(page: Page): Promise<object> {
     await expect(host.locator('[part~="line"]')).toHaveCount(3)
     return { defaultColumns }
 }
+
+export async function exerciseIcon(page: Page): Promise<object> {
+    const host = page.locator('cb-icon[data-cube-parity="icon"]')
+    const glyph = host.locator('svg')
+    const path = glyph.locator('path')
+    await host.evaluate(node => Object.assign(node, { name: 'sunFill', accessibleLabel: 'Light theme' }))
+    await expect(host.getByRole('img', { name: 'Light theme' })).toBeVisible()
+    await expect(glyph).toHaveAttribute('viewBox', '0 0 16 16')
+    await expect(path).toHaveAttribute('fill', 'currentColor')
+    const knownPath = await path.getAttribute('d')
+    expect(knownPath).toBeTruthy()
+    await host.evaluate(node => Object.assign(node, { src: 'javascript:void(0)' }))
+    await expect(host.locator('img')).toHaveCount(0)
+    await expect(path).toHaveAttribute('d', knownPath!)
+    await host.evaluate(node => Object.assign(node, { src: 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22/%3E' }))
+    await expect(host.locator('img')).toBeVisible()
+    await expect(glyph).toHaveCount(0)
+    await host.evaluate(node => Object.assign(node, { src: '', name: 'not-a-cube-icon', accessibleLabel: '' }))
+    await expect(host.locator('[part="icon"]')).toHaveAttribute('aria-hidden', 'true')
+    await expect(path).toHaveAttribute('d', '')
+    return { knownPath }
+}
