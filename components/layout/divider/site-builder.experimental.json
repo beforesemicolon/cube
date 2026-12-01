@@ -1,0 +1,66 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Divider",
+    "extends": "DividerBase",
+    "category": "layout",
+    "description": "Separate groups with a horizontal or vertical line and an optional label.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-divider"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/layout/divider/styles.css */\n:host {\n  --cb-divider-thickness: var(--component-divider-thickness-md,2px);\n  display: block;\n  align-self: stretch;\n  flex-shrink: 0;\n  min-block-size: var(--component-divider-thickness,var(--cb-divider-thickness));\n  min-inline-size: 0;\n  max-inline-size: 100%;\n  color: var(--component-divider-label-color,var(--color-muted-foreground,#606b73));\n  font-family: var(--typography-body-font-family,inherit);\n  font-size: var(--component-divider-label-font-size,0.875em);\n}\n:host([data-size=\"tiny\"]),\n:host([data-size=\"xs\"]),\n:host([data-size=\"sm\"]) {\n  --cb-divider-thickness: var(--component-divider-thickness-sm,1px);\n}\n:host([data-size=\"lg\"]) {\n  --cb-divider-thickness: var(--component-divider-thickness-lg,3px);\n}\n:host([data-size=\"xl\"]) {\n  --cb-divider-thickness: var(--component-divider-thickness-xl,4px);\n}\n:host([data-stacked]) {\n  display: inline-flex;\n  min-inline-size: var(--component-divider-thickness,var(--cb-divider-thickness));\n  min-block-size: 1em;\n}\n:host([hidden]) {\n  display: none;\n}\n[part=divider] {\n  --cb-divider-line-width: var(--component-divider-thickness,var(--cb-divider-thickness));\n  --cb-divider-line-style: solid;\n  display: flex;\n  align-items: center;\n  gap: var(--component-divider-label-gap,var(--spacing-sm,8px));\n  min-inline-size: 0;\n  min-block-size: var(--cb-divider-line-width);\n}\n[data-variant=dotted] {\n  --cb-divider-line-style: dotted;\n}\n[data-variant=dashed] {\n  --cb-divider-line-style: dashed;\n}\n[data-variant=double] {\n  --cb-divider-line-style: double;\n  --cb-divider-line-width: max(3px,var(--component-divider-thickness,var(--cb-divider-thickness)));\n}\n[part~=line] {\n  flex: 1 1 0;\n  min-inline-size: 0;\n  border-block-start: var(--cb-divider-line-width) var(--cb-divider-line-style) var(--component-divider-color,var(--color-separator,#dae0e4));\n}\n[part~=before] {\n  display: none;\n}\n[data-label][data-label-position=center] [part~=before],\n[data-label][data-label-position=end] [part~=before] {\n  display: block;\n}\n[data-label][data-label-position=end] [part~=after] {\n  display: none;\n}\n[part=label] {\n  flex: 0 1 auto;\n  min-inline-size: 0;\n  max-inline-size: 100%;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n:host([data-stacked]) [part=divider] {\n  flex: 1;\n  flex-direction: column;\n  align-self: stretch;\n  min-inline-size: var(--cb-divider-line-width);\n  min-block-size: 1em;\n}\n:host([data-stacked]) [part~=line] {\n  min-block-size: 0;\n  border-block-start: 0;\n  border-inline-start: var(--cb-divider-line-width) var(--cb-divider-line-style) var(--component-divider-color,var(--color-separator,#dae0e4));\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "span",
+            "attributes": {
+                "part": "divider",
+                "data-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.label"
+                        }
+                    },
+                    "then": "",
+                    "else": null
+                },
+                "data-label-position": "{{computed.labelPosition}}",
+                "data-variant": "{{computed.variant}}"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "line before",
+                        "aria-hidden": "true"
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "label"
+                    },
+                    "children": [
+                        "{{props.label}}"
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.label"
+                        }
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "line after",
+                        "aria-hidden": "true"
+                    }
+                }
+            ]
+        }
+    ]
+}

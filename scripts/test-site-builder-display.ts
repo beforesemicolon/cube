@@ -50,3 +50,64 @@ export async function exerciseDisplay(page: Page, component: 'badge' | 'progress
     const underflow = await readProgress()
     return { regular, indeterminate, overflow, underflow }
 }
+
+export async function exerciseDividerAndShortcut(
+    page: Page,
+    component: 'divider' | 'shortcut',
+): Promise<object> {
+    const host = page.locator(`cb-${component}[data-cube-parity="${component}"]`)
+    if (component === 'divider') {
+        const divider = host.locator('[part="divider"]')
+        await host.evaluate(node => Object.assign(node, { label: '  Details  ', accessibleLabel: '  ', labelPosition: 'center', variant: 'dashed' }))
+        await expect(host).toHaveAttribute('aria-label', 'Details')
+        await expect(host).toHaveAttribute('aria-orientation', 'horizontal')
+        await expect(divider).toHaveAttribute('data-label-position', 'center')
+        await expect(divider).toHaveAttribute('data-variant', 'dashed')
+        await host.evaluate(node => Object.assign(node, { stacked: true }))
+        await expect(host).toHaveAttribute('aria-orientation', 'vertical')
+        await host.evaluate(node => Object.assign(node, { decorative: true, labelPosition: 'bad', variant: 'bad' }))
+        await expect(host).toHaveAttribute('role', 'presentation')
+        await expect(host).not.toHaveAttribute('aria-label')
+        await expect(host).not.toHaveAttribute('aria-orientation')
+        await expect(divider).toHaveAttribute('data-label-position', 'start')
+        await expect(divider).toHaveAttribute('data-variant', 'solid')
+        return { role: await host.getAttribute('role') }
+    }
+
+    const keys = host.locator('kbd')
+    const wrapper = host.locator('[part="shortcut"]')
+    await host.evaluate(node => Object.assign(node, { keys: ' Ctrl + Shift + S ', accessibleLabel: '' }))
+    await expect(keys).toHaveText(['Ctrl', 'Shift', 'S'])
+    await expect(wrapper).toHaveAttribute('aria-label', 'Ctrl + Shift + S')
+    await host.evaluate(node => Object.assign(node, { keys: 'Ctrl++', accessibleLabel: 'Zoom in' }))
+    await expect(keys).toHaveText(['Ctrl', '+'])
+    await expect(wrapper).toHaveAttribute('aria-label', 'Zoom in')
+    await host.evaluate(node => Object.assign(node, { keys: '1+2+3+4+5+6+7+8+9', accessibleLabel: '' }))
+    await expect(keys).toHaveCount(8)
+    return { keys: await keys.allTextContents() }
+}
+
+export async function exerciseSkeleton(page: Page): Promise<object> {
+    const host = page.locator('cb-skeleton[data-cube-parity="skeleton"]')
+    const root = host.locator('[part~="skeleton"]')
+    await expect(root).toHaveAttribute('aria-hidden', 'true')
+    await host.evaluate(node => Object.assign(node, { variant: 'card', lines: 4.6, accessibleLabel: 'Loading projects' }))
+    await expect(root).toHaveAttribute('role', 'status')
+    await expect(root).toHaveAttribute('aria-label', 'Loading projects')
+    await expect(root).toHaveAttribute('aria-live', 'polite')
+    await expect(host.locator('[part~="media"]')).toHaveCount(1)
+    await expect(host.locator('[part~="line"]')).toHaveCount(5)
+    await host.evaluate(node => Object.assign(node, { variant: 'table', rows: 2, columns: 3.1, animated: false }))
+    await expect(host).not.toHaveAttribute('data-animated')
+    const row = host.locator('[part="row"]')
+    await expect(row).toHaveCount(2)
+    await expect(host.locator('[part~="cell"]')).toHaveCount(6)
+    const defaultColumns = await row.first().evaluate(node => getComputedStyle(node).gridTemplateColumns)
+    await host.evaluate(node => Object.assign(node, { columns: 100, rows: -5 }))
+    await expect(row).toHaveCount(1)
+    await expect(host.locator('[part~="cell"]')).toHaveCount(12)
+    await host.evaluate(node => Object.assign(node, { variant: 'invalid', lines: Number.NaN, accessibleLabel: '' }))
+    await expect(root).toHaveAttribute('aria-hidden', 'true')
+    await expect(host.locator('[part~="line"]')).toHaveCount(3)
+    return { defaultColumns }
+}

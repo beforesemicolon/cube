@@ -1,0 +1,133 @@
+{
+    "schemaVersion": "1.0",
+    "name": "DividerBase",
+    "extends": "BaseComponent",
+    "description": "Shared inputs and semantics for Divider.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-divider-base",
+            "computed": {
+                "label": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.label"
+                    }
+                },
+                "accessibleLabel": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    }
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.label"
+                    }
+                },
+                "orientation": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.stacked"
+                    },
+                    "entries": {
+                        "true": "vertical"
+                    },
+                    "fallback": "horizontal"
+                },
+                "labelPosition": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.labelPosition"
+                    },
+                    "entries": {
+                        "start": "start",
+                        "center": "center",
+                        "end": "end"
+                    },
+                    "fallback": "start"
+                },
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "solid": "solid",
+                        "dotted": "dotted",
+                        "dashed": "dashed",
+                        "double": "double"
+                    },
+                    "fallback": "solid"
+                }
+            },
+            "hostAttributes": {
+                "data-stacked": "props.stacked",
+                "role": {
+                    "when": "props.decorative",
+                    "then": "presentation",
+                    "else": "separator"
+                },
+                "aria-orientation": {
+                    "when": {
+                        "not": "props.decorative"
+                    },
+                    "then": {
+                        "get": "computed.orientation"
+                    },
+                    "else": null
+                },
+                "aria-label": {
+                    "when": {
+                        "all": [
+                            {
+                                "not": "props.decorative"
+                            },
+                            {
+                                "truthy": {
+                                    "get": "computed.name"
+                                }
+                            }
+                        ]
+                    },
+                    "then": {
+                        "get": "computed.name"
+                    },
+                    "else": null
+                }
+            }
+        }
+    },
+    "props": {
+        "stacked": {
+            "type": "boolean",
+            "default": false
+        },
+        "decorative": {
+            "type": "boolean",
+            "default": false
+        },
+        "labelPosition": {
+            "type": "enum",
+            "options": [
+                "start",
+                "center",
+                "end"
+            ],
+            "default": "start"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "solid",
+                "dotted",
+                "dashed",
+                "double"
+            ],
+            "default": "solid"
+        }
+    }
+}

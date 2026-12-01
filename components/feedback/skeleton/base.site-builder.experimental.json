@@ -1,0 +1,93 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SkeletonBase",
+    "extends": "BaseComponent",
+    "description": "Shared inputs and semantics for Skeleton.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-skeleton-base",
+            "computed": {
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "text": "text",
+                        "card": "card",
+                        "table": "table"
+                    },
+                    "fallback": "text"
+                },
+                "lines": {
+                    "op": "range",
+                    "value": {
+                        "get": "props.lines"
+                    },
+                    "default": 3,
+                    "min": 1,
+                    "max": 12
+                },
+                "rows": {
+                    "op": "range",
+                    "value": {
+                        "get": "props.rows"
+                    },
+                    "default": 3,
+                    "min": 1,
+                    "max": 12
+                },
+                "columns": {
+                    "op": "range",
+                    "value": {
+                        "get": "props.columns"
+                    },
+                    "default": 3,
+                    "min": 1,
+                    "max": 12
+                },
+                "columnCount": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.columns"
+                    },
+                    "default": 3,
+                    "min": 1,
+                    "max": 12,
+                    "round": true
+                }
+            },
+            "hostAttributes": {
+                "data-variant": "computed.variant",
+                "data-animated": "props.animated"
+            }
+        }
+    },
+    "props": {
+        "variant": {
+            "type": "enum",
+            "options": [
+                "text",
+                "card",
+                "table"
+            ],
+            "default": "text"
+        },
+        "lines": {
+            "type": "number",
+            "default": 3
+        },
+        "rows": {
+            "type": "number",
+            "default": 3
+        },
+        "columns": {
+            "type": "number",
+            "default": 3
+        },
+        "animated": {
+            "type": "boolean",
+            "default": true
+        }
+    }
+}

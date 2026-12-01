@@ -1,0 +1,44 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ShortcutBase",
+    "extends": "BaseComponent",
+    "description": "Shared inputs and semantics for Shortcut.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-shortcut-base",
+            "computed": {
+                "keys": {
+                    "op": "split",
+                    "value": {
+                        "get": "props.keys"
+                    },
+                    "separator": "+",
+                    "keepTrailingSeparator": true,
+                    "limit": 8
+                },
+                "keyLabel": {
+                    "op": "join",
+                    "value": {
+                        "get": "computed.keys"
+                    },
+                    "separator": " + "
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.keyLabel"
+                    }
+                }
+            }
+        }
+    },
+    "props": {
+        "keys": {
+            "type": "string",
+            "default": ""
+        }
+    }
+}

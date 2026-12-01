@@ -31,6 +31,7 @@ assert(valid, diagnostics.map(({ path, message }) => `${path.join('.')}: ${messa
 const baseTags = new Set([
     'cb-cube-component-base', 'cb-cube-toolbar-base',
     'cb-cube-badge-base', 'cb-cube-progress-base', 'cb-cube-progress-indicator-base', 'cb-cube-spinner-base', 'cb-cube-heading-base',
+    'cb-cube-divider-base', 'cb-cube-shortcut-base', 'cb-cube-skeleton-base',
 ])
 const tags = new Set<string>()
 const components: string[] = []

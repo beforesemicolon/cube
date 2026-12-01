@@ -115,3 +115,12 @@ the description when empty. It passed both light and dark comparisons.
 The Button toggle probe now mutates and checks the public `pressed` property,
 not a private stand-in. With the local compiler, allowed clicks update both
 the public property and ARIA; canceled clicks leave both unchanged.
+
+Divider, Shortcut, and Skeleton also pass their original component contracts
+unchanged against handwritten and generated builds. Additional browser
+checks cover names, decoration, orientation, key parsing and limits, nested
+placeholder counts, and animation state. The focused comparison covers
+eight components in both themes. The local compiler adds bounded value
+operations, conditional host binding branches, and the native kbd element.
+The Skeleton uses stylesheet rules rather than relaxed page CSP for its
+twelve supported column counts. No compiler change has been published yet.
