@@ -1,0 +1,129 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TabsBase",
+    "extends": "ChoiceGroupBase",
+    "description": "Shared tab selection, activation and panel associations.",
+    "props": {
+        "activation": {
+            "type": "enum",
+            "options": [
+                "automatic",
+                "manual"
+            ],
+            "default": "automatic"
+        },
+        "fill": {
+            "type": "boolean",
+            "default": false
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-tabs-base",
+            "hostAttributes": {
+                "data-fill": "props.fill"
+            },
+            "computed": {
+                "idPrefix": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "attributes.id"
+                    },
+                    "fallback": "cb-tabs"
+                },
+                "rows": {
+                    "op": "choice-rows",
+                    "value": {
+                        "get": "computed.allChoices"
+                    },
+                    "selection": {
+                        "get": "props.value"
+                    },
+                    "closeLabel": {
+                        "get": "props.closeLabel"
+                    },
+                    "closeToken": "{tab}",
+                    "idPrefix": {
+                        "get": "computed.idPrefix"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "pick": [
+            {
+                "use": "component.choice-group.pick",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.choice-group.remove",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows",
+                    "strategy": "adjacent"
+                }
+            }
+        ],
+        "initialize": [
+            {
+                "use": "component.choice-group.initialize",
+                "with": {
+                    "source": "rows"
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.roving-focus",
+                "with": {
+                    "part": "tab",
+                    "orientation": "{{computed.orientation}}",
+                    "activation": "{{props.activation}}"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "lifecycle": {
+        "mount": "initialize",
+        "update": "initialize"
+    }
+}

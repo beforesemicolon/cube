@@ -264,3 +264,9 @@ Its original styling and interaction tests passed unchanged across the
 handwritten version and generated versions in both themes. The focused
 Chromium comparison also checks vertical arrow navigation, typeahead,
 cancelled and accepted closes, and switching to multiple selection.
+
+Tabs extends ChoiceGroupBase and composes generated Buttons. It preserves
+manual and automatic roving activation, named panels, dirty markers,
+close events, and custom headers supplied as DOM nodes or Markup templates.
+The separate Markup runtime bridge keeps the template lifecycle intact.
+The original 12 Chromium runs and the focused light/dark comparison passed.

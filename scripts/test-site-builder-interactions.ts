@@ -1186,3 +1186,35 @@ export async function exerciseSegmentedControl(page: Page): Promise<object> {
     await expect(host).toHaveJSProperty('values', ['one', 'four'])
     return { changes: await host.getAttribute('data-changes'), orientation: await host.getByRole('group', { name: 'Layers' }).getAttribute('aria-orientation') }
 }
+
+export async function exerciseTabs(page: Page): Promise<object> {
+    const host = page.locator('cb-tabs[data-cube-parity]')
+    await host.evaluate([(node: HTMLElement) => {
+        node.id = 'project-view'
+        Object.assign(node, {
+            accessibleLabel: 'Project', activation: 'manual', closeLabel: 'Close {tab}',
+            items: [{ id: 'details', label: 'Details' }, { id: 'log', label: 'Log', closable: true, dirty: true }],
+        })
+        const panel = document.createElement('p')
+        panel.slot = 'log'
+        panel.textContent = 'Log contents'
+        node.append(panel)
+    }][0])
+    await expect(host).toHaveJSProperty('value', 'details')
+    const details = host.getByRole('tab', { name: 'Details' })
+    const log = host.getByRole('tab', { name: 'Log' })
+    await details.press('ArrowRight')
+    await expect(log).toBeFocused()
+    await expect(details).toHaveAttribute('aria-selected', 'true')
+    await log.press('Enter')
+    await expect(log).toHaveAttribute('aria-controls', 'project-view-log-panel')
+    const panel = host.getByRole('tabpanel', { name: 'Log' })
+    await expect(host.getByText('Log contents')).toBeVisible()
+    assert.equal(await panel.locator('slot').evaluate(node => (node as HTMLSlotElement).assignedElements()[0]?.textContent), 'Log contents')
+    await expect(host.locator('[part=dirty]')).toBeVisible()
+    const close = host.getByRole('button', { name: 'Close Log' })
+    await close.click()
+    await expect(details).toHaveAttribute('aria-selected', 'true')
+    await expect(host.getByText('Log contents')).toBeHidden()
+    return { selected: await host.evaluate(node => (node as HTMLElement & { value: string }).value) }
+}
