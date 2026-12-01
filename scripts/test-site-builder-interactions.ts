@@ -160,3 +160,62 @@ export async function exerciseToolbar(page: Page): Promise<{ size: string | null
         slottedClicks: await toolbar.getAttribute('data-parity-slotted-clicks'),
     }
 }
+
+export async function exerciseButton(page: Page): Promise<object> {
+    const host = page.locator('cb-button[data-cube-parity="button"]')
+    const button = host.locator('button')
+    await host.evaluate(node => {
+        Object.assign(node, { pressed: false, indicator: true, indicatorLabel: 'New change', icon: 'check' })
+        const events: Array<[string, unknown]> = []
+        for (const name of ['beforechange', 'change']) {
+            node.addEventListener(name, event => {
+                if (!(event instanceof CustomEvent)) return
+                const { value, pressed, previousValue, originalEvent } = event.detail
+                events.push([name, { value, pressed, previousValue, type: originalEvent?.type }])
+                node.setAttribute('data-parity-events', JSON.stringify(events))
+            })
+        }
+    })
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+    await expect(button).toHaveAttribute('aria-description', 'New change')
+    await host.evaluate((node: HTMLElement) => node.focus())
+    await expect(button).toBeFocused()
+    await host.evaluate((node: HTMLElement) => node.click())
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    const events = JSON.parse(await host.getAttribute('data-parity-events') ?? '[]')
+    await host.evaluate(node => node.addEventListener('beforechange', event => event.preventDefault(), { once: true }))
+    await host.evaluate(node => Reflect.get(node, 'toggle').call(node))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await host.evaluate(node => {
+        Object.assign(node, { pressed: undefined })
+        const embedded = document.createElement('cb-button')
+        embedded.id = 'embedded'
+        embedded.setAttribute('data-semantic-host', '')
+        embedded.setAttribute('role', 'tab')
+        embedded.setAttribute('aria-selected', 'true')
+        embedded.setAttribute('label', 'Panel')
+        embedded.setAttribute('data-count', '0')
+        embedded.addEventListener('action', () => {
+            embedded.dataset.count = String(Number(embedded.dataset.count) + 1)
+        })
+        node.after(embedded)
+    })
+    await expect(button).not.toHaveAttribute('aria-pressed')
+    const embedded = page.locator('#embedded')
+    await expect(embedded).toHaveAttribute('role', 'tab')
+    await expect(embedded).toHaveAttribute('aria-selected', 'true')
+    await expect(embedded).toHaveAttribute('aria-label', 'Panel')
+    await expect(embedded.locator('button')).toHaveAttribute('tabindex', '-1')
+    await embedded.evaluate((node: HTMLElement) => node.focus())
+    await expect(embedded).toBeFocused()
+    await embedded.press('Enter')
+    await embedded.press('Space')
+    await embedded.evaluate((node: HTMLElement) => node.click())
+    await expect(embedded).toHaveAttribute('data-count', '3')
+    await embedded.evaluate(node => Object.assign(node, { disabled: true }))
+    await expect(embedded).toHaveAttribute('aria-disabled', 'true')
+    await embedded.press('Enter')
+    await embedded.evaluate((node: HTMLElement) => node.click())
+    await expect(embedded).toHaveAttribute('data-count', '3')
+    return { events, embeddedActions: await embedded.getAttribute('data-count') }
+}

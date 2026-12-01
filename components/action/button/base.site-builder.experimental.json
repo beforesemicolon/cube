@@ -1,0 +1,433 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ButtonBase",
+    "extends": "FormControlBase",
+    "description": "Shared action inputs, toggle state, and native form activation.",
+    "config": {
+        "formControl": {
+            "submitterOnly": true
+        },
+        "webComponent": {
+            "tag": "cb-cube-button-base",
+            "controlPart": "control",
+            "toggleControlProp": "pressed",
+            "semanticHostAction": "activate",
+            "computed": {
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "primary": "primary",
+                        "secondary": "secondary",
+                        "outline": "outline",
+                        "ghost": "ghost",
+                        "destructive": "destructive",
+                        "link": "link",
+                        "inline": "inline"
+                    },
+                    "fallback": "secondary"
+                },
+                "iconOnlyAt": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.iconOnlyAt"
+                    },
+                    "entries": {
+                        "sm": "sm",
+                        "md": "md",
+                        "lg": "lg"
+                    },
+                    "fallback": null
+                },
+                "iconLabel": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "nextPressed": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.pressed"
+                    },
+                    "entries": {
+                        "true": false
+                    },
+                    "fallback": true
+                },
+                "pressedAria": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.pressed"
+                    },
+                    "entries": {
+                        "true": "true",
+                        "false": "false"
+                    },
+                    "fallback": null
+                },
+                "ariaDescription": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.ariaDescription"
+                    },
+                    "fallback": {
+                        "get": "props.indicatorLabel"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.loading"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                },
+                "data-variant": "computed.variant",
+                "data-icon-only": "props.iconOnly",
+                "data-icon-only-at": "computed.iconOnlyAt",
+                "data-wrap": "props.wrap"
+            }
+        }
+    },
+    "props": {
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        },
+        "iconSrc": {
+            "type": "string",
+            "default": ""
+        },
+        "iconOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "iconOnlyAt": {
+            "type": "enum",
+            "options": [
+                "",
+                "sm",
+                "md",
+                "lg"
+            ],
+            "default": ""
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "pressed": {
+            "type": "boolean"
+        },
+        "type": {
+            "type": "enum",
+            "options": [
+                "button",
+                "submit",
+                "reset"
+            ],
+            "default": "button"
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "indicator": {
+            "type": "boolean",
+            "default": false
+        },
+        "indicatorLabel": {
+            "type": "string",
+            "default": "Modified"
+        },
+        "role": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaDescription": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaHaspopup": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaExpanded": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaControls": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaSelected": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaCurrent": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaChecked": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuemin": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuemax": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuenow": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuetext": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaKeyshortcuts": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.button.togglePressed",
+                "when": {
+                    "any": [
+                        {
+                            "eq": [
+                                {
+                                    "get": "props.pressed"
+                                },
+                                true
+                            ]
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "props.pressed"
+                                },
+                                false
+                            ]
+                        }
+                    ]
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "component.button.runAction",
+                "when": {
+                    "not": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    true
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    false
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "component.button.togglePressed": [
+            {
+                "use": "emit",
+                "with": {
+                    "name": "beforechange",
+                    "detail": {
+                        "value": "{{computed.nextPressed}}",
+                        "pressed": "{{computed.nextPressed}}",
+                        "previousValue": "{{props.pressed}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "component.props.toggle",
+                "path": "pressed"
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "change",
+                    "detail": {
+                        "value": "{{props.pressed}}",
+                        "pressed": "{{props.pressed}}",
+                        "previousValue": "{{computed.nextPressed}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "component.button.runAction": [
+            {
+                "use": "emit",
+                "with": {
+                    "name": "beforeaction",
+                    "detail": {
+                        "value": "{{props.value}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "value": "{{props.value}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            },
+            {
+                "use": "component.form.reset",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "props.type"
+                        },
+                        "reset"
+                    ]
+                }
+            },
+            {
+                "use": "component.form.submit",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "props.type"
+                        },
+                        "submit"
+                    ]
+                },
+                "with": {
+                    "name": "{{props.name}}",
+                    "value": "{{props.value}}",
+                    "formNoValidate": "{{props.formNoValidate}}"
+                }
+            }
+        ]
+    }
+}

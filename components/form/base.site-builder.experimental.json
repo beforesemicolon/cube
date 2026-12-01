@@ -1,0 +1,43 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FormControlBase",
+    "extends": "BaseComponent",
+    "description": "Common field inputs and native form association for Cube controls.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-form-control-base",
+            "formAssociated": true,
+            "hostAttributes": {
+                "name": "props.name",
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    },
+    "props": {
+        "name": {
+            "type": "string",
+            "default": ""
+        },
+        "formNoValidate": {
+            "type": "boolean",
+            "default": false
+        }
+    }
+}

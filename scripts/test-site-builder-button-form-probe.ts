@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -11,6 +11,7 @@ const buildProject: typeof released = candidate
     ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/index.js')).href)).buildProject
     : released
 const project = await mkdtemp(join(tmpdir(), 'cube-button-form-'))
+const exported = process.env.CUBE_BUTTON_USE_LIBRARY === '1'
 const origin = 'https://cube-button-form.test'
 const save = (file: string, value: object): Promise<void> =>
     writeFile(join(project, file), JSON.stringify(value), 'utf8')
@@ -41,16 +42,23 @@ const definition: ComponentDefinitionV1 = {
 let browser: Browser | undefined
 try {
     await Promise.all(['components', 'pages', 'router', 'locale'].map(dir => mkdir(join(project, dir))))
+    if (exported) {
+        const namespace = join(project, 'node_modules/@beforesemicolon')
+        await mkdir(namespace, { recursive: true })
+        await symlink(resolve('.'), join(namespace, 'cube'), 'junction')
+    }
     await Promise.all([
-        save('site.config.json', { schemaVersion: '1.0', mode: 'static' }),
+        save('site.config.json', { schemaVersion: '1.0', mode: 'static',
+            ...(exported ? { componentLibraries: { cube: '@beforesemicolon/cube/site-builder' } } : {}),
+        }),
         save('locale/en.json', {}),
-        save('components/button.json', definition),
+        exported ? Promise.resolve() : save('components/button.json', definition),
         save('pages/home.json', {
             schemaVersion: '1.0', type: 'page', id: 'home',
             metadata: { title: 'Button cancellation probe' }, content: [{ name: 'form', children: [
                 { name: 'input', attributes: { name: 'title', value: 'Original', required: true } },
-                { name: 'Button', attributes: { id: 'submit', type: 'submit', name: 'intent', value: 'save' } },
-                { name: 'Button', attributes: { id: 'reset-action', type: 'reset', name: 'intent', value: 'discard' } },
+                { name: exported ? 'cube:Button' : 'Button', attributes: { id: 'submit', type: 'submit', name: 'intent', value: 'save' } },
+                { name: exported ? 'cube:Button' : 'Button', attributes: { id: 'reset-action', type: 'reset', name: 'intent', value: 'discard' } },
             ] }],
         }),
         save('router/home.route.json', { schemaVersion: '1.0', id: 'home', path: '/', page: 'home' }),
@@ -108,6 +116,18 @@ try {
             })
         })
         const beforeClick = await page.locator('form').evaluate((form: HTMLFormElement) => [...new FormData(form)])
+        if (exported) {
+            await submit.evaluate(node => {
+                const fieldset = document.createElement('fieldset')
+                fieldset.disabled = true
+                node.before(fieldset)
+                fieldset.append(node)
+            })
+            assert.equal(await submit.locator('button').isDisabled(), true)
+            assert.equal(await submit.evaluate(node => Reflect.get(node, 'disabled')), false)
+            await submit.evaluate(node => { (node.parentElement as HTMLFieldSetElement).disabled = false })
+            assert.equal(await submit.locator('button').isDisabled(), false)
+        }
         await submit.locator('button').click()
         await input.fill('')
         await submit.locator('button').click()

@@ -132,3 +132,14 @@ checks verify URL handling and live accessible labels. The focused catalog is
 now nine components. The separate Button native-form probe reproduces a
 compiler gap, then verifies native submitter, validation, cancellation, and
 reset behavior after the local fix. It is not a full Button parity result.
+
+The exported Button now uses the real generated ButtonBase and
+FormControlBase. Its original responsive, icon, inline, loading, focus, and
+keyboard contract passes unmodified against handwritten and generated builds.
+The comparison also checks cancelation and event detail, plus a host acting
+as a tab with its own focus and accessible label. The form probe can test the
+actual exported Button with `CUBE_BUTTON_USE_LIBRARY=1`; it checks native
+submitter data, validation, reset, and inherited fieldset disabling. The
+local compiler emits event bindings without inline handlers so they work
+under the normal site security policy. Ten controls passed the focused
+comparison in both themes. The catalog remains incomplete.

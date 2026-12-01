@@ -1,0 +1,600 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Button",
+    "extends": "ButtonBase",
+    "description": "Run an action, toggle state, or submit and reset a form.",
+    "category": "action",
+    "config": {
+        "webComponent": {
+            "tag": "cb-button"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/theme/field.css */\n:host {\n  --cb-field-font-size: max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)));\n  --cb-field-background: var(--component-field-background,var(--color-surface,#fff));\n  --cb-field-hover: var(--component-field-hover,var(--cb-field-background));\n  --cb-field-border: var(--component-field-border,var(--color-separator,#D6D6D6));\n  --cb-field-border-hover: var(--component-field-border-hover,#B5B5B5);\n  --cb-field-radius: var(--component-field-radius,4px);\n  --cb-field-padding-inline: var(--component-field-padding-inline,var(--spacing-md,14px));\n  --cb-field-padding-block: var(--component-field-padding-block,10px);\n  --cb-field-line-height: var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)));\n  --cb-field-height: var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)));\n}\n:host(:not(cb-button, cb-link, cb-calendar, cb-comment-pin, cb-comment-thread, cb-editable-label, cb-editable-list, cb-remote-cursor, cb-tree)) {\n  font-size: var(--cb-field-font-size);\n}\n:where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), textarea, select)[part] {\n  font-size: var(--cb-field-font-size);\n  min-block-size: var(--cb-field-height);\n  padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n  line-height: var(--cb-field-line-height);\n}\n:where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), textarea, select, [part~=input-shell], [part~=shell], [part~=token-list], cb-button[part~=trigger][part~=control])[part] {\n  appearance: none;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--cb-field-radius);\n  background: var(--cb-field-background);\n  box-shadow: none;\n  transition: background-color var(--motion-duration-fast,100ms) ease-out, border-color var(--motion-duration-fast,100ms) ease-out;\n}\n:where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), textarea, select, [part~=input-shell], [part~=shell], [part~=token-list], cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled, [disabled], [readonly], [aria-disabled=true]) {\n  border-color: var(--cb-field-border-hover);\n  background: var(--cb-field-hover);\n}\n:where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), textarea, select, [part~=input-shell], [part~=shell], [part~=token-list], cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled, [disabled], [readonly], [aria-disabled=true]) {\n  border-color: var(--cb-field-focus,var(--color-primary,#2563EB));\n  background: var(--cb-field-background);\n}\n:where(input, textarea)[readonly] {\n  border-color: color-mix(in srgb, var(--cb-field-border) 45%, transparent);\n  background: var(--cb-field-background);\n  box-shadow: none;\n}\n:where(input, textarea, select):disabled,\n:host([data-disabled]) :where([part~=input-shell], [part~=shell], [part~=token-list]),\ncb-button[part~=trigger][part~=control][aria-disabled=true] {\n  border-color: color-mix(in srgb, var(--cb-field-border) 45%, transparent);\n  background: var(--cb-field-background);\n  color: var(--color-muted-foreground,#606B73);\n  box-shadow: none;\n}\n:where(input:not([type=checkbox], [type=radio]), textarea, select):disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:host([data-invalid]) {\n  --cb-field-border: var(--color-danger,#B4233C);\n  --cb-field-border-hover: var(--color-danger,#B4233C);\n  --cb-field-focus: var(--color-danger,#B4233C);\n}\n:where(input, textarea, select)[part][aria-invalid=true],\n[part~=shell][data-invalid] {\n  border-color: var(--color-danger,#B4233C);\n}\n:where(input, textarea, select)::placeholder {\n  color: var(--color-muted-foreground,#606B73);\n  opacity: 1;\n}\n@media (forced-colors: active) {\n  :where(input, textarea, select, [part~=input-shell], [part~=shell], [part~=token-list], cb-button[part~=trigger][part~=control]) {\n    border-color: ButtonText;\n    background: Canvas;\n    box-shadow: none;\n  }\n}\n\n/* components/action/button/view.css */\n:host {\n  --cb-button-font-scale: 1;\n  display: inline-block;\n  cursor: pointer;\n  font-size: var( --component-button-font-size, calc(var(--component-font-size, 12px) * var(--cb-button-font-scale)) );\n}\n:host([data-size=\"xs\"]) {\n  --cb-button-font-scale: calc(11 / 12);\n}\n:host([data-size=\"md\"]) {\n  --cb-button-font-scale: calc(7 / 6);\n}\n:host([data-size=\"lg\"]) {\n  --cb-button-font-scale: calc(4 / 3);\n}\n:host([data-size=\"xl\"]) {\n  --cb-button-font-scale: 1.5;\n}\n:host([data-bare]) {\n  font: inherit;\n}\n:host(:is([data-disabled], [aria-disabled=\"true\"])) {\n  cursor: not-allowed;\n}\n[part~=control] {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-sm, 8px);\n  text-decoration: none;\n  vertical-align: middle;\n  max-inline-size: 100%;\n  font-weight: var(--component-button-font-weight, 500);\n  min-inline-size: var(--component-button-min-width, 72px);\n  border-start-start-radius: var( --component-button-radius-start-start, var(--radius-sm, 6px) );\n  border-start-end-radius: var( --component-button-radius-start-end, var(--radius-sm, 6px) );\n  border-end-end-radius: var( --component-button-radius-end-end, var(--radius-sm, 6px) );\n  border-end-start-radius: var( --component-button-radius-end-start, var(--radius-sm, 6px) );\n}\n[part~=indicator] {\n  position: absolute;\n  inset-block-start: 3px;\n  inset-inline-end: 3px;\n  inline-size: 5px;\n  block-size: 5px;\n  border-radius: 50%;\n  background: var(--color-primary, #2563eb);\n  pointer-events: none;\n}\n:host([data-variant=\"secondary\"]:not([data-bare])) [part~=control] {\n  border-color: var(--cb-field-border);\n  background: var(--cb-field-background);\n  box-shadow: none;\n}\n:host([data-variant=\"secondary\"]:not([data-bare])) [part~=control]:hover:not(:disabled):not([aria-disabled=true]) {\n  border-color: var(--cb-field-border-hover);\n  background: var(--cb-field-hover);\n}\n:host([data-variant=\"secondary\"]:not([data-bare])) [part~=control]:is(:disabled, [aria-disabled=true]) {\n  border-color: var(--color-separator);\n  background: var(--color-surface-muted);\n  box-shadow: none;\n}\n:host([data-variant=\"primary\"]) [part~=control] {\n  background: var(--color-primary, #2563eb);\n  color: var(--color-primary-foreground, #fff);\n  border-color: transparent;\n}\n:host([data-variant=\"primary\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true]) {\n  background: var(--color-primary-hover, #1d50b3);\n}\n:host([data-variant=\"outline\"]) [part~=control] {\n  background: transparent;\n}\n:host([data-variant=\"ghost\"]) [part~=control] {\n  border-color: transparent;\n  background: transparent;\n}\n:host([data-variant=\"link\"]) [part~=control] {\n  min-inline-size: 0;\n  min-block-size: 0;\n  block-size: auto;\n  padding: 0;\n  border-color: transparent;\n  background: transparent;\n  color: var( --component-button-link-color, var(--color-signal-text, #1d50b3) );\n  box-shadow: none;\n  text-decoration: underline;\n  text-decoration-thickness: var( --component-button-link-underline-thickness, 1px );\n  text-underline-offset: var(--component-button-link-underline-offset, 3px);\n}\n:host([data-variant=\"link\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true]) {\n  color: var( --component-button-link-hover-color, var(--color-primary-hover, #1d50b3) );\n  background: transparent;\n}\n:host([data-variant=\"link\"]) [part~=control]:is(:disabled, [aria-disabled=true]) {\n  background: transparent;\n  box-shadow: none;\n}\n:host([data-variant=\"link\"][data-wrap]) {\n  display: block;\n  inline-size: 100%;\n  min-inline-size: 0;\n}\n:host([data-variant=\"link\"][data-wrap]) [part~=control] {\n  inline-size: 100%;\n  justify-content: flex-start;\n  text-align: start;\n}\n:host([data-variant=\"link\"]) [part~=control][aria-pressed=true] {\n  background: var( --component-button-link-active-background, var(--color-selection, #eaf1ff) );\n  border-radius: var( --component-button-link-active-radius, var(--radius-sm, 6px) );\n}\n:host([data-variant=\"ghost\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true]) {\n  background: var(--color-active, #e8ecee);\n}\n:host([data-icon-only]) [part~=control] {\n  min-inline-size: var(--cb-height);\n  padding-inline: var(--spacing-xs, 4px);\n}\n:host([data-size=\"tiny\"]) {\n  --cb-button-font-scale: calc(5 / 6);\n  --cb-height: var(--component-button-tiny-height, 14px);\n  --component-icon-size: var(--component-button-tiny-icon-size, 10px);\n}\n:host([data-size=\"tiny\"]) [part~=control] {\n  min-inline-size: var(--cb-height);\n  padding: 1px;\n  gap: 2px;\n  line-height: 1;\n}\n:host([data-variant=\"destructive\"]) [part~=control] {\n  color: var(--color-danger, #b4233c);\n  background: var(--color-danger-soft, #fff0f2);\n  border-color: var(--color-danger, #b4233c);\n}\n:host([data-variant=\"secondary\"]) [part~=control][aria-pressed=true],\n:host([data-variant=\"outline\"]) [part~=control][aria-pressed=true] {\n  background: var(--color-selection, #eaf1ff);\n  color: var(--color-signal-text, #1d50b3);\n  border-color: var(--color-primary, #2563eb);\n}\n:host([data-variant=\"ghost\"]) [part~=control][aria-pressed=true] {\n  background: var(--color-selection, #eaf1ff);\n  color: var(--color-signal-text, #1d50b3);\n  border-color: transparent;\n}\n:host([data-variant=\"primary\"]) [part~=control][aria-pressed=true] {\n  background: var(--color-primary-hover, #1d50b3);\n  color: var(--color-primary-foreground, #fff);\n  border-color: transparent;\n  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 38%, transparent);\n}\n:host([data-variant=\"destructive\"]) [part~=control][aria-pressed=true] {\n  background: var(--color-danger, #b4233c);\n  color: var(--color-danger-foreground, #fff);\n  border-color: var(--color-danger, #b4233c);\n  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 38%, transparent);\n}\n:host([data-bare]) [part~=control] {\n  inline-size: 100%;\n  block-size: 100%;\n  min-inline-size: 0;\n  min-block-size: 0;\n  padding: 0;\n  border: 0;\n  border-radius: inherit;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: inherit;\n  white-space: inherit;\n}\n:host([data-bare]) [part~=control]:hover:not(:disabled):not([aria-disabled=true]),\n:host([data-bare]) [part~=control]:active:not(:disabled):not([aria-disabled=true]) {\n  background: transparent;\n}\n:host([data-semantic-host]) [part~=control] {\n  pointer-events: none;\n  opacity: 1;\n}\n[part~=spinner] {\n  position: absolute;\n  inset-block-start: 50%;\n  inset-inline-start: 50%;\n  translate: -50% -50%;\n  inline-size: var(--component-icon-size, 16px);\n  block-size: var(--component-icon-size, 16px);\n  border: 2px solid currentColor;\n  border-inline-end-color: transparent;\n  border-radius: 50%;\n  animation: cb-spin 0.8s linear infinite;\n}\n[part~=control][aria-busy=true] > :not([part~=spinner], [part~=indicator]) {\n  opacity: 0;\n}\n[part~=label],\n[part~=button-label] {\n  min-inline-size: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n:host([data-wrap]) {\n  min-inline-size: 0;\n}\n:host([data-wrap]) [part~=control] {\n  min-inline-size: 0;\n  block-size: auto;\n  min-block-size: var(--cb-height);\n}\n:host([data-wrap]) :is([part~=label], [part~=button-label]) {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n@media (max-width: 480px) {\n  :host([data-icon-only-at=\"sm\"]) [part~=control] {\n    min-inline-size: var(--cb-height);\n    padding-inline: var(--spacing-xs, 4px);\n  }\n  :host([data-icon-only-at=\"sm\"]) [part~=label] {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (max-width: 720px) {\n  :host([data-icon-only-at=\"md\"]) [part~=control] {\n    min-inline-size: var(--cb-height);\n    padding-inline: var(--spacing-xs, 4px);\n  }\n  :host([data-icon-only-at=\"md\"]) [part~=label] {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n}\n@media (max-width: 960px) {\n  :host([data-icon-only-at=\"lg\"]) [part~=control] {\n    min-inline-size: var(--cb-height);\n    padding-inline: var(--spacing-xs, 4px);\n  }\n  :host([data-icon-only-at=\"lg\"]) [part~=label] {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n}\n:host([data-variant=\"inline\"]:not([data-bare])) [part~=control] {\n  min-inline-size: 0;\n  min-block-size: 0;\n  block-size: auto;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--color-primary, #2563eb);\n  box-shadow: none;\n}\n:host([data-variant=\"inline\"]:not([data-bare])) [part~=control]:hover:not(:disabled):not([aria-disabled=true]) {\n  color: var(--color-primary-hover, #1d50b3);\n}\n:host([data-variant=\"inline\"]:not([data-bare])) [part~=control][aria-pressed=true] {\n  text-decoration: underline;\n}\n[part~=description] {\n  display: block;\n  margin-block-start: var(--spacing-xs, 4px);\n}\n@keyframes cb-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "button",
+            "attributes": {
+                "part": "control",
+                "type": "button",
+                "role": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": "none",
+                    "else": {
+                        "$when": {
+                            "truthy": {
+                                "get": "props.role"
+                            }
+                        },
+                        "then": "{{props.role}}",
+                        "else": null
+                    }
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "tabindex": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": -1,
+                    "else": null
+                },
+                "disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "truthy": {
+                                            "get": "props.disabled"
+                                        }
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "props.loading"
+                                        }
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "form.disabled"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                },
+                "aria-busy": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.loading"
+                        }
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "aria-describedby": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.description"
+                        }
+                    },
+                    "then": "description",
+                    "else": null
+                },
+                "aria-label": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": null,
+                    "else": {
+                        "$when": {
+                            "truthy": {
+                                "get": "props.iconOnly"
+                            }
+                        },
+                        "then": "{{computed.iconLabel}}",
+                        "else": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.accessibleLabel"
+                                }
+                            },
+                            "then": "{{props.accessibleLabel}}",
+                            "else": null
+                        }
+                    }
+                },
+                "aria-pressed": {
+                    "$when": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    true
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    false
+                                ]
+                            }
+                        ]
+                    },
+                    "then": "{{computed.pressedAria}}",
+                    "else": null
+                },
+                "aria-description": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": null,
+                    "else": {
+                        "$when": {
+                            "any": [
+                                {
+                                    "truthy": {
+                                        "get": "props.ariaDescription"
+                                    }
+                                },
+                                {
+                                    "truthy": {
+                                        "get": "props.indicator"
+                                    }
+                                }
+                            ]
+                        },
+                        "then": "{{computed.ariaDescription}}",
+                        "else": null
+                    }
+                },
+                "aria-haspopup": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaHaspopup"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaHaspopup}}"
+                },
+                "aria-expanded": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaExpanded"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaExpanded}}"
+                },
+                "aria-controls": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaControls"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaControls}}"
+                },
+                "aria-selected": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaSelected"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaSelected}}"
+                },
+                "aria-current": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaCurrent"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaCurrent}}"
+                },
+                "aria-checked": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaChecked"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaChecked}}"
+                },
+                "aria-valuemin": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaValuemin"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaValuemin}}"
+                },
+                "aria-valuemax": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaValuemax"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaValuemax}}"
+                },
+                "aria-valuenow": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaValuenow"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaValuenow}}"
+                },
+                "aria-valuetext": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaValuetext"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaValuetext}}"
+                },
+                "aria-keyshortcuts": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaKeyshortcuts"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaKeyshortcuts}}"
+                }
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "prefix",
+                        "name": "prefix"
+                    }
+                },
+                {
+                    "name": "Icon",
+                    "attributes": {
+                        "part": "icon",
+                        "exportparts": "path",
+                        "name": "{{props.icon}}",
+                        "src": "{{props.iconSrc}}",
+                        "aria-hidden": "true"
+                    },
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.icon"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.iconSrc"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "spinner",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.loading"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": {
+                            "$when": {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            "then": {
+                                "$when": {
+                                    "truthy": {
+                                        "get": "props.iconOnly"
+                                    }
+                                },
+                                "then": "button-label sr-only",
+                                "else": "button-label"
+                            },
+                            "else": {
+                                "$when": {
+                                    "truthy": {
+                                        "get": "props.iconOnly"
+                                    }
+                                },
+                                "then": "label sr-only",
+                                "else": "label"
+                            }
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "content"
+                            },
+                            "children": [
+                                "{{props.label}}"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "suffix",
+                        "name": "suffix"
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "indicator",
+                        "aria-hidden": "true",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.indicator"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    }
+                }
+            ],
+            "events": {
+                "click": "activate"
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "description",
+                "id": "description",
+                "hidden": {
+                    "$when": {
+                        "not": {
+                            "truthy": {
+                                "get": "props.description"
+                            }
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "children": [
+                "{{props.description}}"
+            ]
+        }
+    ]
+}
