@@ -10,7 +10,7 @@ import {
     componentFixture, cubeCases, interactionFixtures, nativeDocument, readBuiltPage, wrapFixture,
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
-import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert } from './test-site-builder-display.js'
+import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily } from './test-site-builder-display.js'
 import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
@@ -205,6 +205,9 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         link: exerciseLink,
         'action-bar': exerciseActionBar,
         alert: exerciseAlert,
+        box: (page) => exerciseBoxFamily(page, 'box'),
+        card: (page) => exerciseBoxFamily(page, 'card'),
+        page: (page) => exerciseBoxFamily(page, 'page'),
         banner: (page) => exerciseMessage(page, 'banner'),
         status: (page) => exerciseMessage(page, 'status'),
         toast: (page) => exerciseMessage(page, 'toast'),

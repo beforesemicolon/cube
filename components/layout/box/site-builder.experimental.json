@@ -1,0 +1,26 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Box",
+    "extends": "BoxBase",
+    "description": "Arrange content in a sized surface.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-box"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/layout/box/styles.css */\n:host {\n  display: block;\n  box-sizing: border-box;\n  container-type: inline-size;\n}\n:host([data-inline]) {\n  display: inline-block;\n}\n:host([hidden]) {\n  display: none;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "slot",
+            "attributes": {
+                "name": "",
+                "part": "content"
+            }
+        }
+    ]
+}

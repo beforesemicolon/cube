@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CardBase",
+    "extends": "BoxBase",
+    "description": "Base layout for Card.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-card-base"
+        }
+    }
+}

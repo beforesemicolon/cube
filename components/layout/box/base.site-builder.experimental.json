@@ -1,0 +1,365 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BoxBase",
+    "extends": "BaseComponent",
+    "description": "Shared sizing, spacing, appearance and overflow for Cube surfaces.",
+    "props": {
+        "inline": {
+            "type": "boolean",
+            "default": false
+        },
+        "inlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "blockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "minInlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "maxInlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "minBlockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "maxBlockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "padding": {
+            "type": "string",
+            "default": ""
+        },
+        "margin": {
+            "type": "string",
+            "default": ""
+        },
+        "gap": {
+            "type": "string",
+            "default": ""
+        },
+        "background": {
+            "type": "string",
+            "default": ""
+        },
+        "border": {
+            "type": "string",
+            "default": ""
+        },
+        "radius": {
+            "type": "string",
+            "default": ""
+        },
+        "shadow": {
+            "type": "string",
+            "default": ""
+        },
+        "overflow": {
+            "type": "string",
+            "default": ""
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "height": {
+            "type": "string",
+            "default": ""
+        },
+        "minWidth": {
+            "type": "string",
+            "default": ""
+        },
+        "maxWidth": {
+            "type": "string",
+            "default": ""
+        },
+        "minHeight": {
+            "type": "string",
+            "default": ""
+        },
+        "maxHeight": {
+            "type": "string",
+            "default": ""
+        },
+        "bg": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-box-base",
+            "hostStyles": {
+                "inline-size": "computed.inlineSize",
+                "block-size": "computed.blockSize",
+                "min-inline-size": "computed.minInlineSize",
+                "max-inline-size": "computed.maxInlineSize",
+                "min-block-size": "computed.minBlockSize",
+                "max-block-size": "computed.maxBlockSize",
+                "padding": "computed.padding",
+                "margin": "computed.margin",
+                "gap": "computed.gap",
+                "background": "computed.background",
+                "border": "computed.border",
+                "border-radius": "computed.radius",
+                "box-shadow": "computed.shadow",
+                "overflow": "computed.overflow"
+            },
+            "computed": {
+                "width": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.width"
+                    }
+                },
+                "inlineSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.inlineSize"
+                    }
+                },
+                "inlineSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.inlineSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.width"
+                    }
+                },
+                "height": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.height"
+                    }
+                },
+                "blockSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.blockSize"
+                    }
+                },
+                "blockSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.blockSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.height"
+                    }
+                },
+                "minWidth": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.minWidth"
+                    }
+                },
+                "minInlineSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.minInlineSize"
+                    }
+                },
+                "minInlineSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.minInlineSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.minWidth"
+                    }
+                },
+                "maxWidth": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.maxWidth"
+                    }
+                },
+                "maxInlineSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.maxInlineSize"
+                    }
+                },
+                "maxInlineSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.maxInlineSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.maxWidth"
+                    }
+                },
+                "minHeight": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.minHeight"
+                    }
+                },
+                "minBlockSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.minBlockSize"
+                    }
+                },
+                "minBlockSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.minBlockSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.minHeight"
+                    }
+                },
+                "maxHeight": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.maxHeight"
+                    }
+                },
+                "maxBlockSizeRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.maxBlockSize"
+                    }
+                },
+                "maxBlockSize": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.maxBlockSizeRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.maxHeight"
+                    }
+                },
+                "padding": {
+                    "op": "tokens",
+                    "value": {
+                        "get": "props.padding"
+                    },
+                    "entries": {
+                        "0": "0",
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "limit": 4
+                },
+                "margin": {
+                    "op": "tokens",
+                    "value": {
+                        "get": "props.margin"
+                    },
+                    "entries": {
+                        "0": "0",
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "limit": 4
+                },
+                "gap": {
+                    "op": "tokens",
+                    "value": {
+                        "get": "props.gap"
+                    },
+                    "entries": {
+                        "0": "0",
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "limit": 4
+                },
+                "bg": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.bg"
+                    }
+                },
+                "backgroundRaw": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.background"
+                    }
+                },
+                "background": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.backgroundRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.bg"
+                    }
+                },
+                "border": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.border"
+                    }
+                },
+                "radius": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.radius"
+                    }
+                },
+                "shadow": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.shadow"
+                    }
+                },
+                "overflow": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.overflow"
+                    }
+                },
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-inline": "props.inline"
+            }
+        }
+    }
+}

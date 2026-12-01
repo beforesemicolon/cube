@@ -208,3 +208,24 @@ export async function exerciseAlert(page: Page): Promise<object> {
     await expect(host).toHaveAttribute('data-dismiss-count', '1')
     return direct
 }
+
+export async function exerciseBoxFamily(page: Page, slug: 'box' | 'card' | 'page'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    await host.evaluate(node => Object.assign(node, { width: '180px', inlineSize: '', minHeight: '44px', margin: 'xs 0', padding: 'md sm' }))
+    await expect(host).toHaveCSS('inline-size', '180px')
+    await expect(host).toHaveCSS('min-block-size', '44px')
+    await expect(host).toHaveCSS('padding-top', '14px')
+    await expect(host).toHaveCSS('padding-right', '8px')
+    await expect(host).toHaveCSS('margin-top', '4px')
+    await host.evaluate(node => Object.assign(node, { inlineSize: '200px', padding: '', inline: true }))
+    await expect(host).toHaveAttribute('data-inline', '')
+    await expect(host).toHaveCSS('inline-size', '200px')
+    await expect(host).toHaveCSS('padding-top', slug === 'card' ? '16px' : '0px')
+    await host.evaluate(node => Object.assign(node, { inlineSize: '', accessibleLabel: 'Project details' }))
+    await expect(host).toHaveCSS('inline-size', '180px')
+    if (slug === 'page') {
+        await expect(host.getByRole('region', { name: 'Project details' })).toBeVisible()
+        await expect(host.getByRole('region', { name: 'Project details' })).toHaveCSS('overflow-y', 'auto')
+    }
+    return { inlineSize: await host.evaluate(node => getComputedStyle(node).inlineSize) }
+}

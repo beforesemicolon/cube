@@ -152,3 +152,9 @@ The feedback family shares MessageBase to observe slotted content and
 derive supporting copy without duplicates. Alert matches cancelable button
 dismissal and the synchronous public dismiss method. All 32 focused
 comparisons passed across light and dark themes (16 of 114 components).
+
+Box, Card, and Page use the same generated BoxBase for live layout values,
+alias precedence and spacing tokens. Their original Chromium contracts passed
+without edits. Page also passed its original narrow-screen test for a wrapping
+action bar above a single keyboard-scrollable region. The focused integration
+count is 19 components and 38 appearance comparisons.

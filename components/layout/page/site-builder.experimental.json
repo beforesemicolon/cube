@@ -1,0 +1,51 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Page",
+    "extends": "PageBase",
+    "description": "Keep the action bar above a single scrollable region.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-page"
+        }
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/layout/page/styles.css */\n:host {\n  display: grid;\n  flex: 1 1 auto;\n  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);\n  min-block-size: 0;\n  min-inline-size: 0;\n}\n:host([hidden]) {\n  display: none;\n}\n[part=action-bar] {\n  display: block;\n  min-inline-size: 0;\n  grid-row: 1;\n}\n[part=body] {\n  grid-row: 2;\n  min-block-size: 0;\n  min-inline-size: 0;\n  overflow: auto;\n}\n[part=body]:focus-visible {\n  outline: 2px solid var(--color-primary, currentColor);\n  outline-offset: -2px;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "slot",
+            "attributes": {
+                "name": "action-bar",
+                "part": "action-bar"
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "body",
+                "role": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.accessibleName"
+                        }
+                    },
+                    "then": "region",
+                    "else": null
+                },
+                "aria-label": "{{computed.accessibleName}}",
+                "tabindex": "0"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "content"
+                    }
+                }
+            ]
+        }
+    ]
+}
