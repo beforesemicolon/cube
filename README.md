@@ -66,7 +66,8 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 Cube's Site Builder experiment keeps each JSON definition next to its current
 TypeScript component. The JSON uses Site Builder's own rendering and behavior
 features. It does not load the old Cube class. Existing Cube imports are
-unchanged.
+unchanged. The trial components inherit shared JSON bases so each compiled site
+builds one copy of the common component class.
 
 Register `"cube": "@beforesemicolon/cube/site-builder"` in
 `componentLibraries`, and use a component such as `"name": "cube:Toolbar"`.

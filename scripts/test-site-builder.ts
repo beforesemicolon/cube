@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { access, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
@@ -217,12 +217,36 @@ async function assertSharedBase(built: Page): Promise<void> {
     assert.equal(await pinned.getAttribute('aria-pressed'), 'true', 'derived button retains toggle behavior')
 }
 
+async function assertSharedCubeFoundation(built: Page): Promise<void> {
+    await open(built, '/cases/shared-cube-foundation', 'light')
+    await built.waitForFunction(() => ['cb-toolbar', 'cb-badge'].every(tag => customElements.get(tag)))
+    const shared = await built.evaluate(() => {
+        const foundation = customElements.get('cb-cube-component-base')
+        const toolbar = customElements.get('cb-toolbar')
+        const toolbarBase = customElements.get('cb-cube-toolbar-base')
+        const badge = customElements.get('cb-badge')
+        const badgeBase = customElements.get('cb-cube-badge-base')
+        return Boolean(foundation && toolbar && toolbarBase && badge && badgeBase
+            && Object.getPrototypeOf(toolbar.prototype) === toolbarBase.prototype
+            && Object.getPrototypeOf(badge.prototype) === badgeBase.prototype
+            && Object.getPrototypeOf(toolbarBase.prototype) === foundation.prototype
+            && Object.getPrototypeOf(badgeBase.prototype) === foundation.prototype)
+    })
+    assert.equal(shared, true, 'Toolbar and Badge must share the same generated Cube base')
+}
+
 async function main(): Promise<void> {
     const requested = process.env.CUBE_SITE_BUILDER_CASES?.split(',').map(name => name.trim()).filter(Boolean)
     const cases = requested ? cubeCases.filter(entry => requested.includes(entry.slug)) : cubeCases
     if (requested) assert.equal(cases.length, requested.length, 'Select unique component slugs from the Cube catalog')
     assert(cases.length, 'No Cube component cases selected')
     const entryPoints: Record<string, FixtureNode> = Object.fromEntries(cases.map(entry => [entry.slug, wrapFixture([componentFixture(entry)])]))
+    const usesCubeFoundation = cases.some(entry => entry.slug === 'toolbar')
+    if (usesCubeFoundation) {
+        const pair = cubeCases.filter(entry => entry.slug === 'toolbar' || entry.slug === 'badge')
+        assert.equal(pair.length, 2, 'The shared foundation test needs both controls')
+        entryPoints['shared-cube-foundation'] = wrapFixture(pair.map(componentFixture))
+    }
     if (!requested) {
         entryPoints.interactions = wrapFixture(interactionFixtures)
         entryPoints.inheritance = wrapFixture([
@@ -260,6 +284,13 @@ async function main(): Promise<void> {
             collectErrors(native, nativeErrors)
             collectErrors(built, builtErrors)
             const failures: string[] = []
+            if (usesCubeFoundation) {
+                await assertSharedCubeFoundation(built)
+                const artifacts = await readdir(join(light, 'components'))
+                assert.equal(artifacts.filter(file => file === 'cube-base-component.js').length, 1)
+                assert.deepEqual(builtErrors, [], 'shared Cube base browser errors')
+                console.log('PASS: Toolbar and Badge share one generated Cube BaseComponent module and class.')
+            }
             for (const entry of cases) {
                 for (const mode of ['light', 'dark'] as const) {
                     nativeErrors.length = 0

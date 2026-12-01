@@ -1,0 +1,47 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BaseComponent",
+    "runtime": "web-component",
+    "description": "Internal shared Cube behavior and defaults. Use a concrete Cube component in pages.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-component-base",
+            "hostAttributes": {
+                "data-size": "props.size",
+                "disabled": "props.disabled",
+                "data-disabled": "props.disabled"
+            }
+        }
+    },
+    "props": {
+        "label": {
+            "type": "string",
+            "default": ""
+        },
+        "accessibleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "description": {
+            "type": "string",
+            "default": ""
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "size": {
+            "type": "enum",
+            "options": [
+                "tiny",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+            ],
+            "default": "md"
+        }
+    },
+    "content": []
+}

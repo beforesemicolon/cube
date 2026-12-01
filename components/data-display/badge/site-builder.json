@@ -6,66 +6,7 @@
     "description": "Show a status or short label with a semantic tone.",
     "config": {
         "webComponent": {
-            "tag": "cb-badge",
-            "hostAttributes": {
-                "data-size": "props.size",
-                "disabled": "props.disabled",
-                "data-disabled": "props.disabled"
-            }
-        }
-    },
-    "props": {
-        "label": {
-            "type": "string",
-            "default": ""
-        },
-        "accessibleLabel": {
-            "type": "string",
-            "default": ""
-        },
-        "description": {
-            "type": "string",
-            "default": ""
-        },
-        "disabled": {
-            "type": "boolean",
-            "default": false
-        },
-        "size": {
-            "type": "enum",
-            "options": [
-                "tiny",
-                "xs",
-                "sm",
-                "md",
-                "lg",
-                "xl"
-            ],
-            "default": "md"
-        },
-        "value": {
-            "oneOf": [
-                "string",
-                "number",
-                "boolean",
-                "null",
-                {
-                    "type": "array",
-                    "items": "string"
-                }
-            ],
-            "default": ""
-        },
-        "tone": {
-            "type": "enum",
-            "options": [
-                "neutral",
-                "info",
-                "success",
-                "warning",
-                "danger"
-            ],
-            "default": "neutral"
+            "tag": "cb-badge"
         }
     },
     "slots": {
@@ -331,5 +272,6 @@
                 }
             ]
         }
-    ]
+    ],
+    "extends": "BadgeBase"
 }

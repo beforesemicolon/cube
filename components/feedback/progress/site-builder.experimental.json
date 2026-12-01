@@ -6,69 +6,7 @@
     "description": "Show determinate or indeterminate progress with supporting text.",
     "config": {
         "webComponent": {
-            "tag": "cb-progress",
-            "hostAttributes": {
-                "data-size": "props.size",
-                "disabled": "props.disabled",
-                "data-disabled": "props.disabled"
-            }
-        }
-    },
-    "props": {
-        "label": {
-            "type": "string",
-            "default": ""
-        },
-        "accessibleLabel": {
-            "type": "string",
-            "default": ""
-        },
-        "description": {
-            "type": "string",
-            "default": ""
-        },
-        "disabled": {
-            "type": "boolean",
-            "default": false
-        },
-        "size": {
-            "type": "enum",
-            "options": [
-                "tiny",
-                "xs",
-                "sm",
-                "md",
-                "lg",
-                "xl"
-            ],
-            "default": "md"
-        },
-        "progress": {
-            "type": "number",
-            "default": 0
-        },
-        "max": {
-            "type": "number",
-            "default": 100
-        },
-        "status": {
-            "type": "string",
-            "default": ""
-        },
-        "tone": {
-            "type": "enum",
-            "options": [
-                "neutral",
-                "info",
-                "success",
-                "warning",
-                "danger"
-            ],
-            "default": "info"
-        },
-        "indeterminate": {
-            "type": "boolean",
-            "default": false
+            "tag": "cb-progress"
         }
     },
     "styles": [
@@ -380,5 +318,6 @@
                 }
             ]
         }
-    ]
+    ],
+    "extends": "ProgressBase"
 }

@@ -6,42 +6,7 @@
     "description": "Group controls in a named toolbar.",
     "config": {
         "webComponent": {
-            "tag": "cb-toolbar",
-            "hostAttributes": {
-                "data-size": "props.size",
-                "disabled": "props.disabled",
-                "data-disabled": "props.disabled"
-            }
-        }
-    },
-    "props": {
-        "label": {
-            "type": "string",
-            "default": ""
-        },
-        "accessibleLabel": {
-            "type": "string",
-            "default": ""
-        },
-        "description": {
-            "type": "string",
-            "default": ""
-        },
-        "disabled": {
-            "type": "boolean",
-            "default": false
-        },
-        "size": {
-            "type": "enum",
-            "options": [
-                "tiny",
-                "xs",
-                "sm",
-                "md",
-                "lg",
-                "xl"
-            ],
-            "default": "md"
+            "tag": "cb-toolbar"
         }
     },
     "slots": {
@@ -102,5 +67,6 @@
                 }
             }
         }
-    ]
+    ],
+    "extends": "ToolbarBase"
 }

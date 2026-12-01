@@ -80,3 +80,11 @@ output from JSON. No candidate imports the existing Cube class.
 
 The complete catalog is 114 registered tags. A case's structural match is
 not enough to mark it complete. The draft is not a release candidate.
+
+The prototype follows Cube's existing inheritance hierarchy:
+`Toolbar → ToolbarBase → BaseComponent`, with equivalent family bases for
+Badge and Progress. The common base defines label, description, available
+sizes and disabled behavior once. The browser check loads Toolbar and Badge
+together, inspects both prototype chains and checks the shared base artifact
+appears exactly once. These base definitions support the generated
+inheritance chain; they are not visual components to insert into a page.

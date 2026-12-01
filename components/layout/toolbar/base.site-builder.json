@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ToolbarBase",
+    "extends": "BaseComponent",
+    "description": "Internal Cube Toolbar contract. Use Toolbar to render the control.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-toolbar-base"
+        }
+    }
+}

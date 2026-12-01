@@ -25,13 +25,17 @@ const definitions: ComponentDefinitionV1[] = await Promise.all(
 const { valid, diagnostics } = validateComponents(definitions)
 assert(valid, diagnostics.map(({ path, message }) => `${path.join('.')}: ${message}`).join('\n'))
 
+const baseTags = new Set([
+    'cb-cube-component-base', 'cb-cube-toolbar-base',
+    'cb-cube-badge-base', 'cb-cube-progress-base',
+])
 const tags = new Set<string>()
 const components: string[] = []
 for (const definition of definitions) {
     const config = definition.config?.webComponent
     assert(config && typeof config === 'object' && !Array.isArray(config), `Missing Web Component config: ${definition.name}`)
     const tag = config.tag
-    assert(typeof tag === 'string' && catalog.has(tag), `Unknown Cube tag in Site Builder definition: ${definition.name}`)
+    assert(typeof tag === 'string' && (catalog.has(tag) || baseTags.has(tag)), `Unknown Cube tag in Site Builder definition: ${definition.name}`)
     assert(!tags.has(tag), `Duplicate Site Builder definition: ${tag}`)
     tags.add(tag)
     assert(definition.content !== undefined || definition.extends !== undefined, `${tag} must implement the component in JSON`)
@@ -58,4 +62,4 @@ for (const mode of ['light', 'dark', 'system'] as const) {
     themes.push(file)
 }
 await writeFile(resolve(destination, 'manifest.json'), JSON.stringify({ schemaVersion: '1.0', components, themes }, null, 4) + '\n')
-console.log(`Validated ${definitions.length}/${catalog.size} declarative Cube definitions.${missing.length ? ' Prototype only.' : ''}`)
+console.log(`Validated ${catalog.size - missing.length}/${catalog.size} declarative Cube components and ${[...tags].filter(tag => baseTags.has(tag)).length} shared bases.${missing.length ? ' Prototype only.' : ''}`)

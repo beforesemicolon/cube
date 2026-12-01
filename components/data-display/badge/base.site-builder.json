@@ -1,0 +1,37 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BadgeBase",
+    "extends": "BaseComponent",
+    "description": "Internal Cube Badge contract. Use Badge to render the control.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-badge-base"
+        }
+    },
+    "props": {
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                "null",
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            ],
+            "default": ""
+        },
+        "tone": {
+            "type": "enum",
+            "options": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger"
+            ],
+            "default": "neutral"
+        }
+    }
+}
