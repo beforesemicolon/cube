@@ -4,6 +4,7 @@ import { componentContract } from '../../../tests/component-contract.js'
 
 componentContract('cb-segmented-control', 'navigation--segmented-control', async ({ page, host }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    await host.evaluate(node => node.setAttribute('size', 'sm'))
     const choices = host.getByRole('radio')
     const first = choices.first()
     const surface = first.locator('[part="control"]')
@@ -88,6 +89,12 @@ componentContract('cb-segmented-control', 'navigation--segmented-control', async
     await expect(right).toHaveCSS('min-height', '20px')
     await expect(right.locator('cb-icon')).toHaveCSS('width', '12px')
     await expect(right.locator('[part="control"]')).toHaveCSS('padding-inline-start', '2px')
+    const sizeCases = [['tiny', '16px', '16px'], ['md', '36px', '32px'], ['lg', '44px', '40px'], ['xl', '52px', '48px']] as const
+    for (const [size, height, width] of sizeCases) {
+        await host.evaluate((node, value) => node.setAttribute('size', value), size)
+        await expect(right).toHaveCSS('min-height', height)
+        await expect(right).toHaveCSS('width', width)
+    }
     await host.evaluate(node => { Object.assign(node, { size: 'sm' } satisfies Partial<SegmentedControl>) })
     await expect(right.locator('[part~="button-label"]')).toHaveAttribute('part', /sr-only/)
     await right.click()

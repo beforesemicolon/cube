@@ -1,9 +1,9 @@
 @import '../../theme/field.css';
 :host {
     display: block;
-    inline-size: var(--component-editable-list-width, 420px);
+    inline-size: var(--component-editable-list-width, 100%);
     max-inline-size: 100%;
-    min-inline-size: min(100%, var(--component-editable-list-min-width, 320px));
+    min-inline-size: min(100%, var(--component-editable-list-min-width, 0px));
 }
 [part~='editor'] {
     display: grid;
