@@ -229,3 +229,10 @@ and reset. Its unchanged spec and focused light/dark checks passed. The
 focused test requests validation after rendering values: the handwritten
 control can report its previous validity immediately after an options
 change or reset.
+
+Avatar retains locale-aware initials, a stable palette, real image failure
+and recovery, automatic contrast, presence state, and cancelable keyboard
+removal. ActivityFeed composes the generated Avatar and preserves native
+timestamps, the layout, custom description renderers, and empty state.
+Their unchanged contracts passed against handwritten and generated widgets,
+and additional Chromium tests passed in both appearances.

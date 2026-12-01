@@ -898,3 +898,95 @@ export async function exerciseRadioGroup(page: Page): Promise<object> {
     await expect.poll(pollText).toEqual({ data: '', valid: false })
     return { nativeRadioForm: true }
 }
+
+export async function exerciseAvatar(page: Page): Promise<object> {
+    const host = page.locator('cb-avatar[data-cube-parity="avatar"]')
+    const initials = host.locator('[part~="initials"]')
+    const surface = host.locator('[part~="surface"]')
+    await host.evaluate(node => Object.assign(node, {
+        name: 'Maya Chen', size: 'tiny', variant: 'boxy', status: 'online', statusLabel: 'Online', color: 'rgb(1, 2, 3)',
+    }))
+    await expect(host.getByRole('img', { name: 'Maya Chen, Online' })).toBeVisible()
+    await expect(initials).toHaveAttribute('data-initials', 'MC')
+    await expect(surface).toHaveCSS('background-color', 'rgb(1, 2, 3)')
+    await expect(host).toHaveCSS('width', '20px')
+    await host.evaluate(node => Object.assign(node, { initials: 'abçd', src: 'javascript:alert(0)' }))
+    await expect(initials).toHaveAttribute('data-initials', 'ABÇ')
+    const image = host.locator('[part="image"]')
+    await expect(image).not.toHaveAttribute('src')
+    await host.evaluate(node => Object.assign(node, { src: 'data:image/png;base64,broken' }))
+    await expect(image).toHaveAttribute('src', 'data:image/png;base64,broken')
+    await expect(image).toBeHidden()
+    await expect(initials).toBeVisible()
+    const availableSrc = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%228%22 height=%228%22%3E%3C/svg%3E'
+    await host.evaluate((node, src) => Object.assign(node, { src }), availableSrc)
+    await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBe(8)
+    await expect(image).toBeVisible()
+    await expect(initials).toBeHidden()
+    await host.evaluate(node => Object.assign(node, { src: '' }))
+    await expect(initials).toBeVisible()
+    // Exercise the fallback even on Chromium versions with CSS contrast-color support.
+    await host.evaluate(node => {
+        const nativeSupports = CSS.supports.bind(CSS)
+        CSS.supports = (...args: Parameters<typeof CSS.supports>) =>
+            args[0] === 'color' && args[1] === 'contrast-color(red)' ? false : nativeSupports(...args)
+        const parent = node.parentElement
+        node.remove()
+        parent?.append(node)
+    })
+    const avatar = host.locator('[part~="avatar"]')
+    await expect.poll(() => avatar.evaluate(node => (node as HTMLElement).style.getPropertyValue('--cb-avatar-auto-foreground'))).toBe('#ffffff')
+    const index = await avatar.getAttribute('data-color-index')
+    await host.evaluate(node => {
+        Object.assign(node, { decorative: true, removable: true, removeLabel: 'Remove Maya' })
+        node.addEventListener('beforeremove', event => event.preventDefault(), { once: true })
+        node.addEventListener('remove', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.dataset.removed = event.detail.name
+            if (event.detail.originalEvent instanceof Event) node.dataset.type = event.detail.originalEvent.type
+        })
+    })
+    const remove = host.getByRole('button', { name: 'Remove Maya' })
+    await remove.press('Enter')
+    await expect(host).not.toHaveAttribute('data-removed')
+    await remove.press('Space')
+    await expect(host).toHaveAttribute('data-removed', 'Maya Chen')
+    await expect(host.getByRole('img')).toHaveCount(0)
+    const origin = await host.getAttribute('data-type')
+    await host.evaluate(node => Object.assign(node, { disabled: true }))
+    await expect(remove).toBeDisabled()
+    await host.evaluate(node => Object.assign(node, { removable: false }))
+    await expect(host).toHaveAttribute('aria-hidden', '')
+    return { colorIndex: index, originalEventType: origin }
+}
+
+export async function exerciseActivityFeed(page: Page): Promise<object> {
+    const host = page.locator('cb-activity-feed[data-cube-parity="activity-feed"]')
+    const list = host.getByRole('list', { name: 'Activity' })
+    await host.evaluate(node => Object.assign(node, { accessibleLabel: 'Activity', emptyLabel: 'No activity' }))
+    await expect(host.getByText('No activity')).toBeVisible()
+    await host.evaluate(node => Object.assign(node, {
+        items: [
+            { id: '1', actor: 'Maya Chen', timestamp: '2026-11-29T12:00:00Z', timestampLabel: 'Noon', description: 'Updated the project' },
+            { id: '2', timestampLabel: 'Just now', description: 'Fallback', renderDescription: [() => {
+                const strong = document.createElement('strong')
+                strong.textContent = 'Rendered update'
+                return strong
+            }][0] },
+        ],
+    }))
+    const first = list.getByRole('listitem').first()
+    const second = list.getByRole('listitem').last()
+    await expect(first.getByText('Maya Chen')).toBeVisible()
+    await expect(first.locator('time')).toHaveText('Noon')
+    await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-29T12:00:00Z')
+    await expect(first.locator('[part="separator"]')).toHaveAttribute('aria-hidden', 'true')
+    await expect(first.locator('cb-avatar').locator('[part="initials"]')).toHaveAttribute('data-initials', 'MC')
+    await expect(second.locator('time')).toHaveText('Just now')
+    await expect(second.locator('[part="separator"]')).toHaveCount(0)
+    await expect(second.locator('strong')).toHaveText('Rendered update')
+    await host.evaluate(node => Object.assign(node, { items: [] }))
+    await expect(list).toHaveCount(0)
+    await expect(host.getByText('No activity')).toBeVisible()
+    return { activityRecords: true }
+}

@@ -1,0 +1,50 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ActivityFeedBase",
+    "extends": "BaseComponent",
+    "description": "Ordered activity records with optional description rendering.",
+    "props": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "actor": "string",
+                    "avatarSrc": "string",
+                    "initials": "string",
+                    "timestamp": "string",
+                    "timestampLabel": "string",
+                    "description": "string"
+                }
+            },
+            "default": []
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-activity-feed-base",
+            "computed": {
+                "items": {
+                    "op": "array",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    }
+}

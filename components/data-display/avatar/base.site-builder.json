@@ -1,0 +1,342 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AvatarBase",
+    "extends": "BaseComponent",
+    "description": "Shared initials, color and presence information for an avatar.",
+    "props": {
+        "name": {
+            "type": "string",
+            "default": ""
+        },
+        "initials": {
+            "type": "string",
+            "default": ""
+        },
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "color": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "round",
+                "boxy"
+            ],
+            "default": "round"
+        },
+        "status": {
+            "type": "enum",
+            "options": [
+                "none",
+                "online",
+                "idle",
+                "busy",
+                "offline"
+            ],
+            "default": "none"
+        },
+        "statusLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "decorative": {
+            "type": "boolean",
+            "default": false
+        },
+        "removable": {
+            "type": "boolean",
+            "default": false
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "state": {
+        "failed": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-avatar-base",
+            "contrastFallback": {
+                "surface": "surface",
+                "target": "avatar",
+                "variable": "--cb-avatar-auto-foreground"
+            },
+            "hostStyles": {
+                "--cb-avatar-authored-color": "computed.authoredColor"
+            },
+            "hostAttributes": {
+                "aria-hidden": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "props.decorative"
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.removable"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "computed": {
+                "initials": {
+                    "op": "initials",
+                    "value": {
+                        "get": "props.name"
+                    },
+                    "explicit": {
+                        "get": "props.initials"
+                    }
+                },
+                "sourceInput": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.src"
+                    }
+                },
+                "source": {
+                    "op": "image-source",
+                    "value": {
+                        "get": "computed.sourceInput"
+                    }
+                },
+                "name": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "props.name"
+                    }
+                },
+                "identityFallback": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.name"
+                    },
+                    "fallback": {
+                        "get": "computed.initials"
+                    }
+                },
+                "displayName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.label"
+                    },
+                    "fallback": {
+                        "get": "computed.identityFallback"
+                    }
+                },
+                "identity": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.displayName"
+                    }
+                },
+                "hashedInput": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.name"
+                    },
+                    "fallback": {
+                        "get": "computed.initials"
+                    }
+                },
+                "colorIndex": {
+                    "op": "hash-bucket",
+                    "value": {
+                        "get": "computed.hashedInput"
+                    },
+                    "buckets": 6
+                },
+                "authoredColor": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.color"
+                    }
+                },
+                "status": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.status"
+                    },
+                    "entries": {
+                        "none": "none",
+                        "online": "online",
+                        "idle": "idle",
+                        "busy": "busy",
+                        "offline": "offline"
+                    },
+                    "fallback": "none"
+                },
+                "statusChoice": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.status"
+                    },
+                    "entries": {
+                        "none": false
+                    },
+                    "fallback": true
+                },
+                "statusSuffix": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.statusChoice"
+                    },
+                    "then": {
+                        "get": "props.statusLabel"
+                    },
+                    "else": ""
+                },
+                "label": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.identity"
+                        },
+                        {
+                            "get": "computed.statusSuffix"
+                        }
+                    ],
+                    "separator": ", ",
+                    "unique": false
+                },
+                "variant": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "round": "round",
+                        "boxy": "boxy"
+                    },
+                    "fallback": "round"
+                },
+                "removeWho": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.identity"
+                    },
+                    "fallback": "avatar"
+                },
+                "removeText": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        "Remove",
+                        {
+                            "get": "computed.removeWho"
+                        }
+                    ],
+                    "separator": " ",
+                    "unique": false
+                },
+                "removeInput": {
+                    "op": "trim",
+                    "value": {
+                        "get": "props.removeLabel"
+                    }
+                },
+                "removal": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.removeInput"
+                    },
+                    "fallback": {
+                        "get": "computed.removeText"
+                    }
+                }
+            },
+            "commands": {
+                "removeAvatar": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "props.removable"
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "eventOnly": true,
+                    "before": "beforeremove",
+                    "after": "remove",
+                    "detail": {
+                        "name": "{{computed.name}}"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "remove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "imageLoaded": [
+            {
+                "use": "component.state.set",
+                "path": "failed",
+                "with": {
+                    "value": ""
+                }
+            }
+        ],
+        "imageError": [
+            {
+                "use": "component.state.set",
+                "path": "failed",
+                "with": {
+                    "value": "{{computed.source}}"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "removeAvatar",
+                    "originalEvent": "{{input.originalEvent}}"
+                }
+            }
+        ]
+    }
+}
