@@ -166,3 +166,10 @@ keyboard activation, and nested Button ARIA states. Image matches fallback
 loads, event detail and the accessible placeholder. These five passed their
 original tests unchanged. The focused catalog now covers 24 controls with 48
 comparisons. This remains a draft pending all 114 and the compiler release.
+
+KeyValuePairs, ButtonGroup, Pagination, Breadcrumb, and Sidebar passed the
+unchanged original Chromium contracts and the generated/handwritten parity
+checks. The added cases cover custom value callbacks and keyed reordering,
+nested action context, cancelable selection and navigation, and the public
+Sidebar toggle return value. The prerelease draft now contains 29 of the
+114 required components with 58 focused comparisons across both themes.

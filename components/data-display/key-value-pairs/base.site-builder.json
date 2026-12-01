@@ -1,0 +1,112 @@
+{
+    "schemaVersion": "1.0",
+    "name": "KeyValuePairsBase",
+    "extends": "BaseComponent",
+    "description": "Data, groups and responsive layout for key-value pairs.",
+    "props": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "label": "string",
+                    "value": {
+                        "oneOf": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                }
+            },
+            "default": []
+        },
+        "groups": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "label": "string",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": "string",
+                                "label": "string",
+                                "value": {
+                                    "oneOf": [
+                                        "string",
+                                        "number"
+                                    ]
+                                }
+                            }
+                        },
+                        "default": []
+                    }
+                }
+            },
+            "default": []
+        },
+        "direction": {
+            "type": "enum",
+            "options": [
+                "stacked",
+                "aligned"
+            ],
+            "default": "stacked"
+        },
+        "columns": {
+            "type": "number",
+            "default": 1
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-key-value-pairs-base",
+            "hostStyles": {
+                "--cb-key-value-columns": "computed.columnStyle"
+            },
+            "computed": {
+                "items": {
+                    "op": "array",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "groups": {
+                    "op": "array",
+                    "value": {
+                        "get": "props.groups"
+                    }
+                },
+                "columns": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.columns"
+                    },
+                    "default": 1,
+                    "min": 1,
+                    "max": 6,
+                    "round": "floor"
+                },
+                "columnStyle": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "computed.columns"
+                    }
+                },
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    }
+}

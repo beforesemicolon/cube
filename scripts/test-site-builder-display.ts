@@ -291,3 +291,35 @@ export async function exerciseImage(page: Page): Promise<object> {
     await expect(host.getByRole('img', { name: 'Project preview' })).toBeVisible()
     return { events }
 }
+
+export async function exerciseKeyValuePairs(page: Page): Promise<object> {
+    const host = page.locator('cb-key-value-pairs[data-cube-parity="key-value-pairs"]')
+    await host.evaluate(node => {
+        node.style.inlineSize = '640px'
+        const entries = [
+            { id: 'owner', label: 'Owner', value: 'Noah' },
+            { id: 'retries', label: 'Retries', value: 0 },
+            { id: 'empty', label: 'Empty' },
+        ]
+        Reflect.set(entries[0], 'renderValue', ({ value }: { value: string }) => {
+            const link = document.createElement('a')
+            link.href = '#profile'
+            link.textContent = 'Open ' + value
+            return link
+        })
+        Reflect.set(entries[1], 'renderValue', () => null)
+        Object.assign(node, { columns: 2, items: entries })
+    })
+    const items = host.locator('[part="pair"]')
+    await expect(items.first().getByRole('link', { name: 'Open Noah' })).toBeVisible()
+    await expect(items.nth(1).locator('dd')).toHaveText('0')
+    await expect(items.nth(2).locator('dd')).toBeEmpty()
+    await items.first().evaluate(node => node.setAttribute('data-preserved', 'owner'))
+    await host.evaluate(node => {
+        const entries = Reflect.get(node, 'items')
+        Reflect.set(node, 'items', [entries[1], entries[0], entries[2]])
+    })
+    await expect(items.nth(1)).toHaveAttribute('data-preserved', 'owner')
+    await expect(items.nth(1).getByRole('link', { name: 'Open Noah' })).toBeVisible()
+    return { renderers: await host.locator('dd').allTextContents() }
+}

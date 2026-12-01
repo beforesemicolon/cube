@@ -1,0 +1,196 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BreadcrumbBase",
+    "extends": "BaseComponent",
+    "description": "Normalize breadcrumb items and manage display and navigation.",
+    "props": {
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": "string",
+                            "value": "string",
+                            "label": "string",
+                            "description": "string",
+                            "icon": "string",
+                            "iconSrc": "string",
+                            "href": "string",
+                            "disabled": "boolean",
+                            "separator": "boolean"
+                        }
+                    }
+                ]
+            },
+            "default": []
+        },
+        "maxItems": {
+            "type": "number",
+            "default": 5
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "state": {
+        "expanded": false
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-breadcrumb-base",
+            "computed": {
+                "crumbs": {
+                    "op": "keyed-items",
+                    "value": {
+                        "get": "props.items"
+                    },
+                    "omitSeparators": true
+                },
+                "visible": {
+                    "op": "item-window",
+                    "value": {
+                        "get": "computed.crumbs"
+                    },
+                    "max": {
+                        "get": "props.maxItems"
+                    },
+                    "expanded": {
+                        "get": "state.expanded"
+                    }
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforenavigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "navigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "expand": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.state.set",
+                "path": "expanded",
+                "value": true
+            }
+        ],
+        "link": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                },
+                "with": {
+                    "name": "beforenavigate",
+                    "detail": {
+                        "id": "{{crumb.key}}",
+                        "item": "{{crumb.item}}",
+                        "originalEvent": "{{input.originalEvent}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                },
+                "with": {
+                    "name": "navigate",
+                    "detail": {
+                        "id": "{{crumb.key}}",
+                        "item": "{{crumb.item}}",
+                        "originalEvent": "{{input.originalEvent}}"
+                    }
+                }
+            }
+        ],
+        "button": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                },
+                "with": {
+                    "name": "beforenavigate",
+                    "detail": {
+                        "id": "{{crumb.key}}",
+                        "item": "{{crumb.item}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "crumb.disabled"
+                    }
+                },
+                "with": {
+                    "name": "navigate",
+                    "detail": {
+                        "id": "{{crumb.key}}",
+                        "item": "{{crumb.item}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}

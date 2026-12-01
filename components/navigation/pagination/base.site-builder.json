@@ -1,0 +1,266 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PaginationBase",
+    "extends": "BaseComponent",
+    "description": "Page window and cancelable page selection.",
+    "props": {
+        "page": {
+            "type": "number",
+            "default": 1
+        },
+        "totalPages": {
+            "type": "number",
+            "default": 1
+        },
+        "siblings": {
+            "type": "number",
+            "default": 1
+        },
+        "previousLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "nextLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "pageLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-pagination-base",
+            "computed": {
+                "pageCount": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.totalPages"
+                    },
+                    "default": 1,
+                    "min": 1,
+                    "max": 9007199254740991,
+                    "round": "floor"
+                },
+                "current": {
+                    "op": "clamp",
+                    "value": {
+                        "get": "props.page"
+                    },
+                    "default": 1,
+                    "min": 1,
+                    "max": {
+                        "get": "computed.pageCount"
+                    },
+                    "round": "floor"
+                },
+                "previous": {
+                    "op": "offset",
+                    "value": {
+                        "get": "computed.current"
+                    },
+                    "amount": -1
+                },
+                "next": {
+                    "op": "offset",
+                    "value": {
+                        "get": "computed.current"
+                    },
+                    "amount": 1
+                },
+                "pages": {
+                    "op": "page-window",
+                    "value": {
+                        "get": "computed.current"
+                    },
+                    "max": {
+                        "get": "computed.pageCount"
+                    },
+                    "radius": {
+                        "get": "props.siblings"
+                    },
+                    "label": {
+                        "get": "props.pageLabel"
+                    }
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "previous": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.pagination.select",
+                "with": {
+                    "page": "{{computed.previous}}"
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "lte": [
+                                {
+                                    "get": "computed.current"
+                                },
+                                1
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "next": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.pagination.select",
+                "with": {
+                    "page": "{{computed.next}}"
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "gte": [
+                                {
+                                    "get": "computed.current"
+                                },
+                                {
+                                    "get": "computed.pageCount"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "page": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.pagination.select",
+                "with": {
+                    "page": "{{item.page}}"
+                },
+                "unless": {
+                    "truthy": {
+                        "get": "props.disabled"
+                    }
+                }
+            }
+        ],
+        "component.pagination.select": [
+            {
+                "use": "emit",
+                "when": {
+                    "all": [
+                        {
+                            "not": {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            }
+                        },
+                        {
+                            "neq": [
+                                {
+                                    "get": "input.page"
+                                },
+                                {
+                                    "get": "computed.current"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforechange",
+                    "detail": {
+                        "value": "{{input.page}}",
+                        "page": "{{input.page}}",
+                        "previousValue": "{{computed.current}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true
+                }
+            },
+            {
+                "use": "component.pagination.commit",
+                "when": {
+                    "all": [
+                        {
+                            "not": {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            }
+                        },
+                        {
+                            "neq": [
+                                {
+                                    "get": "input.page"
+                                },
+                                {
+                                    "get": "computed.current"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "with": "{{input}}"
+            }
+        ],
+        "component.pagination.commit": [
+            {
+                "use": "component.props.set",
+                "path": "page",
+                "with": {
+                    "value": "{{input.page}}",
+                    "retainInput": true
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "change",
+                    "detail": "{{input}}"
+                }
+            }
+        ]
+    }
+}

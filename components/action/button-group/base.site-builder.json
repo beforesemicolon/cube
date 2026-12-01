@@ -1,0 +1,137 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ButtonGroupBase",
+    "extends": "BaseComponent",
+    "description": "Normalized action items and cancelable group activation.",
+    "props": {
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": "string",
+                            "value": "string",
+                            "label": "string",
+                            "description": "string",
+                            "icon": "string",
+                            "iconSrc": "string",
+                            "disabled": "boolean",
+                            "separator": "boolean"
+                        }
+                    }
+                ]
+            },
+            "default": []
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-button-group-base",
+            "computed": {
+                "actions": {
+                    "op": "keyed-items",
+                    "value": {
+                        "get": "props.items"
+                    },
+                    "omitSeparators": true
+                },
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activateItem": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "item.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforeaction",
+                    "detail": {
+                        "item": "{{item}}",
+                        "value": "{{item.id}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "item.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "item": "{{item}}",
+                        "value": "{{item.id}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}

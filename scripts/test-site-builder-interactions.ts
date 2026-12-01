@@ -279,3 +279,120 @@ export async function exerciseDisclosure(page: Page, slug: 'panel-header' | 'doc
     if (slug === 'docked-panel') await expect(host.locator('div[part="content"]')).toBeVisible()
     return { expanded: await collapse.getAttribute('aria-expanded') }
 }
+
+export async function exerciseButtonGroup(page: Page): Promise<object> {
+    const host = page.locator('cb-button-group[data-cube-parity="button-group"]')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            label: 'Page actions',
+            items: [
+                'Save',
+                { value: 'retry', label: 'Retry' },
+                { id: 'retry', label: 'Duplicate' },
+                { id: 'separator', separator: true },
+                { id: 'disabled', label: 'Not available', disabled: true },
+            ],
+        })
+        node.addEventListener('beforeaction', event => event.preventDefault(), { once: true })
+        node.addEventListener('action', event => {
+            if (!(event instanceof CustomEvent)) return
+            const { item, value, originalEvent } = event.detail
+            node.setAttribute('data-activation', JSON.stringify([value, item?.id, item?.label, originalEvent?.type]))
+        })
+    })
+    await expect(host.getByRole('group', { name: 'Page actions' })).toBeVisible()
+    await expect(host.getByRole('button')).toHaveCount(3)
+    await expect(host.getByRole('button', { name: 'Not available' })).toBeDisabled()
+    const retry = host.getByRole('button', { name: 'Retry' })
+    await retry.click()
+    await expect(host).not.toHaveAttribute('data-activation')
+    await retry.press('Enter')
+    await expect(host).toHaveAttribute('data-activation', '["retry","retry","Retry","action"]')
+    await host.getByRole('button', { name: 'Save' }).click()
+    await expect(host).toHaveAttribute('data-activation', '["Save","Save","Save","action"]')
+    return { activation: await host.getAttribute('data-activation') }
+}
+
+export async function exercisePagination(page: Page): Promise<object> {
+    const host = page.locator('cb-pagination[data-cube-parity="pagination"]')
+    await host.evaluate(node => {
+        Object.assign(node, { page: 5, totalPages: 12, previousLabel: 'Previous page', nextLabel: 'Next page', pageLabel: 'Page {page}', label: 'Projects' })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        node.addEventListener('change', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.setAttribute('data-change', JSON.stringify([event.detail.previousValue, event.detail.page]))
+        })
+    })
+    await expect(host.getByRole('navigation', { name: 'Projects' })).toBeVisible()
+    await expect(host.locator('[part="page"]')).toHaveCount(5)
+    await expect(host.locator('[part="ellipsis"]')).toHaveCount(2)
+    await expect(host.getByRole('button', { name: 'Page 5' })).toHaveAttribute('aria-current', 'page')
+    await host.getByRole('button', { name: 'Next page' }).click()
+    await expect(host.getByRole('button', { name: 'Page 5' })).toHaveAttribute('aria-current', 'page')
+    await expect(host).not.toHaveAttribute('data-change')
+    await host.getByRole('button', { name: 'Next page' }).press('Enter')
+    await expect(host).toHaveAttribute('data-change', '[5,6]')
+    await expect(host.getByRole('button', { name: 'Page 6' })).toHaveAttribute('aria-current', 'page')
+    await host.getByRole('button', { name: 'Page 12' }).click()
+    await expect(host).toHaveAttribute('data-change', '[6,12]')
+    await expect(host.getByRole('button', { name: 'Next page' })).toBeDisabled()
+    return { page: await host.evaluate(node => Reflect.get(node, 'page')) }
+}
+
+export async function exerciseBreadcrumb(page: Page): Promise<object> {
+    const host = page.locator('cb-breadcrumb[data-cube-parity="breadcrumb"]')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            label: 'Project path', maxItems: 3, expandLabel: 'Show all locations',
+            items: [
+                { id: 'home', label: 'Home', href: '#home' },
+                { id: 'projects', label: 'Projects', href: '#projects' },
+                { id: 'current-project', label: 'Project', href: '#project' },
+                { id: 'pages', label: 'Pages' },
+                { id: 'editor', label: 'Editor', icon: 'file' },
+            ],
+        })
+        node.addEventListener('beforenavigate', event => event.preventDefault(), { once: true })
+        node.addEventListener('navigate', event => {
+            if (event instanceof CustomEvent) node.setAttribute('data-location', String(event.detail.id))
+        })
+    })
+    await expect(host.getByRole('navigation', { name: 'Project path' })).toBeVisible()
+    await expect(host.locator('[aria-current="page"]')).toHaveText('Editor')
+    await expect(host.locator('li')).toHaveCount(4)
+    await host.getByRole('button', { name: 'Show all locations' }).press('Enter')
+    await expect(host.locator('li')).toHaveCount(5)
+    const projects = host.getByRole('link', { name: 'Projects' })
+    await projects.click()
+    expect(new URL(page.url()).hash).toBe('')
+    await expect(host).not.toHaveAttribute('data-location')
+    await projects.click()
+    await expect(host).toHaveAttribute('data-location', 'projects')
+    await expect.poll(() => new URL(page.url()).hash).toBe('#projects')
+    return { location: await host.getAttribute('data-location') }
+}
+
+export async function exerciseSidebar(page: Page): Promise<object> {
+    const host = page.locator('cb-sidebar[data-cube-parity="sidebar"]')
+    await host.evaluate(node => {
+        Object.assign(node, { collapsible: true, expanded: false, placement: 'end', label: 'Project', expandLabel: 'Open sidebar', collapseLabel: 'Close sidebar' })
+        node.addEventListener('beforetoggle', event => event.preventDefault(), { once: true })
+        node.addEventListener('toggle', event => {
+            if (event instanceof CustomEvent) node.setAttribute('data-toggle', String(event.detail.expanded))
+        })
+    })
+    await expect(host).toHaveCSS('width', '48px')
+    await expect(host).toHaveAttribute('data-placement', 'end')
+    const canceled = await host.evaluate(node => Reflect.get(node, 'toggle').call(node))
+    expect(canceled).toBe(false)
+    await expect(host).not.toHaveAttribute('data-toggle')
+    await host.getByRole('button', { name: 'Open sidebar' }).press('Enter')
+    await expect(host).toHaveAttribute('data-toggle', 'true')
+    await expect(host).toHaveCSS('width', '280px')
+    await expect(host.getByText('Project')).toBeVisible()
+    const accepted = await host.evaluate(node => Reflect.get(node, 'toggle').call(node))
+    expect(accepted).toBe(true)
+    await expect(host).toHaveAttribute('data-toggle', 'false')
+    await expect(host).toHaveCSS('width', '48px')
+    return { canceled, accepted }
+}

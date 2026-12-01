@@ -1,0 +1,134 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SidebarBase",
+    "extends": "BaseComponent",
+    "description": "Collapsible sidebar with placement and cancelable toggle support.",
+    "props": {
+        "collapsible": {
+            "type": "boolean",
+            "default": false
+        },
+        "expanded": {
+            "type": "boolean",
+            "default": true
+        },
+        "placement": {
+            "type": "enum",
+            "options": [
+                "start",
+                "end"
+            ],
+            "default": "start"
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-sidebar-base",
+            "hostAttributes": {
+                "data-placement": "computed.placement",
+                "collapsible": "props.collapsible",
+                "expanded": "props.expanded",
+                "data-collapsed": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "props.collapsible"
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.expanded"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "computed": {
+                "placement": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.placement"
+                    },
+                    "entries": {
+                        "end": "end"
+                    },
+                    "fallback": "start"
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            },
+            "commands": {
+                "toggle": {
+                    "when": {
+                        "all": [
+                            {
+                                "truthy": {
+                                    "get": "props.collapsible"
+                                }
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.disabled"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "before": "beforetoggle",
+                    "toggle": {
+                        "prop": "expanded"
+                    },
+                    "after": "toggle"
+                }
+            }
+        }
+    },
+    "events": {
+        "beforetoggle": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "toggle": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "requestToggle": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "toggle"
+                }
+            }
+        ]
+    }
+}
