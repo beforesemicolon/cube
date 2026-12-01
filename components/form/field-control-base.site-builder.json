@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FieldControlBase",
+    "extends": "FormControlBase",
+    "description": "Shared field validation and read-only inputs.",
+    "props": {
+        "required": {
+            "type": "boolean",
+            "default": false
+        },
+        "readOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "errorText": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-field-control-base"
+        }
+    }
+}

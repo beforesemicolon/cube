@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SwitchBase",
+    "extends": "ChoiceControlBase",
+    "description": "Shared behavior for the switch control.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-switch-base"
+        }
+    }
+}

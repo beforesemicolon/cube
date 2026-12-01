@@ -1,0 +1,97 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChoiceControlBase",
+    "extends": "FieldControlBase",
+    "description": "Checked state, native form value, and cancelable user changes.",
+    "props": {
+        "checked": {
+            "type": "boolean",
+            "default": false
+        },
+        "value": {
+            "type": "string",
+            "default": "on"
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "choice",
+            "valueProp": "checked"
+        },
+        "webComponent": {
+            "tag": "cb-cube-choice-control-base",
+            "controlPart": "choice-control",
+            "computed": {
+                "accessibleName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "help": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "props.description"
+                        },
+                        {
+                            "get": "props.errorText"
+                        }
+                    ],
+                    "separator": " "
+                }
+            },
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "choice"
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.errorText"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "attributes.data-field-invalid"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "commitChoice": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.choice.commit"
+            }
+        ]
+    }
+}

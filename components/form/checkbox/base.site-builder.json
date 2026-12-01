@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CheckboxBase",
+    "extends": "ChoiceControlBase",
+    "description": "Shared behavior for the checkbox control.",
+    "props": {
+        "indeterminate": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-checkbox-base"
+        }
+    }
+}

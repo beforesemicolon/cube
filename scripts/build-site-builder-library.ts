@@ -33,7 +33,8 @@ const baseTags = new Set([
     'cb-cube-divider-base', 'cb-cube-shortcut-base', 'cb-cube-skeleton-base', 'cb-cube-icon-base', 'cb-cube-form-control-base', 'cb-cube-button-base', 'cb-cube-link-base', 'cb-cube-action-bar-base',
     'cb-cube-message-base', 'cb-cube-status-base', 'cb-cube-banner-base', 'cb-cube-toast-base', 'cb-cube-alert-base',
     'cb-cube-box-base', 'cb-cube-card-base', 'cb-cube-page-base', 'cb-cube-row-base', 'cb-cube-col-base', 'cb-cube-panel-header-base', 'cb-cube-docked-panel-base', 'cb-cube-image-base',
-    'cb-cube-key-value-pairs-base', 'cb-cube-button-group-base', 'cb-cube-pagination-base', 'cb-cube-breadcrumb-base', 'cb-cube-sidebar-base',
+    'cb-cube-key-value-pairs-base', 'cb-cube-button-group-base', 'cb-cube-pagination-base', 'cb-cube-breadcrumb-base', 'cb-cube-sidebar-base', 'cb-cube-device-frame-base',
+    'cb-cube-field-control-base', 'cb-cube-choice-control-base', 'cb-cube-checkbox-base', 'cb-cube-switch-base', 'cb-cube-radio-base',
 ])
 const tags = new Set<string>()
 const components: string[] = []

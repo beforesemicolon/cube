@@ -1,0 +1,14 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RadioBase",
+    "extends": "ChoiceControlBase",
+    "description": "Standalone radio selection with native form grouping.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-radio-base"
+        },
+        "formControl": {
+            "radio": true
+        }
+    }
+}

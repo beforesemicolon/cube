@@ -396,3 +396,122 @@ export async function exerciseSidebar(page: Page): Promise<object> {
     await expect(host).toHaveCSS('width', '48px')
     return { canceled, accepted }
 }
+
+export async function exerciseDeviceFrame(page: Page): Promise<object> {
+    const host = page.locator('cb-device-frame[data-cube-parity="device-frame"]')
+    const frame = host.locator('[part~="device"]')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            device: 'tablet', orientation: 'portrait', showChrome: false,
+            screenLabel: 'Website canvas', orientationLabel: 'Rotate preview',
+        })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        node.addEventListener('change', event => {
+            if (!(event instanceof CustomEvent)) return
+            const { value, orientation, previousValue } = event.detail
+            node.setAttribute('data-orientation-change', JSON.stringify([value, previousValue, orientation]))
+        })
+    })
+    await expect(frame).toHaveAttribute('data-device', 'tablet')
+    await expect(frame).toHaveAttribute('data-chrome', 'false')
+    await expect(frame).toHaveCSS('aspect-ratio', '768 / 1024')
+    await expect(host.getByRole('region', { name: 'Website canvas' })).toBeVisible()
+    const rotate = host.getByRole('button', { name: 'Rotate preview' })
+    await rotate.click()
+    await expect(host).not.toHaveAttribute('data-orientation-change')
+    await rotate.press('Enter')
+    await expect(host).toHaveAttribute('data-orientation-change', '["landscape","portrait","landscape"]')
+    await expect(frame).toHaveCSS('aspect-ratio', '1024 / 768')
+    const changed = await host.evaluate(node => Reflect.get(node, 'toggleOrientation').call(node))
+    expect(changed).toBe(true)
+    await expect(frame).toHaveCSS('aspect-ratio', '768 / 1024')
+    await host.evaluate(node => Object.assign(node, { disabled: true }))
+    const disabled = await host.evaluate(node => Reflect.get(node, 'toggleOrientation').call(node))
+    expect(disabled).toBe(false)
+    return { changed, disabled }
+}
+
+export async function exerciseChoice(page: Page, slug: 'checkbox' | 'switch'): Promise<object> {
+    await page.locator(`cb-${slug}[data-cube-parity="${slug}"]`).evaluate((existing, name) => {
+        const form = document.createElement('form')
+        form.id = 'choice-form'
+        const fieldset = document.createElement('fieldset')
+        const choice = document.createElement('cb-' + name)
+        choice.id = 'choice-to-test'
+        Object.assign(choice, { checked: true, name: 'published', value: 'yes', label: 'Published', required: true })
+        choice.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        form.addEventListener('change', event => {
+            if (!(event instanceof CustomEvent)) return
+            const { value, checked, previousValue } = event.detail
+            choice.setAttribute('data-choice-event', JSON.stringify([value, checked, previousValue]))
+        })
+        fieldset.append(choice)
+        form.append(fieldset)
+        existing.after(form)
+    }, slug)
+
+    const form = page.locator('#choice-form')
+    const control = page.locator('#choice-to-test')
+    const input = control.getByRole(slug)
+    const submitted = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)])
+    await expect(input).toBeChecked()
+    expect(await submitted()).toEqual([['published', 'yes']])
+    await input.press('Space')
+    await expect(input).toBeChecked()
+    await expect(control).not.toHaveAttribute('data-choice-event')
+    await input.press('Space')
+    await expect(input).not.toBeChecked()
+    await expect(control).toHaveAttribute('data-choice-event', '[false,false,true]')
+    expect(await submitted()).toEqual([])
+    expect(await form.evaluate((node: HTMLFormElement) => node.checkValidity())).toBe(false)
+    await form.evaluate((node: HTMLFormElement) => node.reset())
+    await expect(input).toBeChecked()
+    expect(await submitted()).toEqual([['published', 'yes']])
+    await form.locator('fieldset').evaluate((node: HTMLFieldSetElement) => { node.disabled = true })
+    await expect(input).toBeDisabled()
+    expect(await control.evaluate(node => Reflect.get(node, 'disabled'))).toBe(false)
+    expect(await submitted()).toEqual([])
+    await form.locator('fieldset').evaluate((node: HTMLFieldSetElement) => { node.disabled = false })
+    await expect(input).toBeEnabled()
+    expect(await submitted()).toEqual([['published', 'yes']])
+    const accepted = await control.evaluate(node => Reflect.get(node, 'setChecked').call(node, false))
+    expect(accepted).toBe(true)
+    await expect(input).not.toBeChecked()
+    await control.evaluate(node => Object.assign(node, { readOnly: true }))
+    await input.press('Space')
+    await expect(input).not.toBeChecked()
+    return { accepted, submitted: await submitted() }
+}
+
+export async function exerciseRadio(page: Page): Promise<object> {
+    await page.locator('cb-radio[data-cube-parity="radio"]').evaluate(existing => {
+        const fixture = document.createElement('div')
+        for (let index = 0; index < 2; index += 1) {
+            const form = document.createElement('form')
+            form.id = 'radio-form-' + index
+            for (const [label, value, checked] of [['Low', 'low', true], ['High', 'high', false]] as const) {
+                const radio = document.createElement('cb-radio')
+                Object.assign(radio, { name: 'priority', label, value, checked })
+                form.append(radio)
+            }
+            fixture.append(form)
+        }
+        existing.after(fixture)
+    })
+    const form = page.locator('#radio-form-0')
+    const separateForm = page.locator('#radio-form-1')
+    const low = form.getByRole('radio', { name: 'Low' })
+    const high = form.getByRole('radio', { name: 'High' })
+    const serialize = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)])
+    await expect(low).toBeChecked()
+    expect(await serialize()).toEqual([['priority', 'low']])
+    await high.click()
+    await expect(high).toBeChecked()
+    await expect(low).not.toBeChecked()
+    await expect(separateForm.getByRole('radio', { name: 'Low' })).toBeChecked()
+    expect(await serialize()).toEqual([['priority', 'high']])
+    await form.evaluate((node: HTMLFormElement) => node.reset())
+    await expect(low).toBeChecked()
+    await expect(high).not.toBeChecked()
+    return { values: await serialize() }
+}

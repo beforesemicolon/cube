@@ -173,3 +173,10 @@ checks. The added cases cover custom value callbacks and keyed reordering,
 nested action context, cancelable selection and navigation, and the public
 Sidebar toggle return value. The prerelease draft now contains 29 of the
 114 required components with 58 focused comparisons across both themes.
+
+DeviceFrame, Checkbox, Switch, and Radio passed unchanged original Chromium
+contracts. The generated form controls also passed native form data, reset,
+required validation, fieldset disabling, and canceled keyboard input checks.
+Radio grouping respects the form and shadow root. DeviceFrame preserves
+cancelable orientation changes and its public method. The draft now covers
+33 of 114 controls; all 66 focused theme comparisons passed.

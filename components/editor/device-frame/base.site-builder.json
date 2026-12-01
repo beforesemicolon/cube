@@ -1,0 +1,277 @@
+{
+    "schemaVersion": "1.0",
+    "name": "DeviceFrameBase",
+    "extends": "BaseComponent",
+    "description": "Device presets, sizing, and orientation behavior.",
+    "props": {
+        "device": {
+            "type": "enum",
+            "options": [
+                "desktop",
+                "tablet",
+                "mobile",
+                "custom"
+            ],
+            "default": "desktop"
+        },
+        "orientation": {
+            "type": "enum",
+            "options": [
+                "landscape",
+                "portrait"
+            ],
+            "default": "landscape"
+        },
+        "width": {
+            "type": "number",
+            "default": 1280
+        },
+        "height": {
+            "type": "number",
+            "default": 720
+        },
+        "showChrome": {
+            "type": "boolean",
+            "default": true
+        },
+        "showOrientationControl": {
+            "type": "boolean",
+            "default": true
+        },
+        "orientationLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "screenLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-device-frame-base",
+            "computed": {
+                "preset": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.device"
+                    },
+                    "entries": {
+                        "desktop": "desktop",
+                        "tablet": "tablet",
+                        "mobile": "mobile",
+                        "custom": "custom"
+                    },
+                    "fallback": "desktop"
+                },
+                "display": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "mobile": "260px",
+                        "tablet": "390px"
+                    },
+                    "fallback": "660px"
+                },
+                "bezel": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "desktop": "12px",
+                        "tablet": "18px"
+                    },
+                    "fallback": "14px 9px"
+                },
+                "radius": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "desktop": "8px",
+                        "tablet": "22px"
+                    },
+                    "fallback": "28px"
+                },
+                "screenRadius": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "desktop": "2px",
+                        "tablet": "10px"
+                    },
+                    "fallback": "20px"
+                },
+                "userWidth": {
+                    "op": "number",
+                    "value": {
+                        "get": "props.width"
+                    },
+                    "min": 1,
+                    "default": 1280
+                },
+                "userHeight": {
+                    "op": "number",
+                    "value": {
+                        "get": "props.height"
+                    },
+                    "min": 1,
+                    "default": 720
+                },
+                "width": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "desktop": 1440,
+                        "tablet": 768,
+                        "mobile": 390
+                    },
+                    "fallback": {
+                        "get": "computed.userWidth"
+                    }
+                },
+                "height": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "computed.preset"
+                    },
+                    "entries": {
+                        "desktop": 900,
+                        "tablet": 1024,
+                        "mobile": 844
+                    },
+                    "fallback": {
+                        "get": "computed.userHeight"
+                    }
+                },
+                "portrait": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.orientation"
+                    },
+                    "entries": {
+                        "portrait": true
+                    },
+                    "fallback": false
+                },
+                "ratio": {
+                    "op": "aspect-ratio",
+                    "value": {
+                        "get": "computed.width"
+                    },
+                    "height": {
+                        "get": "computed.height"
+                    },
+                    "portrait": {
+                        "get": "computed.portrait"
+                    }
+                },
+                "control": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.showOrientationControl"
+                    },
+                    "entries": {
+                        "true": true,
+                        "": true,
+                        "false": false
+                    },
+                    "fallback": true
+                },
+                "chrome": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.showChrome"
+                    },
+                    "entries": {
+                        "true": "true",
+                        "": "true",
+                        "false": "false"
+                    },
+                    "fallback": "true"
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "screenName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.screenLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.name"
+                    }
+                }
+            },
+            "hostStyles": {
+                "--cb-device-display-width": "computed.display",
+                "--cb-device-ratio": "computed.ratio",
+                "--cb-device-bezel": "computed.bezel",
+                "--cb-device-radius": "computed.radius",
+                "--cb-device-screen-radius": "computed.screenRadius"
+            },
+            "commands": {
+                "toggleOrientation": {
+                    "when": {
+                        "not": {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        }
+                    },
+                    "before": "beforechange",
+                    "toggle": {
+                        "prop": "orientation",
+                        "options": [
+                            "portrait",
+                            "landscape"
+                        ],
+                        "previous": true,
+                        "value": true
+                    },
+                    "after": "change"
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "rotate": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "toggleOrientation"
+                }
+            }
+        ]
+    }
+}
