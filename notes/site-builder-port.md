@@ -106,3 +106,8 @@ Spinner now has standalone JSON and a shared SpinnerBase. Its original
 `spinner.spec.ts` passes unchanged against handwritten Cube and the generated
 component in light and dark. The focused parity run now covers four components
 and eight appearance comparisons.
+
+Heading also passes the original `heading.spec.ts` unchanged against the
+handwritten and generated builds in Chromium. Its JSON inherits HeadingBase,
+keeps native heading elements (including the default fallback), and hides
+the description when empty. It passed both light and dark comparisons.
