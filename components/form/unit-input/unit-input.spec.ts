@@ -20,14 +20,15 @@ componentContract('cb-unit-input', 'form--unit-input', async ({ host }) => {
     await host.getByRole('option', { name: 'rem', exact: true }).click()
     await expect(host.getByRole('button', { name: 'Length unit: rem', exact: true })).toBeVisible()
     await host.evaluate(node => {
-        Object.assign(node, { units: ['rem', { value: 'mm', label: 'millimeters' }, 'em'], unit: 'mm' } satisfies Partial<UnitInput>)
+        Object.assign(node, { units: ['rem', { value: 'mm', label: 'millimeters' }, 'px'], unit: 'mm' } satisfies Partial<UnitInput>)
     })
     await expect(host.getByRole('button', { name: 'Length unit: millimeters', exact: true })).toBeVisible()
     await expect.poll(() => selector.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(shortWidth + 20)
     await expect.poll(() => selector.locator('[part~=value]').evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
     await host.getByRole('button', { name: 'Length unit: millimeters', exact: true }).click()
-    await host.getByRole('option', { name: 'em', exact: true }).click()
-    await expect(host).toHaveJSProperty('unit', 'em')
+    // Compare the same label so font glyph widths cannot mimic a sizing regression.
+    await host.getByRole('option', { name: 'px', exact: true }).click()
+    await expect(host).toHaveJSProperty('unit', 'px')
     await expect.poll(() => selector.evaluate(node => node.getBoundingClientRect().width)).toBeLessThanOrEqual(shortWidth + 1)
     await expect(host.locator('input[type=number]')).toHaveValue('42')
     await host.evaluate(node => { Object.assign(node, { units: [], unit: 'rem' } satisfies Partial<UnitInput>) })
