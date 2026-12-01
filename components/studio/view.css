@@ -750,13 +750,16 @@ cb-button[part~='token']::part(control) {
     inline-size: max-content;
     min-inline-size: 88px;
 }
-/* Reserve two digits plus the input's borders and padding before sizing the
-   unit. Let the selector's label truncate if wider fallback fonts need room. */
 @container (max-width:80px) {
     [part~='field-shell']:not([part~='stepper']) > input {
         padding-inline: var(--component-field-compact-padding-inline, 1px);
     }
+}
+/* Reserve two digits plus the input's borders and padding before sizing the
+   unit. Let the selector's label truncate if wider fallback fonts need room. */
+@container (max-width:112px) {
     [part~='field-shell'] > input:has(+ [part~='unit']) {
+        padding-inline: var(--component-field-compact-padding-inline, 1px);
         min-inline-size: min(60%, calc(2ch + 2 * var(--component-field-compact-padding-inline, 1px) + 3px));
         font-variant-numeric: tabular-nums;
     }
