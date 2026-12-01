@@ -843,3 +843,58 @@ export async function exerciseTokenInput(page: Page): Promise<object> {
     await expect.poll(forms).toEqual({ values: [], validation: 'Please select at least one value.' })
     return { formValuesAndReset: true }
 }
+
+export async function exerciseRadioGroup(page: Page): Promise<object> {
+    const host = page.locator('cb-radio-group[data-cube-parity="radio-group"]')
+    const group = host.getByRole('radiogroup')
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        node.before(form)
+        form.append(node)
+        Object.assign(node, {
+            label: 'Color', description: 'Choose a color.', name: 'color', required: true, stacked: true,
+            options: ['Red', { value: 'blue', label: 'Blue', description: 'Cool color' }, { value: 'blue', label: 'Duplicate' }, { value: 'green', label: 'Green', disabled: true }],
+        })
+    })
+    const first = group.getByRole('radio', { name: 'Red' })
+    const second = group.getByRole('radio', { name: 'Blue' })
+    await expect(group).toHaveAccessibleName('Color')
+    await expect(group).toHaveAccessibleDescription('Choose a color.')
+    await expect(group.getByRole('radio')).toHaveCount(3)
+    await expect(group.getByRole('radio', { name: 'Green' })).toBeDisabled()
+    await expect(second).toHaveAccessibleDescription('Cool color')
+    const pollText = async () => host.evaluate(node => {
+        const control = node as HTMLElement & { form: HTMLFormElement; checkValidity(): boolean }
+        return { data: new FormData(control.form).get('color'), valid: control.checkValidity() }
+    })
+    await host.evaluate(node => (node as HTMLElement & { setCustomValidity(message: string): void }).setCustomValidity(''))
+    await expect.poll(pollText).toEqual({ data: '', valid: false })
+    await host.evaluate(node => (node as HTMLElement & { reportValidity(): boolean }).reportValidity())
+    await expect(group).toHaveAttribute('aria-invalid', 'true')
+    await first.click()
+    await expect.poll(pollText).toEqual({ data: 'Red', valid: true })
+    await first.press('ArrowRight')
+    await expect(second).toBeChecked()
+    await expect.poll(pollText).toEqual({ data: 'blue', valid: true })
+    await host.evaluate(node => node.addEventListener('beforechange', e => e.preventDefault(), { once: true }))
+    await host.evaluate(node => {
+        const control = node as HTMLElement & { choose(value: string): boolean }
+        node.dataset.prevented = String(!control.choose('Red'))
+    })
+    await expect(host).toHaveAttribute('data-prevented', 'true')
+    await expect(second).toBeChecked()
+    await host.evaluate(node => Object.assign(node, { readOnly: true }))
+    await expect(first).toBeDisabled()
+    await expect.poll(pollText).toEqual({ data: 'blue', valid: true })
+    await host.evaluate(node => {
+        Object.assign(node, { readOnly: false })
+        const control = node as HTMLElement & { form: HTMLFormElement }
+        control.form.reset()
+    })
+    await expect(first).not.toBeChecked()
+    await expect(second).not.toBeChecked()
+    // Revalidate after the source control has rendered the reset value.
+    await host.evaluate(node => (node as HTMLElement & { setCustomValidity(message: string): void }).setCustomValidity(''))
+    await expect.poll(pollText).toEqual({ data: '', valid: false })
+    return { nativeRadioForm: true }
+}

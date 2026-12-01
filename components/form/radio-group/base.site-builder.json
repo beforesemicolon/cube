@@ -1,0 +1,141 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RadioGroupBase",
+    "extends": "FieldControlBase",
+    "description": "Single choice form state and keyboard focus for radios.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "stacked": {
+            "type": "boolean",
+            "default": false
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    {
+                        "type": "object",
+                        "properties": {
+                            "value": "string",
+                            "label": "string",
+                            "selectedLabel": "string",
+                            "description": "string",
+                            "badge": "string",
+                            "disabled": "boolean",
+                            "group": "string",
+                            "icon": "string"
+                        }
+                    }
+                ]
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "radio-group"
+        },
+        "webComponent": {
+            "tag": "cb-cube-radio-group-base",
+            "computed": {
+                "options": {
+                    "op": "select-options",
+                    "value": {
+                        "get": "props.options"
+                    }
+                },
+                "nameId": {
+                    "op": "id",
+                    "value": "cb-radio-group-choice"
+                },
+                "labelId": {
+                    "op": "id",
+                    "value": "cb-radio-group-label"
+                },
+                "descId": {
+                    "op": "id",
+                    "value": "cb-radio-group-description"
+                },
+                "errorId": {
+                    "op": "id",
+                    "value": "cb-radio-group-error"
+                },
+                "error": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "form.validationMessage"
+                    },
+                    "fallback": {
+                        "get": "props.errorText"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "descRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.description"
+                    },
+                    "then": {
+                        "get": "computed.descId"
+                    },
+                    "else": ""
+                },
+                "errorRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.error"
+                    },
+                    "then": {
+                        "get": "computed.errorId"
+                    },
+                    "else": ""
+                },
+                "describedBy": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.descRef"
+                        },
+                        {
+                            "get": "computed.errorRef"
+                        }
+                    ],
+                    "separator": " "
+                }
+            }
+        }
+    },
+    "events": {
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        }
+    },
+    "handlers": {
+        "chooseOption": [
+            {
+                "use": "component.radio-group.choose"
+            }
+        ]
+    }
+}

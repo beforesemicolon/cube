@@ -221,3 +221,11 @@ TokenInput composes generated buttons and uses a form-associated list to
 submit repeated values under the same name. The original spec and additional
 Chromium tests verify both appearances, multiple values, required validation,
 cancelable changes, read-only behavior, and form reset.
+
+RadioGroup retains the single native radio group inside its shadow tree.
+It normalizes and deduplicates options, preserves keyboard choice and ARIA
+descriptions, and exposes cancelable selection, form entries, validation
+and reset. Its unchanged spec and focused light/dark checks passed. The
+focused test requests validation after rendering values: the handwritten
+control can report its previous validity immediately after an options
+change or reset.
