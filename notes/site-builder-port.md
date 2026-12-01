@@ -247,3 +247,13 @@ supports pointer and keyboard selection in both text directions. Dynamic
 colors respect the normal content security policy. The original test and
 additional Chromium comparisons passed, including accessibility, form
 submission/reset, and disabled fieldset behavior.
+
+Tooltip uses a native top-layer surface, follows anchors in transformed and
+nested scrollports, flips when it reaches an edge, respects explicit bounds,
+and restores the trigger's existing description. TooltipProvider uses the
+generated Tooltip and retains delayed focus/hover, shortcuts, disabled
+button explanations, nested scope isolation, dismissal, and title cleanup.
+All 45 original test runs passed across handwritten, generated light, and
+generated dark. Only unported integration fixtures load their original
+implementation. Four additional comparisons passed on the untouched
+generated pages with normal content security policy.

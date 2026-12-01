@@ -1,0 +1,24 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TooltipProviderBase",
+    "extends": "BaseComponent",
+    "description": "Scope for opt-in accessible contextual hints.",
+    "props": {
+        "enabled": {
+            "type": "boolean",
+            "default": true
+        },
+        "delay": {
+            "type": "number",
+            "default": 400
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-tooltip-provider-base",
+            "hintScope": {
+                "controlTag": "cb-button"
+            }
+        }
+    }
+}

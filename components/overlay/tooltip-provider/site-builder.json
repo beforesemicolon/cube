@@ -1,0 +1,28 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TooltipProvider",
+    "extends": "TooltipProviderBase",
+    "category": "overlay",
+    "description": "Show contextual hints for buttons within a scoped workspace.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-tooltip-provider"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n\n:host { display: contents; }\n:host([hidden]) { display: none; }\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "slot"
+        },
+        {
+            "name": "Tooltip",
+            "attributes": {
+                "data-hint-scope-surface": ""
+            }
+        }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TooltipBase",
+    "extends": "BaseComponent",
+    "description": "Delayed, anchored hint behavior for slotted triggers.",
+    "props": {
+        "content": {
+            "type": "string",
+            "default": ""
+        },
+        "shortcut": {
+            "type": "string",
+            "default": ""
+        },
+        "placement": {
+            "type": "string",
+            "default": "top"
+        },
+        "delay": {
+            "type": "number",
+            "default": 400
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "anchorRect": {
+            "type": "object",
+            "properties": {
+                "left": "number",
+                "top": "number",
+                "right": "number",
+                "bottom": "number"
+            },
+            "default": null
+        },
+        "boundaryRect": {
+            "type": "object",
+            "properties": {
+                "left": "number",
+                "top": "number",
+                "right": "number",
+                "bottom": "number"
+            },
+            "default": null
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-tooltip-base",
+            "observeSlots": [
+                "content"
+            ],
+            "anchoredHint": true
+        }
+    },
+    "events": {
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

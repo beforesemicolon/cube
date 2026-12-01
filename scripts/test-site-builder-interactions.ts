@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { expect, type Page } from '@playwright/test'
 import type { FileQueue, FileQueueFileRequestDetail, FileQueueRemoveDetail } from '../components/form/file-queue/index.js'
 
@@ -1066,4 +1067,81 @@ export async function exerciseColorSwatch(page: Page): Promise<object> {
     await host.evaluate(node => Object.assign(node, { options: [], selected: true }))
     await expect(host.getByRole('button', { name: 'Accent color' })).toHaveAttribute('aria-pressed', 'true')
     return { rtlKeyboard: true }
+}
+
+/** Anchored hints are real top-layer surfaces, not only an open attribute. */
+export async function exerciseTooltip(page: Page): Promise<object> {
+    const host = page.locator('cb-tooltip[data-cube-parity]')
+    const button = host.getByRole('button', { name: 'Open settings' })
+    const hint = host.locator('[role=tooltip]')
+    await host.evaluate([(node: HTMLElement) => {
+        node.addEventListener('openchange', (event: Event) => {
+            const { open } = (event as CustomEvent<{ open: boolean }>).detail
+            const data = (node as HTMLElement).dataset
+            data.transitions = (data.transitions || '') + (open ? 'open ' : 'close ')
+        })
+    }][0])
+    await button.focus()
+    await page.waitForFunction(() => {
+        const hint = document.querySelector('cb-tooltip[data-cube-parity]')?.shadowRoot?.querySelector('[role=tooltip]')
+        return hint?.matches(':popover-open')
+    })
+    const initial = await host.evaluate([(node: HTMLElement) => {
+        const bubble = node.shadowRoot!.querySelector('[role=tooltip]')!
+        const assigned = node.querySelector('button')!
+        const ids = assigned.getAttribute('aria-describedby')!.split(' ')
+        return { text: (bubble.querySelector('slot')!.textContent || '').trim(), described: ids.includes(bubble.id) && ids.includes('existing-help') }
+    }][0])
+    assert.deepEqual(initial, { text: 'More information', described: true })
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { placement: 'right', boundaryRect: { left: 150, top: 160, right: 310, bottom: 280 }, anchorRect: { left: 170, top: 190, right: 182, bottom: 220 } })
+    }][0])
+    await page.waitForFunction(() => {
+        const host = document.querySelector('cb-tooltip[data-cube-parity]') as HTMLElement
+        const box = host.shadowRoot!.querySelector('[role=tooltip]')!.getBoundingClientRect()
+        return host.dataset.placement === 'right' && box.left >= 187 && box.right <= 302 && box.top >= 168 && box.bottom <= 272
+    })
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { content: '', shortcut: 'Ctrl+K' })
+        const content = document.createElement('span')
+        content.slot = 'content'
+        content.textContent = 'A slotted hint'
+        node.append(content)
+        Object.assign(node, { open: true })
+    }][0])
+    await hint.locator('cb-shortcut').waitFor({ state: 'attached' })
+    assert.equal(await host.locator('span[slot=content]').textContent(), 'A slotted hint')
+    await button.blur()
+    await hint.waitFor({ state: 'hidden' })
+    const transitions = await host.getAttribute('data-transitions')
+    const restored = await host.evaluate([(node: HTMLElement) => {
+        const button = node.querySelector('button')!
+        button.remove()
+        return new Promise(resolve => requestAnimationFrame(() => resolve(button.getAttribute('aria-describedby'))))
+    }][0])
+    assert.equal(restored, 'existing-help')
+    assert.equal(transitions, 'open close ')
+    return { initial, transitions, restored }
+}
+
+export async function exerciseTooltipProvider(page: Page): Promise<object> {
+    const host = page.locator('cb-tooltip-provider[data-cube-parity]')
+    const button = host.getByRole('button', { name: 'Save changes', exact: true })
+    const hint = host.getByRole('tooltip')
+    await button.hover()
+    await expect(hint).toBeVisible()
+    await expect(hint).toContainText('Save changes')
+    await expect(hint.locator('cb-shortcut kbd')).toHaveText(['Ctrl', 'S'])
+    await expect(button).toHaveAccessibleDescription('Saves the document. Save changes (Ctrl+S)')
+    await expect(button).toHaveAttribute('title', '')
+    await page.keyboard.press('Escape')
+    await expect(hint).toBeHidden()
+    await expect(button).toHaveAttribute('title', 'Save changes (Ctrl+S)')
+    await expect(button).toHaveAccessibleDescription('Saves the document.')
+    await page.mouse.move(0, 0)
+    await button.focus()
+    await expect(hint).toBeVisible()
+    await host.evaluate([(node: HTMLElement) => { Object.assign(node, { enabled: false }) }][0])
+    await expect(hint).toBeHidden()
+    return { description: await button.getAttribute('aria-description'), title: await button.getAttribute('title') }
 }

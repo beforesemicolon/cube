@@ -44,6 +44,8 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     },
     progress: { progress: '45' },
     'color-swatch': { value: '#5689e0' },
+    tooltip: { content: 'More information', delay: '0' },
+    'tooltip-provider': { delay: '0' },
 }
 
 function libraryName(entry: CubeCase): string {
@@ -57,7 +59,11 @@ function cubeNode(slug: string, attributes: Record<string, string> = {}, childre
 }
 
 export function componentFixture(entry: CubeCase): FixtureNode {
-    const children = entry.slug === 'toolbar'
+    const children = entry.slug === 'tooltip'
+        ? [{ name: 'button', attributes: { 'aria-describedby': 'existing-help' }, children: ['Open settings'] }]
+        : entry.slug === 'tooltip-provider'
+        ? [{ name: 'button', attributes: { title: 'Save changes (Ctrl+S)', 'aria-label': 'Save changes', 'data-shortcut': 'Ctrl+S', 'aria-description': 'Saves the document.' }, children: ['Save'] }]
+        : entry.slug === 'toolbar'
         ? [{ name: 'button', children: ['Move layer'] }]
         : entry.slug === 'field'
             ? [cubeNode('number-input', { 'data-parity-field-number': '' })]
