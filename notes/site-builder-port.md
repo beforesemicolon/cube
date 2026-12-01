@@ -236,3 +236,8 @@ removal. ActivityFeed composes the generated Avatar and preserves native
 timestamps, the layout, custom description renderers, and empty state.
 Their unchanged contracts passed against handwritten and generated widgets,
 and additional Chromium tests passed in both appearances.
+
+EditableLabel preserves a draft separately from the committed form value,
+including F2 focus, selection, cancelable edits, explicit save and cancel,
+Escape, and an optional save on blur. Its unchanged spec and the focused
+tests passed against the handwritten component and generated light/dark.

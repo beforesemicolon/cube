@@ -1,0 +1,294 @@
+{
+    "schemaVersion": "1.0",
+    "name": "EditableLabelBase",
+    "extends": "FieldControlBase",
+    "description": "Shared inline editing lifecycle and form state.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "editing": {
+            "type": "boolean",
+            "default": false
+        },
+        "selectOnEdit": {
+            "type": "boolean",
+            "default": true
+        },
+        "submitOnBlur": {
+            "type": "boolean",
+            "default": false
+        },
+        "editLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "state": {
+        "draft": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "editable-text"
+        },
+        "webComponent": {
+            "tag": "cb-cube-editable-label-base",
+            "controlPart": "input",
+            "hostAttributes": {
+                "data-editing": "props.editing"
+            },
+            "computed": {
+                "valueFallback": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.emptyLabel"
+                    },
+                    "fallback": {
+                        "get": "props.placeholder"
+                    }
+                },
+                "display": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.value"
+                    },
+                    "fallback": {
+                        "get": "computed.valueFallback"
+                    }
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "editRaw": {
+                    "op": "replace-token",
+                    "value": {
+                        "get": "props.editLabel"
+                    },
+                    "token": "{value}",
+                    "replacement": {
+                        "get": "props.value"
+                    }
+                },
+                "editName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.editRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.name"
+                    }
+                },
+                "inputName": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.name"
+                    },
+                    "fallback": {
+                        "get": "props.editLabel"
+                    }
+                },
+                "error": {
+                    "op": "scalar",
+                    "value": {
+                        "get": "form.validationMessage"
+                    }
+                },
+                "inputValue": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.editing"
+                    },
+                    "then": {
+                        "get": "state.draft"
+                    },
+                    "else": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeedit": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "editstart": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeeditcancel": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "editend": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "start": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "start"
+                }
+            }
+        ],
+        "save": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "commit"
+                }
+            }
+        ],
+        "cancel": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "cancel"
+                }
+            }
+        ],
+        "draft": [
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "draft"
+                }
+            }
+        ],
+        "displayKey": [
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "F2"
+                    ]
+                }
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "start"
+                },
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "F2"
+                    ]
+                }
+            }
+        ],
+        "inputKey": [
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "Enter"
+                    ]
+                }
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "commit"
+                },
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "Enter"
+                    ]
+                }
+            },
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "Escape"
+                    ]
+                }
+            },
+            {
+                "use": "component.edit-text",
+                "with": {
+                    "action": "cancel"
+                },
+                "when": {
+                    "eq": [
+                        {
+                            "get": "event.key"
+                        },
+                        "Escape"
+                    ]
+                }
+            }
+        ]
+    }
+}

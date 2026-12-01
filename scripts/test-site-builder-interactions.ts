@@ -990,3 +990,54 @@ export async function exerciseActivityFeed(page: Page): Promise<object> {
     await expect(host.getByText('No activity')).toBeVisible()
     return { activityRecords: true }
 }
+
+export async function exerciseEditableLabel(page: Page): Promise<object> {
+    const host = page.locator('cb-editable-label[data-cube-parity="editable-label"]')
+    const input = host.locator('input')
+    const name = (value: string) => host.getByRole('button', { name: 'Edit ' + value })
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        form.id = 'inline-edit-test-form'
+        const outside = document.createElement('button')
+        outside.textContent = 'Outside editor'
+        outside.type = 'button'
+        node.before(form)
+        form.append(node, outside)
+        Object.assign(node, {
+            value: 'Title', name: 'title', required: true, label: 'Title field',
+            editLabel: 'Edit {value}', saveLabel: 'Save title', cancelLabel: 'Cancel title',
+        })
+        node.addEventListener('editend', event => {
+            if (event instanceof CustomEvent) node.dataset.reason = event.detail.reason
+        })
+    })
+    await name('Title').press('F2')
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('Title')
+    expect(await input.evaluate(node => (node as HTMLInputElement).selectionEnd)).toBe(5)
+    await input.fill('Draft')
+    await expect(host).toHaveJSProperty('value', 'Title')
+    await host.evaluate(node => node.addEventListener('beforechange', event => event.preventDefault(), { once: true }))
+    await input.press('Enter')
+    await expect(input).toBeVisible()
+    await expect(host).toHaveJSProperty('value', 'Title')
+    await host.getByRole('button', { name: 'Save title' }).click()
+    await expect(name('Draft')).toBeVisible()
+    await expect(host).toHaveAttribute('data-reason', 'commit')
+    const readForm = () => page.locator('#inline-edit-test-form').evaluate(node => new FormData(node as HTMLFormElement).get('title'))
+    await expect.poll(readForm).toBe('Draft')
+    await name('Draft').click()
+    await input.fill('Discard me')
+    await input.press('Escape')
+    await expect(name('Draft')).toBeVisible()
+    await expect(host).toHaveAttribute('data-reason', 'cancel')
+    await host.evaluate(node => Object.assign(node, { submitOnBlur: true }))
+    await name('Draft').click()
+    await input.fill('Saved on blur')
+    await page.getByRole('button', { name: 'Outside editor' }).click()
+    await expect(name('Saved on blur')).toBeVisible()
+    await expect.poll(readForm).toBe('Saved on blur')
+    await host.evaluate(node => Object.assign(node, { readOnly: true }))
+    await expect(name('Saved on blur')).toBeDisabled()
+    return { editedAndSubmitted: true }
+}
