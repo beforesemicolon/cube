@@ -18,8 +18,7 @@ const root = 'components'
 const destination = 'dist/site-builder'
 const catalog = new Set([...componentDocsEntries, ...compatibilityEntries].map(({ name }) => `cb-${name}`))
 const files = (await readdir(root, { recursive: true }))
-    .filter(file => /(?:[./])site-builder\.json$/.test(file)
-        || Boolean(candidate && /(?:[./])site-builder\.experimental\.json$/.test(file)))
+    .filter(file => /(?:[./])site-builder\.json$/.test(file))
     .sort()
 assert(files.length, 'No Cube Site Builder definitions found')
 const definitions: ComponentDefinitionV1[] = await Promise.all(

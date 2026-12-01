@@ -94,8 +94,8 @@ six Chromium theme comparisons. Progress keeps the same meter and uses Cube's
 numeric bounds and tone fallback. Badge matches the tested list formatting and
 tone fallback. The independent Button cancellation probe passes accepted and
 cancelled clicks. These are focused tests, not a complete catalog or full
-Button port. Badge and Progress JSON remain candidate-only until the required
-compiler capabilities are released.
+Button port. Badge and Progress use the final JSON filenames. Their tests need the local
+compiler until the required capabilities are released.
 
 The local compiler keeps a form-associated control's effective fieldset
 disabled state separate from its authored `disabled` property. The real
