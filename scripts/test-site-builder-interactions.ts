@@ -666,3 +666,50 @@ export async function exercisePropertyGroup(page: Page): Promise<object> {
     await expect(host.locator('cb-expandable-section[part="section"]')).not.toHaveAttribute('data-expanded')
     return { accepted, toggled }
 }
+
+export async function exerciseField(page: Page): Promise<object> {
+    const host = page.locator('cb-field[data-cube-parity="field"]')
+    const input = host.locator('input')
+    const group = host.locator('[part="field"]')
+    const numberInput = host.locator('cb-number-input')
+    await host.evaluate(node => Object.assign(node, { label: 'Count', errorText: 'A count is required.', required: true, disabled: true }))
+    await expect(numberInput).toHaveJSProperty('accessibleLabel', 'Count')
+    await expect(numberInput).toHaveJSProperty('required', true)
+    await expect(numberInput).toHaveJSProperty('disabled', true)
+    await expect(numberInput).toHaveAttribute('data-field-invalid', '')
+    await host.evaluate(node => {
+        node.querySelector('cb-number-input')?.replaceWith(document.createElement('input'))
+        Object.assign(node, {
+            label: 'Phone', accessibleLabel: 'Contact phone', description: 'Include the country code.',
+            helpText: 'Use your office number.', optionalLabel: 'Optional',
+            detailsLabel: 'Formatting help', details: 'Do not use spaces.',
+            errorText: '', required: false, disabled: false,
+        })
+    })
+    await expect(input).toHaveAccessibleName('Contact phone')
+    await expect(input).toHaveAttribute('aria-description', 'Include the country code. Use your office number.')
+    await expect(host.getByText('Optional', { exact: true })).toBeVisible()
+    await expect(group).toHaveAccessibleName('Phone')
+    await host.getByText('Phone', { exact: true }).click()
+    await expect(input).toBeFocused()
+    await host.getByText('Formatting help', { exact: true }).click()
+    await expect(host.getByText('Do not use spaces.', { exact: true })).toBeVisible()
+    await host.evaluate(node => Object.assign(node, { errorText: 'Phone number required.', disabled: true, required: true }))
+    await expect(input).toBeDisabled()
+    await expect(input).toHaveJSProperty('required', true)
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(input).toHaveAttribute('aria-description', 'Include the country code. Use your office number. Phone number required.')
+    await expect(host.getByText('Optional', { exact: true })).toBeHidden()
+    await expect(host.getByText('Phone number required.', { exact: true })).toBeVisible()
+    await host.evaluate(node => {
+        node.querySelector('input')?.replaceWith(document.createElement('textarea'))
+        Object.assign(node, { errorText: '', successText: 'Ready to use.', disabled: false, required: false })
+    })
+    const replacement = host.locator('textarea')
+    await expect(replacement).toBeEnabled()
+    await expect(replacement).not.toHaveAttribute('aria-invalid')
+    await expect(replacement).toHaveAttribute('aria-description', 'Include the country code. Use your office number. Ready to use.')
+    await expect(replacement).toHaveAttribute('data-field-success', '')
+    await expect(host.getByText('Ready to use.', { exact: true })).toBeVisible()
+    return { validNativeControl: true, slots: true }
+}

@@ -59,6 +59,8 @@ function cubeNode(slug: string, attributes: Record<string, string> = {}, childre
 export function componentFixture(entry: CubeCase): FixtureNode {
     const children = entry.slug === 'toolbar'
         ? [{ name: 'button', children: ['Move layer'] }]
+        : entry.slug === 'field'
+            ? [cubeNode('number-input', { 'data-parity-field-number': '' })]
         : entry.slug === 'action-bar'
             ? [cubeNode('button', { slot: 'actions', label: 'Save' })]
             : new Set(['card', 'box', 'row', 'col', 'page', 'link', 'theme-provider']).has(entry.slug)

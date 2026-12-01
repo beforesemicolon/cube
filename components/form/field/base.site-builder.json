@@ -1,0 +1,97 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FieldBase",
+    "extends": "BaseComponent",
+    "description": "Shared field label, help, details, and validation copy.",
+    "props": {
+        "helpText": {
+            "type": "string",
+            "default": ""
+        },
+        "details": {
+            "type": "string",
+            "default": ""
+        },
+        "detailsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "errorText": {
+            "type": "string",
+            "default": ""
+        },
+        "successText": {
+            "type": "string",
+            "default": ""
+        },
+        "required": {
+            "type": "boolean",
+            "default": false
+        },
+        "optionalLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "invalid": {
+            "type": "boolean",
+            "default": false
+        },
+        "success": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-field-base",
+            "computed": {
+                "hasError": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.errorText"
+                    },
+                    "then": true,
+                    "else": false
+                },
+                "invalid": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.invalid"
+                    },
+                    "then": true,
+                    "else": {
+                        "get": "computed.hasError"
+                    }
+                },
+                "hasSuccess": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.successText"
+                    },
+                    "then": true,
+                    "else": false
+                },
+                "requestedSuccess": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.success"
+                    },
+                    "then": true,
+                    "else": {
+                        "get": "computed.hasSuccess"
+                    }
+                },
+                "success": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.invalid"
+                    },
+                    "then": false,
+                    "else": {
+                        "get": "computed.requestedSuccess"
+                    }
+                }
+            }
+        }
+    }
+}

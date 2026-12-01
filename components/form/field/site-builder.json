@@ -1,0 +1,538 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Field",
+    "extends": "FieldBase",
+    "category": "form",
+    "description": "Group a control with a label, supporting content, and accessible validation.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-field",
+            "observeSlots": [
+                "actions",
+                "details"
+            ],
+            "hostAttributes": {
+                "data-invalid": "computed.invalid",
+                "data-success": "computed.success"
+            },
+            "computed": {
+                "labelId": {
+                    "op": "id",
+                    "value": "cb-field-label"
+                },
+                "descId": {
+                    "op": "id",
+                    "value": "cb-field-description"
+                },
+                "helpId": {
+                    "op": "id",
+                    "value": "cb-field-help"
+                },
+                "errorId": {
+                    "op": "id",
+                    "value": "cb-field-error"
+                },
+                "successId": {
+                    "op": "id",
+                    "value": "cb-field-success"
+                },
+                "descRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.description"
+                    },
+                    "then": {
+                        "get": "computed.descId"
+                    },
+                    "else": ""
+                },
+                "helpRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.helpText"
+                    },
+                    "then": {
+                        "get": "computed.helpId"
+                    },
+                    "else": ""
+                },
+                "errRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.errorText"
+                    },
+                    "then": {
+                        "get": "computed.errorId"
+                    },
+                    "else": ""
+                },
+                "requestedSuccessRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.successText"
+                    },
+                    "then": {
+                        "get": "computed.successId"
+                    },
+                    "else": ""
+                },
+                "successRef": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.success"
+                    },
+                    "then": {
+                        "get": "computed.requestedSuccessRef"
+                    },
+                    "else": ""
+                },
+                "describedBy": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.descRef"
+                        },
+                        {
+                            "get": "computed.helpRef"
+                        },
+                        {
+                            "get": "computed.errRef"
+                        },
+                        {
+                            "get": "computed.successRef"
+                        }
+                    ],
+                    "unique": false,
+                    "separator": " "
+                },
+                "safeSuccess": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.success"
+                    },
+                    "then": {
+                        "get": "props.successText"
+                    },
+                    "else": ""
+                },
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "description": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "props.description"
+                        },
+                        {
+                            "get": "props.helpText"
+                        },
+                        {
+                            "get": "computed.safeSuccess"
+                        }
+                    ],
+                    "unique": false,
+                    "separator": " "
+                },
+                "nativeDescription": {
+                    "op": "distinct-text",
+                    "value": null,
+                    "items": [
+                        {
+                            "get": "computed.description"
+                        },
+                        {
+                            "get": "props.errorText"
+                        }
+                    ],
+                    "unique": false,
+                    "separator": " "
+                },
+                "hasOptionalLabel": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.optionalLabel"
+                    },
+                    "then": true,
+                    "else": false
+                },
+                "optional": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.required"
+                    },
+                    "then": false,
+                    "else": {
+                        "get": "computed.hasOptionalLabel"
+                    }
+                }
+            },
+            "slottedBindings": {
+                "control": {
+                    "attributes": {
+                        "aria-label": "computed.name",
+                        "aria-description": "computed.description",
+                        "aria-invalid": "computed.invalid",
+                        "data-field-control": true,
+                        "data-field-invalid": "computed.invalid",
+                        "data-field-success": "computed.success",
+                        "data-field-disabled": "props.disabled"
+                    },
+                    "nativeAttributes": {
+                        "aria-description": "computed.nativeDescription"
+                    },
+                    "properties": {
+                        "disabled": "props.disabled",
+                        "required": "props.required"
+                    },
+                    "customProperties": {
+                        "accessibleLabel": "computed.name",
+                        "description": "computed.description",
+                        "invalid": "computed.invalid",
+                        "error": "props.errorText",
+                        "errorText": "props.errorText"
+                    }
+                }
+            }
+        }
+    },
+    "handlers": {
+        "labelClick": [
+            {
+                "use": "component.slot.focus",
+                "with": {
+                    "name": "control"
+                },
+                "unless": {
+                    "truthy": {
+                        "get": "props.disabled"
+                    }
+                }
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/form/field/styles.css */\n:host {\n  display: grid;\n  inline-size: var(--component-field-width,100%);\n  max-inline-size: 100%;\n  min-inline-size: 0;\n}\n::slotted(*) {\n  --component-studio-control-width:100%;\n}\n[part~=field] {\n  display: grid;\n  align-content: start;\n  gap: var(--spacing-xs,4px);\n  inline-size: 100%;\n  min-inline-size: 0;\n  box-sizing: border-box;\n}\n[part~=header] {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label-wrap] {\n  display: flex;\n  align-items: baseline;\n  gap: var(--spacing-xs,4px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 600;\n}\n[part~=requirement] {\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size,11px);\n}\n[part~=control-container] {\n  display: block;\n  min-inline-size: 0;\n}\n[part~=description],\n[part~=help],\n[part~=error],\n[part~=success] {\n  margin: 0;\n}\n[part~=details] {\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size,11px);\n}\n[part~=details-summary] {\n  cursor: pointer;\n  color: var(--color-signal-text);\n}\n[part~=details-copy] {\n  margin-block: var(--spacing-xs,4px) 0;\n}\n[part~=success] {\n  color: var(--color-success);\n}\n:host([data-invalid]) ::slotted(*) {\n  --color-border:var(--color-danger);\n  --component-field-border:var(--color-danger);\n  --component-field-border-hover:var(--color-danger);\n}\n:host([data-success]) ::slotted(*) {\n  --color-border:var(--color-success);\n  --component-field-border:var(--color-success);\n  --component-field-border-hover:var(--color-success);\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "field",
+                "role": "group",
+                "aria-labelledby": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.label"
+                        }
+                    },
+                    "then": "{{computed.labelId}}",
+                    "else": null
+                },
+                "aria-describedby": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.describedBy"
+                        }
+                    },
+                    "then": "{{computed.describedBy}}",
+                    "else": null
+                },
+                "aria-invalid": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.invalid"
+                        }
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "aria-disabled": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": "true",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "header",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "any": [
+                                        {
+                                            "truthy": {
+                                                "get": "props.label"
+                                            }
+                                        },
+                                        {
+                                            "truthy": {
+                                                "get": "computed.optional"
+                                            }
+                                        },
+                                        {
+                                            "truthy": {
+                                                "get": "slots.actions"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "label-wrap"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "label",
+                                        "id": "{{computed.labelId}}",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "props.label"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        "{{props.label}}"
+                                    ]
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "requirement",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.optional"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        "{{props.optionalLabel}}"
+                                    ]
+                                }
+                            ],
+                            "events": {
+                                "click": "labelClick"
+                            }
+                        },
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "actions",
+                                "part": "actions",
+                                "data-bfs-observe-slot": "actions"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "control-container"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "control-slot",
+                                "data-bfs-observe-slot": "control"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "description",
+                        "id": "{{computed.descId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.description"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.description}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "help",
+                        "id": "{{computed.helpId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.helpText"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.helpText}}"
+                    ]
+                },
+                {
+                    "name": "details",
+                    "attributes": {
+                        "part": "details",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "any": [
+                                        {
+                                            "truthy": {
+                                                "get": "props.detailsLabel"
+                                            }
+                                        },
+                                        {
+                                            "truthy": {
+                                                "get": "props.details"
+                                            }
+                                        },
+                                        {
+                                            "truthy": {
+                                                "get": "slots.details"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "summary",
+                            "attributes": {
+                                "part": "details-summary"
+                            },
+                            "children": [
+                                "{{props.detailsLabel}}"
+                            ]
+                        },
+                        {
+                            "name": "p",
+                            "attributes": {
+                                "part": "details-copy",
+                                "hidden": {
+                                    "$when": {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "props.details"
+                                            }
+                                        }
+                                    },
+                                    "then": true,
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                "{{props.details}}"
+                            ]
+                        },
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "details",
+                                "part": "details-content",
+                                "data-bfs-observe-slot": "details"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "error",
+                        "role": "alert",
+                        "id": "{{computed.errorId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.errorText"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.errorText}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "success",
+                        "role": "status",
+                        "id": "{{computed.successId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.safeSuccess"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.successText}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -196,3 +196,12 @@ EmptyState preserves live heading and icon changes, including keeping the
 slotted action visible when the heading and icon are cleared. It composes the
 generated Col, Row, Heading and Icon, and passes its original Chromium
 contract and the focused light and dark comparison.
+
+Field preserves the native disclosure, unique help/error references,
+label-driven focus, and propagation of validation and accessibility state
+to both native and generated controls. The focused browser fixture compares
+against a generated NumberInput and native input/textarea replacements.
+Field's unchanged spec also passed with a standalone handwritten TextInput
+loaded only in the test fixture. No handwritten Field or TextInput code
+ships in the generated artifact. Repeat that contract once the declarative
+TextInput is available.
