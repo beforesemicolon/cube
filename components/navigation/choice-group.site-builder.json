@@ -1,0 +1,74 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChoiceGroupBase",
+    "extends": "BaseComponent",
+    "description": "Normalized item keys and orientation for choice collections.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": "string",
+                            "value": "string",
+                            "label": "string",
+                            "description": "string",
+                            "icon": "string",
+                            "iconSrc": "string",
+                            "shortcut": "string",
+                            "disabled": "boolean",
+                            "separator": "boolean",
+                            "closable": "boolean"
+                        }
+                    }
+                ]
+            },
+            "default": []
+        },
+        "stacked": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-choice-group-base",
+            "hostAttributes": {
+                "data-stacked": "props.stacked"
+            },
+            "computed": {
+                "name": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "allChoices": {
+                    "op": "keyed-items",
+                    "value": {
+                        "get": "props.items"
+                    },
+                    "omitSeparators": true
+                },
+                "orientation": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.stacked"
+                    },
+                    "then": "vertical",
+                    "else": "horizontal"
+                }
+            }
+        }
+    }
+}

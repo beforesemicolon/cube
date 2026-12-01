@@ -1145,3 +1145,44 @@ export async function exerciseTooltipProvider(page: Page): Promise<object> {
     await expect(hint).toBeHidden()
     return { description: await button.getAttribute('aria-description'), title: await button.getAttribute('title') }
 }
+
+export async function exerciseSegmentedControl(page: Page): Promise<object> {
+    const host = page.locator('cb-segmented-control[data-cube-parity]')
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { accessibleLabel: 'Layers', stacked: true, closeLabel: 'Close {item}', value: 'two', items: [
+            { id: 'one', label: 'Canvas' },
+            { id: 'two', label: 'Components', closable: true, shortcut: 'Alt+2', icon: 'grid' },
+            { id: 'three', label: 'Background', disabled: true },
+            { id: 'four', label: 'Preview' },
+        ] })
+        node.addEventListener('change', (event: Event) => {
+            const detail = (event as CustomEvent<{ value: string }>).detail
+            node.dataset.changes = (node.dataset.changes || '') + detail.value + ';'
+        })
+    }][0])
+    const group = host.getByRole('radiogroup', { name: 'Layers' })
+    const selected = group.getByRole('radio', { name: 'Components' })
+    const preview = group.getByRole('radio', { name: 'Preview' })
+    await expect(selected).toBeChecked()
+    await selected.press('ArrowDown')
+    await expect(preview).toBeFocused()
+    await preview.press('Space')
+    await expect(preview).toBeChecked()
+    await preview.press('c')
+    await expect(group.getByRole('radio', { name: 'Canvas' })).toBeFocused()
+    await host.evaluate([(node: HTMLElement) => {
+        node.addEventListener('beforeclose', event => event.preventDefault(), { once: true })
+    }][0])
+    const close = group.getByRole('button', { name: 'Close Components' })
+    await close.click()
+    await expect(selected).toBeVisible()
+    await close.click()
+    await expect(selected).toHaveCount(0)
+    await expect(preview).toBeChecked()
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { multiple: true, allowEmpty: true, values: ['one'] })
+    }][0])
+    await host.getByRole('checkbox', { name: 'Preview' }).click()
+    await expect(host).toHaveJSProperty('values', ['one', 'four'])
+    return { changes: await host.getAttribute('data-changes'), orientation: await host.getByRole('group', { name: 'Layers' }).getAttribute('aria-orientation') }
+}

@@ -36,7 +36,7 @@ const baseTags = new Set([
     'cb-cube-key-value-pairs-base', 'cb-cube-button-group-base', 'cb-cube-pagination-base', 'cb-cube-breadcrumb-base', 'cb-cube-sidebar-base', 'cb-cube-device-frame-base',
     'cb-cube-field-control-base', 'cb-cube-choice-control-base', 'cb-cube-checkbox-base', 'cb-cube-switch-base', 'cb-cube-radio-base',
     'cb-cube-numeric-input-base', 'cb-cube-number-input-base', 'cb-cube-stepper-base', 'cb-cube-progress-steps-base',
-    'cb-cube-expandable-section-base', 'cb-cube-property-group-base', 'cb-cube-empty-state-base', 'cb-cube-field-base', 'cb-cube-studio-canvas-base', 'cb-cube-remote-cursor-base', 'cb-cube-comment-pin-base', 'cb-cube-collection-base', 'cb-cube-tree-base', 'cb-cube-comment-thread-base', 'cb-cube-studio-view-base', 'cb-cube-token-input-base', 'cb-cube-radio-group-base', 'cb-cube-avatar-base', 'cb-cube-activity-feed-base', 'cb-cube-editable-label-base', 'cb-cube-color-swatch-base', 'cb-cube-tooltip-base', 'cb-cube-tooltip-provider-base',
+    'cb-cube-expandable-section-base', 'cb-cube-property-group-base', 'cb-cube-empty-state-base', 'cb-cube-field-base', 'cb-cube-studio-canvas-base', 'cb-cube-remote-cursor-base', 'cb-cube-comment-pin-base', 'cb-cube-collection-base', 'cb-cube-tree-base', 'cb-cube-comment-thread-base', 'cb-cube-studio-view-base', 'cb-cube-token-input-base', 'cb-cube-radio-group-base', 'cb-cube-avatar-base', 'cb-cube-activity-feed-base', 'cb-cube-editable-label-base', 'cb-cube-color-swatch-base', 'cb-cube-tooltip-base', 'cb-cube-tooltip-provider-base', 'cb-cube-choice-group-base', 'cb-cube-segmented-control-base',
 ])
 const tags = new Set<string>()
 const components: string[] = []

@@ -1,0 +1,166 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SegmentedControlBase",
+    "extends": "ChoiceGroupBase",
+    "description": "Grouped single and multiple choice with optional closable items.",
+    "props": {
+        "iconOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowEmpty": {
+            "type": "boolean",
+            "default": false
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": false
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "iconOnlyAt": {
+            "type": "string",
+            "default": ""
+        },
+        "values": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-segmented-control-base",
+            "hostAttributes": {
+                "data-icon-only-at": {
+                    "when": {
+                        "truthy": {
+                            "get": "computed.breakpoint"
+                        }
+                    },
+                    "then": {
+                        "get": "computed.breakpoint"
+                    },
+                    "else": null
+                }
+            },
+            "computed": {
+                "breakpoint": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.iconOnlyAt"
+                    },
+                    "entries": {
+                        "sm": "sm",
+                        "md": "md",
+                        "lg": "lg"
+                    },
+                    "fallback": ""
+                },
+                "hintMode": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.iconOnly"
+                    },
+                    "then": true,
+                    "else": {
+                        "get": "computed.breakpoint"
+                    }
+                },
+                "selected": {
+                    "op": "select",
+                    "value": {
+                        "get": "props.multiple"
+                    },
+                    "then": {
+                        "get": "props.values"
+                    },
+                    "else": {
+                        "get": "props.value"
+                    }
+                },
+                "rows": {
+                    "op": "choice-rows",
+                    "value": {
+                        "get": "computed.allChoices"
+                    },
+                    "multiple": {
+                        "get": "props.multiple"
+                    },
+                    "allowEmpty": {
+                        "get": "props.allowEmpty"
+                    },
+                    "selection": {
+                        "get": "computed.selected"
+                    },
+                    "showHint": {
+                        "get": "computed.hintMode"
+                    },
+                    "closeLabel": {
+                        "get": "props.closeLabel"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "pick": [
+            {
+                "use": "component.choice-group.pick",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.choice-group.remove",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows"
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.roving-focus",
+                "with": {
+                    "part": "item",
+                    "orientation": "{{computed.orientation}}"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    }
+}

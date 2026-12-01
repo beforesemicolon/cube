@@ -257,3 +257,10 @@ All 45 original test runs passed across handwritten, generated light, and
 generated dark. Only unported integration fixtures load their original
 implementation. Four additional comparisons passed on the untouched
 generated pages with normal content security policy.
+
+SegmentedControl shares its normalized rows and orientation with
+ChoiceGroupBase, and renders generated Tooltip and Button children.
+Its original styling and interaction tests passed unchanged across the
+handwritten version and generated versions in both themes. The focused
+Chromium comparison also checks vertical arrow navigation, typeahead,
+cancelled and accepted closes, and switching to multiple selection.
