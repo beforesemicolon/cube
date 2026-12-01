@@ -16,6 +16,9 @@ import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
 const candidate = process.env.CUBE_SITE_BUILDER_ROOT
+if (process.argv.includes('--release')) {
+    assert(!candidate && !process.env.CUBE_SITE_BUILDER_CASES, 'Site Builder release parity requires the locked compiler and all browser cases')
+}
 const buildProject: typeof releasedBuildProject = candidate
     ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/index.js')).href)).buildProject
     : releasedBuildProject

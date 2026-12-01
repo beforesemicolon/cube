@@ -7,13 +7,16 @@ import { validateComponents as releasedValidator } from '@beforesemicolon/site-b
 import { compatibilityEntries, componentDocsEntries } from './component-entries.js'
 
 const candidate = process.env.CUBE_SITE_BUILDER_ROOT
+const allowIncomplete = process.argv.includes('--allow-incomplete')
+if (process.argv.includes('--release')) {
+    assert(!candidate && !allowIncomplete, 'Site Builder release builds require the locked compiler and the complete catalog')
+}
 const validateComponents: typeof releasedValidator = candidate
     ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/component-validator.js')).href)).validateComponents
     : releasedValidator
 const root = 'components'
 const destination = 'dist/site-builder'
 const catalog = new Set([...componentDocsEntries, ...compatibilityEntries].map(({ name }) => `cb-${name}`))
-const allowIncomplete = process.argv.includes('--allow-incomplete')
 const files = (await readdir(root, { recursive: true }))
     .filter(file => /(?:[./])site-builder\.json$/.test(file)
         || Boolean(candidate && /(?:[./])site-builder\.experimental\.json$/.test(file)))

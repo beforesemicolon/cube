@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { posix, resolve } from 'node:path'
-import { compatibilityEntries, componentEntries, componentGroups } from './component-entries.js'
+import { compatibilityEntries, componentDocsEntries, componentEntries, componentGroups } from './component-entries.js'
 import { build } from 'esbuild'
 
 interface Manifest {
@@ -46,9 +46,14 @@ interface SiteBuilderManifest {
     themes: string[]
 }
 const siteBuilderPath = 'dist/site-builder/manifest.json'
-const siteBuilder: SiteBuilderManifest = JSON.parse(await readFile(siteBuilderPath, 'utf8'))
+const siteBuilder: SiteBuilderManifest = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/' + siteBuilderPath], { encoding: 'utf8' }))
 assert.equal(siteBuilder.schemaVersion, '1.0')
-assert(siteBuilder.components.length, 'Site Builder export must contain component definitions')
+const packedComponents = new Set(siteBuilder.components)
+assert.equal(packedComponents.size, siteBuilder.components.length, 'Packed Site Builder component entries must be unique')
+const missing = [...componentDocsEntries, ...compatibilityEntries]
+    .map(({ name }) => 'cb-' + name)
+    .filter(tag => !packedComponents.has(`dist/site-builder/components/${tag}.json`))
+assert.equal(missing.length, 0, `Packed Site Builder catalog is incomplete. Missing: ${missing.join(', ')}`)
 const siteBuilderFiles = new Set([siteBuilderPath, ...siteBuilder.components, ...siteBuilder.themes])
 for (const file of siteBuilderFiles) assert(files.has(file), `Missing Site Builder JSON in tarball: ${file}`)
 const documentation = new Set(['package.json', 'README.md', 'LICENSE', 'ai/index.json', 'ai/tokens.json', 'custom-elements.json'])

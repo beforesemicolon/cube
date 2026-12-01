@@ -83,3 +83,9 @@ root of a locally built checkout. This also includes definitions that need
 changes not available in the released builder yet. The released builder exports
 the Toolbar prototype only; a local candidate also enables Badge and Progress.
 Browser parity results, not generated source similarity, determine compatibility.
+
+
+The draft intentionally cannot pass the release checks. Normal npm packing
+requires the complete JSON catalog. CI and publishing also require the full
+Chromium comparison with the locked Site Builder dependency; a filtered run
+or a local compiler checkout cannot substitute for it.
