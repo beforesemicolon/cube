@@ -713,3 +713,41 @@ export async function exerciseField(page: Page): Promise<object> {
     await expect(host.getByText('Ready to use.', { exact: true })).toBeVisible()
     return { validNativeControl: true, slots: true }
 }
+
+export async function exerciseCanvasMarker(page: Page, slug: 'remote-cursor' | 'comment-pin'): Promise<object> {
+    const host = page.locator(`cb-${slug}[data-cube-parity="${slug}"]`)
+    const canvas = host.getByRole('region')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Kim', accessibleLabel: 'Review marker', description: 'A collaborator is here.' })
+        node.addEventListener('beforeaction', event => {
+            const current = Number(node.dataset.before ?? 0)
+            node.dataset.before = String(current + 1)
+            if (!current) event.preventDefault()
+        })
+        node.addEventListener('action', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.dataset.action = String(event.detail.item === null && event.detail.originalEvent.type === 'click')
+        })
+        node.addEventListener('nudge', event => {
+            if (!(event instanceof CustomEvent)) return
+            node.dataset.nudge = event.detail.direction
+            node.dataset.prevented = String(event.detail.originalEvent.defaultPrevented)
+        })
+    })
+    await expect(canvas).toHaveAccessibleName('Review marker')
+    await expect(host.getByText('A collaborator is here.')).toBeVisible()
+    await expect(host.locator('[part="cursor-label"]')).toHaveText(slug === 'comment-pin' ? '1' : 'Kim')
+    expect(await host.locator('[part~="canvas-stage"] svg').count()).toBe(1)
+    await canvas.click()
+    await expect(host).not.toHaveAttribute('data-action')
+    await canvas.click()
+    await expect(host).toHaveAttribute('data-action', 'true')
+    await canvas.press('ArrowRight')
+    await expect(host).toHaveAttribute('data-nudge', 'ArrowRight')
+    await expect(host).toHaveAttribute('data-prevented', 'true')
+    await host.evaluate(node => Object.assign(node, { disabled: true }))
+    await expect(canvas).toHaveAttribute('tabindex', '-1')
+    await canvas.click()
+    await expect(host).toHaveAttribute('data-before', '2')
+    return { eventParity: true }
+}

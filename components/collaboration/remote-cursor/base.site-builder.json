@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RemoteCursorBase",
+    "extends": "StudioCanvasBase",
+    "description": "Canvas marker behavior.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-remote-cursor-base"
+        }
+    }
+}

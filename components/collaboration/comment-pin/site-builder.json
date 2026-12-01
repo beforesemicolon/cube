@@ -1,0 +1,151 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CommentPin",
+    "extends": "CommentPinBase",
+    "category": "collaboration",
+    "description": "An accessible comment pin on a canvas.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-comment-pin"
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "comment-pin"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "label-row row"
+                    },
+                    "children": [
+                        {
+                            "name": "label",
+                            "attributes": {
+                                "part": "label",
+                                "hidden": {
+                                    "$when": {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "props.label"
+                                            }
+                                        }
+                                    },
+                                    "then": true,
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                "{{props.label}}"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "canvas control",
+                                "data-component": "comment-pin",
+                                "role": "region",
+                                "tabindex": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "props.disabled"
+                                        }
+                                    },
+                                    "then": "-1",
+                                    "else": "0"
+                                },
+                                "aria-label": "{{computed.accessibleName}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "canvas-stage"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "cursor-label"
+                                            },
+                                            "children": [
+                                                "1 ",
+                                                {
+                                                    "name": "svg",
+                                                    "attributes": {
+                                                        "part": "icon",
+                                                        "viewBox": "0 0 24 24",
+                                                        "aria-hidden": "true",
+                                                        "focusable": "false"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "path",
+                                                            "attributes": {
+                                                                "d": "M3 3h18v14H9l-6 5z",
+                                                                "fill": "none",
+                                                                "fill-rule": "nonzero",
+                                                                "stroke": "currentColor",
+                                                                "stroke-width": "1.5",
+                                                                "stroke-linecap": "round",
+                                                                "stroke-linejoin": "round"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "events": {
+                                "click": "canvasClick",
+                                "keydown": "canvasKey"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "description",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.description"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.description}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "error",
+                        "role": "alert",
+                        "hidden": true
+                    }
+                }
+            ]
+        }
+    ]
+}

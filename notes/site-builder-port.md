@@ -205,3 +205,8 @@ Field's unchanged spec also passed with a standalone handwritten TextInput
 loaded only in the test fixture. No handwritten Field or TextInput code
 ships in the generated artifact. Repeat that contract once the declarative
 TextInput is available.
+
+RemoteCursor and CommentPin share a generated StudioCanvasBase stylesheet
+and event handlers. Both pass their unchanged component contracts and the
+focused Chromium tests for named regions, marker graphics, disabled focus
+state, cancelable activation, and keyboard nudge in light and dark.
