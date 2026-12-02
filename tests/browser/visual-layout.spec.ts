@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
     await page.waitForFunction(() => Boolean(customElements.get('cb-color-picker')))
 })
 
-test('composed menu buttons retain padding, alignment, and row height', async ({ page }) => {
+test('composed menu buttons use compact padding and content-driven height', async ({ page }) => {
     await page.evaluate(() => {
         for (const tag of ['cb-menu']) {
             const control = document.createElement(tag)
@@ -22,9 +22,10 @@ test('composed menu buttons retain padding, alignment, and row height', async ({
             const style = getComputedStyle(control)
             return { padding: parseFloat(style.paddingInlineStart), display: style.display, height: host.getBoundingClientRect().height }
         })
-        expect(layout.padding).toBeGreaterThanOrEqual(8)
+        expect(layout.padding).toBe(5)
         expect(layout.display).toBe('grid')
-        expect(layout.height).toBeGreaterThanOrEqual(28)
+        expect(layout.height).toBeGreaterThanOrEqual(24)
+        await expect(item).toHaveCSS('min-block-size', 'auto')
     }
     await expect(page.locator('cb-menu cb-link [part~=label]')).toHaveCSS('display', 'contents')
 })
