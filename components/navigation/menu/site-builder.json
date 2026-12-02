@@ -1,0 +1,759 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Menu",
+    "extends": "MenuBase",
+    "description": "Accessible menu items, groups, and optional scrolling.",
+    "category": "navigation",
+    "props": {
+        "scrollControls": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-menu",
+            "menuView": true
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n    --cb-menu-scale: 1;\n    --cb-menu-font-size: var(\n        --component-menu-font-size,\n        calc(var(--typography-body-font-size, 14px) * var(--cb-menu-scale))\n    );\n    --cb-menu-icon-size: var(\n        --component-menu-icon-size,\n        calc(16px * var(--cb-menu-scale))\n    );\n    display: block;\n    block-size: 100%;\n    min-block-size: 0;\n    min-inline-size: 0;\n    font-size: var(--cb-menu-font-size);\n}\n:host([data-size='tiny']) {\n    --cb-menu-scale: 0.625;\n}\n:host([data-size='xs']) {\n    --cb-menu-scale: 0.75;\n}\n:host([data-size='md']) {\n    --cb-menu-scale: 1.125;\n}\n:host([data-size='lg']) {\n    --cb-menu-scale: 1.25;\n}\n:host([data-size='xl']) {\n    --cb-menu-scale: 1.5;\n}\n[part='menu'] {\n    display: flex;\n    flex-direction: column;\n    block-size: 100%;\n    min-block-size: 0;\n    gap: var(--component-menu-gap, 8px);\n    padding: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    box-shadow: none;\n    overflow: auto;\n}\n[part='menu']:not([data-stacked]) {\n    flex-direction: row;\n    align-items: center;\n    block-size: auto;\n}\n[part='menu']:not([data-stacked]) [part='item'],\n[part='menu']:not([data-stacked]) [part='custom-item'] {\n    inline-size: auto;\n}\n[part='menu']:not([data-stacked]) [part='separator'] {\n    flex: none;\n    align-self: stretch;\n    margin-block: var(--spacing-xs, 4px);\n}\n[part='item'],\n[part='custom-item'] {\n    --component-icon-size: var(--cb-menu-icon-size);\n    display: block;\n    flex: none;\n    inline-size: 100%;\n    min-block-size: var(--cb-height);\n    padding: 0;\n    border: 0;\n    border-radius: var(--radius-sm, 6px);\n    background: transparent;\n    text-align: start;\n    white-space: nowrap;\n    font: inherit;\n}\n[part='item']::part(control) {\n    display: grid;\n    grid-template-columns: var(--cb-menu-icon-size) minmax(0, 1fr) auto;\n    align-items: center;\n    gap: var(--spacing-sm, 8px);\n    inline-size: 100%;\n    padding: 4px 8px;\n    text-align: inherit;\n    white-space: inherit;\n    transition:\n        grid-template-columns var(--motion-duration-normal, 160ms) ease-out,\n        column-gap var(--motion-duration-normal, 160ms) ease-out,\n        background-color var(--motion-duration-fast, 100ms) ease-out,\n        border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part='item']::part(button-label) {\n    display: contents;\n}\ncb-link[part='item']::part(label) {\n    display: contents;\n}\n[part='item']:hover:not(:disabled),\n[part='item']:focus-visible,\n[part='custom-item']:hover:not([data-disabled]),\n[part='custom-item']:focus-visible {\n    background: var(--color-active, #e8ecee);\n}\n[part='item'][data-checked],\n[part='item'][data-active],\n[part='custom-item'][data-active] {\n    color: var(--color-signal-text, #1d50b3);\n    background: var(--color-selection, #eaf1ff);\n}\n[part='item'][data-tone='danger'] {\n    color: var(--color-danger, #b4233c);\n}\n[part='item'][data-tone='danger']:hover:not(:disabled),\n[part='item'][data-tone='danger']:focus-visible {\n    background: var(--color-danger-soft, #fff0f2);\n}\n[part='separator'] {\n    margin: var(--spacing-xs, 4px);\n}\n[part='description'] {\n    grid-column: 2/-1;\n    font-size: 0.85em;\n}\n[part='item-copy'],\n[part='shortcut'],\n[part='menu'] cb-icon:not([part='icon']) {\n    min-inline-size: 0;\n    opacity: 1;\n    visibility: visible;\n    transition:\n        opacity var(--motion-duration-normal, 160ms) ease-out,\n        visibility 0s linear 0s;\n}\n[part='item-copy'],\n[part='shortcut'] {\n    overflow: hidden;\n}\n[part='shortcut'] {\n    color: var(--color-muted-foreground, #606b73);\n    font: 500 0.8em/1\n        var(--typography-mono-font-family, ui-monospace, monospace);\n}\n[part='icon'] {\n    inline-size: var(--cb-menu-icon-size);\n    block-size: var(--cb-menu-icon-size);\n}\n[part='menu'][data-variant='label'] [part='icon'],\n[part='menu'][data-variant='label'] [part='icon-spacer'] {\n    display: none;\n}\n[part='menu'][data-variant='icon'] [part='item-copy'],\n[part='menu'][data-variant='icon'] [part='shortcut'],\n[part='menu'][data-variant='icon'] cb-icon:not([part='icon']) {\n    opacity: 0;\n    visibility: hidden;\n    transition-delay: 0s, var(--motion-duration-normal, 160ms);\n}\n[part='menu'][data-variant='label'] [part='item']::part(control) {\n    grid-template-columns: minmax(0, 1fr) auto;\n}\n[part='menu'][data-variant='icon'] [part='item']::part(control) {\n    grid-template-columns: var(--cb-menu-icon-size) minmax(0, 0fr) minmax(\n            0,\n            0fr\n        );\n    column-gap: 0;\n    justify-content: center;\n    min-block-size: 0;\n    block-size: var(--component-menu-icon-control-size, calc(var(--cb-menu-icon-size) + 16px));\n    padding: 8px;\n}\n[part='menu'][data-variant='icon'] {\n    inline-size: fit-content;\n    max-inline-size: 100%;\n}\n[part='menu'][data-variant='icon'] [part='item'] {\n    inline-size: var(--component-menu-icon-control-size, calc(var(--cb-menu-icon-size) + 16px));\n    min-block-size: 0;\n}\n\n.menu-scroll-frame {\n    display: contents;\n}\n\n.menu-scroll-slot {\n    display: none;\n}\n\n.menu-scroll-frame[data-scroll-controls][data-overflow] {\n    display: grid;\n    grid-template-columns: auto minmax(0, 1fr) auto;\n    min-inline-size: 0;\n}\n\n.menu-scroll-frame[data-scroll-controls][data-overflow][data-vertical] {\n    grid-template-columns: minmax(0, 1fr);\n    grid-template-rows: auto minmax(0, 1fr) auto;\n    block-size: 100%;\n    min-block-size: 0;\n}\n\n.menu-scroll-frame[data-overflow] > [part='menu'] {\n    min-inline-size: 0;\n    min-block-size: 0;\n    max-inline-size: 100%;\n}\n\n.menu-scroll-frame[data-scroll-controls][data-overflow] > .menu-scroll-slot {\n    display: grid;\n    place-items: center;\n    min-inline-size: 24px;\n    min-block-size: 24px;\n}\n\n[part~='scroll-control'] {\n    --component-button-min-width: 24px;\n}\n\n[part~='scroll-control'][hidden] {\n    display: none;\n}\n\n[part~='scroll-control']::part(control) {\n    inline-size: 24px;\n    block-size: 24px;\n    min-block-size: 24px;\n    padding: 0;\n}\n\n.menu-scroll-arrow {\n    display: block;\n    box-sizing: border-box;\n    inline-size: 8px;\n    block-size: 8px;\n    border-block-start: 2px solid currentColor;\n    border-right: 2px solid currentColor;\n}\n\n.menu-scroll-next .menu-scroll-arrow { transform: rotate(45deg); }\n.menu-scroll-previous .menu-scroll-arrow { transform: rotate(-135deg); }\n.menu-scroll-next:dir(rtl) .menu-scroll-arrow { transform: rotate(-135deg); }\n.menu-scroll-previous:dir(rtl) .menu-scroll-arrow { transform: rotate(45deg); }\n[data-vertical] .menu-scroll-next .menu-scroll-arrow { transform: rotate(135deg); }\n[data-vertical] .menu-scroll-previous .menu-scroll-arrow { transform: rotate(-45deg); }\n\n.menu-row { display: contents; }\n"
+        }
+    ],
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.menu.activate",
+                "with": {
+                    "id": "{{row.id}}"
+                }
+            }
+        ],
+        "keyActivate": [
+            {
+                "use": "component.menu.activate",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "keyboard"
+                }
+            }
+        ],
+        "navigateLink": [
+            {
+                "use": "component.menu.activate",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "link"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ],
+        "roving": [
+            {
+                "use": "component.roving-focus",
+                "with": {
+                    "part": "item",
+                    "orientation": "{{computed.orientation}}"
+                }
+            }
+        ],
+        "previous": [
+            {
+                "use": "component.menu.scroll",
+                "with": {
+                    "direction": -1
+                }
+            }
+        ],
+        "next": [
+            {
+                "use": "component.menu.scroll",
+                "with": {
+                    "direction": 1
+                }
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "class": "menu-scroll-frame",
+                "data-scroll-controls": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.scrollFlag"
+                        }
+                    },
+                    "then": "",
+                    "else": null
+                },
+                "data-vertical": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.stackedFlag"
+                        }
+                    },
+                    "then": "",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "class": "menu-scroll-slot"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "variant": "ghost",
+                                "class": "menu-scroll-previous",
+                                "part": "scroll-control scroll-previous",
+                                "accessible-label": "Scroll to previous menu items",
+                                "hidden": true
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "class": "menu-scroll-arrow",
+                                        "aria-hidden": "true"
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "beforeaction": "stop",
+                                "action": "previous"
+                            }
+                        }
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.scrollFlag"
+                        }
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "menu",
+                        "role": "menu",
+                        "aria-label": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.label"
+                                }
+                            },
+                            "then": "{{computed.label}}",
+                            "else": null
+                        },
+                        "aria-orientation": "{{computed.orientation}}",
+                        "data-stacked": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.stackedFlag"
+                                }
+                            },
+                            "then": "",
+                            "else": null
+                        },
+                        "data-variant": "{{props.variant}}"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "class": "menu-row"
+                            },
+                            "children": [
+                                {
+                                    "name": "Divider",
+                                    "attributes": {
+                                        "part": "separator",
+                                        "label": "{{row.separatorLabel}}",
+                                        "stacked": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.stackedFlag"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "size": "{{props.size}}"
+                                    },
+                                    "when": {
+                                        "truthy": {
+                                            "get": "row.separator"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "data-roving-item": "",
+                                        "data-menu-role": "{{row.role}}",
+                                        "data-label": "{{row.label}}",
+                                        "role": "{{row.role}}",
+                                        "aria-current": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.checkable"
+                                                }
+                                            },
+                                            "then": "{{row.checked}}",
+                                            "else": null
+                                        },
+                                        "data-active": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "data-disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "part": "custom-item",
+                                        "aria-disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-label": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.label"
+                                                }
+                                            },
+                                            "then": "{{row.label}}",
+                                            "else": null
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.separator"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "row.custom"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "valueRenderer": {
+                                        "item": "row",
+                                        "callback": "renderMenuItem"
+                                    },
+                                    "events": {
+                                        "click": "activate",
+                                        "keydown": "keyActivate",
+                                        "action": "stop",
+                                        "navigate": "stop"
+                                    }
+                                },
+                                {
+                                    "name": "Link",
+                                    "attributes": {
+                                        "data-roving-item": "",
+                                        "data-menu-role": "{{row.role}}",
+                                        "data-label": "{{row.label}}",
+                                        "role": "{{row.role}}",
+                                        "aria-current": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.checkable"
+                                                }
+                                            },
+                                            "then": "{{row.checked}}",
+                                            "else": null
+                                        },
+                                        "data-active": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "data-disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "part": "item",
+                                        "size": "{{props.size}}",
+                                        "data-bare": "",
+                                        "data-semantic-host": "",
+                                        "data-tone": "{{row.tone}}",
+                                        "accessible-label": "{{row.label}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-haspopup": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.children"
+                                                }
+                                            },
+                                            "then": "menu",
+                                            "else": null
+                                        },
+                                        "data-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.item.checked"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "href": "{{row.href}}",
+                                        "exportparts": "control:item-control,label:item-label",
+                                        "aria-label": "{{row.label}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "part": "icon",
+                                                "name": "{{row.item.icon}}",
+                                                "src": "{{row.item.iconSrc}}",
+                                                "decorative": "true",
+                                                "hidden": {
+                                                    "$when": {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "row.icon"
+                                                            }
+                                                        }
+                                                    },
+                                                    "then": true,
+                                                    "else": null
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "icon-spacer"
+                                            },
+                                            "when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.icon"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "item-copy"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "item-label"
+                                                    },
+                                                    "children": [
+                                                        "{{row.label}}"
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "description"
+                                                    },
+                                                    "children": [
+                                                        "{{row.item.description}}"
+                                                    ],
+                                                    "when": {
+                                                        "truthy": {
+                                                            "get": "row.item.description"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Shortcut",
+                                            "attributes": {
+                                                "part": "shortcut",
+                                                "keys": "{{row.item.shortcut}}"
+                                            },
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "row.item.shortcut"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "name": "right",
+                                                "decorative": "true"
+                                            },
+                                            "when": {
+                                                "all": [
+                                                    {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "row.item.shortcut"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "row.children"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.separator"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.custom"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "row.href"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "events": {
+                                        "navigate": "navigateLink"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "data-roving-item": "",
+                                        "data-menu-role": "{{row.role}}",
+                                        "data-label": "{{row.label}}",
+                                        "role": "{{row.role}}",
+                                        "aria-current": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.checkable"
+                                                }
+                                            },
+                                            "then": "{{row.checked}}",
+                                            "else": null
+                                        },
+                                        "data-active": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.current"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "data-disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "part": "item",
+                                        "size": "{{props.size}}",
+                                        "data-bare": "",
+                                        "data-semantic-host": "",
+                                        "data-tone": "{{row.tone}}",
+                                        "accessible-label": "{{row.label}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.disabled"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-haspopup": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.children"
+                                                }
+                                            },
+                                            "then": "menu",
+                                            "else": null
+                                        },
+                                        "data-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.item.checked"
+                                                }
+                                            },
+                                            "then": "",
+                                            "else": null
+                                        },
+                                        "exportparts": "control:item-control,button-label:item-label",
+                                        "aria-label": "{{row.label}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "part": "icon",
+                                                "name": "{{row.item.icon}}",
+                                                "src": "{{row.item.iconSrc}}",
+                                                "decorative": "true",
+                                                "hidden": {
+                                                    "$when": {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "row.icon"
+                                                            }
+                                                        }
+                                                    },
+                                                    "then": true,
+                                                    "else": null
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "icon-spacer"
+                                            },
+                                            "when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.icon"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "item-copy"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "item-label"
+                                                    },
+                                                    "children": [
+                                                        "{{row.label}}"
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "description"
+                                                    },
+                                                    "children": [
+                                                        "{{row.item.description}}"
+                                                    ],
+                                                    "when": {
+                                                        "truthy": {
+                                                            "get": "row.item.description"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Shortcut",
+                                            "attributes": {
+                                                "part": "shortcut",
+                                                "keys": "{{row.item.shortcut}}"
+                                            },
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "row.item.shortcut"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "name": "right",
+                                                "decorative": "true"
+                                            },
+                                            "when": {
+                                                "all": [
+                                                    {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "row.item.shortcut"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "row.children"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.separator"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.custom"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "row.href"
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "events": {
+                                        "beforeaction": "stop",
+                                        "action": "activate"
+                                    }
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.rows}}",
+                                "item": "row",
+                                "key": "row.id"
+                            }
+                        }
+                    ],
+                    "events": {
+                        "keydown": "roving"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "class": "menu-scroll-slot"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "variant": "ghost",
+                                "class": "menu-scroll-next",
+                                "part": "scroll-control scroll-next",
+                                "accessible-label": "Scroll to next menu items",
+                                "hidden": true
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "class": "menu-scroll-arrow",
+                                        "aria-hidden": "true"
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "beforeaction": "stop",
+                                "action": "next"
+                            }
+                        }
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.scrollFlag"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

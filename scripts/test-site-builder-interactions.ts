@@ -1426,3 +1426,38 @@ export async function exerciseAnchoredPanel(page: Page, mode: 'popover' | 'hover
     assert.equal(open,false)
     return { open, trigger: await trigger.getAttribute('aria-expanded') }
 }
+
+export async function exerciseMenu(page: Page): Promise<object> {
+    const host = page.locator('cb-menu[data-cube-parity]')
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { accessibleLabel: 'Inspection', active: 'open', gap: '14px', stacked: true, items: [
+            { id: 'open', label: 'Open', group: 'File', icon: 'file', shortcut: 'Ctrl+O' },
+            { id: 'locked', label: 'Locked', group: 'File', disabled: true },
+            { id: 'pin', label: 'Pin', group: 'Tools', type: 'checkbox', checked: true, renderItem() {
+                const strong = document.createElement('strong')
+                strong.textContent = 'Pinned control'
+                return strong
+            } },
+        ] })
+        node.addEventListener('action', (event: Event) => {
+            const {id,checked} = (event as CustomEvent).detail
+            node.dataset.action = JSON.stringify({id,checked})
+        })
+    }][0])
+    const menu = host.getByRole('menu', { name: 'Inspection' })
+    await expect(menu).toHaveCSS('row-gap','14px')
+    const open = menu.getByRole('menuitem', { name: 'Open', exact: true })
+    const pin = menu.getByRole('menuitemcheckbox', { name: 'Pin', exact: true })
+    await expect(open).toHaveAttribute('aria-current','true')
+    await expect(open.locator('cb-shortcut kbd')).toHaveText(['Ctrl','O'])
+    await expect(menu.getByRole('separator', { name: 'Tools' })).toBeVisible()
+    await expect(pin.locator('strong')).toHaveText('Pinned control')
+    await open.press('ArrowDown')
+    await expect(pin).toBeFocused()
+    await pin.press('Enter')
+    const action = await host.getAttribute('data-action')
+    assert.equal(action, JSON.stringify({id:'pin',checked:false}))
+    await pin.press('ArrowUp')
+    await expect(open).toBeFocused()
+    return { action }
+}

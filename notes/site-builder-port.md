@@ -297,3 +297,9 @@ using handwritten overlay classes. Fifteen original runs passed across
 handwritten and generated light/dark builds. Focused tests cover cancelable
 opening, keyboard and inside/outside focus, an iframe inside the panel,
 viewport flip and clamping, and live tracking of transformed anchors.
+
+Menu preserves accessible buttons, links, checkable items, group separators,
+shortcuts, and custom renderers. It also preserves keyboard focus and scroll
+controls in vertical, horizontal, and right-to-left layouts. All 18 original
+runs passed across handwritten and generated light/dark, plus eight focused
+comparisons across Menu, Link, Button and SegmentedControl.

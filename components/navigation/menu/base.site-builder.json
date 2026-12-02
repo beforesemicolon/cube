@@ -1,0 +1,119 @@
+{
+    "schemaVersion": "1.0",
+    "name": "MenuBase",
+    "extends": "BaseComponent",
+    "description": "Normalized menu item model and action events.",
+    "props": {
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    "object"
+                ]
+            },
+            "default": []
+        },
+        "loop": {
+            "type": "boolean",
+            "default": true
+        },
+        "gap": {
+            "type": "string",
+            "default": "8px"
+        },
+        "active": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "icon",
+                "label",
+                "both"
+            ],
+            "default": "both"
+        },
+        "stacked": {
+            "type": "boolean",
+            "default": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-menu-base",
+            "computed": {
+                "disabledFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.disabled"
+                    }
+                },
+                "stackedFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.stacked"
+                    }
+                },
+                "scrollFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.scrollControls"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "orientation": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.stackedFlag"
+                    },
+                    "then": "vertical",
+                    "else": "horizontal"
+                },
+                "normalized": {
+                    "op": "keyed-items",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "rows": {
+                    "op": "menu-rows",
+                    "value": {
+                        "get": "computed.normalized"
+                    },
+                    "disabled": {
+                        "get": "computed.disabledFlag"
+                    },
+                    "active": {
+                        "get": "props.active"
+                    },
+                    "variant": {
+                        "get": "props.variant"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}
