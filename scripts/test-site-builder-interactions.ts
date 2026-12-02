@@ -2539,3 +2539,26 @@ export async function exerciseModalRenderer(page: Page): Promise<unknown> {
     await expect(renderer.getByRole('dialog',{name:'Replacement dialog'})).toBeVisible()
     return {children:await renderer.locator('cb-modal').count()}
 }
+
+export async function exerciseCssValueInput(page: Page): Promise<unknown> {
+    const host = page.locator('cb-css-value-input[data-cube-parity]')
+    const field = host.getByRole('combobox', { name: 'Width', exact: true })
+    const second = host.getByRole('combobox', { name: 'Width value 2', exact: true })
+    await expect(field).toHaveValue('min')
+    await expect(second).toHaveValue('720')
+    await second.press('ArrowUp')
+    await expect(host).toHaveJSProperty('value', 'min(100%, 721px)')
+    await expect(second).toBeFocused()
+    await field.fill('320px')
+    await expect(field).toHaveValue('320')
+    await field.press('Shift+ArrowUp')
+    await expect(host).toHaveJSProperty('value', '330px')
+    await host.evaluate(node => {
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+    })
+    await field.press('ArrowDown')
+    await expect(host).toHaveJSProperty('value', '330px')
+    await field.fill('auto')
+    await expect(host).toHaveJSProperty('value', 'auto')
+    return { value: await host.evaluate(node => (node as HTMLElement & { value: string }).value) }
+}

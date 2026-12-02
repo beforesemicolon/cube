@@ -1,0 +1,129 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CssValueInputBase",
+    "extends": "FieldControlBase",
+    "description": "Edit a CSS value with controlled numeric and expression drafts.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "suggestions": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "oneOf": [
+                    "string",
+                    "object"
+                ]
+            }
+        },
+        "units": {
+            "type": "array",
+            "default": [
+                "px",
+                "%",
+                "em",
+                "rem",
+                "vw",
+                "vh"
+            ],
+            "items": {
+                "oneOf": [
+                    "string",
+                    "object"
+                ]
+            }
+        },
+        "defaultUnit": {
+            "type": "string",
+            "default": "px"
+        },
+        "cssProperty": {
+            "type": "string",
+            "default": "width"
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "unitLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "argumentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "expandFunctions": {
+            "type": "boolean",
+            "default": true
+        },
+        "step": {
+            "type": "number",
+            "default": 1
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-css-value-input-base",
+            "anchoredPanel": "css-value",
+            "computed": {
+                "view": {
+                    "op": "css-value-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "units": {
+                    "op": "css-value-units",
+                    "value": {
+                        "get": "props.units"
+                    }
+                },
+                "options": {
+                    "op": "css-value-options",
+                    "value": {
+                        "get": "props.suggestions"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "css-value",
+            "valueProp": "value"
+        }
+    }
+}

@@ -38,6 +38,13 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'selection-overlay': { 'move-label': 'Move selection', 'resize-label': 'Resize {handle}', 'rotate-label': 'Rotate selection', 'size-label': '{width} × {height}', 'actions-label': 'Selection actions' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
+    'css-value-input': {
+        value: 'min(100%, 720px)',
+        'accessible-label': 'Width',
+        'unit-label': 'Width unit',
+        'argument-label': 'Width value {index}',
+        'css-property': 'width',
+    },
     'code-editor': { value: 'const result = true', language: 'javascript', name: 'code', 'accessible-label': 'Source editor', 'position-label': 'Line {line}, column {column}' },
     'json-editor': { value: '{"release":true}', name: 'json', 'accessible-label': 'JSON configuration', 'format-label': 'Format JSON', 'invalid-label': 'Invalid JSON: {error}', 'valid-label': 'Valid JSON', 'position-label': 'Line {line}, column {column}' },
     'date-picker': { value: '2026-10-18', name: 'date', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Publish date' },
