@@ -1980,3 +1980,50 @@ export async function exerciseMaskedInput(page: Page): Promise<object> {
     assert.deepEqual(await second.evaluate(node => Object.fromEntries(new FormData(node.closest('form')!))), {})
     return {data, restored:await field.inputValue()}
 }
+
+export async function exerciseMarqueeSelection(page: Page): Promise<object> {
+    const host = page.locator('cb-marquee-selection[data-cube-parity]')
+    await host.evaluate(node => {
+        const stage = document.createElement('div')
+        stage.style.position = 'relative'
+        stage.style.width = '240px'
+        stage.style.height = '160px'
+        node.before(stage)
+        stage.append(node)
+        ;(node as HTMLElement).tabIndex = 0
+        Object.assign(node, { targets: [
+            { id:'inside',rect:{x:24,y:25,width:20,height:21} },
+            { id:'disabled',rect:{x:25,y:25,width:8,height:9},disabled:true },
+            { id:'outside',rect:{x:180,y:125,width:10,height:10} },
+        ]})
+        node.addEventListener('marqueeend', e => {
+            const { selectedIds, additive } = (e as CustomEvent<{selectedIds:string[];additive:boolean}>).detail
+            ;(node as HTMLElement).dataset.selection = JSON.stringify({ selectedIds, additive })
+        })
+    })
+    const rect = host.locator('[part~=marquee]')
+    await expect(rect).toBeHidden()
+    const box = (await host.boundingBox())!
+    await host.evaluate(node => node.addEventListener('beforemarqueestart', event => event.preventDefault(), {once:true}))
+    await page.mouse.click(box.x+30,box.y+30)
+    await expect(host).not.toHaveAttribute('data-selection', /./)
+    await page.keyboard.down('Control')
+    await page.mouse.move(box.x+65,box.y+60)
+    await page.mouse.down()
+    await page.mouse.move(box.x+10,box.y+11)
+    await expect(rect).toBeVisible()
+    await expect(rect).toHaveCSS('width','55px')
+    await expect(rect).toHaveCSS('top','11px')
+    await page.mouse.up()
+    await page.keyboard.up('Control')
+    await expect(rect).toBeHidden()
+    await expect(host).toHaveAttribute('data-selection', '{"selectedIds":["inside"],"additive":true}')
+    await host.focus()
+    await page.mouse.move(box.x+30,box.y+30)
+    await page.mouse.down()
+    await page.mouse.move(box.x+50,box.y+50)
+    await page.keyboard.press('Escape')
+    await expect(rect).toBeHidden()
+    await page.mouse.up()
+    return { selected:await host.getAttribute('data-selection') }
+}

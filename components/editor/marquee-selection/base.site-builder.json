@@ -1,0 +1,53 @@
+{
+    "schemaVersion": "1.0",
+    "name": "MarqueeSelectionBase",
+    "extends": "BaseComponent",
+    "description": "Capture pointer drags and resolve rectangle intersections.",
+    "props": {
+        "targets": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "threshold": {
+            "type": "number",
+            "default": 3
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-marquee-selection-base",
+            "marqueeSelection": true
+        }
+    },
+    "events": {
+        "beforemarqueestart": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "marqueestart": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "marqueechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "marqueeend": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "marqueecancel": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}
