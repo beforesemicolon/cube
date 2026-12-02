@@ -9,3 +9,6 @@ same JSON-generated components before Site Builder 1.19.0 is published.
 It is not part of Cube's published files. Do not publish Cube from this
 revision. Replace this tarball pin with the exact registry release and remove
 the tarball before release.
+
+The package is marked private only while it has this temporary pin. Remove
+that marker when switching to the registry release.
