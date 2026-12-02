@@ -2633,3 +2633,40 @@ export async function exerciseAccordion(page: Page): Promise<unknown> {
     await expect(host).toHaveAttribute('data-calls','1')
     return { calls: await host.getAttribute('data-calls'), expanded: await host.evaluate(node => (node as HTMLElement & { expandedIds: string[] }).expandedIds) }
 }
+
+export async function exerciseRichTextToolbar(page: Page): Promise<unknown> {
+    const toolbar = page.locator('cb-rich-text-toolbar[data-cube-parity]')
+    await toolbar.evaluate(node => {
+        const host = node as HTMLElement & { activeFormats: string[] }
+        host.activeFormats = ['bold']
+        const field = document.createElement('div')
+        field.role = 'textbox'
+        field.setAttribute('aria-label', 'Editable text')
+        field.contentEditable = 'true'
+        field.textContent = 'Preserve this selection'
+        host.before(field)
+        field.focus()
+        const range = document.createRange()
+        range.selectNodeContents(field)
+        document.getSelection()?.removeAllRanges()
+        document.getSelection()?.addRange(range)
+        host.addEventListener('format', event => {
+            const detail = (event as CustomEvent).detail
+            host.dataset.received = detail.format
+            host.dataset.selection = document.getSelection()?.toString()
+            host.dataset.origin = String(detail.originalEvent instanceof Event)
+        })
+    })
+    const bold = toolbar.getByRole('button', { name:'Bold', exact:true })
+    const italic = toolbar.getByRole('button', { name:'Italic', exact:true })
+    await expect(bold).toHaveAttribute('aria-pressed','true')
+    await expect(italic).toHaveAttribute('aria-pressed','false')
+    await italic.click()
+    await expect(toolbar).toHaveAttribute('data-received','italic')
+    await expect(toolbar).toHaveAttribute('data-selection','Preserve this selection')
+    await expect(toolbar).toHaveAttribute('data-origin','true')
+    await expect(page.getByRole('textbox', { name:'Editable text' })).toBeFocused()
+    await toolbar.evaluate(node => { (node as HTMLElement & { disabled: boolean }).disabled = true })
+    await expect(bold).toBeDisabled()
+    return { selected: await toolbar.getAttribute('data-selection') }
+}

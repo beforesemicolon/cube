@@ -1,0 +1,112 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RichTextToolbarBase",
+    "extends": "BaseComponent",
+    "description": "Preserve content selection and show active formatting commands.",
+    "props": {
+        "boldLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "italicLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "underlineLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "strikethroughLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "superscriptLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "subscriptLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "activeFormats": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "enum",
+                "options": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strikethrough",
+                    "superscript",
+                    "subscript"
+                ]
+            }
+        }
+    },
+    "events": {
+        "format": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-rich-text-toolbar-base",
+            "computed": {
+                "bold": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "bold"
+                },
+                "italic": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "italic"
+                },
+                "underline": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "underline"
+                },
+                "strikethrough": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "strikethrough"
+                },
+                "superscript": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "superscript"
+                },
+                "subscript": {
+                    "op": "array-includes",
+                    "value": {
+                        "get": "props.activeFormats"
+                    },
+                    "item": "subscript"
+                },
+                "accessible": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    }
+}
