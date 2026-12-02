@@ -2793,3 +2793,27 @@ export async function exerciseCombobox(page: Page): Promise<unknown> {
     await expect(host.getByRole('listbox')).toBeHidden()
     return { value:await host.evaluate(node=>(node as HTMLElement & {value:string[]}).value) }
 }
+
+export async function exerciseTable(page: Page): Promise<Record<string, string | null>> {
+    const host=page.locator('cb-table[data-cube-parity]')
+    await expect(host.getByRole('status')).toHaveText('Nothing to show')
+    await host.evaluate(node=>Object.assign(node, {
+        items:[{id:'one',name:'Alpha',status:'Ready'},{id:'two',name:'Zebra',status:'Draft'}],
+        columns:[{id:'name',header:'Name',sortable:true,width:160}, {id:'status',header:'Status',width:120,cell(context: {value:string}) {
+            const output=document.createElement('strong');output.textContent=context.value;return output
+        }}],
+        selectionMode:'multiple',sortBy:'name',sortDirection:'asc',
+    }))
+    const table=host.getByRole('table',{name:'Project items'})
+    await expect(table).toBeVisible()
+    await expect(table.locator('tbody strong')).toHaveText(['Ready','Draft'])
+    await host.getByRole('button',{name:'Sort Name descending'}).click()
+    await expect(table.locator('tbody [part~=data-row]').first()).toContainText('Zebra')
+    await host.getByRole('checkbox',{name:'Select Zebra',exact:true}).check()
+    await expect(host).toHaveJSProperty('selectedKeys',['two'])
+    const resizer=host.getByRole('separator',{name:'Resize Name'})
+    const before=Number(await resizer.getAttribute('aria-valuenow'))
+    await resizer.press('ArrowRight')
+    await expect.poll(async()=>Number(await resizer.getAttribute('aria-valuenow'))).toBeGreaterThan(before)
+    return {first:await table.locator('tbody [part~=data-row]').first().getAttribute('data-row-key')}
+}

@@ -1,0 +1,307 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TableBase",
+    "extends": "BaseComponent",
+    "description": "Reusable headless sorting, row selection, hierarchy, and table sizing.",
+    "props": {
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectAllLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "deselectAllLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectRowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "deselectRowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandRowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseRowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandGroupLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseGroupLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortAscendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortDescendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "ascendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "descendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapsedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resizeColumnLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectionAnnouncement": {
+            "type": "string",
+            "default": ""
+        },
+        "sortAnnouncement": {
+            "type": "string",
+            "default": ""
+        },
+        "expansionAnnouncement": {
+            "type": "string",
+            "default": ""
+        },
+        "activeKey": {
+            "type": "string",
+            "default": ""
+        },
+        "selectableField": {
+            "type": "string",
+            "default": ""
+        },
+        "sortBy": {
+            "type": "string",
+            "default": ""
+        },
+        "groupBy": {
+            "type": "string",
+            "default": ""
+        },
+        "groupLabelBy": {
+            "type": "string",
+            "default": ""
+        },
+        "parentBy": {
+            "type": "string",
+            "default": ""
+        },
+        "childrenBy": {
+            "type": "string",
+            "default": ""
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "rowActivation": {
+            "type": "boolean",
+            "default": false
+        },
+        "resizable": {
+            "type": "boolean",
+            "default": true
+        },
+        "stickyHeader": {
+            "type": "boolean",
+            "default": false
+        },
+        "striped": {
+            "type": "boolean",
+            "default": false
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "selectedKeys": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "expandedKeys": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "collapsedGroupKeys": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "items": {
+            "type": "array",
+            "items": "object",
+            "default": []
+        },
+        "columns": {
+            "type": "array",
+            "items": "object",
+            "default": []
+        },
+        "itemKey": {
+            "type": "string",
+            "default": "id"
+        },
+        "messages": {
+            "oneOf": [
+                "object",
+                "null"
+            ],
+            "default": null
+        },
+        "loadingRows": {
+            "type": "number",
+            "default": 5
+        },
+        "stickyColumns": {
+            "type": "number",
+            "default": 0
+        },
+        "selectionMode": {
+            "type": "enum",
+            "options": [
+                "none",
+                "single",
+                "multiple"
+            ],
+            "default": "none"
+        },
+        "sortDirection": {
+            "type": "enum",
+            "options": [
+                "asc",
+                "desc"
+            ],
+            "default": "asc"
+        },
+        "density": {
+            "type": "enum",
+            "options": [
+                "comfortable",
+                "compact"
+            ],
+            "default": "comfortable"
+        }
+    },
+    "events": {
+        "sortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "selectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "groupchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "rowactivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "columnresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforesortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeselectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforegroupchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforerowactivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-table-base",
+            "dataTable": true,
+            "computed": {
+                "view": {
+                    "op": "data-table-view",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "columns": {
+                    "op": "data-table-columns",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "groups": {
+                    "op": "data-table-groups",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "body": {
+                    "op": "data-table-body",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "announcement": {
+                    "op": "data-table-announcement",
+                    "value": null
+                }
+            }
+        }
+    }
+}
