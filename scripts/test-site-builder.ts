@@ -11,7 +11,7 @@ import {
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
 import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily, exerciseRowCol, exerciseImage, exerciseKeyValuePairs, exerciseEmptyState } from './test-site-builder-display.js'
-import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu, exerciseDropdown, exercisePresence, exerciseSplitButton, exerciseContextMenu, exerciseGrid, exerciseFilePicker, exerciseScrollList, exerciseFileQueue, exerciseSelectField, exerciseMediaPlayer, exercisePlainField, exerciseCommandPalette, exerciseNativeDialog, exerciseUnitInput, exerciseLinkedValues, exerciseMaskedInput, exerciseMarqueeSelection, exerciseGuideOverlay, exerciseViewport, exerciseRulers, exerciseBezier, exerciseTimeline, exerciseResizablePanel, exerciseWorkspace, exerciseCalendar, exerciseDatePicker, exerciseTimePicker } from './test-site-builder-interactions.js'
+import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu, exerciseDropdown, exercisePresence, exerciseSplitButton, exerciseContextMenu, exerciseGrid, exerciseFilePicker, exerciseScrollList, exerciseFileQueue, exerciseSelectField, exerciseMediaPlayer, exercisePlainField, exerciseCommandPalette, exerciseNativeDialog, exerciseUnitInput, exerciseLinkedValues, exerciseMaskedInput, exerciseMarqueeSelection, exerciseGuideOverlay, exerciseViewport, exerciseRulers, exerciseBezier, exerciseTimeline, exerciseResizablePanel, exerciseWorkspace, exerciseCalendar, exerciseDatePicker, exerciseTimePicker, exerciseCodePreview } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -219,6 +219,7 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         open(native, `/native/cases/${entry.slug}`, mode),
         open(built, `/cases/${entry.slug}`, mode),
     ])
+    if (entry.slug === 'code-preview') await Promise.all([native, built].map(page => page.locator('cb-code-preview .hljs-keyword').first().waitFor()))
     const [baseline, actual] = await Promise.all([snapshot(native, entry), snapshot(built, entry)])
     assert.equal(actual.tag, entry.tag, `${entry.tag} actual authored tag`)
     assert.equal(actual.upgraded, true, `${entry.tag} was registered by Site Builder code`)
@@ -297,6 +298,7 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         "resizable-panel": exerciseResizablePanel,
         workspace: exerciseWorkspace,
         calendar: exerciseCalendar,
+        'code-preview': exerciseCodePreview,
         "date-picker": exerciseDatePicker,
         "time-picker": exerciseTimePicker,
         'text-input': (page) => exercisePlainField(page, 'text-input'),

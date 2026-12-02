@@ -1,0 +1,67 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CodePreviewBase",
+    "extends": "BaseComponent",
+    "description": "Show code and copy the exact source text.",
+    "props": {
+        "code": {
+            "type": "string",
+            "default": ""
+        },
+        "codeLanguage": {
+            "type": "string",
+            "default": "plaintext"
+        },
+        "copyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "copiedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "object",
+                            "null"
+                        ]
+                    }
+                },
+                "object",
+                "null"
+            ],
+            "default": ""
+        }
+    },
+    "events": {
+        "copy": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-code-preview-base",
+            "codePreview": true,
+            "computed": {
+                "view": {
+                    "op": "code-preview-view",
+                    "value": {
+                        "get": "props.code"
+                    }
+                }
+            }
+        }
+    }
+}

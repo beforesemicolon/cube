@@ -2327,3 +2327,25 @@ export async function exerciseTimePicker(page: Page): Promise<unknown> {
     await expect(host).toHaveJSProperty('value','09:00')
     return {value:await field.inputValue()}
 }
+
+export async function exerciseCodePreview(page: Page): Promise<unknown> {
+    const host=page.locator('cb-code-preview[data-cube-parity]')
+    const code=host.locator('[part=code]')
+    await expect(code.locator('.hljs-keyword')).toHaveText('const')
+    const sample='const sample = "<b>just text</b>"'
+    await host.evaluate((node,source)=>{
+        ;(node as HTMLElement & {code:string}).code=source
+        Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+            async writeText(value:string):Promise<void>{node.setAttribute('data-copied-to-clipboard',value)},
+        }})
+    },sample)
+    await expect(code).toHaveText(sample)
+    await expect(code.locator('b')).toHaveCount(0)
+    await host.getByRole('button',{name:'Copy code',exact:true}).click()
+    await expect(host.locator('[part~=status]')).toHaveText('Code copied')
+    await expect(host).toHaveAttribute('data-copied-to-clipboard',sample)
+    await host.evaluate(node=>Object.assign(node,{code:'',value:['a','b'],codeLanguage:'unknown-language'}))
+    await expect(code).toHaveText('a, b')
+    await expect(code).toHaveClass('language-plaintext')
+    return {value:await code.textContent()}
+}

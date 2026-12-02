@@ -45,6 +45,7 @@ interface SiteBuilderManifest {
     schemaVersion: string
     components: string[]
     themes: string[]
+    assets?: string[]
 }
 const siteBuilderPath = 'dist/site-builder/manifest.json'
 const siteBuilder: SiteBuilderManifest = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/' + siteBuilderPath], { encoding: 'utf8' }))
@@ -55,8 +56,8 @@ const missing = [...componentDocsEntries, ...compatibilityEntries]
     .map(({ name }) => 'cb-' + name)
     .filter(tag => !packedComponents.has(`dist/site-builder/components/${tag}.json`))
 assert.equal(missing.length, 0, `Packed Site Builder catalog is incomplete. Missing: ${missing.join(', ')}`)
-const siteBuilderFiles = new Set([siteBuilderPath, ...siteBuilder.components, ...siteBuilder.themes])
-for (const file of siteBuilderFiles) assert(files.has(file), `Missing Site Builder JSON in tarball: ${file}`)
+const siteBuilderFiles = new Set([siteBuilderPath, ...siteBuilder.components, ...siteBuilder.themes, ...(siteBuilder.assets ?? [])])
+for (const file of siteBuilderFiles) assert(files.has(file), `Missing Site Builder file in tarball: ${file}`)
 const documentation = new Set(['package.json', 'README.md', 'LICENSE', 'ai/index.json', 'ai/tokens.json', 'custom-elements.json'])
 const references = JSON.parse(await readFile('ai/index.json', 'utf8'))
 assert.equal(references.version, manifest.version)

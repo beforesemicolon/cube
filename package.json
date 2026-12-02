@@ -274,6 +274,7 @@
     "dist/themes/*.css",
     "dist/themes/*.json",
     "dist/site-builder/**/*.json",
+    "dist/site-builder/assets/*.js",
     "dist/icons/*.svg",
     "dist/icons/*.css",
     "README.md",
