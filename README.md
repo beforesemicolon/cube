@@ -66,7 +66,8 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 The `next` branch prepares the Cube `1.5.0-next` prerelease. It will publish
 under npm's `next` tag, without moving the stable `latest` tag.
 
-Each `site-builder.json` definition is the component source. Site Builder
+Each component source is a JSON file named after its folder, such as
+`components/action/button/button.json`. Site Builder
 generates JavaScript from the definitions, emits each shared base once, and
 includes only the components the site uses. Existing Cube imports are unchanged.
 
@@ -86,9 +87,12 @@ local compiler override cannot pass the release gate.
 
 ### Component source on `next`
 
-Edit the `site-builder.json` definitions under `components/`. Keep shared
-behavior, styles, and templates in the JSON base definitions. Do not edit the
-generated TypeScript files or build output.
+Edit the component definitions under `components/`. Keep shared behavior,
+styles, and templates in JSON base definitions, such as `base.json`. Write
+styles as selector and at-rule objects with declaration keys and values. The
+`styles` array preserves cascade order: use a new entry when the same selector
+or at-rule must appear again. Do not edit the generated TypeScript files or
+build output.
 
 Run `npm run generate:components` to compile the component source. A clean
 `npm run build` generates it automatically and then emits the existing npm

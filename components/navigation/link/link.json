@@ -1,0 +1,1323 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Link",
+    "extends": "LinkBase",
+    "category": "navigation",
+    "description": "Navigate to a safe URL as inline text.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-link",
+            "client": {
+                "members": [
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"props.loading\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-variant\": \"computed.variant\",\n    \"data-icon-only\": \"props.iconOnly\",\n    \"data-icon-only-at\": \"computed.iconOnlyAt\",\n    \"data-wrap\": \"props.wrap\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "--cb-field-font-size": "max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)))",
+                    "--cb-field-background": "var(--component-field-background,var(--color-surface,#fff))",
+                    "--cb-field-hover": "var(--component-field-hover,var(--cb-field-background))",
+                    "--cb-field-border": "var(--component-field-border,var(--color-separator,#D6D6D6))",
+                    "--cb-field-border-hover": "var(--component-field-border-hover,#B5B5B5)",
+                    "--cb-field-radius": "var(--component-field-radius,4px)",
+                    "--cb-field-padding-inline": "var(--component-field-padding-inline,var(--spacing-md,14px))",
+                    "--cb-field-padding-block": "var(--component-field-padding-block,10px)",
+                    "--cb-field-line-height": "var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)))",
+                    "--cb-field-height": "var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)))"
+                },
+                ":host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree))": {
+                    "font-size": "var(--cb-field-font-size)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part]": {
+                    "font-size": "var(--cb-field-font-size)",
+                    "min-block-size": "var(--cb-field-height)",
+                    "padding": "var(--cb-field-padding-block) var(--cb-field-padding-inline)",
+                    "line-height": "var(--cb-field-line-height)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]": {
+                    "appearance": "none",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-radius": "var(--cb-field-radius)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none",
+                    "transition": "background-color var(--motion-duration-fast,100ms) ease-out, border-color var(--motion-duration-fast,100ms) ease-out"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-border-hover)",
+                    "background": "var(--cb-field-hover)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-focus,var(--color-primary,#2563EB))",
+                    "background": "var(--cb-field-background)"
+                },
+                ":where(input,textarea)[readonly]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none"
+                },
+                ":where(input,textarea,select):disabled,:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),cb-button[part~=trigger][part~=control][aria-disabled=true]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "box-shadow": "none"
+                },
+                ":where(input:not([type=checkbox],[type=radio]),textarea,select):disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":host([data-invalid])": {
+                    "--cb-field-border": "var(--color-danger,#B4233C)",
+                    "--cb-field-border-hover": "var(--color-danger,#B4233C)",
+                    "--cb-field-focus": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)[part][aria-invalid=true],[part~=shell][data-invalid]": {
+                    "border-color": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)::placeholder": {
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "opacity": "1"
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (forced-colors:active)": {
+                    ":where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])": {
+                        "border-color": "ButtonText",
+                        "background": "Canvas",
+                        "box-shadow": "none"
+                    }
+                },
+                ":host": {
+                    "--cb-button-font-scale": "1",
+                    "display": "inline-block",
+                    "cursor": "pointer",
+                    "font-size": "var( --component-button-font-size, calc(var(--component-font-size, 12px) * var(--cb-button-font-scale)) )"
+                },
+                ":host([data-size=\"xs\"])": {
+                    "--cb-button-font-scale": "calc(11 / 12)"
+                },
+                ":host([data-size=\"md\"])": {
+                    "--cb-button-font-scale": "calc(7 / 6)"
+                },
+                ":host([data-size=\"lg\"])": {
+                    "--cb-button-font-scale": "calc(4 / 3)"
+                },
+                ":host([data-size=\"xl\"])": {
+                    "--cb-button-font-scale": "1.5"
+                },
+                ":host([data-bare])": {
+                    "font": "inherit"
+                },
+                ":host(:is([data-disabled],[aria-disabled=\"true\"]))": {
+                    "cursor": "not-allowed"
+                },
+                "[part~=control]": {
+                    "position": "relative",
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "justify-content": "center",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "text-decoration": "none",
+                    "vertical-align": "middle",
+                    "max-inline-size": "100%",
+                    "font-weight": "var(--component-button-font-weight, 500)",
+                    "min-inline-size": "var(--component-button-min-width, 72px)",
+                    "border-start-start-radius": "var( --component-button-radius-start-start, var(--radius-sm, 6px) )",
+                    "border-start-end-radius": "var( --component-button-radius-start-end, var(--radius-sm, 6px) )",
+                    "border-end-end-radius": "var( --component-button-radius-end-end, var(--radius-sm, 6px) )",
+                    "border-end-start-radius": "var( --component-button-radius-end-start, var(--radius-sm, 6px) )"
+                },
+                "[part~=indicator]": {
+                    "position": "absolute",
+                    "inset-block-start": "3px",
+                    "inset-inline-end": "3px",
+                    "inline-size": "5px",
+                    "block-size": "5px",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary, #2563eb)",
+                    "pointer-events": "none"
+                },
+                ":host([data-variant=\"secondary\"]:not([data-bare])) [part~=control]": {
+                    "border-color": "var(--cb-field-border)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none"
+                },
+                ":host([data-variant=\"secondary\"]:not([data-bare])) [part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "border-color": "var(--cb-field-border-hover)",
+                    "background": "var(--cb-field-hover)"
+                },
+                ":host([data-variant=\"secondary\"]:not([data-bare])) [part~=control]:is(:disabled,[aria-disabled=true])": {
+                    "border-color": "var(--color-separator)",
+                    "background": "var(--color-surface-muted)",
+                    "box-shadow": "none"
+                },
+                ":host([data-variant=\"primary\"]) [part~=control]": {
+                    "background": "var(--color-primary, #2563eb)",
+                    "color": "var(--color-primary-foreground, #fff)",
+                    "border-color": "transparent"
+                },
+                ":host([data-variant=\"primary\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "background": "var(--color-primary-hover, #1d50b3)"
+                },
+                ":host([data-variant=\"outline\"]) [part~=control]": {
+                    "background": "transparent"
+                },
+                ":host([data-variant=\"ghost\"]) [part~=control]": {
+                    "border-color": "transparent",
+                    "background": "transparent"
+                },
+                ":host([data-variant=\"link\"]) [part~=control]": {
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "block-size": "auto",
+                    "padding": "0",
+                    "border-color": "transparent",
+                    "background": "transparent",
+                    "color": "var( --component-button-link-color, var(--color-signal-text, #1d50b3) )",
+                    "box-shadow": "none",
+                    "text-decoration": "underline",
+                    "text-decoration-thickness": "var( --component-button-link-underline-thickness, 1px )",
+                    "text-underline-offset": "var(--component-button-link-underline-offset, 3px)"
+                },
+                ":host([data-variant=\"link\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "color": "var( --component-button-link-hover-color, var(--color-primary-hover, #1d50b3) )",
+                    "background": "transparent"
+                },
+                ":host([data-variant=\"link\"]) [part~=control]:is(:disabled,[aria-disabled=true])": {
+                    "background": "transparent",
+                    "box-shadow": "none"
+                },
+                ":host([data-variant=\"link\"][data-wrap])": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "min-inline-size": "0"
+                },
+                ":host([data-variant=\"link\"][data-wrap]) [part~=control]": {
+                    "inline-size": "100%",
+                    "justify-content": "flex-start",
+                    "text-align": "start"
+                },
+                ":host([data-variant=\"link\"]) [part~=control][aria-pressed=true]": {
+                    "background": "var( --component-button-link-active-background, var(--color-selection, #eaf1ff) )",
+                    "border-radius": "var( --component-button-link-active-radius, var(--radius-sm, 6px) )"
+                },
+                ":host([data-variant=\"ghost\"]) [part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "background": "var(--color-active, #e8ecee)"
+                },
+                ":host([data-icon-only]) [part~=control]": {
+                    "min-inline-size": "var(--cb-height)",
+                    "padding-inline": "var(--spacing-xs, 4px)"
+                },
+                ":host([data-size=\"tiny\"])": {
+                    "--cb-button-font-scale": "calc(5 / 6)",
+                    "--cb-height": "var(--component-button-tiny-height, 14px)",
+                    "--component-icon-size": "var(--component-button-tiny-icon-size, 10px)"
+                },
+                ":host([data-size=\"tiny\"]) [part~=control]": {
+                    "min-inline-size": "var(--cb-height)",
+                    "padding": "1px",
+                    "gap": "2px",
+                    "line-height": "1"
+                },
+                ":host([data-variant=\"destructive\"]) [part~=control]": {
+                    "color": "var(--color-danger, #b4233c)",
+                    "background": "var(--color-danger-soft, #fff0f2)",
+                    "border-color": "var(--color-danger, #b4233c)"
+                },
+                ":host([data-variant=\"secondary\"]) [part~=control][aria-pressed=true],:host([data-variant=\"outline\"]) [part~=control][aria-pressed=true]": {
+                    "background": "var(--color-selection, #eaf1ff)",
+                    "color": "var(--color-signal-text, #1d50b3)",
+                    "border-color": "var(--color-primary, #2563eb)"
+                },
+                ":host([data-variant=\"ghost\"]) [part~=control][aria-pressed=true]": {
+                    "background": "var(--color-selection, #eaf1ff)",
+                    "color": "var(--color-signal-text, #1d50b3)",
+                    "border-color": "transparent"
+                },
+                ":host([data-variant=\"primary\"]) [part~=control][aria-pressed=true]": {
+                    "background": "var(--color-primary-hover, #1d50b3)",
+                    "color": "var(--color-primary-foreground, #fff)",
+                    "border-color": "transparent",
+                    "box-shadow": "inset 0 0 0 2px color-mix(in srgb, currentColor 38%, transparent)"
+                },
+                ":host([data-variant=\"destructive\"]) [part~=control][aria-pressed=true]": {
+                    "background": "var(--color-danger, #b4233c)",
+                    "color": "var(--color-danger-foreground, #fff)",
+                    "border-color": "var(--color-danger, #b4233c)",
+                    "box-shadow": "inset 0 0 0 2px color-mix(in srgb, currentColor 38%, transparent)"
+                },
+                ":host([data-bare]) [part~=control]": {
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "padding": "0",
+                    "border": "0",
+                    "border-radius": "inherit",
+                    "background": "transparent",
+                    "color": "inherit",
+                    "font": "inherit",
+                    "text-align": "inherit",
+                    "white-space": "inherit"
+                },
+                ":host([data-bare]) [part~=control]:hover:not(:disabled):not([aria-disabled=true]),:host([data-bare]) [part~=control]:active:not(:disabled):not([aria-disabled=true])": {
+                    "background": "transparent"
+                },
+                ":host([data-semantic-host]) [part~=control]": {
+                    "pointer-events": "none",
+                    "opacity": "1"
+                },
+                "[part~=spinner]": {
+                    "position": "absolute",
+                    "inset-block-start": "50%",
+                    "inset-inline-start": "50%",
+                    "translate": "-50% -50%",
+                    "inline-size": "var(--component-icon-size, 16px)",
+                    "block-size": "var(--component-icon-size, 16px)",
+                    "border": "2px solid currentColor",
+                    "border-inline-end-color": "transparent",
+                    "border-radius": "50%",
+                    "animation": "cb-spin 0.8s linear infinite"
+                },
+                "[part~=control][aria-busy=true]>:not([part~=spinner],[part~=indicator])": {
+                    "opacity": "0"
+                },
+                "[part~=label],[part~=button-label]": {
+                    "min-inline-size": "0",
+                    "overflow": "hidden",
+                    "text-overflow": "ellipsis",
+                    "white-space": "nowrap"
+                },
+                ":host([data-wrap])": {
+                    "min-inline-size": "0"
+                },
+                ":host([data-wrap]) [part~=control]": {
+                    "min-inline-size": "0",
+                    "block-size": "auto",
+                    "min-block-size": "var(--cb-height)"
+                },
+                ":host([data-wrap]) :is([part~=label],[part~=button-label])": {
+                    "white-space": "normal",
+                    "overflow-wrap": "anywhere"
+                },
+                "@media (max-width:480px)": {
+                    ":host([data-icon-only-at=\"sm\"]) [part~=control]": {
+                        "min-inline-size": "var(--cb-height)",
+                        "padding-inline": "var(--spacing-xs, 4px)"
+                    },
+                    ":host([data-icon-only-at=\"sm\"]) [part~=label]": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (max-width:720px)": {
+                    ":host([data-icon-only-at=\"md\"]) [part~=control]": {
+                        "min-inline-size": "var(--cb-height)",
+                        "padding-inline": "var(--spacing-xs, 4px)"
+                    },
+                    ":host([data-icon-only-at=\"md\"]) [part~=label]": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                "@media (max-width:960px)": {
+                    ":host([data-icon-only-at=\"lg\"]) [part~=control]": {
+                        "min-inline-size": "var(--cb-height)",
+                        "padding-inline": "var(--spacing-xs, 4px)"
+                    },
+                    ":host([data-icon-only-at=\"lg\"]) [part~=label]": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                ":host([data-variant=\"inline\"]:not([data-bare])) [part~=control]": {
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "block-size": "auto",
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent",
+                    "color": "var(--color-primary, #2563eb)",
+                    "box-shadow": "none"
+                },
+                ":host([data-variant=\"inline\"]:not([data-bare])) [part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "color": "var(--color-primary-hover, #1d50b3)"
+                },
+                ":host([data-variant=\"inline\"]:not([data-bare])) [part~=control][aria-pressed=true]": {
+                    "text-decoration": "underline"
+                },
+                "[part~=description]": {
+                    "display": "block",
+                    "margin-block-start": "var(--spacing-xs, 4px)"
+                },
+                "@keyframes cb-spin": {
+                    "to": {
+                        "transform": "rotate(360deg)"
+                    }
+                }
+            }
+        },
+        {
+            "content": {
+                ":host": {
+                    "--cb-link-color": "var(--color-signal-text, #1d50b3)",
+                    "--cb-link-hover-color": "var(--color-primary-hover, #1d50b3)",
+                    "--cb-link-decoration": "underline",
+                    "--cb-link-font-scale": "1",
+                    "display": "inline",
+                    "container-type": "normal",
+                    "vertical-align": "baseline",
+                    "font": "inherit",
+                    "letter-spacing": "inherit",
+                    "word-spacing": "inherit",
+                    "text-transform": "inherit",
+                    "white-space": "inherit",
+                    "font-size": "var( --component-link-font-size, calc(1em * var(--cb-link-font-scale)) )"
+                },
+                ":host([data-size=\"tiny\"])": {
+                    "--cb-link-font-scale": "0.625"
+                },
+                ":host([data-size=\"xs\"])": {
+                    "--cb-link-font-scale": "0.75"
+                },
+                ":host([data-size=\"md\"])": {
+                    "--cb-link-font-scale": "1"
+                },
+                ":host([data-size=\"lg\"])": {
+                    "--cb-link-font-scale": "1.25"
+                },
+                ":host([data-size=\"xl\"])": {
+                    "--cb-link-font-scale": "1.5"
+                },
+                ":host([data-bare])": {
+                    "font": "inherit"
+                },
+                ":host([data-variant][data-wrap])": {
+                    "display": "inline",
+                    "inline-size": "auto"
+                },
+                ":host([data-variant=\"ghost\"])": {
+                    "--cb-link-color": "var(--color-foreground, #20262b)",
+                    "--cb-link-hover-color": "var(--color-signal-text, #1d50b3)",
+                    "--cb-link-decoration": "none"
+                },
+                ":host([data-variant=\"secondary\"])": {
+                    "--cb-link-decoration": "none"
+                },
+                ":host([data-variant=\"destructive\"])": {
+                    "--cb-link-color": "var(--color-danger, #b4233c)",
+                    "--cb-link-hover-color": "var(--color-danger-hover, var(--color-danger, #b4233c))"
+                },
+                ":host([data-variant=\"outline\"])": {
+                    "--cb-link-color": "var(--color-muted-foreground, #606b73)",
+                    "--cb-link-hover-color": "var(--color-foreground, #20262b)"
+                },
+                ":host([data-variant]:not([data-bare])) a[part~=control]": {
+                    "display": "inline",
+                    "vertical-align": "baseline",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "block-size": "auto",
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent",
+                    "color": "var(--component-link-color, var(--cb-link-color))",
+                    "box-shadow": "none",
+                    "text-decoration": "var(--cb-link-decoration)",
+                    "text-underline-offset": "3px",
+                    "font": "inherit",
+                    "white-space": "inherit"
+                },
+                ":host(:not([data-bare])) [part~=label]": {
+                    "display": "inline",
+                    "white-space": "inherit",
+                    "overflow": "visible",
+                    "text-overflow": "clip"
+                },
+                ":host(:not([data-bare])) [part~=icon]": {
+                    "margin-inline-end": "var(--spacing-xs, 4px)",
+                    "vertical-align": "middle"
+                },
+                ":host([data-variant]:not([data-bare])) a[part~=control]:hover:not(:disabled):not([aria-disabled=true])": {
+                    "background": "transparent",
+                    "color": "var(--component-link-hover-color, var(--cb-link-hover-color))",
+                    "box-shadow": "none"
+                },
+                ":host([data-variant]:not([data-bare])) a[part~=control][aria-disabled=true]": {
+                    "background": "transparent",
+                    "box-shadow": "none"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "a",
+            "attributes": {
+                "part": "control",
+                "role": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": "none",
+                    "else": {
+                        "$when": {
+                            "truthy": {
+                                "get": "props.role"
+                            }
+                        },
+                        "then": "{{props.role}}",
+                        "else": null
+                    }
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "tabindex": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "truthy": {
+                                            "get": "props.disabled"
+                                        }
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "props.loading"
+                                        }
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "form.disabled"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "then": -1,
+                    "else": 0
+                },
+                "aria-busy": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.loading"
+                        }
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "aria-describedby": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.description"
+                        }
+                    },
+                    "then": "description",
+                    "else": null
+                },
+                "aria-label": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": null,
+                    "else": {
+                        "$when": {
+                            "truthy": {
+                                "get": "props.iconOnly"
+                            }
+                        },
+                        "then": "{{computed.iconLabel}}",
+                        "else": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.accessibleLabel"
+                                }
+                            },
+                            "then": "{{props.accessibleLabel}}",
+                            "else": null
+                        }
+                    }
+                },
+                "aria-description": {
+                    "$when": {
+                        "neq": [
+                            {
+                                "get": "host.data-semantic-host"
+                            },
+                            null
+                        ]
+                    },
+                    "then": null,
+                    "else": {
+                        "$when": {
+                            "any": [
+                                {
+                                    "truthy": {
+                                        "get": "props.ariaDescription"
+                                    }
+                                },
+                                {
+                                    "truthy": {
+                                        "get": "props.indicator"
+                                    }
+                                }
+                            ]
+                        },
+                        "then": "{{computed.ariaDescription}}",
+                        "else": null
+                    }
+                },
+                "aria-haspopup": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaHaspopup"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaHaspopup}}"
+                },
+                "aria-expanded": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaExpanded"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaExpanded}}"
+                },
+                "aria-controls": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaControls"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaControls}}"
+                },
+                "aria-selected": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaSelected"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaSelected}}"
+                },
+                "aria-current": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaCurrent"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaCurrent}}"
+                },
+                "aria-checked": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaChecked"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaChecked}}"
+                },
+                "aria-valuemin": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaValuemin"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaValuemin}}"
+                },
+                "aria-valuemax": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaValuemax"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaValuemax}}"
+                },
+                "aria-valuenow": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.actionAriaValuenow"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.actionAriaValuenow}}"
+                },
+                "aria-valuetext": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaValuetext"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaValuetext}}"
+                },
+                "aria-keyshortcuts": {
+                    "$when": {
+                        "any": [
+                            {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.ariaKeyshortcuts"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{props.ariaKeyshortcuts}}"
+                },
+                "href": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.loading"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": null,
+                    "else": "{{computed.destination}}"
+                },
+                "target": "{{props.target}}",
+                "rel": {
+                    "$when": {
+                        "eq": [
+                            {
+                                "get": "props.target"
+                            },
+                            "_blank"
+                        ]
+                    },
+                    "then": "noopener noreferrer",
+                    "else": null
+                },
+                "download": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.download"
+                        }
+                    },
+                    "then": "{{props.download}}",
+                    "else": null
+                },
+                "aria-disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.loading"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": "true",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "prefix",
+                        "name": "prefix"
+                    }
+                },
+                {
+                    "name": "Icon",
+                    "attributes": {
+                        "part": "icon",
+                        "exportparts": "path",
+                        "name": "{{props.icon}}",
+                        "src": "{{props.iconSrc}}",
+                        "aria-hidden": "true"
+                    },
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.icon"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.iconSrc"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "spinner",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.loading"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": {
+                            "$when": {
+                                "neq": [
+                                    {
+                                        "get": "host.data-semantic-host"
+                                    },
+                                    null
+                                ]
+                            },
+                            "then": {
+                                "$when": {
+                                    "truthy": {
+                                        "get": "props.iconOnly"
+                                    }
+                                },
+                                "then": "button-label sr-only",
+                                "else": "button-label"
+                            },
+                            "else": {
+                                "$when": {
+                                    "truthy": {
+                                        "get": "props.iconOnly"
+                                    }
+                                },
+                                "then": "label sr-only",
+                                "else": "label"
+                            }
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "content"
+                            },
+                            "children": [
+                                "{{props.label}}"
+                            ]
+                        }
+                    ]
+                },
+                " ",
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "suffix",
+                        "name": "suffix"
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "indicator",
+                        "aria-hidden": "true",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.indicator"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    }
+                }
+            ],
+            "events": {
+                "click": "activate"
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "description",
+                "id": "description",
+                "hidden": {
+                    "$when": {
+                        "not": {
+                            "truthy": {
+                                "get": "props.description"
+                            }
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "children": [
+                "{{props.description}}"
+            ]
+        }
+    ]
+}

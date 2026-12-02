@@ -1,0 +1,641 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorSwatch",
+    "extends": "ColorSwatchBase",
+    "category": "styling",
+    "description": "Show a color or pick from a keyboard-accessible palette.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-color-swatch",
+            "client": {
+                "members": [
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-palette\": {\n        \"when\": {\n            \"not\": {\n                \"empty\": {\n                    \"get\": \"computed.rawOptions\"\n                }\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n        const stopPalette = effect(() => this._syncPaletteForm())\n        const paletteRoot = this.shadowRoot\n        const paintPalette = () => {\n            for (const node of paletteRoot?.querySelectorAll('[part~=\"color\"][data-color]') || []) {\n                const value = this._hexColor(node.getAttribute('data-color'))\n                if (value) node.style.setProperty('background-color', value)\n                else node.style.removeProperty('background-color')\n            }\n        }\n        const paletteObserver = new MutationObserver(paintPalette)\n        if (paletteRoot) paletteObserver.observe(paletteRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-color'] })\n        paintPalette()\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopPalette()\n            paletteObserver.disconnect()\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"#2563eb\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "inline-size": "var(--component-color-swatch-size, var(--cb-height))",
+                    "block-size": "var(--component-color-swatch-size, var(--cb-height))",
+                    "min-inline-size": "0",
+                    "vertical-align": "middle"
+                },
+                ":host([data-size=\"tiny\"])": {
+                    "--cb-height": "14px"
+                },
+                ":host([data-size=\"xl\"])": {
+                    "--cb-height": "52px"
+                },
+                ":host([data-palette])": {
+                    "inline-size": "fit-content",
+                    "block-size": "auto"
+                },
+                "[part=palette]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--component-color-swatch-gap, var(--spacing-sm, 8px))",
+                    "padding": "2px"
+                },
+                "[part=palette]>[part=control]": {
+                    "flex": "none",
+                    "inline-size": "var(--component-color-swatch-size, var(--cb-height))",
+                    "block-size": "var(--component-color-swatch-size, var(--cb-height))"
+                },
+                "[part=control],[part=control]::part(control),[part=control]::part(button-label)": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "overflow": "visible"
+                },
+                "[part=control]": {
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent"
+                },
+                "[part=control]::part(control)": {
+                    "border-radius": "var(--component-color-swatch-radius, var(--radius-sm, 6px))"
+                },
+                "[part=control][data-shape=round]::part(control)": {
+                    "border-radius": "50%"
+                },
+                "[part=preview]": {
+                    "display": "block",
+                    "position": "relative",
+                    "overflow": "hidden",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "padding": "2px",
+                    "border": "1px solid var(--color-border, #8a959f)",
+                    "border-radius": "var(--component-color-swatch-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface, #fff)"
+                },
+                "[part=preview][data-variant=round]": {
+                    "border-radius": "50%"
+                },
+                "[part=preview][data-selected]": {
+                    "border-color": "var(--color-primary, #2563eb)",
+                    "box-shadow": "0 0 0 1px var(--color-primary, #2563eb)"
+                },
+                "[part=color]": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "border-radius": "inherit"
+                },
+                "[part=preview]::before": {
+                    "content": "\"\"",
+                    "position": "absolute",
+                    "inset": "2px",
+                    "z-index": "-1",
+                    "border-radius": "inherit",
+                    "background": "conic-gradient(\n      var(--color-separator, #dae0e4) 25%,\n      var(--color-surface, #fff) 0 50%,\n      var(--color-separator, #dae0e4) 0 75%,\n      var(--color-surface, #fff) 0) 0 0 / 8px 8px"
+                }
+            }
+        },
+        {
+            "content": {
+                "[part=preview]": {
+                    "isolation": "isolate"
+                },
+                "@media (pointer:coarse)": {
+                    ":host": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "palette",
+                "role": "radiogroup",
+                "aria-label": "{{computed.paletteLabel}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "control",
+                        "data-bare": "",
+                        "data-semantic-host": "",
+                        "role": "radio",
+                        "data-color": "{{row.value}}",
+                        "data-shape": "{{props.variant}}",
+                        "tabindex": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": "-1",
+                            "else": "{{row.tabIndex}}"
+                        },
+                        "exportparts": "control:button",
+                        "variant": "ghost",
+                        "size": "{{props.size}}",
+                        "accessible-label": "{{row.label}}",
+                        "disabled": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": true,
+                            "else": null
+                        },
+                        "aria-checked": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "row.selected"
+                                }
+                            },
+                            "then": "true",
+                            "else": "false"
+                        },
+                        "aria-disabled": {
+                            "$when": {
+                                "any": [
+                                    {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "truthy": {
+                                            "get": "row.disabled"
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": "true",
+                            "else": null
+                        },
+                        "aria-keyshortcuts": "{{host.aria-keyshortcuts}}",
+                        "aria-description": "{{host.aria-description}}"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "preview",
+                                "data-variant": "{{props.variant}}",
+                                "data-selected": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "row.selected"
+                                        }
+                                    },
+                                    "then": "",
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "color",
+                                        "data-color": "{{row.value}}"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "events": {
+                        "beforeaction": [
+                            {
+                                "use": "component.event.stop"
+                            }
+                        ],
+                        "action": "choose"
+                    },
+                    "repeat": {
+                        "items": "{{computed.paletteOptions}}",
+                        "item": "row",
+                        "key": "row.value"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "empty": {
+                        "get": "computed.rawOptions"
+                    }
+                }
+            },
+            "events": {
+                "keydown": "navigate"
+            }
+        },
+        {
+            "name": "Button",
+            "attributes": {
+                "part": "control",
+                "data-bare": "",
+                "data-semantic-host": "",
+                "role": "button",
+                "data-color": "{{computed.color}}",
+                "data-shape": "{{props.variant}}",
+                "tabindex": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": "-1",
+                    "else": "0"
+                },
+                "exportparts": "control:button",
+                "variant": "ghost",
+                "size": "{{props.size}}",
+                "accessible-label": "{{computed.swatchLabel}}",
+                "disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                },
+                "aria-pressed": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.selected"
+                        }
+                    },
+                    "then": "true",
+                    "else": "false"
+                },
+                "aria-disabled": {
+                    "$when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": "true",
+                    "else": null
+                },
+                "aria-keyshortcuts": "{{host.aria-keyshortcuts}}",
+                "aria-description": "{{host.aria-description}}"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "preview",
+                        "data-variant": "{{props.variant}}",
+                        "data-selected": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.selected"
+                                }
+                            },
+                            "then": "",
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "color",
+                                "data-color": "{{computed.color}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "events": {
+                "beforeaction": [
+                    {
+                        "use": "component.event.stop"
+                    }
+                ],
+                "action": "preview"
+            },
+            "when": {
+                "not": {
+                    "not": {
+                        "empty": {
+                            "get": "computed.rawOptions"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

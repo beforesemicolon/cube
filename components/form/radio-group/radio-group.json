@@ -1,0 +1,735 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RadioGroup",
+    "extends": "RadioGroupBase",
+    "category": "form",
+    "description": "Choose one option with native radio inputs.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-radio-group",
+            "client": {
+                "members": [
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const stopRadioGroup = effect(() => {\n            this._propsSnapshot()\n            this._formDisabledState?.[0]()\n            queueMicrotask(() => { if (this.isConnected) this._syncRadioField() })\n        })\n        const containRadioInput = (event) => { if (event.target !== this) event.stopPropagation() }\n        const radioRoot = this.shadowRoot\n        for (const event of ['input', 'change', 'beforeinput']) radioRoot?.addEventListener(event, containRadioInput)\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopRadioGroup()\n            for (const event of ['input', 'change', 'beforeinput']) radioRoot?.removeEventListener(event, containRadioInput)\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "--cb-field-font-size": "max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)))",
+                    "--cb-field-background": "var(--component-field-background,var(--color-surface,#fff))",
+                    "--cb-field-hover": "var(--component-field-hover,var(--cb-field-background))",
+                    "--cb-field-border": "var(--component-field-border,var(--color-separator,#D6D6D6))",
+                    "--cb-field-border-hover": "var(--component-field-border-hover,#B5B5B5)",
+                    "--cb-field-radius": "var(--component-field-radius,4px)",
+                    "--cb-field-padding-inline": "var(--component-field-padding-inline,var(--spacing-md,14px))",
+                    "--cb-field-padding-block": "var(--component-field-padding-block,10px)",
+                    "--cb-field-line-height": "var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)))",
+                    "--cb-field-height": "var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)))"
+                },
+                ":host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree))": {
+                    "font-size": "var(--cb-field-font-size)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part]": {
+                    "font-size": "var(--cb-field-font-size)",
+                    "min-block-size": "var(--cb-field-height)",
+                    "padding": "var(--cb-field-padding-block) var(--cb-field-padding-inline)",
+                    "line-height": "var(--cb-field-line-height)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]": {
+                    "appearance": "none",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-radius": "var(--cb-field-radius)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none",
+                    "transition": "background-color var(--motion-duration-fast,100ms) ease-out, border-color var(--motion-duration-fast,100ms) ease-out"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-border-hover)",
+                    "background": "var(--cb-field-hover)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-focus,var(--color-primary,#2563EB))",
+                    "background": "var(--cb-field-background)"
+                },
+                ":where(input,textarea)[readonly]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none"
+                },
+                ":where(input,textarea,select):disabled,:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),cb-button[part~=trigger][part~=control][aria-disabled=true]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "box-shadow": "none"
+                },
+                ":where(input:not([type=checkbox],[type=radio]),textarea,select):disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":host([data-invalid])": {
+                    "--cb-field-border": "var(--color-danger,#B4233C)",
+                    "--cb-field-border-hover": "var(--color-danger,#B4233C)",
+                    "--cb-field-focus": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)[part][aria-invalid=true],[part~=shell][data-invalid]": {
+                    "border-color": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)::placeholder": {
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "opacity": "1"
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (forced-colors:active)": {
+                    ":where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])": {
+                        "border-color": "ButtonText",
+                        "background": "Canvas",
+                        "box-shadow": "none"
+                    }
+                },
+                ":host": {
+                    "--cb-choice-size": "var(--component-choice-size-md, 28px)"
+                },
+                ":host([data-size=tiny])": {
+                    "--cb-choice-size": "var(--component-choice-size-tiny, 16px)"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-choice-size": "var(--component-choice-size-xs, 20px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-choice-size": "var(--component-choice-size-sm, 24px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-choice-size": "var(--component-choice-size-lg, 36px)"
+                },
+                ":host([data-size=xl])": {
+                    "--cb-choice-size": "var(--component-choice-size-xl, 44px)"
+                }
+            }
+        },
+        {
+            "content": {
+                ":host": {
+                    "display": "inline-block",
+                    "inline-size": "var(--component-radio-group-width,auto)"
+                },
+                "[part~=field]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-xs,4px)"
+                },
+                "[part~=group]": {
+                    "display": "flex",
+                    "flex-flow": "row wrap",
+                    "align-items": "flex-start",
+                    "gap": "var(--spacing-md,14px)"
+                },
+                "[part~=group][data-stacked]": {
+                    "flex-direction": "column",
+                    "flex-wrap": "nowrap",
+                    "gap": "var(--spacing-sm,8px)"
+                },
+                "[part~=option]": {
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-block-size": "var(--cb-height)",
+                    "cursor": "pointer"
+                },
+                "[part~=option-copy]": {
+                    "display": "grid",
+                    "gap": "1px",
+                    "min-inline-size": "0"
+                },
+                "[part~=option-description]": {
+                    "color": "var(--color-muted-foreground)",
+                    "font-size": "var(--component-caption-font-size,11px)"
+                },
+                "[part~=radio]": {
+                    "appearance": "none",
+                    "display": "grid",
+                    "place-items": "center",
+                    "flex": "none",
+                    "inline-size": "var(--component-radio-size,var(--cb-choice-size))",
+                    "block-size": "var(--component-radio-size,var(--cb-choice-size))",
+                    "min-inline-size": "var(--component-radio-size,var(--cb-choice-size))",
+                    "min-block-size": "var(--component-radio-size,var(--cb-choice-size))",
+                    "padding": "0",
+                    "margin": "0",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-radius": "50%",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none",
+                    "cursor": "inherit"
+                },
+                "[part~=radio]::before": {
+                    "content": "\"\"",
+                    "inline-size": "var(--component-radio-dot-size,44%)",
+                    "block-size": "var(--component-radio-dot-size,44%)",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary)",
+                    "scale": "0",
+                    "transition": "scale var(--motion-duration-fast) ease-out"
+                },
+                "[part~=option]:hover [part~=radio]:not(:disabled):not(:checked)": {
+                    "border-color": "var(--cb-field-border-hover)"
+                },
+                "[part~=radio]:checked": {
+                    "border-color": "var(--color-primary)"
+                },
+                "[part~=radio]:checked::before": {
+                    "scale": "1"
+                },
+                "[part~=radio]:focus-visible": {
+                    "outline": "var(--focus-ring)",
+                    "outline-offset": "var(--focus-ring-offset)"
+                },
+                "[part~=option][data-disabled]": {
+                    "cursor": "not-allowed",
+                    "opacity": ".56"
+                },
+                "[part~=error]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-danger)",
+                    "margin": "0"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "field"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "label",
+                        "id": "{{computed.labelId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.label"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.label}}"
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "group options",
+                        "role": "radiogroup",
+                        "data-stacked": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.stacked"
+                                }
+                            },
+                            "then": "",
+                            "else": null
+                        },
+                        "aria-labelledby": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.label"
+                                }
+                            },
+                            "then": "{{computed.labelId}}",
+                            "else": null
+                        },
+                        "aria-label": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.label"
+                                    }
+                                }
+                            },
+                            "then": "{{computed.label}}",
+                            "else": null
+                        },
+                        "aria-required": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.required"
+                                }
+                            },
+                            "then": "true",
+                            "else": null
+                        },
+                        "aria-readonly": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.readOnly"
+                                }
+                            },
+                            "then": "true",
+                            "else": null
+                        },
+                        "aria-invalid": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.error"
+                                }
+                            },
+                            "then": "true",
+                            "else": null
+                        },
+                        "aria-describedby": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.describedBy"
+                                }
+                            },
+                            "then": "{{computed.describedBy}}",
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "label",
+                            "attributes": {
+                                "part": "option",
+                                "data-disabled": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "form.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "props.readOnly"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "option.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "then": "",
+                                    "else": null
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "control radio",
+                                        "type": "radio",
+                                        "name": "{{computed.nameId}}",
+                                        "value": "{{option.value}}",
+                                        "checked": {
+                                            "$when": {
+                                                "eq": [
+                                                    {
+                                                        "get": "props.value"
+                                                    },
+                                                    {
+                                                        "get": "option.value"
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "form.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.readOnly"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "option.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "required": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.required"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-label": "{{option.label}}",
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "option.description"
+                                                }
+                                            },
+                                            "then": "{{option.description}}",
+                                            "else": null
+                                        }
+                                    },
+                                    "events": {
+                                        "change": "chooseOption"
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "option-copy"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "option-label"
+                                            },
+                                            "children": [
+                                                "{{option.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "option-description description",
+                                                "hidden": {
+                                                    "$when": {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "option.description"
+                                                            }
+                                                        }
+                                                    },
+                                                    "then": true,
+                                                    "else": null
+                                                }
+                                            },
+                                            "children": [
+                                                "{{option.description}}"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.options}}",
+                                "item": "option",
+                                "key": "option.value"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "description",
+                        "id": "{{computed.descId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.description"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.description}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "error",
+                        "role": "alert",
+                        "id": "{{computed.errorId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.error"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{computed.error}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

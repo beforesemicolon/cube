@@ -1,0 +1,525 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SegmentedControl",
+    "extends": "SegmentedControlBase",
+    "category": "navigation",
+    "description": "Pick or close related choices using keyboard or pointer.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-segmented-control",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-stacked\": \"props.stacked\",\n    \"data-icon-only-at\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"computed.breakpoint\"\n            }\n        },\n        \"then\": {\n            \"get\": \"computed.breakpoint\"\n        },\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "inline-block"
+                },
+                "[part=\"group\"]": {
+                    "display": "grid",
+                    "grid-auto-flow": "column",
+                    "grid-auto-columns": "1fr",
+                    "gap": "2px",
+                    "align-items": "stretch",
+                    "padding": "var(--component-segmented-control-group-padding, 2px)",
+                    "border": "var(\n        --component-segmented-control-group-border,\n        1px solid var(--color-separator, #dae0e4)\n    )",
+                    "border-radius": "var(--radius-sm, 6px)",
+                    "background": "var(--color-surface-muted, #f5f6f5)"
+                },
+                ":host([data-stacked]) [part=\"group\"]": {
+                    "grid-auto-flow": "row",
+                    "grid-auto-columns": "auto"
+                },
+                "cb-tooltip": {
+                    "min-inline-size": "0"
+                },
+                "cb-tooltip::part(trigger)": {
+                    "inline-size": "100%"
+                },
+                "[part=\"segment\"]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "min-inline-size": "0",
+                    "border-radius": "max(0px, calc(var(--radius-sm, 6px) - var(--component-segmented-control-group-padding, 2px)))",
+                    "background": "var(--component-segmented-control-item-background, color-mix(in srgb, var(--color-surface, #fff) 55%, var(--color-surface-muted, #f5f6f5)))"
+                },
+                "[part=\"segment\"]>cb-tooltip": {
+                    "flex": "1"
+                },
+                "[part=\"segment\"][data-selected=\"true\"]": {
+                    "background": "var(--color-surface, #fff)",
+                    "color": "var(--color-signal-text, #1d50b3)",
+                    "box-shadow": "none"
+                },
+                "[part=\"segment\"] [part=\"item\"],[part=\"segment\"] [part=\"item\"][aria-checked=\"true\"]": {
+                    "background": "transparent",
+                    "box-shadow": "none"
+                },
+                "[part=\"close\"]": {
+                    "flex": "none",
+                    "margin-inline-end": "2px"
+                },
+                "[part=\"item\"]": {
+                    "--component-icon-size": "14px",
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "justify-content": "center",
+                    "inline-size": "100%",
+                    "min-block-size": "var(--component-segmented-control-item-min-height, 28px)",
+                    "padding": "0",
+                    "border": "0",
+                    "border-radius": "max(0px, calc(var(--radius-sm, 6px) - var(--component-segmented-control-group-padding, 2px)))",
+                    "background": "var(--component-segmented-control-item-background, color-mix(in srgb, var(--color-surface, #fff) 55%, var(--color-surface-muted, #f5f6f5)))",
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part=\"item\"]::part(control)": {
+                    "gap": "var(--spacing-xs, 4px)",
+                    "padding": "3px var(--component-segmented-control-item-padding-inline, 8px)"
+                },
+                "[part=\"item\"][aria-checked=\"true\"]": {
+                    "background": "var(--color-surface, #fff)",
+                    "color": "var(--color-signal-text, #1d50b3)",
+                    "box-shadow": "none"
+                },
+                "[part=\"item\"]:hover:not([aria-disabled=\"true\"])": {
+                    "background": "var(--component-segmented-control-item-hover-background, var(--color-active, #e8ecee))"
+                },
+                "[part=\"item\"]:active:not([aria-disabled=\"true\"])": {
+                    "background": "var(--component-segmented-control-item-pressed-background, var(--color-track, #d8dcde))"
+                },
+                "[part=\"item\"][data-icon-only]": {
+                    "min-inline-size": "24px"
+                },
+                "[part=\"item\"][data-icon-only]::part(control)": {
+                    "padding-inline": "4px"
+                },
+                "[part=\"item\"]::part(icon)": {
+                    "inline-size": "var(--component-icon-size, 14px)",
+                    "block-size": "var(--component-icon-size, 14px)"
+                },
+                ":host([data-size=\"xs\"]) [part=\"item\"]": {
+                    "--component-icon-size": "12px",
+                    "min-block-size": "var(--component-segmented-control-item-min-height, 20px)"
+                },
+                ":host([data-size=\"xs\"]) [part=\"item\"]::part(control)": {
+                    "padding-block": "2px"
+                },
+                ":host([data-size=\"xs\"]) [part=\"item\"][data-icon-only]": {
+                    "min-inline-size": "18px"
+                },
+                ":host([data-size=\"xs\"]) [part=\"item\"][data-icon-only]::part(control)": {
+                    "padding-inline": "2px"
+                },
+                "@media (max-width:480px)": {
+                    ":host([data-icon-only-at=\"sm\"]) [part=\"item\"]": {
+                        "min-inline-size": "24px"
+                    },
+                    ":host([data-icon-only-at=\"sm\"]) [part=\"item\"]::part(control)": {
+                        "padding-inline": "4px"
+                    },
+                    ":host([data-icon-only-at=\"sm\"]) [part=\"item\"]::part(button-label)": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                "@media (max-width:720px)": {
+                    ":host([data-icon-only-at=\"md\"]) [part=\"item\"]": {
+                        "min-inline-size": "24px"
+                    },
+                    ":host([data-icon-only-at=\"md\"]) [part=\"item\"]::part(control)": {
+                        "padding-inline": "4px"
+                    },
+                    ":host([data-icon-only-at=\"md\"]) [part=\"item\"]::part(button-label)": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                "@media (max-width:960px)": {
+                    ":host([data-icon-only-at=\"lg\"]) [part=\"item\"]": {
+                        "min-inline-size": "24px"
+                    },
+                    ":host([data-icon-only-at=\"lg\"]) [part=\"item\"]::part(control)": {
+                        "padding-inline": "4px"
+                    },
+                    ":host([data-icon-only-at=\"lg\"]) [part=\"item\"]::part(button-label)": {
+                        "position": "absolute",
+                        "inline-size": "1px",
+                        "block-size": "1px",
+                        "overflow": "hidden",
+                        "clip-path": "inset(50%)",
+                        "white-space": "nowrap"
+                    }
+                },
+                "[data-segment-row]:not([part=segment])": {
+                    "display": "contents"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "group",
+                "role": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.multiple"
+                        }
+                    },
+                    "then": "group",
+                    "else": "radiogroup"
+                },
+                "aria-orientation": "{{computed.orientation}}",
+                "aria-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.name"
+                        }
+                    },
+                    "then": "{{computed.name}}",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "data-segment-row": "",
+                        "part": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "row.item.closable"
+                                }
+                            },
+                            "then": "segment",
+                            "else": null
+                        },
+                        "data-selected": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "row.checked"
+                                }
+                            },
+                            "then": "true",
+                            "else": "false"
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "Tooltip",
+                            "attributes": {
+                                "content": "{{row.hint}}",
+                                "shortcut": "{{row.item.shortcut}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "item",
+                                        "exportparts": "control:item-control,label:item-label,button-label:item-label,icon:item-icon,description:item-description",
+                                        "data-bare": "",
+                                        "data-semantic-host": "",
+                                        "size": "{{props.size}}",
+                                        "role": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.multiple"
+                                                }
+                                            },
+                                            "then": "checkbox",
+                                            "else": "radio"
+                                        },
+                                        "data-label": "{{row.item.label}}",
+                                        "label": "{{row.item.label}}",
+                                        "accessible-label": "{{row.item.label}}",
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.item.description"
+                                                }
+                                            },
+                                            "then": "{{row.item.description}}",
+                                            "else": null
+                                        },
+                                        "aria-keyshortcuts": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.item.shortcut"
+                                                }
+                                            },
+                                            "then": "{{row.item.shortcut}}",
+                                            "else": null
+                                        },
+                                        "icon-only": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.iconOnly"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "icon": "{{row.item.icon}}",
+                                        "icon-src": "{{row.item.iconSrc}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "row.item.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "row.checked"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": "false"
+                                        },
+                                        "tabindex": "{{row.tabIndex}}"
+                                    },
+                                    "events": {
+                                        "action": "pick",
+                                        "beforeaction": "stop"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "close",
+                                "icon": "close",
+                                "icon-only": "true",
+                                "variant": "ghost",
+                                "size": "xs",
+                                "accessible-label": "{{row.closeLabel}}",
+                                "disabled": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.disabled"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "row.item.disabled"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "then": true,
+                                    "else": null
+                                }
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "row.item.closable"
+                                }
+                            },
+                            "events": {
+                                "keydown": "stop",
+                                "beforeaction": "stop",
+                                "action": "remove"
+                            }
+                        }
+                    ],
+                    "repeat": {
+                        "items": "{{computed.rows}}",
+                        "item": "row",
+                        "key": "row.id"
+                    }
+                }
+            ],
+            "events": {
+                "keydown": "navigate"
+            }
+        }
+    ]
+}

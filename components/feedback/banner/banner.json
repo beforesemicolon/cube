@@ -1,0 +1,557 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Banner",
+    "extends": "BannerBase",
+    "category": "feedback",
+    "description": "Show banner feedback with supporting copy and slotted content.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-banner",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n        const observedSlots = new Set([\n    \"content\",\n    \"actions\"\n])\n        const elementOnlySlots = new Set([])\n        const syncSlot = (slot) => {\n            if (!(slot instanceof HTMLSlotElement)) return\n            const name = slot.getAttribute('data-bfs-observe-slot')\n            if (!observedSlots.has(name)) return\n            const present = elementOnlySlots.has(name) ? slot.assignedElements().length > 0 :\n                slot.assignedNodes().some(node => node.nodeType === 1 || Boolean(node.textContent?.trim()))\n            if (this._slotContentState[0]()[name] !== present)\n                this._slotContentState[1]({ ...this._slotContentState[0](), [name]: present })\n        }\n        const slotChange = (event) => syncSlot(event.target)\n        this.shadowRoot?.addEventListener('slotchange', slotChange)\n        this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(syncSlot)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.shadowRoot?.removeEventListener('slotchange', slotChange)\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "block",
+                    "max-inline-size": "100%",
+                    "min-inline-size": "0",
+                    "inline-size": "min(100%, var(--component-feedback-width,360px))"
+                },
+                "[part~=display]": {
+                    "--feedback-color": "var(--color-primary,#2563eb)",
+                    "--feedback-tint": "var(--color-selection,#eaf1ff)",
+                    "min-inline-size": "0"
+                },
+                "[data-tone=neutral]": {
+                    "--feedback-color": "var(--color-muted-foreground,#606b73)",
+                    "--feedback-tint": "var(--color-surface-muted,#f3f5f6)"
+                },
+                "[data-tone=success]": {
+                    "--feedback-color": "var(--color-success,#08764f)",
+                    "--feedback-tint": "color-mix(in srgb,var(--color-success,#08764f) 10%,var(--color-surface,#fff))"
+                },
+                "[data-tone=warning]": {
+                    "--feedback-color": "var(--color-warning,#855700)",
+                    "--feedback-tint": "var(--color-warning-soft,light-dark(#fff6df,#423620))"
+                },
+                "[data-tone=danger]": {
+                    "--feedback-color": "var(--color-danger,#b4233c)",
+                    "--feedback-tint": "var(--color-danger-soft,color-mix(in srgb,var(--color-danger,#b4233c) 10%,var(--color-surface,#fff)))"
+                },
+                "[part~=status-card]": {
+                    "display": "block",
+                    "min-inline-size": "0"
+                },
+                "[part~=status-icon]": {
+                    "color": "var(--feedback-color)"
+                },
+                "[part~=status-content]": {
+                    "min-inline-size": "0",
+                    "overflow-wrap": "anywhere"
+                },
+                "[part~=status-title]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "8px",
+                    "font-size": "14px",
+                    "font-weight": "600",
+                    "line-height": "20px"
+                },
+                "[part~=status-copy],[part~=description]": {
+                    "margin": "8px 0 0",
+                    "color": "var(--color-muted-foreground)",
+                    "font-size": "var(--component-feedback-font-size,12px)",
+                    "line-height": "1.4"
+                },
+                "[part~=content]": {
+                    "margin-block-start": "8px",
+                    "color": "var(--color-foreground)",
+                    "font-size": "var(--component-feedback-font-size,12px)",
+                    "line-height": "1.4"
+                },
+                "[part~=content][hidden]": {
+                    "display": "none"
+                },
+                "[part~=content] ::slotted(:first-child)": {
+                    "margin-block-start": "0"
+                },
+                "[part~=content] ::slotted(:last-child)": {
+                    "margin-block-end": "0"
+                },
+                "[part~=actions]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "8px",
+                    "margin-block-start": "8px"
+                },
+                "[part~=actions]:empty": {
+                    "display": "none"
+                },
+                "::slotted(cb-button)": {
+                    "--component-button-font-weight": "400"
+                },
+                "[part~=indicator]": {
+                    "inline-size": "8px",
+                    "block-size": "8px",
+                    "border-radius": "50%",
+                    "background": "var(--feedback-color)",
+                    "flex": "none"
+                },
+                "[data-component=status] [part~=status-card]": {
+                    "display": "flex",
+                    "gap": "8px",
+                    "align-items": "center",
+                    "min-block-size": "28px"
+                },
+                "[data-component=status] [part~=indicator]": {
+                    "inline-size": "8px",
+                    "block-size": "8px"
+                },
+                "[data-component=status] [part~=status-title]": {
+                    "font-size": "var(--component-feedback-font-size,12px)",
+                    "line-height": "1.4",
+                    "font-weight": "400",
+                    "gap": "8px",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[data-component=status][data-tone=warning] [part~=status-title],[data-component=status][data-tone=danger] [part~=status-title]": {
+                    "color": "var(--feedback-color)"
+                },
+                "[data-component=status] [part~=status-copy]": {
+                    "margin": "0"
+                },
+                "[data-component=status] [part~=status-content]": {
+                    "display": "flex",
+                    "align-items": "baseline",
+                    "flex-wrap": "wrap",
+                    "gap": "6px"
+                },
+                "[data-component=toast]": {
+                    "padding": "12px",
+                    "border": "1px solid var(--color-separator)",
+                    "border-radius": "10px",
+                    "background": "var(--color-surface)"
+                },
+                "[data-component=alert],[data-component=banner]": {
+                    "padding": "12px",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--feedback-tint)"
+                },
+                "[data-component=alert][data-tone=warning] [part~=status-title],[data-component=alert][data-tone=danger] [part~=status-title],[data-component=banner][data-tone=warning] [part~=status-title],[data-component=banner][data-tone=danger] [part~=status-title],[data-component=toast][data-tone=danger] [part~=status-title]": {
+                    "color": "var(--feedback-color)"
+                },
+                "[data-component=spinner]": {
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "gap": "8px",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=spinner-ring]": {
+                    "display": "inline-block",
+                    "flex": "none",
+                    "inline-size": "var(--component-spinner-size-sm,16px)",
+                    "block-size": "var(--component-spinner-size-sm,16px)",
+                    "border": "var(--component-spinner-stroke-sm,2px) solid var(--color-primary)",
+                    "border-inline-end-color": "transparent",
+                    "border-radius": "50%",
+                    "rotate": "-45deg",
+                    "animation": "cb-feedback-spin .8s linear infinite"
+                },
+                ":host([data-size=tiny]) [part~=spinner-ring],:host([data-size=xs]) [part~=spinner-ring]": {
+                    "inline-size": "var(--component-spinner-size-xs,12px)",
+                    "block-size": "var(--component-spinner-size-xs,12px)",
+                    "border-width": "var(--component-spinner-stroke-xs,2px)"
+                },
+                ":host([data-size=md]) [part~=spinner-ring]": {
+                    "inline-size": "var(--component-spinner-size-md,24px)",
+                    "block-size": "var(--component-spinner-size-md,24px)",
+                    "border-width": "var(--component-spinner-stroke-md,3px)"
+                },
+                ":host([data-size=lg]) [part~=spinner-ring]": {
+                    "inline-size": "var(--component-spinner-size-lg,40px)",
+                    "block-size": "var(--component-spinner-size-lg,40px)",
+                    "border-width": "var(--component-spinner-stroke-lg,4px)"
+                },
+                "[data-component=spinner] [part~=status-title]": {
+                    "font-size": "var(--component-feedback-font-size,12px)",
+                    "line-height": "1.4",
+                    "font-weight": "400"
+                },
+                "[data-component=progress]": {
+                    "display": "grid",
+                    "gap": "8px"
+                },
+                "[part~=progress-heading] [part~=status-title]": {
+                    "display": "block",
+                    "font-size": "var(--component-feedback-font-size,12px)",
+                    "line-height": "1.4",
+                    "font-weight": "400"
+                },
+                "[data-component=progress][data-tone=success] [part~=status-title],[data-component=progress][data-tone=danger] [part~=status-title]": {
+                    "color": "var(--feedback-color)"
+                },
+                "[part~=progress-heading] [part~=status-copy]": {
+                    "display": "inline",
+                    "margin": "0",
+                    "color": "inherit"
+                },
+                "[data-component=progress] [part~=description]": {
+                    "margin": "0"
+                },
+                "[part~=meter]": {
+                    "display": "block",
+                    "appearance": "none",
+                    "inline-size": "100%",
+                    "block-size": "4px",
+                    "border": "0",
+                    "border-radius": "999px",
+                    "overflow": "hidden",
+                    "background": "var(--color-track)",
+                    "accent-color": "var(--feedback-color)"
+                },
+                "[part~=meter]::-webkit-progress-bar": {
+                    "background": "var(--color-track)",
+                    "border-radius": "999px"
+                },
+                "[part~=meter]::-webkit-progress-value": {
+                    "background": "var(--feedback-color)",
+                    "border-radius": "999px"
+                },
+                "[part~=meter]::-moz-progress-bar": {
+                    "background": "var(--feedback-color)",
+                    "border-radius": "999px"
+                },
+                "[part~=meter]:indeterminate": {
+                    "background": "linear-gradient(\n      90deg,\n      transparent 0 35%,\n      var(--feedback-color) 35% 65%,\n      transparent 65%) var(--color-track)",
+                    "background-size": "200% 100%",
+                    "animation": "cb-feedback-progress 1.2s ease-in-out infinite alternate"
+                },
+                "[part~=meter]:indeterminate::-webkit-progress-bar": {
+                    "background": "transparent"
+                },
+                "@keyframes cb-feedback-spin": {
+                    "to": {
+                        "transform": "rotate(1turn)"
+                    }
+                },
+                "@keyframes cb-feedback-progress": {
+                    "from": {
+                        "background-position": "100% 0"
+                    },
+                    "to": {
+                        "background-position": "0 0"
+                    }
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (prefers-reduced-motion:reduce)": {
+                    "[part~=spinner-ring],[part~=meter]": {
+                        "animation": "none !important"
+                    }
+                },
+                ":host": {
+                    "inline-size": "min(100%, var(--component-feedback-width,400px))"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "display status-display",
+                "data-component": "banner",
+                "data-tone": "{{computed.tone}}",
+                "role": "status",
+                "aria-live": "polite"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "status-card"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "status-content"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "value status-title"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "indicator status-icon",
+                                                "aria-hidden": "true"
+                                            },
+                                            "children": []
+                                        },
+                                        "{{computed.title}}"
+                                    ],
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.title"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "status-copy"
+                                    },
+                                    "children": [
+                                        "{{computed.copy}}"
+                                    ],
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.copy"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "p",
+                                    "attributes": {
+                                        "part": "description"
+                                    },
+                                    "children": [
+                                        "{{props.description}}"
+                                    ],
+                                    "when": {
+                                        "truthy": {
+                                            "get": "props.description"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "content",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "slots.content"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "slot",
+                                            "attributes": {
+                                                "data-bfs-observe-slot": "content"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "actions",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "slots.actions"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "slot",
+                                            "attributes": {
+                                                "data-bfs-observe-slot": "actions"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

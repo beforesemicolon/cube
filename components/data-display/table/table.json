@@ -1,0 +1,1235 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Table",
+    "extends": "TableBase",
+    "description": "Render accessible native tables with sorting, selection, nesting, groups, interactive cells, and column size controls.",
+    "category": "data-display",
+    "config": {
+        "webComponent": {
+            "tag": "cb-table",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeDataTable = this._mountDataTable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeDataTable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "handlers": {
+        "all": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "all"
+                }
+            }
+        ],
+        "sort": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "sort",
+                    "column": "{{column.id}}"
+                }
+            }
+        ],
+        "resize": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "resize",
+                    "column": "{{column.id}}"
+                }
+            }
+        ],
+        "resize-key": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "resize-key",
+                    "column": "{{column.id}}"
+                }
+            }
+        ],
+        "group": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "group",
+                    "group": "{{group.key}}"
+                }
+            }
+        ],
+        "expand": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "expand",
+                    "row": "{{row.key}}"
+                }
+            }
+        ],
+        "row-key": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "row-key",
+                    "row": "{{row.key}}"
+                }
+            }
+        ],
+        "row-selection": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "row-selection",
+                    "row": "{{row.key}}"
+                }
+            }
+        ],
+        "activate": [
+            {
+                "use": "component.data-table.action",
+                "input": {
+                    "action": "activate",
+                    "row": "{{row.key}}"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "min-inline-size": "0",
+                    "container-type": "inline-size"
+                },
+                "[part~=\"root\"]": {
+                    "block-size": "100%",
+                    "min-block-size": "0",
+                    "min-inline-size": "0",
+                    "contain": "paint",
+                    "border": "1px solid\n        var(--component-table-border, var(--color-separator, #dae0e4))",
+                    "border-radius": "var(--component-table-radius, var(--radius-md))",
+                    "background": "var(\n        --component-table-background,\n        var(--color-surface, #ffffff)\n    )",
+                    "box-shadow": "var(--component-table-shadow, none)",
+                    "overflow": "hidden"
+                },
+                "[part~=\"header\"],[part~=\"footer\"]": {
+                    "display": "block"
+                },
+                ":host(:not(:has([slot=\"header\"]))) [part~=\"header\"],:host(:not(:has([slot=\"footer\"]))) [part~=\"footer\"]": {
+                    "display": "none"
+                },
+                "[part~=\"viewport\"]": {
+                    "inline-size": "100%",
+                    "min-block-size": "0",
+                    "min-inline-size": "0",
+                    "max-inline-size": "100%",
+                    "overflow": "auto",
+                    "max-block-size": "var(--component-table-max-height, none)",
+                    "overscroll-behavior": "contain",
+                    "scrollbar-gutter": "stable"
+                },
+                "[part~=\"viewport\"]:focus-visible": {
+                    "outline": "var(--focus-ring)",
+                    "outline-offset": "-2px"
+                },
+                "[part~=\"table\"]": {
+                    "border-collapse": "separate",
+                    "border-spacing": "0",
+                    "table-layout": "fixed",
+                    "inline-size": "100%",
+                    "min-inline-size": "var(\n        --table-resolved-min-width,\n        var(--component-table-min-width, 640px)\n    )",
+                    "color": "var(--color-foreground, #20262b)"
+                },
+                "[part~=\"column-group\"],[part~=\"column\"],[part~=\"selection-column\"]": {
+                    "border": "0"
+                },
+                "[part~=\"caption\"]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "[part~=\"head\"]": {
+                    "background": "var(\n        --component-table-header-background,\n        var(--color-surface-muted, #f5f6f5)\n    )"
+                },
+                "[part~=\"header-row\"]": {
+                    "block-size": "var(--component-table-header-height, 40px)"
+                },
+                "[part~=\"header-cell\"],[part~=\"group-header-cell\"]": {
+                    "position": "relative",
+                    "padding": "var(--component-table-cell-padding-block, var(--spacing-sm, 8px))\n        var(--component-table-cell-padding-inline, var(--spacing-md, 14px))",
+                    "border-block-end": "1px solid var(--color-separator, #dae0e4)",
+                    "color": "var(--color-muted-foreground, #606b73)",
+                    "font-size": "var(--component-table-header-font-size, 11px)",
+                    "font-weight": "600",
+                    "letter-spacing": "0.02em",
+                    "text-align": "start",
+                    "vertical-align": "middle",
+                    "background": "var(\n        --component-table-header-background,\n        var(--color-surface-muted, #f5f6f5)\n    )"
+                },
+                "[part~=\"group-header-cell\"]": {
+                    "text-transform": "uppercase",
+                    "font-size": "10px",
+                    "letter-spacing": "0.08em"
+                },
+                ":host([data-sticky-header]) [part~=\"head\"]": {
+                    "position": "sticky",
+                    "inset-block-start": "0",
+                    "z-index": "4"
+                },
+                "[part~=\"header-content\"]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "min-inline-size": "0",
+                    "gap": "var(--spacing-xs, 4px)"
+                },
+                "[part~=\"header-label\"]": {
+                    "overflow": "hidden",
+                    "text-overflow": "ellipsis",
+                    "white-space": "nowrap"
+                },
+                "[part~=\"sort-button\"],[part~=\"expand-button\"],[part~=\"group-button\"]": {
+                    "--component-button-min-width": "24px",
+                    "--component-control-height": "24px",
+                    "--component-control-height-sm": "24px",
+                    "flex": "none"
+                },
+                "[part~=\"sort-button\"][data-active]": {
+                    "color": "var(--color-primary, #2563eb)"
+                },
+                "[part~=\"resizer\"]": {
+                    "position": "absolute",
+                    "z-index": "2",
+                    "inset-block": "5px",
+                    "inset-inline-end": "-5px",
+                    "inline-size": "10px",
+                    "cursor": "col-resize",
+                    "touch-action": "none"
+                },
+                "[part~=\"resizer\"]::after": {
+                    "content": "''",
+                    "position": "absolute",
+                    "inset-block": "0",
+                    "inset-inline-start": "4px",
+                    "inline-size": "1px",
+                    "background": "var(--color-separator, #dae0e4)",
+                    "transition": "background-color var(--motion-duration-fast) ease-out,\n        inline-size var(--motion-duration-fast) ease-out"
+                },
+                "[part~=\"resizer\"]:hover::after,[part~=\"resizer\"]:focus-visible::after,[part~=\"resizer\"][data-resizing]::after": {
+                    "inline-size": "2px",
+                    "background": "var(--color-primary, #2563eb)"
+                },
+                "[part~=\"row\"]": {
+                    "display": "table-row",
+                    "block-size": "var(--component-table-row-height, 44px)",
+                    "background": "var(--color-surface, #ffffff)",
+                    "transition": "background-color var(--motion-duration-fast) ease-out"
+                },
+                ":host([data-striped]) [part~=\"row\"]:nth-of-type(even)": {
+                    "background": "var(\n        --component-table-stripe,\n        var(--color-surface-muted, #f5f6f5)\n    )"
+                },
+                "[part~=\"row\"]:hover,[part~=\"row\"]:hover [part~=\"cell\"]": {
+                    "background": "var(--color-active, #e8ecee)"
+                },
+                "[part~=\"row\"][data-active],[part~=\"row\"][data-active] [part~=\"cell\"]": {
+                    "background": "var(--color-selection, #eaf1ff)"
+                },
+                "[part~=\"row\"][data-active]": {
+                    "box-shadow": "inset 3px 0 0 var(--color-primary, #2563eb)"
+                },
+                "[part~=\"row\"][data-selected],[part~=\"row\"][data-selected] [part~=\"cell\"]": {
+                    "background": "color-mix(\n        in srgb,\n        var(--color-selection, #eaf1ff) 72%,\n        var(--color-surface, #ffffff)\n    )"
+                },
+                "[part~=\"row\"][tabindex]:focus-visible": {
+                    "outline": "var(--focus-ring)",
+                    "outline-offset": "-2px"
+                },
+                "[part~=\"cell\"]": {
+                    "padding": "var(--component-table-cell-padding-block, var(--spacing-sm, 8px))\n        var(--component-table-cell-padding-inline, var(--spacing-md, 14px))",
+                    "border-block-end": "1px solid var(--color-separator, #dae0e4)",
+                    "vertical-align": "middle",
+                    "overflow": "hidden",
+                    "text-overflow": "ellipsis",
+                    "white-space": "nowrap"
+                },
+                ":host([data-wrap]) [part~=\"cell\"],[part~=\"cell\"][data-wrap]": {
+                    "white-space": "normal",
+                    "overflow-wrap": "anywhere"
+                },
+                "[part~=\"cell\"][data-align=\"center\"],[part~=\"header-cell\"][data-align=\"center\"]": {
+                    "text-align": "center"
+                },
+                "[part~=\"cell\"][data-align=\"end\"],[part~=\"header-cell\"][data-align=\"end\"]": {
+                    "text-align": "end",
+                    "font-variant-numeric": "tabular-nums"
+                },
+                "[part~=\"cell\"][data-variant=\"success\"]": {
+                    "color": "var(--color-success, #08764f)"
+                },
+                "[part~=\"cell\"][data-variant=\"warning\"]": {
+                    "color": "var(--color-warning, #855700)"
+                },
+                "[part~=\"cell\"][data-variant=\"danger\"]": {
+                    "color": "var(--color-danger, #b4233c)"
+                },
+                "[part~=\"cell\"][data-variant=\"muted\"]": {
+                    "color": "var(--color-muted-foreground, #606b73)"
+                },
+                "[part~=\"primary-cell\"]": {
+                    "padding-inline-start": "var(\n        --component-table-cell-padding-inline,\n        var(--spacing-md, 14px)\n    )"
+                },
+                "[part~=\"tree-cell\"]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "min-inline-size": "0",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "block-size": "100%"
+                },
+                "[part~=\"tree-indent\"]": {
+                    "position": "relative",
+                    "align-self": "stretch",
+                    "inline-size": "calc(\n        var(--table-depth, 0) * var(--component-table-tree-indent, 28px)\n    )",
+                    "min-block-size": "24px",
+                    "flex": "none",
+                    "background": "repeating-linear-gradient(\n        to right,\n        transparent 0 calc(var(--component-table-tree-indent, 28px) - 1px),\n        color-mix(in srgb, var(--color-separator, #dae0e4) 74%, transparent)\n            calc(var(--component-table-tree-indent, 28px) - 1px)\n            var(--component-table-tree-indent, 28px)\n    )"
+                },
+                "[part~=\"tree-indent\"]::after": {
+                    "content": "''",
+                    "position": "absolute",
+                    "inset-inline-end": "0",
+                    "inset-block-start": "50%",
+                    "inline-size": "calc(var(--component-table-tree-indent, 28px) * 0.4)",
+                    "border-block-start": "1px solid var(--color-separator, #dae0e4)"
+                },
+                "[part~=\"tree-spacer\"]": {
+                    "inline-size": "24px",
+                    "flex": "none"
+                },
+                "[part~=\"cell-content\"]": {
+                    "min-inline-size": "0",
+                    "overflow": "hidden",
+                    "text-overflow": "inherit"
+                },
+                "[part~=\"row\"][tabindex=\"0\"]": {
+                    "cursor": "pointer"
+                },
+                "[part~=\"row\"][data-parent] [part~=\"primary-cell\"] [part~=\"cell-content\"]": {
+                    "font-weight": "600"
+                },
+                "[part~=\"selection-cell\"]": {
+                    "inline-size": "44px",
+                    "min-inline-size": "44px",
+                    "max-inline-size": "44px",
+                    "text-align": "center",
+                    "padding-inline": "var(--spacing-sm, 8px)"
+                },
+                "[part~=\"selection-control\"]": {
+                    "appearance": "none",
+                    "display": "inline-grid",
+                    "place-items": "center",
+                    "inline-size": "16px",
+                    "block-size": "16px",
+                    "margin": "0",
+                    "border": "1px solid var(--color-border, #8a959f)",
+                    "background": "var(--color-surface, #ffffff)",
+                    "cursor": "pointer"
+                },
+                "input[type=\"checkbox\"][part~=\"selection-control\"]": {
+                    "border-radius": "var(--radius-xs, 3px)"
+                },
+                "input[type=\"radio\"][part~=\"selection-control\"]": {
+                    "border-radius": "50%"
+                },
+                "[part~=\"selection-control\"]:checked": {
+                    "border-color": "var(--color-primary, #2563eb)",
+                    "background": "var(--color-primary, #2563eb)"
+                },
+                "[part~=\"selection-control\"]:checked::after": {
+                    "content": "''",
+                    "inline-size": "7px",
+                    "block-size": "4px",
+                    "border-inline-start": "2px solid var(--color-primary-foreground, #ffffff)",
+                    "border-block-end": "2px solid var(--color-primary-foreground, #ffffff)",
+                    "rotate": "-45deg",
+                    "translate": "0 -1px"
+                },
+                "input[type=\"radio\"][part~=\"selection-control\"]:checked::after": {
+                    "inline-size": "6px",
+                    "block-size": "6px",
+                    "border": "0",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary-foreground, #ffffff)",
+                    "rotate": "0",
+                    "translate": "0"
+                },
+                "[part~=\"selection-control\"]:indeterminate": {
+                    "border-color": "var(--color-primary, #2563eb)",
+                    "background": "var(--color-primary, #2563eb)"
+                },
+                "[part~=\"selection-control\"]:indeterminate::after": {
+                    "content": "''",
+                    "inline-size": "8px",
+                    "block-size": "2px",
+                    "background": "var(--color-primary-foreground, #ffffff)"
+                },
+                "[part~=\"selection-control\"]:disabled": {
+                    "cursor": "not-allowed",
+                    "opacity": "var(--component-disabled-opacity, 0.5)"
+                },
+                "[part~=\"group-row\"]": {
+                    "background": "var(\n        --component-table-group-background,\n        var(--color-surface-muted, #f5f6f5)\n    )"
+                },
+                "[part~=\"group-cell\"]": {
+                    "padding": "var(--spacing-xs, 4px) var(--spacing-sm, 8px)",
+                    "border-block-end": "1px solid var(--color-separator, #dae0e4)"
+                },
+                "[part~=\"group-content\"]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "font-weight": "600"
+                },
+                "[part~=\"group-count\"]": {
+                    "color": "var(--color-muted-foreground, #606b73)",
+                    "font-variant-numeric": "tabular-nums"
+                },
+                "[part~=\"empty\"],[part~=\"loading\"]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "min-block-size": "var(--component-table-state-height, 160px)",
+                    "padding": "var(--spacing-lg, 20px)",
+                    "color": "var(--color-muted-foreground, #606b73)",
+                    "text-align": "center"
+                },
+                "[part~=\"loading\"]": {
+                    "display": "block"
+                },
+                "[part~=\"sticky\"]": {
+                    "position": "sticky",
+                    "inset-inline-start": "var(--table-sticky-offset, 0)",
+                    "z-index": "2",
+                    "box-shadow": "1px 0 var(--color-separator, #dae0e4)",
+                    "background": "inherit"
+                },
+                "[part~=\"header-cell\"][part~=\"sticky\"],[part~=\"group-header-cell\"][part~=\"sticky\"]": {
+                    "z-index": "5",
+                    "background": "var(\n        --component-table-header-background,\n        var(--color-surface-muted, #f5f6f5)\n    )"
+                },
+                "[part~=\"live\"]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                ":host([data-resizing]),:host([data-resizing]) *": {
+                    "cursor": "col-resize !important",
+                    "user-select": "none !important"
+                },
+                ":host([data-density=\"compact\"])": {
+                    "--component-table-row-height": "34px",
+                    "--component-table-header-height": "34px",
+                    "--component-table-cell-padding-block": "4px",
+                    "--component-table-cell-padding-inline": "8px"
+                },
+                "@container (max-width:560px)": {
+                    "[part~=\"table\"]": {
+                        "--component-table-cell-padding-inline": "8px",
+                        "--component-table-min-width": "520px"
+                    },
+                    "[part~=\"resizer\"]": {
+                        "display": "none"
+                    }
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (pointer:coarse)": {
+                    "[part~=\"resizer\"]": {
+                        "display": "none"
+                    },
+                    "[part~=\"sort-button\"],[part~=\"expand-button\"],[part~=\"group-button\"]": {
+                        "--component-control-height": "36px",
+                        "--component-control-height-sm": "36px"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "[part~=\"row\"][data-active],[part~=\"row\"][data-selected]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                "[part~=\"selection-column\"]": {
+                    "width": "44px"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "section",
+            "attributes": {
+                "part": "root table-root"
+            },
+            "children": [
+                {
+                    "name": "header",
+                    "attributes": {
+                        "part": "header"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "header-slot",
+                                "name": "header"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "viewport",
+                        "tabindex": 0,
+                        "aria-label": "{{computed.view.label}}"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "loading state"
+                            },
+                            "children": [
+                                {
+                                    "name": "Skeleton",
+                                    "attributes": {
+                                        "part": "loading-skeleton",
+                                        "variant": "table",
+                                        "rows": "{{computed.view.loadingRows}}",
+                                        "columns": "{{computed.view.loadingColumns}}",
+                                        "animated": true,
+                                        "accessible-label": "{{computed.view.loadingLabel}}"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.loading"
+                                }
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "empty state",
+                                "role": "status"
+                            },
+                            "children": [
+                                {
+                                    "name": "slot",
+                                    "attributes": {
+                                        "part": "empty-slot",
+                                        "name": "empty"
+                                    },
+                                    "children": [
+                                        "{{computed.view.emptyLabel}}"
+                                    ]
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.empty"
+                                }
+                            }
+                        },
+                        {
+                            "name": "table",
+                            "attributes": {
+                                "part": "table"
+                            },
+                            "children": [
+                                {
+                                    "name": "caption",
+                                    "attributes": {
+                                        "part": "caption"
+                                    },
+                                    "children": [
+                                        "{{computed.view.label}}"
+                                    ]
+                                },
+                                {
+                                    "name": "colgroup",
+                                    "attributes": {
+                                        "part": "column-group"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "col",
+                                            "attributes": {
+                                                "part": "selection-column"
+                                            },
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "computed.view.selected"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "col",
+                                            "attributes": {
+                                                "part": "column",
+                                                "data-column-id": "{{column.id}}"
+                                            },
+                                            "repeat": {
+                                                "items": "{{computed.columns}}",
+                                                "item": "column",
+                                                "key": "column.id"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "thead",
+                                    "attributes": {
+                                        "part": "head"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "tr",
+                                            "attributes": {
+                                                "part": "header-row group-header-row"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "th",
+                                                    "attributes": {
+                                                        "part": "selection-cell group-header-cell sticky",
+                                                        "rowspan": 2,
+                                                        "data-sticky-index": 0
+                                                    },
+                                                    "when": {
+                                                        "truthy": {
+                                                            "get": "computed.view.selected"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "th",
+                                                    "attributes": {
+                                                        "part": "{{columnGroup.part}}",
+                                                        "scope": "{{columnGroup.scope}}",
+                                                        "colspan": "{{columnGroup.span}}",
+                                                        "rowspan": "{{columnGroup.rows}}",
+                                                        "data-sticky-index": "{{columnGroup.sticky}}"
+                                                    },
+                                                    "children": [
+                                                        "{{columnGroup.label}}"
+                                                    ],
+                                                    "repeat": {
+                                                        "items": "{{computed.groups}}",
+                                                        "item": "columnGroup",
+                                                        "key": "columnGroup.index"
+                                                    }
+                                                }
+                                            ],
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "computed.view.grouped"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "tr",
+                                            "attributes": {
+                                                "part": "header-row"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "th",
+                                                    "attributes": {
+                                                        "part": "header-cell selection-cell sticky",
+                                                        "scope": "col",
+                                                        "hidden": "{{computed.view.grouped}}",
+                                                        "data-sticky-index": 0
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "input",
+                                                            "attributes": {
+                                                                "part": "selection-control",
+                                                                "type": "checkbox",
+                                                                "disabled": "{{computed.view.noSelection}}",
+                                                                "aria-label": "{{computed.view.selectAllText}}"
+                                                            },
+                                                            "when": {
+                                                                "truthy": {
+                                                                    "get": "computed.view.multiple"
+                                                                }
+                                                            },
+                                                            "events": {
+                                                                "click": "stop",
+                                                                "change": "all"
+                                                            }
+                                                        }
+                                                    ],
+                                                    "when": {
+                                                        "truthy": {
+                                                            "get": "computed.view.selected"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "th",
+                                                    "attributes": {
+                                                        "part": "{{column.part}}",
+                                                        "scope": "col",
+                                                        "data-column-id": "{{column.id}}",
+                                                        "data-align": "{{column.align}}",
+                                                        "hidden": "{{column.hide}}",
+                                                        "data-sticky-index": "{{column.sticky}}",
+                                                        "aria-sort": "{{column.ariaSort}}"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "header-content"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "name": "span",
+                                                                    "attributes": {
+                                                                        "part": "header-label"
+                                                                    },
+                                                                    "children": [
+                                                                        "{{column.header}}"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "name": "Button",
+                                                                    "attributes": {
+                                                                        "part": "sort-button",
+                                                                        "icon-only": true,
+                                                                        "icon": "{{column.sortIcon}}",
+                                                                        "variant": "ghost",
+                                                                        "size": "xs",
+                                                                        "label": "{{column.sortLabel}}",
+                                                                        "accessible-label": "{{column.sortLabel}}",
+                                                                        "data-active": {
+                                                                            "$when": {
+                                                                                "truthy": {
+                                                                                    "get": "column.sorted"
+                                                                                }
+                                                                            },
+                                                                            "then": "",
+                                                                            "else": null
+                                                                        }
+                                                                    },
+                                                                    "when": {
+                                                                        "truthy": {
+                                                                            "get": "column.sortable"
+                                                                        }
+                                                                    },
+                                                                    "events": {
+                                                                        "click": "stop",
+                                                                        "beforeaction": "stop",
+                                                                        "action": "sort"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "resizer",
+                                                                "role": "separator",
+                                                                "aria-orientation": "vertical",
+                                                                "tabindex": 0,
+                                                                "data-column-id": "{{column.id}}",
+                                                                "aria-label": "{{column.resizeLabel}}",
+                                                                "aria-valuemin": "{{column.min}}",
+                                                                "aria-valuemax": "{{column.max}}",
+                                                                "aria-valuenow": "{{column.width}}"
+                                                            },
+                                                            "when": {
+                                                                "truthy": {
+                                                                    "get": "props.resizable"
+                                                                }
+                                                            },
+                                                            "events": {
+                                                                "pointerdown": "resize",
+                                                                "keydown": "resize-key"
+                                                            }
+                                                        }
+                                                    ],
+                                                    "repeat": {
+                                                        "items": "{{computed.columns}}",
+                                                        "item": "column",
+                                                        "key": "column.id"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "tbody",
+                                    "attributes": {
+                                        "part": "body"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "template",
+                                            "children": [
+                                                {
+                                                    "name": "tr",
+                                                    "attributes": {
+                                                        "part": "group-row"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "th",
+                                                            "attributes": {
+                                                                "part": "group-cell",
+                                                                "colspan": "{{group.colspan}}"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "name": "div",
+                                                                    "attributes": {
+                                                                        "part": "group-content"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "name": "Button",
+                                                                            "attributes": {
+                                                                                "part": "group-button",
+                                                                                "icon-only": true,
+                                                                                "icon": "{{group.icon}}",
+                                                                                "variant": "ghost",
+                                                                                "size": "xs",
+                                                                                "label": "{{group.accessible}}",
+                                                                                "accessible-label": "{{group.accessible}}"
+                                                                            },
+                                                                            "events": {
+                                                                                "click": "stop",
+                                                                                "beforeaction": "stop",
+                                                                                "action": "group"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "name": "span",
+                                                                            "attributes": {
+                                                                                "part": "group-label"
+                                                                            },
+                                                                            "children": [
+                                                                                "{{group.label}}"
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "name": "span",
+                                                                            "attributes": {
+                                                                                "part": "group-count"
+                                                                            },
+                                                                            "children": [
+                                                                                "{{group.count}}"
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ],
+                                                    "when": {
+                                                        "truthy": {
+                                                            "get": "group.show"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "tr",
+                                                    "attributes": {
+                                                        "part": "row data-row",
+                                                        "data-row-key": "{{row.key}}",
+                                                        "data-parent-key": "{{row.parent}}",
+                                                        "data-depth": "{{row.depth}}",
+                                                        "data-child": "{{row.childData}}",
+                                                        "data-parent": "{{row.parentData}}",
+                                                        "data-expanded": "{{row.openData}}",
+                                                        "data-active": "{{row.activeData}}",
+                                                        "aria-current": "{{row.current}}",
+                                                        "tabindex": "{{row.tabindex}}"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "td",
+                                                            "attributes": {
+                                                                "part": "cell selection-cell sticky",
+                                                                "data-sticky-index": 0
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "name": "input",
+                                                                    "attributes": {
+                                                                        "part": "selection-control",
+                                                                        "type": "{{row.checkboxType}}",
+                                                                        "name": "{{row.name}}",
+                                                                        "disabled": "{{row.disabled}}",
+                                                                        "aria-label": "{{row.selectionLabel}}"
+                                                                    },
+                                                                    "events": {
+                                                                        "click": "stop",
+                                                                        "change": "row-selection"
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "when": {
+                                                                "truthy": {
+                                                                    "get": "computed.view.selected"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "name": "td",
+                                                            "attributes": {
+                                                                "part": "{{cell.part}}",
+                                                                "data-align": "{{cell.align}}",
+                                                                "data-column-id": "{{cell.id}}",
+                                                                "data-variant": "{{cell.variant}}",
+                                                                "data-wrap": "{{cell.wrap}}",
+                                                                "data-sticky-index": "{{cell.sticky}}"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "name": "div",
+                                                                    "attributes": {
+                                                                        "part": "tree-cell"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "name": "span",
+                                                                            "attributes": {
+                                                                                "part": "tree-indent",
+                                                                                "aria-hidden": "true"
+                                                                            },
+                                                                            "when": {
+                                                                                "truthy": {
+                                                                                    "get": "row.depth"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "name": "Button",
+                                                                            "attributes": {
+                                                                                "part": "expand-button",
+                                                                                "icon-only": true,
+                                                                                "icon": "{{row.expandIcon}}",
+                                                                                "variant": "ghost",
+                                                                                "size": "xs",
+                                                                                "label": "{{row.expandLabel}}",
+                                                                                "accessible-label": "{{row.expandLabel}}"
+                                                                            },
+                                                                            "when": {
+                                                                                "truthy": {
+                                                                                    "get": "row.hasChildren"
+                                                                                }
+                                                                            },
+                                                                            "events": {
+                                                                                "click": "stop",
+                                                                                "beforeaction": "stop",
+                                                                                "action": "expand"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "name": "span",
+                                                                            "attributes": {
+                                                                                "part": "tree-spacer"
+                                                                            },
+                                                                            "when": {
+                                                                                "not": {
+                                                                                    "truthy": {
+                                                                                        "get": "row.hasChildren"
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "name": "span",
+                                                                            "attributes": {
+                                                                                "part": "cell-content",
+                                                                                "data-row-key": "{{row.key}}",
+                                                                                "data-column-id": "{{cell.id}}",
+                                                                                "data-custom": "{{cell.custom}}"
+                                                                            },
+                                                                            "children": [
+                                                                                "{{cell.value}}"
+                                                                            ]
+                                                                        }
+                                                                    ],
+                                                                    "when": {
+                                                                        "truthy": {
+                                                                            "get": "cell.tree"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "name": "span",
+                                                                    "attributes": {
+                                                                        "part": "cell-content",
+                                                                        "data-row-key": "{{row.key}}",
+                                                                        "data-column-id": "{{cell.id}}",
+                                                                        "data-custom": "{{cell.custom}}"
+                                                                    },
+                                                                    "children": [
+                                                                        "{{cell.value}}"
+                                                                    ],
+                                                                    "when": {
+                                                                        "not": {
+                                                                            "truthy": {
+                                                                                "get": "cell.tree"
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "repeat": {
+                                                                "items": "{{row.cells}}",
+                                                                "item": "cell",
+                                                                "key": "cell.id"
+                                                            }
+                                                        }
+                                                    ],
+                                                    "events": {
+                                                        "click": "activate",
+                                                        "keydown": "row-key"
+                                                    },
+                                                    "repeat": {
+                                                        "items": "{{group.rows}}",
+                                                        "item": "row",
+                                                        "key": "row.key"
+                                                    }
+                                                }
+                                            ],
+                                            "repeat": {
+                                                "items": "{{computed.body}}",
+                                                "item": "group",
+                                                "key": "group.key"
+                                            },
+                                            "attributes": {
+                                                "data-bfs-fragment": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.hasTable"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "footer",
+                    "attributes": {
+                        "part": "footer"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "footer-slot",
+                                "name": "footer"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "live",
+                        "aria-live": "polite",
+                        "aria-atomic": "true"
+                    },
+                    "children": [
+                        "{{computed.announcement}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

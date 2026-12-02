@@ -1,0 +1,432 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileQueue",
+    "extends": "FileQueueBase",
+    "description": "File picker, upload progress, previews and controlled removal.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-file-queue",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n        const stopFileQueue = effect(() => this._releaseFilePreviews(new Set(this._fileQueueItems().map(item => item.file))))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n            stopFileQueue(); this._releaseFilePreviews()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "grid",
+                    "min-inline-size": "0",
+                    "gap": "var(--spacing-sm, 8px)"
+                },
+                "[part=\"items\"]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "list-style": "none",
+                    "margin": "0",
+                    "padding": "0"
+                },
+                "[part=\"item\"]": {
+                    "display": "grid",
+                    "grid-template-columns": "auto minmax(0, 1fr) auto",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "padding": "var(--spacing-sm, 8px)",
+                    "border": "1px solid var(--color-separator, #dae0e4)",
+                    "border-radius": "var(--radius-sm, 6px)",
+                    "background": "var(--color-surface, #fff)"
+                },
+                "[part=\"details\"]": {
+                    "display": "grid",
+                    "min-inline-size": "0",
+                    "gap": "var(--spacing-xs, 4px)"
+                },
+                "[part=\"name\"]": {
+                    "font-weight": "550",
+                    "overflow": "hidden",
+                    "text-overflow": "ellipsis",
+                    "white-space": "nowrap"
+                },
+                "[part=\"status\"],[part=\"empty\"]": {
+                    "color": "var(--color-muted-foreground, #606b73)"
+                },
+                "[part=\"empty\"]": {
+                    "margin": "0"
+                },
+                "[part=\"error\"]": {
+                    "color": "var(--color-danger, #b4233c)",
+                    "overflow-wrap": "anywhere"
+                },
+                "[part=\"progress\"]": {
+                    "inline-size": "min(100%, 24rem)"
+                }
+            }
+        }
+    ],
+    "handlers": {
+        "files": [
+            {
+                "use": "component.file-queue.files"
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.file-queue.remove",
+                "with": {
+                    "id": "{{item.id}}"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "FilePicker",
+            "attributes": {
+                "part": "picker",
+                "file-label": "{{props.fileLabel}}",
+                "file-requirements": "{{props.fileRequirements}}",
+                "accessible-label": "{{props.fileLabel}}",
+                "presentation": "{{props.pickerPresentation}}",
+                "accept": "{{props.accept}}",
+                "multiple": "{{props.multiple}}",
+                "disabled": "{{props.disabled}}",
+                "icon": "upload"
+            },
+            "when": {
+                "truthy": {
+                    "get": "computed.picker"
+                }
+            },
+            "events": {
+                "change": "files"
+            }
+        },
+        {
+            "name": "ul",
+            "attributes": {
+                "part": "items",
+                "aria-label": "{{computed.label}}"
+            },
+            "children": [
+                {
+                    "name": "li",
+                    "attributes": {
+                        "part": "item",
+                        "data-status": "{{item.status}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Image",
+                            "attributes": {
+                                "part": "thumbnail",
+                                "src": "{{item.source}}",
+                                "fallback-icon": "{{item.icon}}",
+                                "alt": "",
+                                "loading": "lazy",
+                                "variant": "thumbnail"
+                            },
+                            "events": {
+                                "error": "stop"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "details"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "name",
+                                        "title": "{{item.name}}"
+                                    },
+                                    "children": [
+                                        "{{item.name}}"
+                                    ]
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "status"
+                                    },
+                                    "children": [
+                                        "{{props.pendingLabel}}"
+                                    ],
+                                    "when": {
+                                        "eq": [
+                                            {
+                                                "get": "item.status"
+                                            },
+                                            "pending"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "Progress",
+                                    "attributes": {
+                                        "part": "progress",
+                                        "exportparts": "meter:progress-meter",
+                                        "progress": "{{item.progress}}",
+                                        "indeterminate": "{{item.indeterminate}}",
+                                        "accessible-label": "{{item.progressLabel}}"
+                                    },
+                                    "when": {
+                                        "eq": [
+                                            {
+                                                "get": "item.status"
+                                            },
+                                            "uploading"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "status"
+                                    },
+                                    "children": [
+                                        "{{props.completeLabel}}"
+                                    ],
+                                    "when": {
+                                        "eq": [
+                                            {
+                                                "get": "item.status"
+                                            },
+                                            "complete"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "error"
+                                    },
+                                    "children": [
+                                        "{{item.error}}"
+                                    ],
+                                    "when": {
+                                        "eq": [
+                                            {
+                                                "get": "item.status"
+                                            },
+                                            "error"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "remove",
+                                "icon": "close",
+                                "icon-only": true,
+                                "size": "sm",
+                                "variant": "ghost",
+                                "accessible-label": "{{item.removeLabel}}",
+                                "disabled": "{{props.disabled}}"
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "item.removable"
+                                }
+                            },
+                            "events": {
+                                "action": "remove"
+                            }
+                        }
+                    ],
+                    "repeat": {
+                        "items": "{{computed.queue}}",
+                        "item": "item",
+                        "key": "{{item.id}}"
+                    }
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.queue.length"
+                }
+            },
+            "fallback": [
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "empty"
+                    },
+                    "children": [
+                        "{{props.emptyLabel}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

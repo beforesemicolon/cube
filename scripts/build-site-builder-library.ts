@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { posix, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
-import type { ComponentDefinitionV1, ThemeDefinitionV1 } from '@beforesemicolon/site-builder'
+import type { ThemeDefinitionV1 } from '@beforesemicolon/site-builder'
 import { validateComponents as releasedValidator } from '@beforesemicolon/site-builder/validate-components'
 import { cubeTheme } from '../components/theme/tokens.js'
 import { compatibilityEntries, componentDocsEntries } from './component-entries.js'
+import { readComponentDefinitions } from './read-component-definitions.js'
 
 const candidate = process.env.CUBE_SITE_BUILDER_ROOT
 const allowIncomplete = process.argv.includes('--allow-incomplete')
@@ -16,16 +17,11 @@ if (process.argv.includes('--release')) {
 const validateComponents: typeof releasedValidator = candidate
     ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/component-validator.js')).href)).validateComponents
     : releasedValidator
-const root = 'components'
 const destination = 'dist/site-builder'
 const catalog = new Set([...componentDocsEntries, ...compatibilityEntries].map(({ name }) => `cb-${name}`))
-const files = (await readdir(root, { recursive: true }))
-    .filter(file => /(?:[./])site-builder\.json$/.test(file))
-    .sort()
-assert(files.length, 'No Cube Site Builder definitions found')
-const definitions: ComponentDefinitionV1[] = await Promise.all(
-    files.map(async file => JSON.parse(await readFile(posix.join(root, file), 'utf8'))),
-)
+const sources = await readComponentDefinitions()
+assert(sources.length, 'No Cube Site Builder definitions found')
+const definitions = sources.map(({ definition }) => definition)
 const { valid, diagnostics } = validateComponents(definitions)
 assert(valid, diagnostics.map(({ path, message }) => `${path.join('.')}: ${message}`).join('\n'))
 
@@ -42,11 +38,17 @@ const baseTags = new Set([
 ])
 const tags = new Set<string>()
 const components: string[] = []
-for (const definition of definitions) {
+for (const { file, definition } of sources) {
     const config = definition.config?.webComponent
     assert(config && typeof config === 'object' && !Array.isArray(config), `Missing Web Component config: ${definition.name}`)
     const tag = config.tag
     assert(typeof tag === 'string' && (catalog.has(tag) || baseTags.has(tag)), `Unknown Cube tag in Site Builder definition: ${definition.name}`)
+    if (catalog.has(tag)) {
+        assert.equal(posix.basename(file), posix.basename(posix.dirname(file)) + '.json',
+            `${tag} must use its folder name as its JSON filename`)
+    }
+    assert(!(definition.styles ?? []).some(style => typeof style.content === 'string'),
+        `${file} must define its styles as JSON rules, not CSS text`)
     assert(!tags.has(tag), `Duplicate Site Builder definition: ${tag}`)
     tags.add(tag)
     assert(definition.content !== undefined || definition.extends !== undefined, `${tag} must implement the component in JSON`)
