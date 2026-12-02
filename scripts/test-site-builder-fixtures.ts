@@ -31,6 +31,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     link: { href: '#example', label: 'Read more' },
     heading: { label: 'Settings', description: 'Manage this workspace' },
     toolbar: { 'accessible-label': 'Editor toolbar' },
+    bezier: { 'curve-label': 'Curve control points', 'play-label': 'Play preview', 'pause-label': 'Pause preview', 'reset-label': 'Reset curve', 'x1-label': 'Point 1 X', 'y1-label': 'Point 1 Y', 'x2-label': 'Point 2 X', 'y2-label': 'Point 2 Y', 'preview-label': 'Motion preview' },
     shortcut: { keys: 'Ctrl+K', 'accessible-label': 'Control K' },
     icon: { name: 'check', 'accessible-label': 'Check' },
     'text-input': { value: 'Example text', 'accessible-label': 'Name' },

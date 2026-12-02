@@ -1,0 +1,137 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BezierBase",
+    "extends": "BaseComponent",
+    "description": "Edit a cubic B\u00e9zier timing curve.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "x1": {
+            "type": "number",
+            "default": 0.25
+        },
+        "y1": {
+            "type": "number",
+            "default": 0.1
+        },
+        "x2": {
+            "type": "number",
+            "default": 0.25
+        },
+        "y2": {
+            "type": "number",
+            "default": 1
+        },
+        "duration": {
+            "type": "number",
+            "default": 1000
+        },
+        "playing": {
+            "type": "boolean",
+            "default": false
+        },
+        "curveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "previewLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "playLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "pauseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resetLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "x1Label": {
+            "type": "string",
+            "default": ""
+        },
+        "y1Label": {
+            "type": "string",
+            "default": ""
+        },
+        "x2Label": {
+            "type": "string",
+            "default": ""
+        },
+        "y2Label": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeplaybackchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "play": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "pause": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-bezier-base",
+            "bezierInteraction": true,
+            "computed": {
+                "view": {
+                    "op": "bezier-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

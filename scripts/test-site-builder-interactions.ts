@@ -2115,3 +2115,37 @@ export async function exerciseRulers(page: Page): Promise<unknown> {
     await expect(host.locator('[part=guide-x]')).toBeHidden()
     return command
 }
+
+export async function exerciseBezier(page: Page): Promise<unknown> {
+    const host = page.locator('cb-bezier[data-cube-parity]')
+    const point = host.getByRole('slider', { name:'Point 1 X, Point 1 Y' })
+    const preview = host.getByRole('img', { name:'Motion preview' })
+    await expect.poll(()=>point.evaluate(node=>node.namespaceURI)).toBe('http://www.w3.org/2000/svg')
+    await host.evaluate(node=>Object.assign(node,{value:'cubic-bezier(0.4, 0.2, 0.7, 0.9)'}))
+    await expect(point).toHaveAttribute('aria-valuetext','0.4, 0.2')
+    await point.focus()
+    await point.press('ArrowRight')
+    await expect(host.locator('[part=value]')).toHaveText('cubic-bezier(0.41, 0.2, 0.7, 0.9)')
+    const rejected=await host.evaluate(node=>{
+        node.addEventListener('beforechange',event=>event.preventDefault(),{once:true})
+        return (node as HTMLElement & {setPoint(point:number,x:number,y:number):boolean}).setPoint(1,.75,.8)
+    })
+    expect(rejected).toBe(false)
+    await expect(point).toHaveAttribute('aria-valuetext','0.41, 0.2')
+    const geometry = await point.boundingBox()
+    assert(geometry, 'the SVG handle is available for pointer capture')
+    const x = geometry.x + geometry.width / 2
+    const y = geometry.y + geometry.height / 2
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x+22,y-12,{steps:3})
+    await page.mouse.up()
+    await expect.poll(async()=>Number((await point.getAttribute('aria-valuetext'))?.split(',')[0])).toBeGreaterThan(.41)
+    await host.getByRole('button',{name:'Play preview'}).click()
+    await expect(preview).toHaveAttribute('data-playing','')
+    await host.getByRole('button',{name:'Pause preview'}).click()
+    await expect(preview).not.toHaveAttribute('data-playing','')
+    await host.getByRole('button',{name:'Reset curve'}).click()
+    await expect(host.locator('[part=value]')).toHaveText('cubic-bezier(0.25, 0.1, 0.25, 1)')
+    return {rejected,path:await host.locator('path[part=curve]').getAttribute('d')}
+}
