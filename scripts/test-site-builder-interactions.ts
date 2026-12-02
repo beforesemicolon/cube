@@ -2594,3 +2594,42 @@ export async function exerciseEditableList(page: Page): Promise<unknown> {
     await expect(host.locator('[part=item-label]')).toHaveText(['Updated','Added'])
     return { labels: await host.locator('[part=item-label]').allTextContents() }
 }
+
+export async function exerciseAccordion(page: Page): Promise<unknown> {
+    const host = page.locator('cb-accordion[data-cube-parity]')
+    await host.evaluate(node => {
+        const accordion = node as HTMLElement & { items: object[]; multiple: boolean }
+        accordion.dataset.calls = '0'
+        accordion.multiple = true
+        accordion.items = [
+            { id: 'layout', label: 'Layout', renderItem() {
+                accordion.dataset.calls = String(Number(accordion.dataset.calls) + 1)
+                const input = document.createElement('input')
+                input.setAttribute('aria-label','Layout draft')
+                return input
+            } },
+            { id: 'motion', label: 'Motion', actions: [{ id: 'reset', label: 'Reset motion', icon: 'reset' }], content: 'Motion controls' },
+        ]
+        accordion.addEventListener('itemaction', event => {
+            accordion.dataset.action = (event as CustomEvent).detail.actionId
+        })
+    })
+    const layout = host.getByRole('button', { name: 'Layout', exact: true })
+    const motion = host.getByRole('button', { name: 'Motion', exact: true })
+    await expect(host).toHaveAttribute('data-calls','0')
+    await layout.click()
+    const draft = host.getByRole('textbox', { name:'Layout draft' })
+    await draft.fill('Preserve this')
+    await layout.press('ArrowDown')
+    await expect(motion).toBeFocused()
+    await motion.press('Enter')
+    await expect(host.getByText('Motion controls')).toBeVisible()
+    await host.getByRole('button', { name:'Reset motion' }).click()
+    await expect(host).toHaveAttribute('data-action','reset')
+    await layout.click()
+    await expect(draft).toBeHidden()
+    await layout.click()
+    await expect(draft).toHaveValue('Preserve this')
+    await expect(host).toHaveAttribute('data-calls','1')
+    return { calls: await host.getAttribute('data-calls'), expanded: await host.evaluate(node => (node as HTMLElement & { expandedIds: string[] }).expandedIds) }
+}

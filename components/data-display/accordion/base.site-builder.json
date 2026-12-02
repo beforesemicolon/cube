@@ -1,0 +1,92 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AccordionBase",
+    "extends": "BaseComponent",
+    "description": "Coordinate keyboard and cancelable expansion across disclosures with lazy content and independent actions.",
+    "props": {
+        "multiple": {
+            "type": "boolean",
+            "default": false
+        },
+        "collapsible": {
+            "type": "boolean",
+            "default": true
+        },
+        "animated": {
+            "type": "boolean",
+            "default": true
+        },
+        "wrapActions": {
+            "type": "boolean",
+            "default": true
+        },
+        "items": {
+            "type": "array",
+            "items": "object",
+            "default": []
+        },
+        "expandedIds": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "headingLevel": {
+            "type": "number",
+            "default": 2
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "simple",
+                "container"
+            ],
+            "default": "simple"
+        }
+    },
+    "events": {
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "itemaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-accordion-base",
+            "accordion": true,
+            "hostAttributes": {
+                "data-variant": "props.variant",
+                "data-animated": "props.animated"
+            },
+            "computed": {
+                "disclosure": {
+                    "op": "accordion-view",
+                    "value": {
+                        "get": "props.variant"
+                    }
+                },
+                "rows": {
+                    "op": "accordion-rows",
+                    "value": {
+                        "get": "props.items"
+                    }
+                }
+            }
+        }
+    }
+}
