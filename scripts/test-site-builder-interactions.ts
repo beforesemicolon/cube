@@ -1312,3 +1312,75 @@ export async function exerciseVerificationCode(page: Page): Promise<object> {
     assert.equal(value, 'A!7?5')
     return { value, changes: await host.getAttribute('data-changes') }
 }
+
+export async function exerciseThemeProvider(page: Page): Promise<object> {
+    const host = page.locator('cb-theme-provider[data-cube-parity]')
+    const target = host.getByText('Visible example content')
+    const inlineTheme = {
+        schemaVersion: '1.0', name: 'inline',
+        tokens: { color: { surface: { default: '#defabc', dark: '#192847' } }, space: { inset: { DEFAULT: '1rem', 2: '2rem' } } },
+    }
+    await host.evaluate([(node: HTMLElement, theme: object) => {
+        node.addEventListener('themechange', (event: Event) => {
+            const detail = (event as CustomEvent).detail
+            node.dataset.change = [detail.theme.name, detail.appearance].join(':')
+        })
+        Object.assign(node, { appearance: 'dark', theme })
+    }][0], inlineTheme)
+    await expect(host).toHaveAttribute('data-change', 'inline:dark')
+    await expect(target).toHaveCSS('color-scheme', 'dark')
+    const inline = await target.evaluate(node => {
+        const css = getComputedStyle(node)
+        return [css.getPropertyValue('--color-surface').trim(), css.getPropertyValue('--space-inset').trim(), css.getPropertyValue('--space-inset-2').trim()]
+    })
+    assert.deepEqual(inline, ['#192847','1rem','2rem'])
+    let requested = 0
+    await page.route('**/local-theme.json', route => {
+        requested++
+        return route.fulfill({ json: { schemaVersion: '1.0', name: 'remote', tokens: { color: { surface: '#abcdef' } } } })
+    })
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { src: '/local-theme.json', appearance: 'light' })
+    }][0])
+    await expect(host).toHaveAttribute('data-change', 'remote:light')
+    const remote = await target.evaluate(node => getComputedStyle(node).getPropertyValue('--color-surface').trim())
+    assert.equal(remote, '#abcdef')
+    assert.equal(requested, 1)
+
+    let didStart!: () => void
+    const started = new Promise<void>(resolve => { didStart = resolve })
+    let release!: () => void
+    const delayed = new Promise<void>(resolve => { release = resolve })
+    await page.route('**/slow-theme.json', async route => {
+        didStart()
+        await delayed
+        await route.fulfill({ json: { schemaVersion: '1.0', name: 'slow', tokens: { color: { surface: '#876543' } } } }).catch(() => {})
+    })
+    await host.evaluate([(node: HTMLElement) => { Object.assign(node, { src: '/slow-theme.json' }) }][0])
+    await started
+    await host.evaluate([(node: HTMLElement) => { Object.assign(node, { src: '', appearance: 'dark' }) }][0])
+    release()
+    await expect(host).toHaveAttribute('data-change', 'inline:dark')
+    const afterRace = await target.evaluate(node => getComputedStyle(node).getPropertyValue('--color-surface').trim())
+    assert.equal(afterRace, '#192847')
+
+    await host.evaluate([(node: HTMLElement) => {
+        node.addEventListener('error', (event: Event) => {
+            node.dataset.unsafeRejected = String((event as CustomEvent).detail.code === 'COMPONENT_ERROR')
+        }, { once: true })
+        Object.assign(node, { theme: { schemaVersion: '1.0', name: 'invalid', tokens: { color: { surface: 'url(/not-a-color.svg)' } } } })
+    }][0])
+    await expect(host).toHaveAttribute('data-unsafe-rejected', 'true')
+    await expect(host).toHaveAttribute('data-change', 'inline:dark')
+
+    const restored = await host.evaluate([(node: HTMLElement, theme: object) => {
+        const provider = document.createElement(node.localName)
+        Object.assign(provider, { appearance: 'light', theme })
+        provider.style.setProperty('--color-surface', '#ff00ff', 'important')
+        node.after(provider)
+        provider.remove()
+        return [provider.style.getPropertyValue('--color-surface'), provider.style.getPropertyPriority('--color-surface'), provider.style.colorScheme]
+    }][0], inlineTheme)
+    assert.deepEqual(restored, ['#ff00ff','important',''])
+    return { inline, remote, restored }
+}

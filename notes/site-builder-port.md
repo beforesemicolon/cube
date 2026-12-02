@@ -285,3 +285,9 @@ generated dark, including paste/selection, invalid and complete states,
 cancellable edits, masking with correct caret behavior, accessibility, and
 native submission, restoration, and reset. The generated control preserves
 literal string props so a code is never converted into a number by reflection.
+
+ThemeProvider matches the bundled Cube token theme, updates slotted content
+from inline and fetched definitions, and restores prior CSS values and
+priorities. It rejects unsupported token values without replacing the last
+working theme and aborts stale fetches. The original component contract and
+focused Chromium runs passed in both appearances.

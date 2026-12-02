@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ThemeProvider",
+    "extends": "ThemeProviderBase",
+    "description": "Apply a bundled, local, or remotely loaded theme to slotted content.",
+    "category": "theme",
+    "config": {
+        "webComponent": {
+            "tag": "cb-theme-provider"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n:host {\n  display: contents;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "slot",
+            "attributes": {
+                "part": "content"
+            }
+        }
+    ]
+}

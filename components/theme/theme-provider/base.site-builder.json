@@ -1,0 +1,300 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ThemeProviderBase",
+    "extends": "BaseComponent",
+    "description": "Scoped theme settings and CSS token validation.",
+    "props": {
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "theme": {
+            "oneOf": [
+                "object",
+                "null"
+            ],
+            "default": null
+        },
+        "appearance": {
+            "type": "enum",
+            "options": [
+                "light",
+                "dark",
+                "system"
+            ],
+            "default": "system"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-theme-provider-base",
+            "liveTheme": {
+                "defaultTheme": {
+                    "schemaVersion": "1.0",
+                    "name": "cube",
+                    "tokens": {
+                        "color": {
+                            "background": {
+                                "default": "#F2F3F2",
+                                "dark": "#141719"
+                            },
+                            "surface": {
+                                "default": "#FFFFFF",
+                                "dark": "#1D2124"
+                            },
+                            "surfaceMuted": {
+                                "default": "#F5F6F5",
+                                "dark": "#282E32"
+                            },
+                            "foreground": {
+                                "default": "#20262B",
+                                "dark": "#F3F6F8"
+                            },
+                            "mutedForeground": {
+                                "default": "#606B73",
+                                "dark": "#A6B2BC"
+                            },
+                            "border": {
+                                "default": "#8A959F",
+                                "dark": "#7C8B97"
+                            },
+                            "separator": {
+                                "default": "#DAE0E4",
+                                "dark": "#3B454D"
+                            },
+                            "primary": {
+                                "default": "#2563EB",
+                                "dark": "#83B6FF"
+                            },
+                            "primaryForeground": {
+                                "default": "#FFFFFF",
+                                "dark": "#14243D"
+                            },
+                            "focus": {
+                                "default": "#2563EB",
+                                "dark": "#83B6FF"
+                            },
+                            "selection": {
+                                "default": "#EAF1FF",
+                                "dark": "#213B5B"
+                            },
+                            "danger": {
+                                "default": "#B4233C",
+                                "dark": "#FF8A9A"
+                            },
+                            "dangerForeground": {
+                                "default": "#FFFFFF",
+                                "dark": "#141719"
+                            },
+                            "warning": {
+                                "default": "#855700",
+                                "dark": "#F5C765"
+                            },
+                            "success": {
+                                "default": "#08764F",
+                                "dark": "#62D6A7"
+                            },
+                            "active": {
+                                "default": "#E8ECEE",
+                                "dark": "#38424A"
+                            },
+                            "surfaceRaised": {
+                                "default": "#FFFFFF",
+                                "dark": "#343C42"
+                            },
+                            "signalText": {
+                                "default": "#1D50B3",
+                                "dark": "#9BC5FF"
+                            },
+                            "primaryHover": {
+                                "default": "#1D50B3",
+                                "dark": "#9BC5FF"
+                            },
+                            "dangerSoft": {
+                                "default": "#FFF0F2",
+                                "dark": "#48272D"
+                            },
+                            "track": {
+                                "default": "#D8DCDE",
+                                "dark": "#414A51"
+                            }
+                        },
+                        "typography": {
+                            "body": {
+                                "fontFamily": "Inter, system-ui, sans-serif",
+                                "fontSize": "14px",
+                                "lineHeight": "1.5"
+                            },
+                            "heading": {
+                                "fontWeight": "700",
+                                "lineHeight": "1.2"
+                            },
+                            "form": {
+                                "fontSize": "14px"
+                            },
+                            "fontSize": {
+                                "xs": ".75rem",
+                                "sm": ".875rem",
+                                "md": "1rem",
+                                "lg": "1.25rem",
+                                "xl": "1.5rem"
+                            },
+                            "mono": {
+                                "fontFamily": "ui-monospace, monospace"
+                            }
+                        },
+                        "spacing": {
+                            "xs": "4px",
+                            "sm": "8px",
+                            "md": "14px",
+                            "lg": "16px",
+                            "xl": "24px"
+                        },
+                        "radius": {
+                            "sm": "6px",
+                            "md": "10px",
+                            "lg": "12px"
+                        },
+                        "motion": {
+                            "duration": {
+                                "fast": "100ms",
+                                "normal": "160ms"
+                            }
+                        },
+                        "component": {
+                            "field": {
+                                "background": {
+                                    "default": "#FFFFFF",
+                                    "dark": "#242424"
+                                },
+                                "hover": {
+                                    "default": "#FFFFFF",
+                                    "dark": "#292929"
+                                },
+                                "border": {
+                                    "default": "#D6D6D6",
+                                    "dark": "#505050"
+                                },
+                                "borderHover": {
+                                    "default": "#B5B5B5",
+                                    "dark": "#707070"
+                                },
+                                "radius": "4px",
+                                "minHeight": "38px",
+                                "paddingBlock": "10px",
+                                "paddingInline": "14px"
+                            },
+                            "fontSize": "12px",
+                            "lineHeight": "1.4",
+                            "title": {
+                                "fontSize": "14px"
+                            },
+                            "caption": {
+                                "fontSize": "11px"
+                            },
+                            "icon": {
+                                "size": "16px"
+                            },
+                            "control": {
+                                "height": "28px",
+                                "heightXs": "24px",
+                                "heightSm": "28px",
+                                "heightMd": "36px",
+                                "heightLg": "44px",
+                                "touchHeight": "44px"
+                            },
+                            "slider": {
+                                "minWidth": "80px",
+                                "trackHeight": "4px",
+                                "thumbSize": "12px"
+                            },
+                            "chart": {
+                                "height": "320px",
+                                "fontSize": "12px",
+                                "swatchSize": "10px",
+                                "swatchRadius": "2px"
+                            },
+                            "media": {
+                                "aspectRatio": "16 / 9",
+                                "volumeWidth": "72px",
+                                "volumeCompactWidth": "48px",
+                                "rateWidth": "72px",
+                                "captionsWidth": "128px",
+                                "fullscreenBackground": {
+                                    "default": "#0F1113",
+                                    "dark": "#08090A"
+                                }
+                            },
+                            "modal": {
+                                "width": "500px",
+                                "radius": "12px",
+                                "shadow": "none"
+                            },
+                            "overlay": {
+                                "backdrop": "rgba(10,16,22,.56)",
+                                "blur": "1px"
+                            },
+                            "disabled": {
+                                "opacity": ".5"
+                            }
+                        },
+                        "zIndex": {
+                            "root": "0",
+                            "popup": "100",
+                            "overlay": "200",
+                            "flashbar": "250",
+                            "modal": "300",
+                            "tooltip": "400",
+                            "top": "10000",
+                            "marquee": "10",
+                            "guides": "15",
+                            "selection": "20"
+                        },
+                        "custom": {
+                            "chart": {
+                                "series": {
+                                    "1": {
+                                        "default": "#2563EB",
+                                        "dark": "#83B6FF"
+                                    },
+                                    "2": {
+                                        "default": "#08764F",
+                                        "dark": "#62D6A7"
+                                    },
+                                    "3": {
+                                        "default": "#855700",
+                                        "dark": "#F5C765"
+                                    },
+                                    "4": {
+                                        "default": "#8A37A3",
+                                        "dark": "#DBA5ED"
+                                    },
+                                    "5": {
+                                        "default": "#B4233C",
+                                        "dark": "#FF8A9A"
+                                    },
+                                    "6": {
+                                        "default": "#007B8F",
+                                        "dark": "#6CD9E6"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "themechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "error": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}
