@@ -1,0 +1,229 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorPickerBase",
+    "extends": "FieldControlBase",
+    "description": "Share form-associated color conversions, open state, swatch operations, and cancelable changes.",
+    "props": {
+        "hueLabel": {
+            "type": "string",
+            "default": "H"
+        },
+        "saturationLabel": {
+            "type": "string",
+            "default": "S"
+        },
+        "valueLabel": {
+            "type": "string",
+            "default": "V"
+        },
+        "alphaLabel": {
+            "type": "string",
+            "default": "A"
+        },
+        "redLabel": {
+            "type": "string",
+            "default": "R"
+        },
+        "greenLabel": {
+            "type": "string",
+            "default": "G"
+        },
+        "blueLabel": {
+            "type": "string",
+            "default": "B"
+        },
+        "hexLabel": {
+            "type": "string",
+            "default": "HEX"
+        },
+        "planeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "samplerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "swatchesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "updateSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "transparentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "native": {
+            "type": "boolean",
+            "default": false
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowAlpha": {
+            "type": "boolean",
+            "default": true
+        },
+        "allowSampler": {
+            "type": "boolean",
+            "default": true
+        },
+        "value": {
+            "type": "string",
+            "default": "#000000"
+        },
+        "maxRecent": {
+            "type": "number",
+            "default": 8
+        },
+        "swatches": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "recentColors": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "344px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "640px"
+        }
+    },
+    "events": {
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "swatchadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "swatchupdate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "swatchremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeswatchadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeswatchupdate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "beforeswatchremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "color-field",
+            "valueProp": "value"
+        },
+        "webComponent": {
+            "tag": "cb-cube-color-picker-base",
+            "anchoredPanel": "color-field",
+            "computed": {
+                "view": {
+                    "op": "color-field-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "hsv": {
+                    "op": "color-field-hsv",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "rgb": {
+                    "op": "color-field-rgb",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "swatches": {
+                    "op": "color-field-swatches",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    }
+}

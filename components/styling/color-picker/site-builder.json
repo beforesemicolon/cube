@@ -1,0 +1,581 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorPicker",
+    "extends": "ColorPickerBase",
+    "description": "Choose a color using an anchored panel, native input, keyboard plane, channels, or saved swatch.",
+    "category": "styling",
+    "config": {
+        "webComponent": {
+            "tag": "cb-color-picker"
+        }
+    },
+    "handlers": {
+        "toggle": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "toggle"
+                }
+            }
+        ],
+        "close": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "close"
+                }
+            }
+        ],
+        "blur": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "blur"
+                }
+            }
+        ],
+        "native": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "native"
+                }
+            }
+        ],
+        "hex": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "hex"
+                }
+            }
+        ],
+        "hue": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "hue"
+                }
+            }
+        ],
+        "alpha": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "alpha"
+                }
+            }
+        ],
+        "channel": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "{{channel.name}}"
+                }
+            }
+        ],
+        "sampler": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "sampler"
+                }
+            }
+        ],
+        "swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "swatch",
+                    "value": "{{swatch.value}}"
+                }
+            }
+        ],
+        "add-swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "add"
+                }
+            }
+        ],
+        "update-swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "update"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "remove",
+                    "value": "{{swatch.value}}"
+                }
+            }
+        ],
+        "plane-start": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-start"
+                }
+            }
+        ],
+        "plane-move": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-move"
+                }
+            }
+        ],
+        "plane-end": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-end"
+                }
+            }
+        ],
+        "plane-key": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-key"
+                }
+            }
+        ],
+        "prevent": [
+            {
+                "use": "component.event.cancel"
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n  display: inline-block;\n  inline-size: auto;\n  min-inline-size: 0;\n}\n[part~=root] {\n  display: grid;\n  gap: var(--spacing-xs,4px);\n  justify-items: start;\n  min-inline-size: 0;\n}\n[part~=trigger],\n[part~=native] {\n  position: relative;\n  display: block;\n  inline-size: var(--component-color-picker-trigger-size,36px);\n  min-inline-size: var(--component-color-picker-trigger-size,36px);\n  block-size: var(--component-color-picker-trigger-size,36px);\n  min-block-size: var(--component-color-picker-trigger-size,36px);\n  padding: 3px;\n  overflow: hidden;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--component-color-picker-radius,var(--radius-sm));\n  background:\n    conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/10px 10px;\n}\n[part~=trigger]:hover:not(:disabled) {\n  border-color: var(--color-primary, #2563EB);\n  background:\n    conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/10px 10px;\n}\n[part~=trigger-swatch] {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n  border-radius: calc(var(--component-color-picker-radius,var(--radius-sm)) - 3px);\n  background: var(--cb-selected-color);\n}\n[part~=trigger]::part(control),\n[part~=trigger]::part(button-label),\n[part~=plane]::part(control),\n[part~=plane]::part(button-label) {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n}\n[part~=trigger]::part(button-label),\n[part~=plane]::part(button-label) {\n  overflow: visible;\n}\n[part~=native] {\n  appearance: auto;\n  color-scheme: inherit;\n  cursor: pointer;\n}\n[part~=native]::-webkit-color-swatch-wrapper {\n  padding: 0;\n}\n[part~=native]::-webkit-color-swatch {\n  border: 0;\n  border-radius: calc(var(--component-color-picker-radius,var(--radius-sm)) - 3px);\n}\n[part~=popup] {\n  text-align: start;\n  z-index: var(--z-index-popover,var(--z-index-popup,100));\n  container-type: inline-size;\n  display: grid;\n  gap: var(--spacing-md,14px);\n  inline-size: min(var(--component-color-picker-popup-width,344px), calc(100vw - 16px));\n  box-sizing: border-box;\n  padding: var(--spacing-md,14px);\n  overflow: auto;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--radius-lg,12px);\n  background: var(--color-surface-raised, #FFFFFF);\n  color: var(--color-foreground, #20262B);\n  box-shadow: none;\n}\n[part~=toolbar] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  align-items: end;\n  gap: var(--spacing-sm,8px);\n}\n[part~=hex-field],\n[part~=channel-field] {\n  display: grid;\n  gap: 2px;\n  min-inline-size: 0;\n}\n[part~=channel-label] {\n  color: var(--color-muted-foreground, #606B73);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: .04em;\n}\n[part~=hex-input],\n[part~=channel-input] {\n  inline-size: 100%;\n  min-inline-size: 0;\n  min-block-size: 32px;\n  padding: 4px 8px;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--radius-sm);\n  background: var(--color-surface-muted, #F5F6F5);\n  font-variant-numeric: tabular-nums;\n}\n[part~=plane] {\n  position: relative;\n  inline-size: 100%;\n  block-size: var(--component-color-picker-plane-height,184px);\n  min-block-size: 144px;\n  padding: 0;\n  overflow: hidden;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--radius-md);\n  background:\n    linear-gradient(\n      to top,\n      #000,\n      transparent),\n    linear-gradient(\n      to right,\n      #fff,\n      var(--cb-hue-color));\n  cursor: crosshair;\n  touch-action: none;\n}\nbutton[part~=plane]:hover:not(:disabled),\nbutton[part~=plane]:active:not(:disabled) {\n  background:\n    linear-gradient(\n      to top,\n      #000,\n      transparent),\n    linear-gradient(\n      to right,\n      #fff,\n      var(--cb-hue-color));\n}\n[part~=marker] {\n  position: absolute;\n  inset-block-start: calc(var(--cb-value-position) - 8px);\n  inset-inline-start: calc(var(--cb-saturation-position) - 8px);\n  inline-size: 16px;\n  block-size: 16px;\n  border: 2px solid #fff;\n  border-radius: 50%;\n  background: transparent;\n  box-shadow: 0 0 0 1px #000;\n  pointer-events: none;\n}\n[part~=slider-field] {\n  display: block;\n  min-inline-size: 0;\n}\n[part~=slider] {\n  appearance: none;\n  inline-size: 100%;\n  block-size: 14px;\n  min-block-size: 14px;\n  padding: 0;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: 999px;\n  background: transparent;\n  cursor: pointer;\n}\n[part~=hue-slider] {\n  background:\n    linear-gradient(\n      90deg,\n      #f00,\n      #ff0,\n      #0f0,\n      #0ff,\n      #00f,\n      #f0f,\n      #f00);\n}\n[part~=alpha-slider] {\n  background:\n    linear-gradient(\n      90deg,\n      transparent,\n      var(--cb-solid-color)),\n    conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/8px 8px;\n}\n[part~=slider]::-webkit-slider-thumb {\n  appearance: none;\n  inline-size: 18px;\n  block-size: 18px;\n  border: 2px solid #fff;\n  border-radius: 50%;\n  background: var(--color-surface, #FFFFFF);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-foreground, #20262B) 65%, transparent);\n}\n[part~=slider]::-moz-range-thumb {\n  inline-size: 16px;\n  block-size: 16px;\n  border: 2px solid #fff;\n  border-radius: 50%;\n  background: var(--color-surface, #FFFFFF);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-foreground, #20262B) 65%, transparent);\n}\n[part~=channels] {\n  display: grid;\n  gap: var(--spacing-sm,8px);\n}\n[part~=hsv-channels] {\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n}\n[part~=rgb-channels] {\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n}\n[part~=palette-group] {\n  display: grid;\n  gap: var(--spacing-xs,4px);\n}\n[part~=palette] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--spacing-xs,4px);\n}\n[part~=swatch] {\n  --component-color-swatch-size:28px;\n}\n[part~=add-swatch]::part(control) {\n  border-style: dashed;\n}\n:host([data-invalid]) [part~=trigger],\n:host([data-invalid]) [part~=native] {\n  border-color: var(--color-danger, #B4233C);\n}\n@container (max-width:300px) {\n  [part~=hsv-channels], [part~=rgb-channels] {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n@media (pointer: coarse) {\n  [part~=trigger],\n  [part~=native] {\n    --component-color-picker-trigger-size:44px;\n  }\n  [part~=swatch] {\n    --component-color-swatch-size:36px;\n  }\n  [part~=add-swatch] {\n    --component-control-height-sm:36px;\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "trigger control",
+                        "exportparts": "control:trigger-control,label:trigger-label,button-label:trigger-label,icon:trigger-icon,description:trigger-description,control:control-control,label:control-label,button-label:control-label,icon:control-icon,description:control-description",
+                        "data-bare": "",
+                        "data-semantic-host": "",
+                        "id": "{{computed.view.triggerId}}",
+                        "disabled": "{{computed.view.blocked}}",
+                        "hidden": "{{computed.view.native}}",
+                        "accessible-label": "{{computed.view.label}}",
+                        "aria-haspopup": "dialog",
+                        "aria-controls": "{{computed.view.popupId}}",
+                        "aria-expanded": "{{computed.view.expanded}}",
+                        "aria-description": "{{computed.view.description}}",
+                        "aria-invalid": "{{computed.view.ariaInvalid}}"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "trigger-swatch"
+                            }
+                        }
+                    ],
+                    "events": {
+                        "action": "toggle"
+                    }
+                },
+                {
+                    "name": "input",
+                    "attributes": {
+                        "part": "native control",
+                        "type": "color",
+                        "id": "{{computed.view.nativeId}}",
+                        "value": "{{computed.view.solid}}",
+                        "disabled": "{{computed.view.blocked}}",
+                        "required": "{{computed.view.nativeRequired}}",
+                        "hidden": "{{computed.view.hideNative}}",
+                        "aria-label": "{{computed.view.label}}",
+                        "aria-description": "{{computed.view.description}}",
+                        "aria-invalid": "{{computed.view.ariaInvalid}}"
+                    },
+                    "events": {
+                        "blur": "blur",
+                        "input": "native"
+                    }
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "popup",
+                        "id": "{{computed.view.popupId}}",
+                        "role": "dialog",
+                        "tabindex": -1,
+                        "hidden": true,
+                        "aria-label": "{{computed.view.label}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "plane",
+                                "exportparts": "control:plane-control,label:plane-label,button-label:plane-label,icon:plane-icon,description:plane-description",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "accessible-label": "{{computed.view.planeLabel}}",
+                                "disabled": "{{computed.view.blocked}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "marker"
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "beforeaction": "stop",
+                                "action": "stop",
+                                "pointerdown": "plane-start",
+                                "pointermove": "plane-move",
+                                "pointerup": "plane-end",
+                                "keydown": "plane-key"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "slider-field hue-slider-field"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "slider hue-slider control",
+                                        "type": "range",
+                                        "min": 0,
+                                        "max": 360,
+                                        "step": 1,
+                                        "value": "{{computed.view.hue}}",
+                                        "aria-label": "{{props.hueLabel}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "input": "hue"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "slider-field alpha-slider-field",
+                                "hidden": "{{computed.view.hideAlpha}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "slider alpha-slider control",
+                                        "type": "range",
+                                        "min": 0,
+                                        "max": 100,
+                                        "step": 1,
+                                        "value": "{{computed.view.alpha}}",
+                                        "aria-label": "{{props.alphaLabel}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "input": "alpha"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "toolbar"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "hex-field"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{props.hexLabel}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "hex-input control",
+                                                "type": "text",
+                                                "autocomplete": "off",
+                                                "spellcheck": "false",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "aria-label": "{{props.hexLabel}}",
+                                                "value": "{{computed.view.hex}}"
+                                            },
+                                            "events": {
+                                                "input": "hex",
+                                                "blur": "blur"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "sampler",
+                                        "exportparts": "control:sampler-control,label:sampler-label,button-label:sampler-label,icon:sampler-icon,description:sampler-description",
+                                        "icon-only": true,
+                                        "icon": "eyedropper",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "accessible-label": "{{props.samplerLabel}}",
+                                        "title": "{{props.samplerLabel}}",
+                                        "hidden": "{{computed.view.hideSampler}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "action": "sampler"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "close",
+                                        "exportparts": "control:close-control,label:close-label,button-label:close-label,icon:close-icon,description:close-description",
+                                        "icon-only": true,
+                                        "icon": "close",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "accessible-label": "{{props.closeLabel}}",
+                                        "title": "{{props.closeLabel}}",
+                                        "hidden": "{{computed.view.hideClose}}"
+                                    },
+                                    "events": {
+                                        "action": "close"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "channels hsv-channels"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "{{channel.part}}",
+                                        "hidden": "{{channel.hidden}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{channel.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "{{channel.inputPart}}",
+                                                "type": "number",
+                                                "min": 0,
+                                                "max": "{{channel.max}}",
+                                                "step": 1,
+                                                "value": "{{channel.value}}",
+                                                "aria-label": "{{channel.label}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "inputmode": "decimal"
+                                            },
+                                            "events": {
+                                                "input": "channel"
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.hsv}}",
+                                        "item": "channel",
+                                        "key": "channel.name"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "channels rgb-channels"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "{{channel.part}}",
+                                        "hidden": "{{channel.hidden}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{channel.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "{{channel.inputPart}}",
+                                                "type": "number",
+                                                "min": 0,
+                                                "max": "{{channel.max}}",
+                                                "step": 1,
+                                                "value": "{{channel.value}}",
+                                                "aria-label": "{{channel.label}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "inputmode": "decimal"
+                                            },
+                                            "events": {
+                                                "input": "channel"
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.rgb}}",
+                                        "item": "channel",
+                                        "key": "channel.name"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "palette-group",
+                                "hidden": "{{computed.view.hidePalette}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "palette-label label",
+                                        "hidden": "{{computed.view.hideSwatches}}"
+                                    },
+                                    "children": [
+                                        "{{props.swatchesLabel}}"
+                                    ]
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "palette",
+                                        "role": "group",
+                                        "aria-label": "{{props.swatchesLabel}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "ColorSwatch",
+                                            "attributes": {
+                                                "part": "swatch",
+                                                "exportparts": "button:swatch-control,preview:swatch-preview,color:swatch-color",
+                                                "value": "{{swatch.value}}",
+                                                "data-color": "{{swatch.value}}",
+                                                "selected": "{{swatch.selected}}",
+                                                "disabled": "{{swatch.blocked}}",
+                                                "data-removable": "{{swatch.removable}}",
+                                                "accessible-label": "{{swatch.label}}",
+                                                "title": "{{swatch.title}}",
+                                                "aria-keyshortcuts": "{{swatch.keys}}",
+                                                "aria-description": "{{swatch.description}}"
+                                            },
+                                            "events": {
+                                                "action": "swatch",
+                                                "keydown": "remove"
+                                            },
+                                            "repeat": {
+                                                "items": "{{computed.swatches}}",
+                                                "item": "swatch",
+                                                "key": "swatch.value"
+                                            }
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "add-swatch",
+                                                "exportparts": "control:add-swatch-control,label:add-swatch-label,button-label:add-swatch-label,icon:add-swatch-icon,description:add-swatch-description",
+                                                "icon-only": true,
+                                                "icon": "plus",
+                                                "variant": "outline",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.addSwatchLabel}}",
+                                                "title": "{{props.addSwatchLabel}}",
+                                                "hidden": "{{computed.view.hideAdd}}",
+                                                "disabled": "{{computed.view.blocked}}"
+                                            },
+                                            "events": {
+                                                "action": "add-swatch",
+                                                "pointerdown": "prevent"
+                                            }
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "update-swatch",
+                                                "exportparts": "control:update-swatch-control,label:update-swatch-label,button-label:update-swatch-label,icon:update-swatch-icon,description:update-swatch-description",
+                                                "icon-only": true,
+                                                "icon": "edit",
+                                                "variant": "outline",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.updateSwatchLabel}}",
+                                                "title": "{{props.updateSwatchLabel}}",
+                                                "hidden": "{{computed.view.hideUpdate}}",
+                                                "disabled": "{{computed.view.updateDisabled}}"
+                                            },
+                                            "events": {
+                                                "action": "update-swatch",
+                                                "pointerdown": "prevent"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

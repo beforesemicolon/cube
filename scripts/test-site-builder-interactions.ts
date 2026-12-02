@@ -2722,3 +2722,28 @@ export async function exerciseLayerTree(page: Page): Promise<unknown> {
     await expect(host.locator('[role=group] [role=treeitem][data-id=footer]')).toBeVisible()
     return {rows:await host.getByRole('treeitem').count(),selected:await host.evaluate(node=>(node as HTMLElement & {selectedIds:string[]}).selectedIds)}
 }
+
+export async function exerciseColorPicker(page: Page): Promise<unknown> {
+    const picker=page.locator('cb-color-picker[data-cube-parity]')
+    const trigger=picker.getByRole('button',{name:'Select a color',exact:true})
+    const dialog=picker.getByRole('dialog',{name:'Select a color',exact:true})
+    await expect(dialog).toBeHidden()
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    const alpha=picker.getByRole('spinbutton',{name:'Alpha',exact:true}).first()
+    const hex=picker.getByRole('textbox',{name:'HEX',exact:true})
+    await expect(alpha).toHaveValue('0')
+    await picker.getByRole('button',{name:'Color plane',exact:true}).click({position:{x:100,y:40}})
+    await expect(alpha).toHaveValue('100')
+    await hex.fill('#12457880')
+    await expect(picker).toHaveJSProperty('value','#12457880')
+    await expect(alpha).toHaveValue('50')
+    await picker.getByRole('button',{name:'Save color',exact:true}).click()
+    await expect(picker).toHaveJSProperty('swatches',['#12457880'])
+    await picker.getByRole('button',{name:'Saved colors: #12457880',exact:true}).press('Delete')
+    await expect(picker).toHaveJSProperty('swatches',[])
+    await picker.getByRole('button',{name:'Close color picker',exact:true}).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+    return {value:await picker.evaluate(node=>(node as HTMLElement & {value:string}).value)}
+}
