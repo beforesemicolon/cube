@@ -91,7 +91,7 @@ test('dropdown text starts at the row padding unless items have icons', async ({
         return control && label ? label.x - control.x : -1
     }
     await expect(menu).toHaveJSProperty('variant', 'label')
-    await expect.poll(labelOffset).toBeCloseTo(8, 0)
+    await expect.poll(labelOffset).toBeCloseTo(5, 0)
     await expect(first.locator('cb-shortcut')).toBeVisible()
 
     await host.evaluate(node => {
@@ -108,6 +108,16 @@ test('dropdown text starts at the row padding unless items have icons', async ({
         const right = await second.locator('[part=item-label]').boundingBox()
         return left && right ? Math.abs(left.x - right.x) : Infinity
     }).toBeLessThan(1)
-    await second.click()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mouse.move(0, 0)
+    const idle = await second.evaluate(node => getComputedStyle(node).backgroundColor)
+    await expect(second.locator('[part=control]')).toHaveCSS('padding', '5px')
+    await expect(second).toHaveCSS('min-block-size', 'auto')
+    await second.hover()
+    await expect.poll(() => second.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(idle)
+    const hovered = await second.evaluate(node => getComputedStyle(node).backgroundColor)
+    await page.mouse.down()
+    await expect.poll(() => second.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(hovered)
+    await page.mouse.up()
     await expect(host).toHaveJSProperty('value', 'edit')
 })
