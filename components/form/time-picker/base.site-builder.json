@@ -1,0 +1,42 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TimePickerBase",
+    "extends": "TemporalPickerBase",
+    "description": "Validate time selections and submit them with a form.",
+    "props": {
+        "step": {
+            "type": "number",
+            "default": 1800
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "240px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "240px"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-time-picker-base",
+            "computed": {
+                "options": {
+                    "op": "picker-options",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "pickerKind": "time"
+        }
+    }
+}

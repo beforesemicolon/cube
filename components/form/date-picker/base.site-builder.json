@@ -1,0 +1,24 @@
+{
+    "schemaVersion": "1.0",
+    "name": "DatePickerBase",
+    "extends": "TemporalPickerBase",
+    "description": "Validate date selections and submit them with a form.",
+    "props": {
+        "previousLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "nextLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-date-picker-base"
+        },
+        "formControl": {
+            "pickerKind": "date"
+        }
+    }
+}

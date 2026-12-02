@@ -34,6 +34,8 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     bezier: { 'curve-label': 'Curve control points', 'play-label': 'Play preview', 'pause-label': 'Pause preview', 'reset-label': 'Reset curve', 'x1-label': 'Point 1 X', 'y1-label': 'Point 1 Y', 'x2-label': 'Point 2 X', 'y2-label': 'Point 2 Y', 'preview-label': 'Motion preview' },
     timeline: { 'play-label': 'Play timeline', 'pause-label': 'Pause timeline', 'rewind-label': 'Return to start', 'add-keyframe-label': 'Add keyframe', 'playhead-label': 'Animation playhead', 'keyframe-label': '{track} keyframe at {time}', 'time-label': '{current} / {duration}' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
+    'date-picker': { value: '2026-10-18', name: 'date', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Publish date' },
+    'time-picker': { value: '09:30', name: 'time', min: '09:00', max: '10:30', 'accessible-label': 'Publish time' },
     'resizable-panel': { 'accessible-label': 'Inspector', 'resize-label': 'Resize inspector' },
     shortcut: { keys: 'Ctrl+K', 'accessible-label': 'Control K' },
     icon: { name: 'check', 'accessible-label': 'Check' },

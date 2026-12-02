@@ -1,0 +1,99 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TemporalPickerBase",
+    "extends": "FieldControlBase",
+    "description": "Share native form state and anchored picker behavior.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "min": {
+            "type": "string",
+            "default": ""
+        },
+        "max": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "native": {
+            "type": "boolean",
+            "default": false
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "360px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "440px"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-temporal-picker-base",
+            "anchoredPanel": "picker",
+            "computed": {
+                "view": {
+                    "op": "picker-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "temporal-picker",
+            "valueProp": "value"
+        }
+    }
+}

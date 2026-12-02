@@ -2265,3 +2265,65 @@ export async function exerciseCalendar(page: Page): Promise<unknown> {
     await expect(host.locator('[part=month]')).toHaveText('October 2026')
     return {submitted, value:await host.evaluate(node=>(node as HTMLElement & {value:string}).value)}
 }
+
+export async function exerciseDatePicker(page: Page): Promise<unknown> {
+    const host=page.locator('cb-date-picker[data-cube-parity]')
+    const trigger=host.getByRole('button',{name:/Publish date/})
+    const popup=host.getByRole('dialog',{name:'Publish date'})
+    await host.evaluate(node=>{
+        const form=document.createElement('form');form.id='date-form'
+        node.before(form);form.append(node)
+        node.addEventListener('change',event=>{
+            const {date,value,previousValue}=(event as CustomEvent).detail
+            node.setAttribute('data-result',JSON.stringify({
+                value,previousValue,date:date instanceof Date?[date.getFullYear(),date.getMonth()+1,date.getDate(),date.getHours()]:date,
+            }))
+        })
+    })
+    await trigger.click()
+    await expect(popup).toBeVisible()
+    await expect(trigger).toHaveAttribute('aria-expanded','true')
+    const anchor=(await trigger.boundingBox())!,panel=(await popup.boundingBox())!
+    expect(Math.abs(panel.y-anchor.y-anchor.height-6)).toBeLessThan(1)
+    await host.evaluate(node=>{(node as HTMLElement).style.transform='translate(140px, 70px)'})
+    await expect.poll(async()=>{
+        const a=await trigger.boundingBox(),b=await popup.boundingBox()
+        return !a||!b?Infinity:Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y-a.height-6))
+    }).toBeLessThan(1)
+    await popup.getByRole('button',{name:'Monday, October 19, 2026'}).click()
+    await expect(trigger).toHaveAttribute('aria-expanded','false')
+    await expect(host).toHaveJSProperty('value','2026-10-19')
+    const result=await host.getAttribute('data-result')
+    expect(result).toBe(JSON.stringify({value:'2026-10-19',previousValue:'2026-10-18',date:[2026,10,19,12]}))
+    await host.evaluate(node=>{(node as HTMLElement & {native:boolean}).native=true})
+    await host.locator('input[type=date]').fill('2026-10-22')
+    const value=await page.locator('#date-form').evaluate(form=>new FormData(form as HTMLFormElement).get('date'))
+    expect(value).toBe('2026-10-22')
+    return {value,result}
+}
+
+export async function exerciseTimePicker(page: Page): Promise<unknown> {
+    const host=page.locator('cb-time-picker[data-cube-parity]')
+    const trigger=host.getByRole('button',{name:/Publish time/})
+    const selected=host.getByRole('option',{name:'9:30 AM',exact:true})
+    await trigger.focus()
+    await trigger.press('ArrowDown')
+    await expect(selected).toBeFocused()
+    await selected.press('ArrowDown')
+    const next=host.getByRole('option',{name:'10:00 AM',exact:true})
+    await expect(next).toBeFocused()
+    await next.press('Enter')
+    await expect(trigger).toHaveAttribute('aria-expanded','false')
+    await expect(host).toHaveJSProperty('value','10:00')
+    await trigger.click()
+    await expect(host.getByRole('listbox')).toBeVisible()
+    await trigger.press('Escape')
+    await expect(host.getByRole('listbox')).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await host.evaluate(node=>{(node as HTMLElement & {native:boolean}).native=true})
+    const field=host.locator('input[type=time]')
+    await expect(field).toBeVisible()
+    await field.fill('09:00')
+    await expect(host).toHaveJSProperty('value','09:00')
+    return {value:await field.inputValue()}
+}
