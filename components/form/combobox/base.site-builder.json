@@ -1,0 +1,166 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ComboboxBase",
+    "extends": "FieldControlBase",
+    "description": "Share single and multiple values, editable querying, and native form association.",
+    "props": {
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "toggleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "multi": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowCustom": {
+            "type": "boolean",
+            "default": false
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "searchable": {
+            "type": "boolean",
+            "default": false
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "object",
+                    "string"
+                ]
+            },
+            "default": []
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            ],
+            "default": ""
+        },
+        "autocomplete": {
+            "type": "enum",
+            "options": [
+                "none",
+                "list",
+                "both"
+            ],
+            "default": "list"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "outline",
+                "ghost"
+            ],
+            "default": "secondary"
+        },
+        "caretPosition": {
+            "type": "enum",
+            "options": [
+                "start",
+                "end"
+            ],
+            "default": "end"
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "360px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "240px"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "search": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "combobox-field",
+            "valueProp": "value"
+        },
+        "webComponent": {
+            "tag": "cb-cube-combobox-base",
+            "anchoredPanel": "combobox",
+            "computed": {
+                "view": {
+                    "op": "combobox-field-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "rows": {
+                    "op": "combobox-field-rows",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "selection": {
+                    "op": "combobox-field-selection",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    }
+}

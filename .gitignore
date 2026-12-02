@@ -118,3 +118,6 @@ docs-cube/_template/template.config.js
 !/skills/beforesemicolon-cube/references/recipes.md
 !/skills/beforesemicolon-cube/references/patterns.md
 /skills/beforesemicolon-cube/examples/
+
+# Site Builder generated package modules
+.cube-generated/

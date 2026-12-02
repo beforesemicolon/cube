@@ -2769,3 +2769,27 @@ export async function exerciseGradientEditor(page: Page): Promise<unknown> {
     await expect(editor.getByRole('button',{name:/^Shape:/})).toBeVisible()
     return { value:await editor.evaluate(node=>(node as HTMLElement & {value:string}).value) }
 }
+
+export async function exerciseCombobox(page: Page): Promise<unknown> {
+    const host=page.locator('cb-combobox[data-cube-parity]')
+    await host.evaluate(node=>Object.assign(node, { options: [
+        { value:'email',label:'Email',selectedLabel:'Work email' },
+        { value:'sms',label:'SMS' },
+        { value:'disabled',label:'Disabled',disabled:true },
+    ] }))
+    const input=host.getByRole('combobox',{name:'Choose channels'})
+    await input.fill('ema')
+    await expect(host.getByRole('option',{name:'Email',exact:true})).toBeVisible()
+    await input.press('Enter')
+    await expect(host).toHaveJSProperty('value',['email'])
+    await expect(host.getByText('Work email',{exact:true})).toBeVisible()
+    await input.fill('custom')
+    await input.press('Enter')
+    await expect(host).toHaveJSProperty('value',['email','custom'])
+    await host.getByRole('button',{name:'Remove Work email'}).click()
+    await expect(host).toHaveJSProperty('value',['custom'])
+    await expect(input).toBeFocused()
+    await input.press('Escape')
+    await expect(host.getByRole('listbox')).toBeHidden()
+    return { value:await host.evaluate(node=>(node as HTMLElement & {value:string[]}).value) }
+}
