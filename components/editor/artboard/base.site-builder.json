@@ -1,0 +1,306 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ArtboardBase",
+    "extends": "EditorSurfaceBase",
+    "description": "An independently selectable and resizable document surface.",
+    "props": {
+        "width": {
+            "oneOf": [
+                "null",
+                "number"
+            ],
+            "default": null
+        },
+        "height": {
+            "oneOf": [
+                "null",
+                "number"
+            ],
+            "default": null
+        },
+        "viewportSizing": {
+            "type": "boolean",
+            "default": false
+        },
+        "showPreviewControls": {
+            "type": "boolean",
+            "default": false
+        },
+        "previewMode": {
+            "type": "string",
+            "default": "width"
+        },
+        "previewPresetId": {
+            "type": "string",
+            "default": "default"
+        },
+        "previewPresets": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "previewLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "previewLinked": {
+            "type": "boolean",
+            "default": false
+        },
+        "previewDefaultSize": {
+            "oneOf": [
+                "null",
+                "object"
+            ],
+            "default": null
+        },
+        "background": {
+            "type": "string",
+            "default": ""
+        },
+        "selected": {
+            "type": "boolean",
+            "default": false
+        },
+        "selectable": {
+            "type": "boolean",
+            "default": true
+        },
+        "showDimensions": {
+            "type": "boolean",
+            "default": true
+        },
+        "dimensionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "name": {
+            "type": "string",
+            "default": ""
+        },
+        "nameIcon": {
+            "type": "string",
+            "default": ""
+        },
+        "nameDescription": {
+            "type": "string",
+            "default": ""
+        },
+        "editable": {
+            "type": "boolean",
+            "default": true
+        },
+        "nameLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "namePlaceholder": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resizable": {
+            "type": "boolean",
+            "default": true
+        },
+        "minWidth": {
+            "type": "number",
+            "default": 1
+        },
+        "minHeight": {
+            "type": "number",
+            "default": 1
+        },
+        "resizeStep": {
+            "type": "number",
+            "default": 1
+        },
+        "resizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "handleLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "guidesEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "showGuides": {
+            "type": "boolean",
+            "default": true
+        },
+        "guides": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "horizontalGuideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "verticalGuideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "guideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "guideDistanceLabel": {
+            "type": "string",
+            "default": "{start}px \u00b7 {end}px"
+        }
+    },
+    "events": {
+        "beforepreviewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "previewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeguideschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "guideschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "guideend": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "select": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "resize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforecenter": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "center": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "headeractivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "headerdoubleactivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "state": {
+        "measured": {
+            "width": 0,
+            "height": 0
+        },
+        "scale": {
+            "x": 1,
+            "y": 1
+        },
+        "highlighted": {
+            "id": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-artboard-base",
+            "artboardInteraction": true,
+            "computed": {
+                "view": {
+                    "op": "artboard-view",
+                    "value": {
+                        "get": "props.name"
+                    }
+                },
+                "guides": {
+                    "op": "artboard-guides",
+                    "value": {
+                        "get": "props.guides"
+                    }
+                },
+                "previewOptions": {
+                    "op": "artboard-preview-options",
+                    "value": {
+                        "get": "props.previewPresets"
+                    }
+                },
+                "previewSegments": {
+                    "op": "artboard-preview-segments",
+                    "value": {
+                        "get": "props.previewPresets"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

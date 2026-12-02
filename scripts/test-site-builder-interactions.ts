@@ -2429,3 +2429,34 @@ export async function exerciseSelectionOverlay(page: Page): Promise<unknown> {
     await expect(host).toHaveJSProperty('rect',{x:186,y:148,width:181,height:100})
     return {canceled,rect:await host.evaluate(node=>(node as HTMLElement & {rect:object}).rect)}
 }
+
+export async function exerciseArtboard(page: Page): Promise<unknown> {
+    const host=page.locator('cb-artboard[data-cube-parity]')
+    const canvas=host.getByRole('region',{name:'Home page'})
+    await expect(host.locator('[part=dimensions]')).toHaveText('420 × 240')
+    await canvas.press('Enter')
+    await expect(host).toHaveJSProperty('selected',true)
+    await host.getByRole('button',{name:'Resize e'}).press('Shift+ArrowRight')
+    await expect(host.locator('[part=dimensions]')).toHaveText('430 × 240')
+    await host.getByRole('button',{name:/Artboard name/}).dblclick()
+    await host.getByRole('textbox',{name:'Artboard name',exact:true}).fill('New page')
+    await host.getByRole('button',{name:'Save name',exact:true}).click()
+    await expect(host).toHaveJSProperty('name','New page')
+    await host.evaluate(node=>Object.assign(node,{guidesEnabled:true,guideLabel:'Guide {id}',guideDistanceLabel:'{start} / {end}',
+        guides:[{id:'edge',axis:'y',position:80}]}))
+    const handle=host.getByRole('slider',{name:'Guide edge'})
+    await handle.press('ArrowRight')
+    await expect(handle).toHaveAttribute('aria-valuenow','81')
+    await host.evaluate(node=>{
+        ;(node as HTMLElement).style.marginTop='150px'
+        Object.assign(node,{showPreviewControls:true,previewPresets:[{id:'phone',category:'mobile',label:'Phone',width:390,height:720}],
+            previewLabels:{controls:'Preview',presets:'Preset',size:'Device',mobile:'Mobile',default:'Artboard'}})
+    })
+    await host.getByRole('radio',{name:'Mobile',exact:true}).click()
+    await expect(host).toHaveJSProperty('previewMode','device')
+    await expect(host.locator('[part=dimensions]')).toHaveText('390 × 720')
+    await host.locator('cb-select').getByRole('button').click()
+    await host.getByRole('option',{name:'Artboard',exact:true}).click()
+    await expect(host.locator('[part=dimensions]')).toHaveText('430 × 240')
+    return await host.evaluate(node=>({name:(node as HTMLElement & {name:string}).name,mode:node.getAttribute('preview-mode')}))
+}

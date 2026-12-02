@@ -33,6 +33,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     toolbar: { 'accessible-label': 'Editor toolbar' },
     bezier: { 'curve-label': 'Curve control points', 'play-label': 'Play preview', 'pause-label': 'Pause preview', 'reset-label': 'Reset curve', 'x1-label': 'Point 1 X', 'y1-label': 'Point 1 Y', 'x2-label': 'Point 2 X', 'y2-label': 'Point 2 Y', 'preview-label': 'Motion preview' },
     timeline: { 'play-label': 'Play timeline', 'pause-label': 'Pause timeline', 'rewind-label': 'Return to start', 'add-keyframe-label': 'Add keyframe', 'playhead-label': 'Animation playhead', 'keyframe-label': '{track} keyframe at {time}', 'time-label': '{current} / {duration}' },
+    artboard: { name: 'Home page', width: '420', height: '240', 'name-label': 'Artboard name', 'save-label': 'Save name', 'cancel-label': 'Cancel rename', 'dimensions-label': '{width} × {height}', 'resize-label': 'Resize {handle}' },
     'selection-overlay': { 'move-label': 'Move selection', 'resize-label': 'Resize {handle}', 'rotate-label': 'Rotate selection', 'size-label': '{width} × {height}', 'actions-label': 'Selection actions' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
