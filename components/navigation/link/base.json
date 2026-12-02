@@ -1,0 +1,236 @@
+{
+    "schemaVersion": "1.0",
+    "name": "LinkBase",
+    "extends": "ButtonBase",
+    "props": {
+        "href": {
+            "type": "string",
+            "default": ""
+        },
+        "target": {
+            "type": "string",
+            "default": ""
+        },
+        "download": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "default": "primary",
+            "options": [
+                "primary",
+                "secondary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ]
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-link-base",
+            "delegatesFocus": true,
+            "omitObservedProps": [
+                "pressed"
+            ],
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"destination\": {\n        \"op\": \"link-source\",\n        \"value\": {\n            \"get\": \"props.href\"\n        }\n    },\n    \"variant\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"primary\": \"primary\",\n            \"secondary\": \"secondary\",\n            \"outline\": \"outline\",\n            \"ghost\": \"ghost\",\n            \"destructive\": \"destructive\",\n            \"link\": \"link\",\n            \"inline\": \"inline\"\n        },\n        \"fallback\": \"primary\"\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"props.loading\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-variant\": \"computed.variant\",\n    \"data-icon-only\": \"props.iconOnly\",\n    \"data-icon-only-at\": \"computed.iconOnlyAt\",\n    \"data-wrap\": \"props.wrap\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "events": {
+        "beforenavigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "navigate": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.event.cancel",
+                "when": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "stopImmediately": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "beforenavigate",
+                    "detail": {
+                        "href": "{{props.href}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "navigate",
+                    "detail": {
+                        "href": "{{props.href}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}

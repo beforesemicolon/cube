@@ -1,0 +1,1033 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ColorPicker",
+    "extends": "ColorPickerBase",
+    "description": "Choose a color using an anchored panel, native input, keyboard plane, channels, or saved swatch.",
+    "category": "styling",
+    "config": {
+        "webComponent": {
+            "tag": "cb-color-picker",
+            "client": {
+                "members": [
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n        const overlayRoot = this.shadowRoot\n        const context = this._panelMode === 'context', select = this._panelMode === 'select', picker = this._panelMode === 'picker', cssValue = this._panelMode === 'css-value', colorField = this._panelMode === 'color-field', combo = this._panelMode === 'combobox'\n        const anchor = context ? this : combo ? overlayRoot?.querySelector('[part~=\"input-shell\"]') : cssValue ? overlayRoot?.querySelector('[part=control]') : overlayRoot?.querySelector('[part~=\"anchor\"], [part~=\"trigger-anchor\"], cb-button[part~=\"trigger\"]')\n        const triggerSlot = anchor?.querySelector('slot')\n        const panel = overlayRoot?.querySelector(context ? '[part~=\"menu\"]' : '[part~=\"panel\"], [part~=\"popup\"]')\n        const doc = this.ownerDocument, view = doc.defaultView\n        let stopPanel = () => {}\n        if (anchor && panel && view) {\n            const dialog = this._panelMode === 'dialog', dropdown = this._panelMode === 'dropdown'\n            let openEvents, resize, timer, frame, last, shown = false, baselineWidth, baselineHeight\n            const measure = () => {\n                const rect = anchor.getBoundingClientRect()\n                const visual = view.visualViewport\n                const left = visual?.offsetLeft ?? 0, top = visual?.offsetTop ?? 0\n                return {left, top, width:visual?.width ?? view.innerWidth,height:visual?.height ?? view.innerHeight,\n                    anchorLeft:context ? Number(this.props.x()) || 0 : rect.left,anchorRight:rect.right,\n                    anchorTop:context ? Number(this.props.y()) || 0 : rect.top,anchorBottom:rect.bottom,\n                    panelWidth:panel.offsetWidth,panelHeight:panel.offsetHeight}\n            }\n            const cssLength = (raw, fallback, property) => {\n                if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw + 'px' : fallback\n                if (typeof raw !== 'string' || !raw.trim() || raw === 'none') return fallback\n                return view.CSS?.supports(property,'min(' + raw + ',1px)') ? raw.trim() : fallback\n            }\n            const place = metrics => {\n                if (!shown) return\n                const {left,top,width,height,anchorLeft,anchorRight,anchorTop,anchorBottom} = metrics\n                const dw = Math.max(0,width-16), dh = Math.max(0,height-16)\n                const maxWidth = cssLength(this.props.popupMaxWidth?.(), baselineWidth !== 'none' ? baselineWidth : dw+'px','max-width')\n                const maxHeight = cssLength(cssValue ? '240px' : this.props.popupMaxHeight?.(), baselineHeight !== 'none' ? baselineHeight : dh+'px','max-height')\n                panel.style.maxWidth = 'min(' + maxWidth + ',' + dw + 'px)'\n                panel.style.maxHeight = 'min(' + maxHeight + ',' + dh + 'px)'\n                panel.style.minWidth = (combo || select || cssValue || picker && this._pickerKind === 'time' || dropdown && this._choiceFlag(this.props.matchTriggerWidth())) ? 'min(' + (anchorRight-anchorLeft) +'px,' + panel.style.maxWidth + ')' : ''\n                const {width:w,height:h} = panel.getBoundingClientRect()\n                const placement = this.props.placement?.() || 'bottom-start'\n                let x = placement.endsWith('-end') ? anchorRight - w : anchorLeft\n                let y = placement.startsWith('top') ? anchorTop - h - 6 : anchorBottom + 6\n                if (context) {\n                    x = anchorLeft\n                    y = anchorTop\n                }\n                if (y + h > top + height - 8) y = anchorTop - h - (context ? 0 : 6)\n                y = Math.max(top + 8,Math.min(y,top + height - h - 8))\n                x = Math.max(left + 8,Math.min(x,left + width - w - 8))\n                panel.style.left = x + 'px'\n                panel.style.top = y + 'px'\n                last = measure()\n            }\n            const refresh = () => {\n                const now = measure()\n                if (!last || Object.keys(now).some(key => now[key] !== last[key])) place(now)\n            }\n            const keepTracking = () => {\n                if (!shown) return\n                refresh()\n                frame = view.requestAnimationFrame(keepTracking)\n            }\n            const inside = event => {\n                const path = event.composedPath()\n                return path.includes(anchor) || path.includes(panel)\n            }\n            const ownsFocus = () => {\n                let node = doc.activeElement\n                while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement\n                while (node) {\n                    if (node === panel || node === anchor) return true\n                    node = node.assignedSlot || node.parentNode || (node instanceof ShadowRoot ? node.host : null)\n                }\n                return false\n            }\n            const closePanel = () => {\n                if (!shown) { panel.hidden = true; return }\n                shown = false\n                openEvents?.abort()\n                resize?.disconnect()\n                if (frame !== undefined) view.cancelAnimationFrame(frame)\n                frame = undefined; last = undefined\n                if (panel.matches(':popover-open')) panel.hidePopover()\n                panel.hidden = true\n            }\n            const openPanel = () => {\n                if (shown) { place(measure()); return }\n                shown = true\n                panel.hidden = false\n                panel.setAttribute('popover','manual')\n                if (typeof panel.showPopover === 'function' && !panel.matches(':popover-open')) panel.showPopover()\n                const authored = view.getComputedStyle(panel)\n                baselineWidth = authored.maxWidth; baselineHeight = authored.maxHeight\n                Object.assign(panel.style,{position:'fixed',inset:'auto',margin:'0'})\n                place(measure())\n                openEvents = new AbortController()\n                const options = {capture:true,signal:openEvents.signal}\n                const dismiss = event => this._requestPanel(false,event)\n                doc.addEventListener('pointerdown',event => { if (!inside(event)) dismiss(event) },options)\n                if (dialog || dropdown) doc.addEventListener('focusin',event => { if (!inside(event)) dismiss(event) },options)\n                view.addEventListener('blur',event => { if (!ownsFocus()) dismiss(event) },{signal:openEvents.signal})\n                doc.addEventListener('keydown',event => {\n                    if (event.key !== 'Escape' || event.defaultPrevented || event.composedPath().some(node => node instanceof Element && node.hasAttribute('data-bfs-mention-open'))) return\n                    event.preventDefault()\n                    if (dismiss(event)) {\n                        if (combo) this._comboInput()?.focus()\n                        else if (cssValue) this._cssField()?.focus()\n                        else if (select || picker || colorField) anchor.focus()\n                        else if (dialog || dropdown) triggerSlot?.assignedElements({flatten:true})[0]?.focus()\n                    }\n                },{signal:openEvents.signal})\n                view.addEventListener('resize',refresh,options)\n                doc.addEventListener('scroll',refresh,options)\n                resize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null\n                resize?.observe(panel); resize?.observe(anchor)\n                frame = view.requestAnimationFrame(keepTracking)\n                if (context) queueMicrotask(() => { if (shown && this.isConnected) this.focus() })\n                else if (dropdown) queueMicrotask(() => { if (shown && this.isConnected) panel.querySelector('[part~=\"menu\"]')?.focus() })\n            }\n            const sync = () => {\n                if (!this.isConnected) return\n                const open = this._panelIsOpen() && (!(select || picker || colorField) || !this._choiceFlag(this.props.native())) && (!cssValue || this._cssSuggestions().length > 0)\n                if (!cssValue && this.hasAttribute('open') !== open) {\n                    const reflecting = this._reflectingHostAttrs ??= new Set()\n                    reflecting.add('open')\n                    try { this.toggleAttribute('open',open) } finally { reflecting.delete('open') }\n                }\n                if (dialog || dropdown) {\n                    const assigned = triggerSlot?.assignedElements({ flatten: true }) ?? []\n                    const fallback = dropdown ? anchor.querySelector('[part~=\"default-trigger\"]') : null\n                    const triggers = assigned.length ? assigned : fallback ? [fallback] : []\n                    for (const trigger of triggers) {\n                        trigger.setAttribute('aria-expanded',String(open))\n                        trigger.setAttribute('aria-haspopup',dropdown ? 'menu' : 'dialog')\n                    }\n                }\n                if (context) this.hidden = !open\n                if (open) openPanel()\n                else {\n                    closePanel()\n                    if (select && this.state.selectQuery()) this.setState({selectQuery:''})\n                }\n            }\n            this._syncAnchoredPanel = sync\n            const listeners = new AbortController()\n            const options = {signal:listeners.signal}\n            const schedule = open => {\n                view.clearTimeout(timer)\n                const raw = Number(this.props.delay?.() ?? 250)\n                timer = view.setTimeout(() => this._requestPanel(open),open ? Math.max(0,Number.isFinite(raw) ? raw : 250) : 80)\n            }\n            if (dialog || dropdown) {\n                anchor.addEventListener('click',event => this._requestPanel(!this._panelIsOpen(),event),options)\n                if (dropdown) for (const type of ['beforeaction','action']) anchor.addEventListener(type,event => event.stopPropagation(),options)\n                anchor.addEventListener('slotchange',sync,options)\n            } else if (!context && !select && !picker && !cssValue && !colorField && !combo) {\n                for (const target of [anchor,panel]) {\n                    target.addEventListener('pointerenter',() => schedule(true),options)\n                    target.addEventListener('pointerleave',() => schedule(false),options)\n                }\n                anchor.addEventListener('focus',() => schedule(true),{...options,capture:true})\n                anchor.addEventListener('blur',() => schedule(false),{...options,capture:true})\n            }\n            const effectStop = effect(() => {\n                this.props.open()\n                this.props.placement?.()\n                this.props.popupMaxWidth?.()\n                this.props.popupMaxHeight?.()\n                this.props.matchTriggerWidth?.()\n                if (context) { this.props.x(); this.props.y() }\n                if (select || picker || colorField) this.props.native()\n                queueMicrotask(sync)\n            })\n            sync()\n            stopPanel = () => {\n                effectStop()\n                listeners.abort()\n                view.clearTimeout(timer)\n                closePanel()\n                this._syncAnchoredPanel = undefined\n            }\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n        const disposeColorField = this._mountColorField()\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n            stopPanel()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n            disposeColorField()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"#000000\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "handlers": {
+        "toggle": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "toggle"
+                }
+            }
+        ],
+        "close": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "close"
+                }
+            }
+        ],
+        "blur": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "blur"
+                }
+            }
+        ],
+        "native": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "native"
+                }
+            }
+        ],
+        "hex": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "hex"
+                }
+            }
+        ],
+        "hue": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "hue"
+                }
+            }
+        ],
+        "alpha": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "alpha"
+                }
+            }
+        ],
+        "channel": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "channel",
+                    "name": "{{channel.name}}"
+                }
+            }
+        ],
+        "sampler": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "sampler"
+                }
+            }
+        ],
+        "swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "swatch",
+                    "value": "{{swatch.value}}"
+                }
+            }
+        ],
+        "add-swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "add"
+                }
+            }
+        ],
+        "update-swatch": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "update"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "remove",
+                    "value": "{{swatch.value}}"
+                }
+            }
+        ],
+        "plane-start": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-start"
+                }
+            }
+        ],
+        "plane-move": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-move"
+                }
+            }
+        ],
+        "plane-end": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-end"
+                }
+            }
+        ],
+        "plane-key": [
+            {
+                "use": "component.color-field.action",
+                "input": {
+                    "action": "plane-key"
+                }
+            }
+        ],
+        "prevent": [
+            {
+                "use": "component.event.cancel"
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "inline-size": "auto",
+                    "min-inline-size": "0"
+                },
+                "[part~=root]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-xs,4px)",
+                    "justify-items": "start",
+                    "min-inline-size": "0"
+                },
+                "[part~=trigger],[part~=native]": {
+                    "position": "relative",
+                    "display": "block",
+                    "inline-size": "var(--component-color-picker-trigger-size,36px)",
+                    "min-inline-size": "var(--component-color-picker-trigger-size,36px)",
+                    "block-size": "var(--component-color-picker-trigger-size,36px)",
+                    "min-block-size": "var(--component-color-picker-trigger-size,36px)",
+                    "padding": "3px",
+                    "overflow": "hidden",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--component-color-picker-radius,var(--radius-sm))",
+                    "background": "conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/10px 10px"
+                },
+                "[part~=trigger]:hover:not(:disabled)": {
+                    "border-color": "var(--color-primary, #2563EB)",
+                    "background": "conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/10px 10px"
+                },
+                "[part~=trigger-swatch]": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "border-radius": "calc(var(--component-color-picker-radius,var(--radius-sm)) - 3px)",
+                    "background": "var(--cb-selected-color)"
+                },
+                "[part~=trigger]::part(control),[part~=trigger]::part(button-label),[part~=plane]::part(control),[part~=plane]::part(button-label)": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "block-size": "100%"
+                },
+                "[part~=trigger]::part(button-label),[part~=plane]::part(button-label)": {
+                    "overflow": "visible"
+                },
+                "[part~=native]": {
+                    "appearance": "auto",
+                    "color-scheme": "inherit",
+                    "cursor": "pointer"
+                },
+                "[part~=native]::-webkit-color-swatch-wrapper": {
+                    "padding": "0"
+                },
+                "[part~=native]::-webkit-color-swatch": {
+                    "border": "0",
+                    "border-radius": "calc(var(--component-color-picker-radius,var(--radius-sm)) - 3px)"
+                },
+                "[part~=popup]": {
+                    "text-align": "start",
+                    "z-index": "var(--z-index-popover,var(--z-index-popup,100))",
+                    "container-type": "inline-size",
+                    "display": "grid",
+                    "gap": "var(--spacing-md,14px)",
+                    "inline-size": "min(var(--component-color-picker-popup-width,344px), calc(100vw - 16px))",
+                    "box-sizing": "border-box",
+                    "padding": "var(--spacing-md,14px)",
+                    "overflow": "auto",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--radius-lg,12px)",
+                    "background": "var(--color-surface-raised, #FFFFFF)",
+                    "color": "var(--color-foreground, #20262B)",
+                    "box-shadow": "none"
+                },
+                "[part~=toolbar]": {
+                    "display": "grid",
+                    "grid-template-columns": "minmax(0, 1fr) auto auto",
+                    "align-items": "end",
+                    "gap": "var(--spacing-sm,8px)"
+                },
+                "[part~=hex-field],[part~=channel-field]": {
+                    "display": "grid",
+                    "gap": "2px",
+                    "min-inline-size": "0"
+                },
+                "[part~=channel-label]": {
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "font-size": "10px",
+                    "font-weight": "600",
+                    "letter-spacing": ".04em"
+                },
+                "[part~=hex-input],[part~=channel-input]": {
+                    "inline-size": "100%",
+                    "min-inline-size": "0",
+                    "min-block-size": "32px",
+                    "padding": "4px 8px",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "font-variant-numeric": "tabular-nums"
+                },
+                "[part~=plane]": {
+                    "position": "relative",
+                    "inline-size": "100%",
+                    "block-size": "var(--component-color-picker-plane-height,184px)",
+                    "min-block-size": "144px",
+                    "padding": "0",
+                    "overflow": "hidden",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--radius-md)",
+                    "background": "linear-gradient(\n      to top,\n      #000,\n      transparent),\n    linear-gradient(\n      to right,\n      #fff,\n      var(--cb-hue-color))",
+                    "cursor": "crosshair",
+                    "touch-action": "none"
+                },
+                "button[part~=plane]:hover:not(:disabled),button[part~=plane]:active:not(:disabled)": {
+                    "background": "linear-gradient(\n      to top,\n      #000,\n      transparent),\n    linear-gradient(\n      to right,\n      #fff,\n      var(--cb-hue-color))"
+                },
+                "[part~=marker]": {
+                    "position": "absolute",
+                    "inset-block-start": "calc(var(--cb-value-position) - 8px)",
+                    "inset-inline-start": "calc(var(--cb-saturation-position) - 8px)",
+                    "inline-size": "16px",
+                    "block-size": "16px",
+                    "border": "2px solid #fff",
+                    "border-radius": "50%",
+                    "background": "transparent",
+                    "box-shadow": "0 0 0 1px #000",
+                    "pointer-events": "none"
+                },
+                "[part~=slider-field]": {
+                    "display": "block",
+                    "min-inline-size": "0"
+                },
+                "[part~=slider]": {
+                    "appearance": "none",
+                    "inline-size": "100%",
+                    "block-size": "14px",
+                    "min-block-size": "14px",
+                    "padding": "0",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "999px",
+                    "background": "transparent",
+                    "cursor": "pointer"
+                },
+                "[part~=hue-slider]": {
+                    "background": "linear-gradient(\n      90deg,\n      #f00,\n      #ff0,\n      #0f0,\n      #0ff,\n      #00f,\n      #f0f,\n      #f00)"
+                },
+                "[part~=alpha-slider]": {
+                    "background": "linear-gradient(\n      90deg,\n      transparent,\n      var(--cb-solid-color)),\n    conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0) 0 0/8px 8px"
+                },
+                "[part~=slider]::-webkit-slider-thumb": {
+                    "appearance": "none",
+                    "inline-size": "18px",
+                    "block-size": "18px",
+                    "border": "2px solid #fff",
+                    "border-radius": "50%",
+                    "background": "var(--color-surface, #FFFFFF)",
+                    "box-shadow": "0 0 0 1px color-mix(in srgb, var(--color-foreground, #20262B) 65%, transparent)"
+                },
+                "[part~=slider]::-moz-range-thumb": {
+                    "inline-size": "16px",
+                    "block-size": "16px",
+                    "border": "2px solid #fff",
+                    "border-radius": "50%",
+                    "background": "var(--color-surface, #FFFFFF)",
+                    "box-shadow": "0 0 0 1px color-mix(in srgb, var(--color-foreground, #20262B) 65%, transparent)"
+                },
+                "[part~=channels]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-sm,8px)"
+                },
+                "[part~=hsv-channels]": {
+                    "grid-template-columns": "repeat(4, minmax(0, 1fr))"
+                },
+                "[part~=rgb-channels]": {
+                    "grid-template-columns": "repeat(4, minmax(0, 1fr))"
+                },
+                "[part~=palette-group]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-xs,4px)"
+                },
+                "[part~=palette]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xs,4px)"
+                },
+                "[part~=swatch]": {
+                    "--component-color-swatch-size": "28px"
+                },
+                "[part~=add-swatch]::part(control)": {
+                    "border-style": "dashed"
+                },
+                ":host([data-invalid]) [part~=trigger],:host([data-invalid]) [part~=native]": {
+                    "border-color": "var(--color-danger, #B4233C)"
+                },
+                "@container (max-width:300px)": {
+                    "[part~=hsv-channels],[part~=rgb-channels]": {
+                        "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+                    }
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (pointer:coarse)": {
+                    "[part~=trigger],[part~=native]": {
+                        "--component-color-picker-trigger-size": "44px"
+                    },
+                    "[part~=swatch]": {
+                        "--component-color-swatch-size": "36px"
+                    },
+                    "[part~=add-swatch]": {
+                        "--component-control-height-sm": "36px"
+                    }
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "trigger control",
+                        "exportparts": "control:trigger-control,label:trigger-label,button-label:trigger-label,icon:trigger-icon,description:trigger-description,control:control-control,label:control-label,button-label:control-label,icon:control-icon,description:control-description",
+                        "data-bare": "",
+                        "data-semantic-host": "",
+                        "id": "{{computed.view.triggerId}}",
+                        "disabled": "{{computed.view.blocked}}",
+                        "hidden": "{{computed.view.native}}",
+                        "accessible-label": "{{computed.view.label}}",
+                        "aria-haspopup": "dialog",
+                        "aria-controls": "{{computed.view.popupId}}",
+                        "aria-expanded": "{{computed.view.expanded}}",
+                        "aria-description": "{{computed.view.description}}",
+                        "aria-invalid": "{{computed.view.ariaInvalid}}"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "trigger-swatch"
+                            }
+                        }
+                    ],
+                    "events": {
+                        "action": "toggle"
+                    }
+                },
+                {
+                    "name": "input",
+                    "attributes": {
+                        "part": "native control",
+                        "type": "color",
+                        "id": "{{computed.view.nativeId}}",
+                        "value": "{{computed.view.solid}}",
+                        "disabled": "{{computed.view.blocked}}",
+                        "required": "{{computed.view.nativeRequired}}",
+                        "hidden": "{{computed.view.hideNative}}",
+                        "aria-label": "{{computed.view.label}}",
+                        "aria-description": "{{computed.view.description}}",
+                        "aria-invalid": "{{computed.view.ariaInvalid}}"
+                    },
+                    "events": {
+                        "blur": "blur",
+                        "input": "native"
+                    }
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "popup",
+                        "id": "{{computed.view.popupId}}",
+                        "role": "dialog",
+                        "tabindex": -1,
+                        "hidden": true,
+                        "aria-label": "{{computed.view.label}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "plane",
+                                "exportparts": "control:plane-control,label:plane-label,button-label:plane-label,icon:plane-icon,description:plane-description",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "accessible-label": "{{computed.view.planeLabel}}",
+                                "disabled": "{{computed.view.blocked}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "marker"
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "beforeaction": "stop",
+                                "action": "stop",
+                                "pointerdown": "plane-start",
+                                "pointermove": "plane-move",
+                                "pointerup": "plane-end",
+                                "keydown": "plane-key"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "slider-field hue-slider-field"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "slider hue-slider control",
+                                        "type": "range",
+                                        "min": 0,
+                                        "max": 360,
+                                        "step": 1,
+                                        "value": "{{computed.view.hue}}",
+                                        "aria-label": "{{props.hueLabel}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "input": "hue"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "slider-field alpha-slider-field",
+                                "hidden": "{{computed.view.hideAlpha}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "slider alpha-slider control",
+                                        "type": "range",
+                                        "min": 0,
+                                        "max": 100,
+                                        "step": 1,
+                                        "value": "{{computed.view.alpha}}",
+                                        "aria-label": "{{props.alphaLabel}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "input": "alpha"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "toolbar"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "hex-field"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{props.hexLabel}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "hex-input control",
+                                                "type": "text",
+                                                "autocomplete": "off",
+                                                "spellcheck": "false",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "aria-label": "{{props.hexLabel}}",
+                                                "value": "{{computed.view.hex}}"
+                                            },
+                                            "events": {
+                                                "input": "hex",
+                                                "blur": "blur"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "sampler",
+                                        "exportparts": "control:sampler-control,label:sampler-label,button-label:sampler-label,icon:sampler-icon,description:sampler-description",
+                                        "icon-only": true,
+                                        "icon": "eyedropper",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "accessible-label": "{{props.samplerLabel}}",
+                                        "title": "{{props.samplerLabel}}",
+                                        "hidden": "{{computed.view.hideSampler}}",
+                                        "disabled": "{{computed.view.blocked}}"
+                                    },
+                                    "events": {
+                                        "action": "sampler"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "close",
+                                        "exportparts": "control:close-control,label:close-label,button-label:close-label,icon:close-icon,description:close-description",
+                                        "icon-only": true,
+                                        "icon": "close",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "accessible-label": "{{props.closeLabel}}",
+                                        "title": "{{props.closeLabel}}",
+                                        "hidden": "{{computed.view.hideClose}}"
+                                    },
+                                    "events": {
+                                        "action": "close"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "channels hsv-channels"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "{{channel.part}}",
+                                        "hidden": "{{channel.hidden}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{channel.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "{{channel.inputPart}}",
+                                                "type": "number",
+                                                "min": 0,
+                                                "max": "{{channel.max}}",
+                                                "step": 1,
+                                                "value": "{{channel.value}}",
+                                                "aria-label": "{{channel.label}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "inputmode": "decimal"
+                                            },
+                                            "events": {
+                                                "input": "channel"
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.hsv}}",
+                                        "item": "channel",
+                                        "key": "channel.name"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "channels rgb-channels"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "{{channel.part}}",
+                                        "hidden": "{{channel.hidden}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "channel-label"
+                                            },
+                                            "children": [
+                                                "{{channel.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "input",
+                                            "attributes": {
+                                                "part": "{{channel.inputPart}}",
+                                                "type": "number",
+                                                "min": 0,
+                                                "max": "{{channel.max}}",
+                                                "step": 1,
+                                                "value": "{{channel.value}}",
+                                                "aria-label": "{{channel.label}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "inputmode": "decimal"
+                                            },
+                                            "events": {
+                                                "input": "channel"
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.rgb}}",
+                                        "item": "channel",
+                                        "key": "channel.name"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "palette-group",
+                                "hidden": "{{computed.view.hidePalette}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "palette-label label",
+                                        "hidden": "{{computed.view.hideSwatches}}"
+                                    },
+                                    "children": [
+                                        "{{props.swatchesLabel}}"
+                                    ]
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "palette",
+                                        "role": "group",
+                                        "aria-label": "{{props.swatchesLabel}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "ColorSwatch",
+                                            "attributes": {
+                                                "part": "swatch",
+                                                "exportparts": "button:swatch-control,preview:swatch-preview,color:swatch-color",
+                                                "value": "{{swatch.value}}",
+                                                "data-color": "{{swatch.value}}",
+                                                "selected": "{{swatch.selected}}",
+                                                "disabled": "{{swatch.blocked}}",
+                                                "data-removable": "{{swatch.removable}}",
+                                                "accessible-label": "{{swatch.label}}",
+                                                "title": "{{swatch.title}}",
+                                                "aria-keyshortcuts": "{{swatch.keys}}",
+                                                "aria-description": "{{swatch.description}}"
+                                            },
+                                            "events": {
+                                                "action": "swatch",
+                                                "keydown": "remove"
+                                            },
+                                            "repeat": {
+                                                "items": "{{computed.swatches}}",
+                                                "item": "swatch",
+                                                "key": "swatch.value"
+                                            }
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "add-swatch",
+                                                "exportparts": "control:add-swatch-control,label:add-swatch-label,button-label:add-swatch-label,icon:add-swatch-icon,description:add-swatch-description",
+                                                "icon-only": true,
+                                                "icon": "plus",
+                                                "variant": "outline",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.addSwatchLabel}}",
+                                                "title": "{{props.addSwatchLabel}}",
+                                                "hidden": "{{computed.view.hideAdd}}",
+                                                "disabled": "{{computed.view.blocked}}"
+                                            },
+                                            "events": {
+                                                "action": "add-swatch",
+                                                "pointerdown": "prevent"
+                                            }
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "update-swatch",
+                                                "exportparts": "control:update-swatch-control,label:update-swatch-label,button-label:update-swatch-label,icon:update-swatch-icon,description:update-swatch-description",
+                                                "icon-only": true,
+                                                "icon": "edit",
+                                                "variant": "outline",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.updateSwatchLabel}}",
+                                                "title": "{{props.updateSwatchLabel}}",
+                                                "hidden": "{{computed.view.hideUpdate}}",
+                                                "disabled": "{{computed.view.updateDisabled}}"
+                                            },
+                                            "events": {
+                                                "action": "update-swatch",
+                                                "pointerdown": "prevent"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

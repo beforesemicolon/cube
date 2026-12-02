@@ -1,0 +1,86 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BottomSheet",
+    "extends": "BottomSheetBase",
+    "description": "Accessible bottom-sheet dialog.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-bottom-sheet",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const stopNativeModal=effect(()=>{\n            this.props.open();this.props.layer()\n            queueMicrotask(()=>{if(this.isConnected)this._syncModalVisibility()})\n        })\n        const disposeNativeModal=()=>{\n            stopNativeModal()\n            this._modalReturn=undefined\n            const dialog=this._dialogElement()\n            if(dialog?.open)dialog.close()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n            disposeNativeModal()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host": {
+                    "display": "contents"
+                },
+                "[part~=dialog]": {
+                    "position": "fixed",
+                    "inset": "auto 0 0",
+                    "inline-size": "min(var(--component-bottom-sheet-width,720px), 100vw)",
+                    "max-block-size": "min(85dvh, 760px)",
+                    "margin": "0 auto",
+                    "padding": "0",
+                    "border": "1px solid var(--color-separator)",
+                    "border-block-end": "0",
+                    "border-radius": "var(--radius-lg) var(--radius-lg) 0 0",
+                    "background": "var(--color-surface)",
+                    "color": "var(--color-foreground)",
+                    "box-shadow": "none"
+                },
+                "[part~=dialog]::backdrop": {
+                    "background": "var(--component-overlay-backdrop,rgba(10,16,22,.48))"
+                },
+                "[part~=drag-handle]": {
+                    "inline-size": "40px",
+                    "block-size": "4px",
+                    "margin": "8px auto 0",
+                    "border-radius": "999px",
+                    "background": "var(--color-border)"
+                },
+                "[part~=header]": {
+                    "display": "flex",
+                    "align-items": "start",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-md,14px)",
+                    "padding": "var(--spacing-md,14px) var(--spacing-lg,16px)",
+                    "border-block-end": "1px solid var(--color-separator)"
+                },
+                "[part~=heading]": {
+                    "display": "block",
+                    "font-weight": "650"
+                },
+                "[part~=description]": {
+                    "display": "block",
+                    "margin-block-start": "4px",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=body]": {
+                    "padding": "var(--spacing-lg,16px)",
+                    "overflow": "auto"
+                },
+                "[part~=footer]": {
+                    "display": "flex",
+                    "justify-content": "flex-end",
+                    "gap": "var(--spacing-sm,8px)",
+                    "padding": "var(--spacing-md,14px) var(--spacing-lg,16px)",
+                    "border-block-start": "1px solid var(--color-separator)"
+                }
+            }
+        }
+    ]
+}

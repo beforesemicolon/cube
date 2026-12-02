@@ -1,4 +1,5 @@
 import type { StoryObj } from '@storybook/web-components-vite'
+import browserAttributeContracts from '../components/package-contracts/observed-attributes.json' with { type: 'json' }
 import { iconPaths } from '../components/icons/registry.js'
 import { fieldControlTags, preview } from './helpers.js'
 
@@ -84,6 +85,9 @@ const booleanProperties = new Set([
     'inverted',
     'loading',
     'uploadEnabled',
+    'pickerEnabled',
+    'removable',
+    'selection',
     'uploading',
     'loop',
     'multi',
@@ -204,6 +208,7 @@ const numberProperties = new Set([
 ])
 
 const objectProperties = new Set([
+    'groups',
     'suggestions',
     'previewPresets',
     'previewLabels',
@@ -291,6 +296,8 @@ const tagOptions: Readonly<
         ],
     },
     'cb-rich-text-editor': { variant: ['inline', 'box'] },
+    'cb-range-input': { variant: ['single', 'double'] },
+    'cb-progress-steps': { variant: ['dots', 'lines'] },
     'cb-list': { orientation: ['vertical', 'horizontal'] },
     'cb-avatar': {
         variant: ['round', 'boxy'],
@@ -299,7 +306,7 @@ const tagOptions: Readonly<
     },
     'cb-badge': { size: ['tiny', 'xs', 'sm', 'md', 'lg'] },
     'cb-button': {
-        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
+        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'inline'],
         size: ['tiny', 'xs', 'sm', 'md', 'lg'],
     },
     'cb-dropdown': {
@@ -395,7 +402,10 @@ const tagOptions: Readonly<
         searchable: [true, false],
     },
     'cb-artboard': { previewMode: ['width', 'device'] },
+    'cb-file-queue': { pickerPresentation: ['button', 'dropzone'] },
+    'cb-key-value-pairs': { direction: ['stacked', 'aligned'] },
     'cb-grid': {
+        dividers: ['none', 'horizontal', 'vertical', 'both'],
         variant: [
             '',
             'cards',
@@ -1039,6 +1049,8 @@ const taggedDefaults: Readonly<
     Record<string, Readonly<Record<string, StoryValue>>>
 > = {
     'cb-divider': { variant: 'solid', labelPosition: 'start' },
+    'cb-range-input': { variant: 'single', startValue: null, endValue: null },
+    'cb-progress-steps': { variant: 'dots' },
     'cb-text-input': { type: 'text', min: '', max: '', step: '' },
     'cb-tooltip': { anchorRect: null, placement: 'top', delay: 400 },
     'cb-verification-code': { length: 6, mode: 'numeric', pin: false, autocomplete: 'one-time-code' },
@@ -1070,7 +1082,7 @@ const taggedDefaults: Readonly<
         offset: 100,
         renderItem: null,
     },
-    'cb-avatar': { status: 'none', variant: 'round' },
+    'cb-avatar': { status: 'none', variant: 'round', removable: false },
     'cb-badge': { tone: 'neutral' },
     'cb-accordion': { variant: 'simple' },
     'cb-expandable-section': { variant: 'default' },
@@ -1081,7 +1093,7 @@ const taggedDefaults: Readonly<
         position: 'center',
     },
     'cb-device-frame': { device: 'desktop', orientation: 'landscape' },
-    'cb-presence': { maxVisible: 2 },
+    'cb-presence': { maxVisible: 2, selection: false },
     'cb-button': { variant: 'secondary', size: 'md' },
     'cb-heading': { variant: 'h2' },
     'cb-button-group': { variant: 'secondary' },
@@ -1096,7 +1108,9 @@ const taggedDefaults: Readonly<
     },
     'cb-pie-chart': { status: 'finished', variant: 'pie' },
     'cb-skeleton': { variant: 'text', rows: 3, columns: 3 },
-    'cb-grid': { columns: 'minmax(0, 1fr)', autoFlow: 'row', variant: '' },
+    'cb-grid': { columns: 'minmax(0, 1fr)', autoFlow: 'row', variant: '', dividers: 'none' },
+    'cb-key-value-pairs': { direction: 'stacked', columns: 1, groups: [] },
+    'cb-file-queue': { pickerEnabled: true, pickerPresentation: 'button', fileLabel: 'Choose files', progressLabel: 'Uploading {file}', removeLabel: 'Remove {file}' },
     'cb-resizable-panel': { variant: 'panel' },
     'cb-css-value-input': { expandFunctions: true },
     'cb-select': {
@@ -1240,8 +1254,7 @@ const taggedDefaults: Readonly<
 const numericValueTags = new Set([
     'cb-number-input',
     'cb-unit-input',
-    'cb-range-slider',
-    'cb-slider',
+    'cb-range-input',
     'cb-stepper',
     'cb-resizable-panel',
 ])
@@ -1257,6 +1270,7 @@ const cssDimensionTags = new Set([
     'cb-row',
     'cb-col',
     'cb-grid',
+    'cb-page',
     'cb-card',
 ])
 
@@ -1296,6 +1310,13 @@ function descriptionFor(tag: string, property: string): string {
         return 'Custom image URL (including SVG). A child SVG takes precedence, then src, then the built-in name.'
     if (tag === 'cb-rich-text-editor' && property === 'value')
         return 'Sanitized HTML string. Supports strong, em, u, s, sup, sub and br; other tags/attributes are not rendered.'
+    if (tag === 'cb-range-input') {
+        if (property === 'variant') return 'Single selects one value; double selects an ordered interval.'
+        if (property === 'startValue') return 'Lower endpoint in double mode. Leave unset to start at min.'
+        if (property === 'endValue') return 'Upper endpoint in double mode. Leave unset to start at max.'
+        if (property === 'startLabel') return 'Accessible name of the lower thumb.'
+        if (property === 'endLabel') return 'Accessible name of the upper thumb.'
+    }
     if (tag === 'cb-rich-text-editor' && property === 'variant')
         return 'inline: single-row input (default); box: multiline, vertically resizable editing area.'
     if (tag === 'cb-viewport' && property === 'actions')
@@ -1352,6 +1373,8 @@ function optionsFor(
 
 function controlFor(tag: string, property: string): StoryControl['control'] {
     if (tag === 'cb-combobox' && property === 'value') return 'object'
+    if (tag === 'cb-range-input' && (property === 'startValue' || property === 'endValue'))
+        return numberControl(property)
     if (tag === 'cb-list' && property === 'renderItem') return false
     if (tag === 'cb-list' && property === 'offset')
         return numberControl(property)
@@ -1380,6 +1403,7 @@ function controlFor(tag: string, property: string): StoryControl['control'] {
         (property === 'rows' || property === 'columns')
     )
         return { type: 'number', min: 1, max: 12, step: 1 }
+    if (tag === 'cb-key-value-pairs' && property === 'columns') return { type: 'number', min: 1, max: 6, step: 1 }
     if (tag === 'cb-table' && property === 'columns') return 'object'
     if (booleanProperties.has(property)) return 'boolean'
     if (numberProperties.has(property)) return numberControl(property)
@@ -1532,6 +1556,15 @@ function controlLayers(
     constructor: ObservedElementConstructor,
     wrapper = false
 ): readonly ControlLayer[] {
+    // Preserve the production groups and order even when the generated
+    // implementation shares a property in a different private base.
+    const stable = (browserAttributeContracts as Record<string, {
+        groups: ReadonlyArray<readonly [string, readonly string[]]>
+    }>)[tag]
+    if (stable) return stable.groups.map(([category, attributes]) => ({
+        category: wrapper && category !== 'Component' ? 'Field wrapper' : category,
+        attributes,
+    }))
     const layers: ControlLayer[] = []
     const componentBase = parentConstructor(constructor)
     let current: ObservedElementConstructor | null = constructor

@@ -1,0 +1,133 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Grid",
+    "extends": "GridBase",
+    "description": "Responsive layout with track-relative optional divider lines.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-grid",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-inline\": \"props.inline\",\n    \"data-variant\": \"props.variant\",\n    \"data-empty\": \"computed.gridEmpty\",\n    \"data-dividers\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"computed.gridEmpty\"\n                        }\n                    }\n                },\n                {\n                    \"any\": [\n                        {\n                            \"not\": {\n                                \"truthy\": {\n                                    \"get\": \"props.variant\"\n                                }\n                            }\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.variant\"\n                                },\n                                \"cards\"\n                            ]\n                        }\n                    ]\n                },\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"props.autoFlow\"\n                        },\n                        \"row\"\n                    ]\n                },\n                {\n                    \"any\": [\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"horizontal\"\n                            ]\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"vertical\"\n                            ]\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"both\"\n                            ]\n                        }\n                    ]\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"inline-size\": \"computed.inlineSize\",\n    \"block-size\": \"computed.blockSize\",\n    \"min-inline-size\": \"computed.minInlineSize\",\n    \"max-inline-size\": \"computed.maxInlineSize\",\n    \"min-block-size\": \"computed.minBlockSize\",\n    \"max-block-size\": \"computed.maxBlockSize\",\n    \"padding\": \"computed.padding\",\n    \"margin\": \"computed.margin\",\n    \"gap\": \"computed.gap\",\n    \"background\": \"computed.background\",\n    \"border\": \"computed.border\",\n    \"border-radius\": \"computed.radius\",\n    \"box-shadow\": \"computed.shadow\",\n    \"overflow\": \"computed.overflow\",\n    \"grid-template\": \"props.template\",\n    \"grid-template-columns\": \"computed.gridCols\",\n    \"grid-template-rows\": \"computed.gridRows\",\n    \"grid-template-areas\": \"props.templateAreas\",\n    \"grid-auto-columns\": \"computed.gridAutoCols\",\n    \"grid-auto-rows\": \"props.autoRows\",\n    \"grid-auto-flow\": \"props.autoFlow\",\n    \"grid-area\": \"props.area\",\n    \"align-items\": \"computed.gridAlign\",\n    \"justify-items\": \"computed.gridJustify\",\n    \"align-content\": \"props.alignContent\",\n    \"justify-content\": \"props.justifyContent\",\n    \"row-gap\": \"computed.gridRowGap\",\n    \"column-gap\": \"computed.gridColumnGap\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n        let stopGridLines = () => {}\n        const gridRoot = this.shadowRoot\n        const gridSlot = gridRoot?.querySelector('slot[part~=\"content\"]')\n        const gridOverlay = gridRoot?.querySelector('[part~=\"dividers\"]')\n        const gridScope = this.ownerDocument.defaultView\n        if (gridSlot && gridOverlay && gridScope) {\n            let frame, previous = '', positions = new Map()\n            const placeLines = () => {\n                for (const line of gridOverlay.querySelectorAll('[data-grid-line]')) {\n                    const position = positions.get(line.getAttribute('data-grid-line'))\n                    if (!position) continue\n                    line.style.setProperty('left', position.x + '%')\n                    line.style.setProperty('top', position.y + '%')\n                    line.style.setProperty('--cb-grid-divider-length', position.length + '%')\n                }\n            }\n            const lineObserver = new MutationObserver(placeLines)\n            lineObserver.observe(gridOverlay,{childList:true,subtree:true})\n            const report = (lines) => {\n                const current = JSON.stringify(lines)\n                if (current === previous) return\n                previous = current\n                positions = new Map(lines.map(line => [line.id,line]))\n                this.setState({ gridLines: lines })\n                queueMicrotask(placeLines)\n            }\n            const paint = () => {\n                frame = undefined\n                if (!this.hasAttribute('data-dividers')) return report([])\n                const origin = gridOverlay.getBoundingClientRect()\n                if (!origin.width || !origin.height || gridSlot.assignedNodes().some(\n                    node => node.nodeType === gridScope.Node.TEXT_NODE && node.textContent?.trim()\n                )) return report([])\n                const layouts = gridSlot.assignedElements()\n                    .map(node => ({node, css:gridScope.getComputedStyle(node)}))\n                    .filter(({css}) => css.display !== 'none' && !['absolute','fixed'].includes(css.position))\n                if (layouts.some(({css}) => css.display === 'contents' ||\n                    [css.gridRowStart,css.gridRowEnd,css.gridColumnStart,css.gridColumnEnd].some(value => value !== 'auto')\n                )) return report([])\n                const tracks = gridScope.getComputedStyle(this).gridTemplateColumns.replace(/\\[[^\\]]*\\]/g, '').trim().split(/\\s+/)\n                const columns = tracks.filter(track => /^\\d+(?:\\.\\d+)?px$/.test(track)).length\n                if (columns < 1 || layouts.length < 2) return report([])\n                const cells = layouts.sort((first,last) => Number(first.css.order) - Number(last.css.order))\n                    .map(({node}) => node.getBoundingClientRect())\n                const mode = this.props.dividers()\n                const lines = []\n                const add = (axis,id,x,y,length) => {\n                    const vertical = axis === 'vertical'\n                    lines.push({id,axis,x:(x-origin.left)/origin.width*100,\n                        y:(y-origin.top)/origin.height*100,length:length/(vertical ? origin.height : origin.width)*100})\n                }\n                for (let start = 0; start < cells.length; start += columns) {\n                    const row = cells.slice(start,start+columns)\n                    const below = cells.slice(start+columns,start+2*columns)\n                    const top = Math.min(...row.map(cell => cell.top)), bottom = Math.max(...row.map(cell => cell.bottom))\n                    if (mode === 'vertical' || mode === 'both') {\n                        const sorted = [...row].sort((a,b) => a.left-b.left)\n                        sorted.slice(1).forEach((current, index) => {\n                            const prior = sorted[index]\n                            if (current.left >= prior.right)\n                                add('vertical','vertical-'+start+'-'+index,(prior.right+current.left)/2,\n                                    top+(bottom-top)*0.075,(bottom-top)*0.85)\n                        })\n                    }\n                    if (below.length && (mode === 'horizontal' || mode === 'both')) {\n                        const belowTop = Math.min(...below.map(cell => cell.top))\n                        if (belowTop < bottom) continue\n                        row.forEach((cell,index) => {\n                            if (!below[index]) return\n                            const left = Math.max(cell.left,below[index].left), right = Math.min(cell.right,below[index].right)\n                            if (right > left) add('horizontal','horizontal-'+start+'-'+index,\n                                left+(right-left)*0.075,(bottom+belowTop)/2,(right-left)*0.85)\n                        })\n                    }\n                }\n                report(lines)\n            }\n            const queue = () => { if (frame === undefined) frame = gridScope.requestAnimationFrame(paint) }\n            const resize = new ResizeObserver(queue)\n            const mutations = new MutationObserver(queue)\n            const observe = () => {\n                resize.disconnect()\n                mutations.disconnect()\n                if (this.hasAttribute('data-dividers')) {\n                    resize.observe(this)\n                    mutations.observe(this,{attributes:true,attributeFilter:['class','style','dir','data-dividers']})\n                    for (const cell of gridSlot.assignedElements()) {\n                        resize.observe(cell)\n                        mutations.observe(cell,{attributes:true,attributeFilter:['class','style','hidden']})\n                    }\n                }\n                queue()\n            }\n            gridSlot.addEventListener('slotchange',observe)\n            const enabled = effect(() => {\n                this.props.dividers(); this.props.empty(); this.props.variant(); this.props.autoFlow()\n                queueMicrotask(() => { if (this.isConnected && this._gridObserverActive) observe() })\n            })\n            this._gridObserverActive = true\n            observe()\n            stopGridLines = () => {\n                this._gridObserverActive = false\n                enabled(); resize.disconnect(); mutations.disconnect(); lineObserver.disconnect()\n                gridSlot.removeEventListener('slotchange',observe)\n                if (frame !== undefined) gridScope.cancelAnimationFrame(frame)\n            }\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n            stopGridLines()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":host": {
+                    "display": "grid",
+                    "box-sizing": "border-box",
+                    "min-inline-size": "0"
+                },
+                "[part=\"items\"],slot": {
+                    "display": "contents"
+                },
+                ":host([hidden])": {
+                    "display": "none"
+                },
+                ":host([data-variant=\"masonry\"])": {
+                    "grid-template-rows": "masonry"
+                },
+                ":host([data-variant=\"holy-grail\"])": {
+                    "min-block-size": "100%"
+                },
+                ":host([data-variant=\"header-main-footer\"])": {
+                    "min-block-size": "100%"
+                },
+                ":host([data-empty]) ::slotted(*)": {
+                    "grid-column": "1 / -1"
+                },
+                "[part=\"dividers\"]": {
+                    "display": "none"
+                },
+                ":host([data-dividers])": {
+                    "position": "relative"
+                },
+                ":host([data-dividers]) [part=\"dividers\"]": {
+                    "display": "block",
+                    "position": "absolute",
+                    "inset": "0",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "pointer-events": "none"
+                },
+                "[part=\"divider\"]": {
+                    "position": "absolute",
+                    "background-color": "var(--component-grid-divider-color, var(--color-separator, #dae0e4))"
+                },
+                "[part=\"divider\"][data-axis=\"horizontal\"]": {
+                    "width": "var(--cb-grid-divider-length)",
+                    "height": "var(--component-grid-divider-width, 1px)",
+                    "transform": "translateY(-50%)"
+                },
+                "[part=\"divider\"][data-axis=\"vertical\"]": {
+                    "width": "var(--component-grid-divider-width, 1px)",
+                    "height": "var(--cb-grid-divider-length)",
+                    "transform": "translateX(-50%)"
+                }
+            }
+        }
+    ],
+    "state": {
+        "gridLines": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "items"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "name": "",
+                        "part": "content"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "aria-hidden": "true",
+                "part": "dividers"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "divider",
+                        "data-axis": "{{line.axis}}",
+                        "data-grid-line": "{{line.id}}"
+                    },
+                    "repeat": {
+                        "items": "{{state.gridLines}}",
+                        "item": "line",
+                        "key": "{{line.id}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

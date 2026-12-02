@@ -1,0 +1,1164 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Workspace",
+    "extends": "WorkspaceBase",
+    "description": "Display an editor workspace with responsive, tabbed panels.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-workspace",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeWorkspace = this._mountWorkspace()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeWorkspace()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "slots": {
+        "header": {
+            "description": "Header content.",
+            "multiple": true
+        },
+        "default": {
+            "description": "Default content.",
+            "multiple": true
+        },
+        "start": {
+            "description": "Start content.",
+            "multiple": true
+        },
+        "end": {
+            "description": "End content.",
+            "multiple": true
+        },
+        "bottom": {
+            "description": "Bottom content.",
+            "multiple": true
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "grid",
+                    "position": "relative",
+                    "isolation": "isolate",
+                    "overflow": "hidden",
+                    "min-inline-size": "0",
+                    "min-block-size": "360px",
+                    "block-size": "var(--component-workspace-height,100%)",
+                    "grid-template-columns": "var(--workspace-start-track,40px) minmax(0, 1fr) var(--workspace-end-track,40px)",
+                    "grid-template-rows": "auto minmax(0, 1fr) var(--workspace-bottom-track,40px)",
+                    "grid-template-areas": "\"header header header\" \"start main end\" \"start bottom end\"",
+                    "background": "var(--color-background)",
+                    "border": "1px solid var(--color-separator)"
+                },
+                "[part~=header]": {
+                    "grid-area": "header",
+                    "z-index": "4",
+                    "min-inline-size": "0",
+                    "border-block-end": "1px solid var(--color-separator)",
+                    "background": "var(--color-surface)"
+                },
+                "[part~=main]": {
+                    "grid-area": "main",
+                    "position": "relative",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "overflow": "auto",
+                    "background": "var(--color-background)"
+                },
+                "[part~=panel],[part~=rail]": {
+                    "position": "relative",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "background": "var(--color-surface)"
+                },
+                "[part~=start-panel],[part~=start-rail]": {
+                    "grid-area": "start",
+                    "border-inline-end": "1px solid var(--color-separator)"
+                },
+                "[part~=end-panel],[part~=end-rail]": {
+                    "grid-area": "end",
+                    "border-inline-start": "1px solid var(--color-separator)"
+                },
+                "[part~=bottom-panel],[part~=bottom-rail]": {
+                    "grid-area": "bottom",
+                    "border-block-start": "1px solid var(--color-separator)"
+                },
+                "[part~=panel]": {
+                    "overflow": "auto"
+                },
+                "[part~=panel-actions]": {
+                    "position": "sticky",
+                    "z-index": "3",
+                    "inset-block-start": "0",
+                    "display": "flex",
+                    "justify-content": "flex-end",
+                    "padding": "var(--spacing-xs,4px)",
+                    "pointer-events": "none"
+                },
+                "[part~=panel-actions]>*": {
+                    "pointer-events": "auto"
+                },
+                "[part~=rail]": {
+                    "display": "grid",
+                    "place-items": "start center",
+                    "padding": "var(--spacing-xs,4px)"
+                },
+                "[part~=bottom-rail]": {
+                    "place-items": "center end"
+                },
+                "[part~=resize-handle]": {
+                    "position": "absolute",
+                    "z-index": "5",
+                    "touch-action": "none",
+                    "outline-offset": "-2px"
+                },
+                "[part~=start-panel] [part~=resize-handle]": {
+                    "inset-block": "0",
+                    "inset-inline-end": "-5px",
+                    "inline-size": "10px",
+                    "cursor": "col-resize"
+                },
+                "[part~=end-panel] [part~=resize-handle]": {
+                    "inset-block": "0",
+                    "inset-inline-start": "-5px",
+                    "inline-size": "10px",
+                    "cursor": "col-resize"
+                },
+                "[part~=bottom-panel] [part~=resize-handle]": {
+                    "inset-inline": "0",
+                    "inset-block-start": "-5px",
+                    "block-size": "10px",
+                    "cursor": "row-resize"
+                },
+                "[part~=resize-handle]::after": {
+                    "content": "\"\"",
+                    "position": "absolute",
+                    "background": "transparent",
+                    "transition": "background var(--motion-duration-fast) ease-out"
+                },
+                "[part~=start-panel] [part~=resize-handle]::after,[part~=end-panel] [part~=resize-handle]::after": {
+                    "inset-block": "0",
+                    "inset-inline": "4px",
+                    "inline-size": "2px"
+                },
+                "[part~=bottom-panel] [part~=resize-handle]::after": {
+                    "inset-inline": "0",
+                    "inset-block": "4px",
+                    "block-size": "2px"
+                },
+                "[part~=resize-handle]:hover::after,[part~=resize-handle]:focus-visible::after,[part~=resize-handle][data-resizing]::after": {
+                    "background": "var(--color-primary)"
+                },
+                "[part~=backdrop]": {
+                    "display": "none"
+                },
+                "[part~=tabbed-region]": {
+                    "position": "relative",
+                    "display": "grid",
+                    "grid-template-columns": "40px minmax(0,1fr)",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "background": "var(--color-surface)"
+                },
+                "[part~=start-tabs-region]": {
+                    "grid-area": "start",
+                    "border-inline-end": "1px solid var(--color-separator)"
+                },
+                "[part~=end-tabs-region]": {
+                    "grid-area": "end",
+                    "grid-template-columns": "minmax(0,1fr) 40px",
+                    "border-inline-start": "1px solid var(--color-separator)"
+                },
+                "[part~=bottom-tabs-region]": {
+                    "grid-area": "bottom",
+                    "grid-template-columns": "minmax(0,1fr)",
+                    "grid-template-rows": "auto minmax(0,1fr)",
+                    "border-block-start": "1px solid var(--color-separator)"
+                },
+                "[part~=tabs]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "align-items": "stretch",
+                    "gap": "2px",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "overflow": "auto",
+                    "padding": "3px",
+                    "border-inline-end": "1px solid var(--color-separator)"
+                },
+                "[part~=end-tabs]": {
+                    "grid-column": "2",
+                    "grid-row": "1",
+                    "border-inline-start": "1px solid var(--color-separator)",
+                    "border-inline-end": "0"
+                },
+                "[part~=end-tabs-region]>[part~=tabbed-panel]": {
+                    "grid-column": "1",
+                    "grid-row": "1"
+                },
+                "[part~=bottom-tabs]": {
+                    "flex-direction": "row",
+                    "border-inline": "0",
+                    "border-block-end": "1px solid var(--color-separator)"
+                },
+                "[part~=tabbed-panel]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "grid-area": "auto",
+                    "border": "0",
+                    "overflow": "hidden"
+                },
+                "[part~=workspace-tab]": {
+                    "display": "flex",
+                    "flex": "none",
+                    "align-items": "center",
+                    "justify-content": "center",
+                    "min-block-size": "32px",
+                    "gap": "6px",
+                    "padding": "8px",
+                    "border-radius": "var(--radius-sm)",
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "[part~=workspace-tab]:hover": {
+                    "background": "var(--color-active)"
+                },
+                "[part~=workspace-tab][aria-selected=true]": {
+                    "color": "var(--color-primary)",
+                    "background": "var(--color-selection)"
+                },
+                "[part~=tabbed-region]:not([part~=bottom-tabs-region]) [part~=workspace-tab]::part(button-label)": {
+                    "writing-mode": "vertical-rl"
+                },
+                "[part~=tabbed-region]:not([data-expanded])": {
+                    "grid-template-columns": "minmax(0,1fr)"
+                },
+                "[part~=tabbed-region]:not([data-expanded]) [part~=tabs]": {
+                    "grid-column": "1",
+                    "grid-row": "1",
+                    "border": "0"
+                },
+                "[part~=tab-content]": {
+                    "flex": "1",
+                    "min-inline-size": "0",
+                    "min-block-size": "0",
+                    "overflow": "auto"
+                },
+                "[part~=tab-heading]": {
+                    "flex": "none",
+                    "position": "sticky",
+                    "inset-block-start": "0",
+                    "z-index": "2"
+                },
+                "[part~=tab-heading]::part(description)": {
+                    "margin": "2px 0 0",
+                    "color": "var(--color-muted-foreground)",
+                    "font-size": "var(--component-description-font-size,11px)"
+                },
+                ":host([data-mobile])": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                    "grid-template-rows": "auto minmax(0, 1fr)",
+                    "grid-template-areas": "\"header\" \"main\""
+                },
+                ":host([data-mobile]) [part~=rail],:host([data-mobile]) [part~=resize-handle]": {
+                    "display": "none"
+                },
+                ":host([data-mobile]) [part~=panel]": {
+                    "position": "absolute",
+                    "z-index": "7",
+                    "display": "none",
+                    "box-shadow": "none"
+                },
+                ":host([data-mobile][mobile-panel=start]) [part~=start-panel],:host([data-mobile][mobile-panel=end]) [part~=end-panel],:host([data-mobile][mobile-panel=bottom]) [part~=bottom-panel]": {
+                    "display": "block"
+                },
+                ":host([data-mobile]) [part~=start-panel]": {
+                    "inset-block": "0",
+                    "inset-inline-start": "0",
+                    "inline-size": "min(88%, var(--workspace-start-size))",
+                    "border-inline-end": "1px solid var(--color-separator)"
+                },
+                ":host([data-mobile]) [part~=end-panel]": {
+                    "inset-block": "0",
+                    "inset-inline-end": "0",
+                    "inline-size": "min(88%, var(--workspace-end-size))",
+                    "border-inline-start": "1px solid var(--color-separator)"
+                },
+                ":host([data-mobile]) [part~=bottom-panel]": {
+                    "inset-inline": "0",
+                    "inset-block-end": "0",
+                    "max-block-size": "80%",
+                    "block-size": "var(--workspace-bottom-size)",
+                    "border-block-start": "1px solid var(--color-separator)"
+                },
+                ":host([data-mobile][mobile-panel]:not([mobile-panel=\"\"])) [part~=backdrop]": {
+                    "display": "block",
+                    "position": "absolute",
+                    "z-index": "6",
+                    "inset": "0",
+                    "border": "0",
+                    "border-radius": "0",
+                    "background": "var(--component-overlay-backdrop,rgba(10,16,22,.48))",
+                    "padding": "0"
+                },
+                ":host([data-mobile][mobile-panel]:not([mobile-panel=\"\"])) [part~=backdrop]::part(control)": {
+                    "inline-size": "100%",
+                    "block-size": "100%"
+                },
+                ":host([data-mobile][data-variant=tabbed])": {
+                    "grid-template-columns": "var(--workspace-start-rail,40px) minmax(0,1fr) var(--workspace-end-rail,40px)",
+                    "grid-template-rows": "auto minmax(0,1fr) var(--workspace-bottom-rail,40px)",
+                    "grid-template-areas": "\"header header header\" \"start main end\" \"start bottom end\""
+                },
+                ":host([data-mobile]) [part~=tabbed-region]": {
+                    "position": "static",
+                    "display": "block"
+                },
+                ":host([data-mobile]) [part~=tabs]": {
+                    "position": "relative",
+                    "z-index": "8",
+                    "block-size": "100%",
+                    "border": "0"
+                },
+                ":host([data-mobile]) [part~=tabbed-region]:not([part~=bottom-tabs-region]) [part~=workspace-tab]::part(button-label)": {
+                    "writing-mode": "vertical-rl"
+                },
+                ":host([data-mobile]) [part~=tabbed-region]>[part~=start-panel]": {
+                    "inset-inline-start": "var(--workspace-start-rail,40px)",
+                    "inline-size": "min(calc(100% - 80px),var(--workspace-start-size))"
+                },
+                ":host([data-mobile]) [part~=tabbed-region]>[part~=end-panel]": {
+                    "inset-inline-end": "var(--workspace-end-rail,40px)",
+                    "inline-size": "min(calc(100% - 80px),var(--workspace-end-size))"
+                },
+                ":host([data-mobile]) [part~=tabbed-region]>[part~=bottom-panel]": {
+                    "inset-block-end": "var(--workspace-bottom-rail,40px)"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "header",
+            "attributes": {
+                "part": "header",
+                "hidden": true
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "header-content",
+                        "name": "header"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region start-tabs-region",
+                "hidden": "{{computed.view.panels.0.empty}}",
+                "data-expanded": "{{computed.view.panels.0.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs start-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.0.label}}",
+                        "aria-orientation": "{{computed.view.panels.0.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "start",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.0.disabled}}",
+                                "aria-controls": "{{computed.view.panels.0.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel start-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.0.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.0.labelledBy}}",
+                        "hidden": "{{computed.view.panels.0.closed}}",
+                        "inert": "{{computed.view.panels.0.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle start-resize-handle",
+                                "data-panel": "start",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.0.orientation}}",
+                                "tabindex": "{{computed.view.panels.0.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.0.label}}",
+                                "aria-valuenow": "{{computed.view.panels.0.value}}",
+                                "aria-valuemin": "{{computed.view.panels.0.min}}",
+                                "aria-valuemax": "{{computed.view.panels.0.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "aside",
+            "attributes": {
+                "part": "panel start-panel",
+                "hidden": "{{computed.view.panels.0.closed}}",
+                "inert": "{{computed.view.panels.0.closed}}",
+                "aria-label": "{{computed.view.panels.0.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "start",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "left",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.0.closeLabel}}",
+                                "disabled": "{{computed.view.panels.0.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "start-content",
+                        "name": "start"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle start-resize-handle",
+                        "data-panel": "start",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.0.orientation}}",
+                        "tabindex": "{{computed.view.panels.0.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.0.label}}",
+                        "aria-valuenow": "{{computed.view.panels.0.value}}",
+                        "aria-valuemin": "{{computed.view.panels.0.min}}",
+                        "aria-valuemax": "{{computed.view.panels.0.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail start-rail",
+                "hidden": "{{computed.view.panels.0.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "start",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "right",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.0.openLabel}}",
+                        "disabled": "{{computed.view.panels.0.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "main",
+            "attributes": {
+                "part": "main",
+                "aria-label": "{{computed.view.mainLabel}}"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "main-content"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region end-tabs-region",
+                "hidden": "{{computed.view.panels.1.empty}}",
+                "data-expanded": "{{computed.view.panels.1.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs end-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.1.label}}",
+                        "aria-orientation": "{{computed.view.panels.1.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "end",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.1.disabled}}",
+                                "aria-controls": "{{computed.view.panels.1.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel end-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.1.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.1.labelledBy}}",
+                        "hidden": "{{computed.view.panels.1.closed}}",
+                        "inert": "{{computed.view.panels.1.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle end-resize-handle",
+                                "data-panel": "end",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.1.orientation}}",
+                                "tabindex": "{{computed.view.panels.1.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.1.label}}",
+                                "aria-valuenow": "{{computed.view.panels.1.value}}",
+                                "aria-valuemin": "{{computed.view.panels.1.min}}",
+                                "aria-valuemax": "{{computed.view.panels.1.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "aside",
+            "attributes": {
+                "part": "panel end-panel",
+                "hidden": "{{computed.view.panels.1.closed}}",
+                "inert": "{{computed.view.panels.1.closed}}",
+                "aria-label": "{{computed.view.panels.1.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "end",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "right",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.1.closeLabel}}",
+                                "disabled": "{{computed.view.panels.1.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "end-content",
+                        "name": "end"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle end-resize-handle",
+                        "data-panel": "end",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.1.orientation}}",
+                        "tabindex": "{{computed.view.panels.1.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.1.label}}",
+                        "aria-valuenow": "{{computed.view.panels.1.value}}",
+                        "aria-valuemin": "{{computed.view.panels.1.min}}",
+                        "aria-valuemax": "{{computed.view.panels.1.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail end-rail",
+                "hidden": "{{computed.view.panels.1.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "end",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "left",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.1.openLabel}}",
+                        "disabled": "{{computed.view.panels.1.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region bottom-tabs-region",
+                "hidden": "{{computed.view.panels.2.empty}}",
+                "data-expanded": "{{computed.view.panels.2.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs bottom-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.2.label}}",
+                        "aria-orientation": "{{computed.view.panels.2.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "bottom",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.2.disabled}}",
+                                "aria-controls": "{{computed.view.panels.2.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel bottom-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.2.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.2.labelledBy}}",
+                        "hidden": "{{computed.view.panels.2.closed}}",
+                        "inert": "{{computed.view.panels.2.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle bottom-resize-handle",
+                                "data-panel": "bottom",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.2.orientation}}",
+                                "tabindex": "{{computed.view.panels.2.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.2.label}}",
+                                "aria-valuenow": "{{computed.view.panels.2.value}}",
+                                "aria-valuemin": "{{computed.view.panels.2.min}}",
+                                "aria-valuemax": "{{computed.view.panels.2.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "section",
+            "attributes": {
+                "part": "panel bottom-panel",
+                "hidden": "{{computed.view.panels.2.closed}}",
+                "inert": "{{computed.view.panels.2.closed}}",
+                "aria-label": "{{computed.view.panels.2.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "bottom",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "down",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.2.closeLabel}}",
+                                "disabled": "{{computed.view.panels.2.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "bottom-content",
+                        "name": "bottom"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle bottom-resize-handle",
+                        "data-panel": "bottom",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.2.orientation}}",
+                        "tabindex": "{{computed.view.panels.2.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.2.label}}",
+                        "aria-valuenow": "{{computed.view.panels.2.value}}",
+                        "aria-valuemin": "{{computed.view.panels.2.min}}",
+                        "aria-valuemax": "{{computed.view.panels.2.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail bottom-rail",
+                "hidden": "{{computed.view.panels.2.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "bottom",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "up",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.2.openLabel}}",
+                        "disabled": "{{computed.view.panels.2.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "Button",
+            "attributes": {
+                "part": "backdrop",
+                "exportparts": "control:backdrop-control,label:backdrop-label,button-label:backdrop-label,icon:backdrop-icon,description:backdrop-description",
+                "data-bare": "",
+                "data-semantic-host": "",
+                "data-workspace-command": "backdrop",
+                "accessible-label": "{{props.closeMobileLabel}}"
+            }
+        }
+    ]
+}

@@ -1,0 +1,469 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ComboboxBase",
+    "extends": "FieldControlBase",
+    "description": "Share single and multiple values, editable querying, and native form association.",
+    "props": {
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "toggleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "multi": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowCustom": {
+            "type": "boolean",
+            "default": false
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "searchable": {
+            "type": "boolean",
+            "default": false
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "object",
+                    "string"
+                ]
+            },
+            "default": []
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            ],
+            "default": ""
+        },
+        "autocomplete": {
+            "type": "enum",
+            "options": [
+                "none",
+                "list",
+                "both"
+            ],
+            "default": "list"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "outline",
+                "ghost"
+            ],
+            "default": "secondary"
+        },
+        "caretPosition": {
+            "type": "enum",
+            "options": [
+                "start",
+                "end"
+            ],
+            "default": "end"
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "360px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": "240px"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "search": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-combobox-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_comboField",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_comboId",
+                        "kind": "field",
+                        "value": "'cb-combobox-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_comboState",
+                        "kind": "field",
+                        "value": "state({query:'',searching:false,completion:null,reported:false})"
+                    },
+                    {
+                        "name": "_comboSet",
+                        "parameters": [
+                            "delta"
+                        ],
+                        "body": "const current=this._comboState[0]();if(Object.keys(delta).some(key=>delta[key]!==current[key]))this._comboState[1]({...current,...delta})"
+                    },
+                    {
+                        "name": "_comboFlag",
+                        "parameters": [
+                            "name"
+                        ],
+                        "body": "return this._choiceFlag(this.props[name]())"
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": "return this._comboFlag('disabled')||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_comboBlocked",
+                        "parameters": [],
+                        "body": "return this.controlUnavailable()||this._comboFlag('readOnly')"
+                    },
+                    {
+                        "name": "_comboString",
+                        "parameters": [
+                            "value",
+                            "fallback=''"
+                        ],
+                        "body": "return ['string','number','boolean'].includes(typeof value)?String(value):fallback"
+                    },
+                    {
+                        "name": "normalizedOptions",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "\n        const items=this.props.options(),seen=new Set()\n        return (Array.isArray(items)?items:[]).flatMap(raw=>{\n            const item=typeof raw==='string'?{value:raw,label:raw}:raw\n            if(!item||typeof item!=='object'||Array.isArray(item)||!Object.hasOwn(item,'value')&&!this._comboString(item.label))return []\n            const value=this._comboString(item.value,this._comboString(item.label)),label=this._comboString(item.label,value)\n            if(seen.has(value))return []\n            seen.add(value)\n            return [{value,label,selectedLabel:this._comboString(item.selectedLabel,label),description:this._comboString(item.description),\n                badge:this._comboString(item.badge),disabled:this._choiceFlag(item.disabled),group:this._comboString(item.group),icon:this._comboString(item.icon)}]\n        })\n    "
+                    },
+                    {
+                        "name": "selection",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "\n        const value=this.props.value()\n        return [...new Set((Array.isArray(value)?value:[value]).map(item=>this._comboString(item)).filter(Boolean))]\n    "
+                    },
+                    {
+                        "name": "_comboSingle",
+                        "parameters": [],
+                        "body": "return this.selection[0]??''"
+                    },
+                    {
+                        "name": "_comboQuery",
+                        "parameters": [],
+                        "body": "return this._comboFlag('multi')||this._comboFlag('searchable')?this._comboState[0]().query:this._comboSingle()"
+                    },
+                    {
+                        "name": "_comboNormalize",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const list=Array.isArray(value)?value:[value]\n        return this._comboFlag('multi')?[...new Set(list.map(item=>this._comboString(item)).filter(Boolean))]:this._comboString(list[0])\n    "
+                    },
+                    {
+                        "name": "_comboOptions",
+                        "parameters": [],
+                        "body": "\n        const options=this.normalizedOptions,state=this._comboState[0](),search=this._comboFlag('searchable'),multi=this._comboFlag('multi')\n        const selected=!search&&!multi&&options.some(item=>item.value===this._comboSingle())\n        const query=(search&&!state.searching||selected?'':this._comboQuery()).trim().toLocaleLowerCase()\n        return query?options.filter(item=>[item.label,item.value,item.description,item.badge].some(text=>text.toLocaleLowerCase().includes(query))):options\n    "
+                    },
+                    {
+                        "name": "_comboHighlighted",
+                        "parameters": [
+                            "options=this._comboOptions()"
+                        ],
+                        "body": "\n        return this._comboFlag('open')&&!this._comboBlocked()&&options.length===1&&!options[0].disabled?options[0]:null\n    "
+                    },
+                    {
+                        "name": "_comboOptionId",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return this._comboId+'-option-'+encodeURIComponent(value)"
+                    },
+                    {
+                        "name": "_comboDisplay",
+                        "parameters": [],
+                        "body": "\n        const state=this._comboState[0](),query=this._comboQuery()\n        if(this._comboFlag('multi')||this._comboFlag('searchable')&&state.searching)return query\n        if(state.completion?.query===query&&this.props.autocomplete()==='both')return state.completion.label\n        return this.normalizedOptions.find(option=>option.value===this._comboSingle())?.label??this._comboSingle()\n    "
+                    },
+                    {
+                        "name": "_comboView",
+                        "parameters": [],
+                        "body": "\n        const selected=this.selection,label=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',open=this._comboFlag('open'),multi=this._comboFlag('multi'),\n            busy=this._comboFlag('loading'),highlighted=this._comboHighlighted(),error=this.props.errorText()||\n            (this._comboState[0]().reported?this.internals?.validationMessage:'')\n        return {id:this._comboId,listbox:this._comboId+'-listbox',label,toggleLabel:this.props.toggleLabel()||label,open:String(open),icon:open?'up':'down',\n            multi:multi?'':null,multiAria:multi?'true':null,showMulti:multi,busy:busy?'true':null,hideEmpty:busy||!!this._comboOptions().length||!this.props.emptyLabel(),\n            active:highlighted?this._comboOptionId(highlighted.value):null,disabled:this.controlUnavailable(),blocked:this._comboBlocked(),\n            invalid:error?'true':null,description:[this.props.description(),error].filter(Boolean).join(' ')||null,\n            required:this._comboFlag('required')&&!multi,placeholder:multi&&selected.length?'':this.props.placeholder(),value:this._comboDisplay()}\n    "
+                    },
+                    {
+                        "name": "_comboRows",
+                        "parameters": [],
+                        "body": "\n        const options=this._comboOptions(),selected=new Set(this.selection),highlight=this._comboHighlighted(options)?.value,disabled=this.controlUnavailable()\n        return options.map(option=>({...option,id:this._comboOptionId(option.value),checked:selected.has(option.value),selected:String(selected.has(option.value)),\n            disabled:disabled||option.disabled,highlighted:option.value===highlight}))\n    "
+                    },
+                    {
+                        "name": "_comboSelection",
+                        "parameters": [],
+                        "body": "\n        const labels=new Map(this.normalizedOptions.map(option=>[option.value,option.selectedLabel]))\n        return this.selection.map(value=>{const label=labels.get(value)??value;return {value,label,removeLabel:this.props.removeLabel().replaceAll('{label}',label)||label}})\n    "
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._comboBlocked())return false\n        const next=this._comboNormalize(value),previousValue=this._comboNormalize(this.props.value())\n        if(Array.isArray(next)&&Array.isArray(previousValue)?next.length===previousValue.length&&next.every((item,index)=>item===previousValue[index]):next===previousValue)return false\n        const detail={value:next,previousValue,originalEvent}\n        if(!this._emit('beforechange',detail,true))return false\n        this.value=next;this._syncComboField();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "choose",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const option=this.normalizedOptions.find(option=>option.value===value)\n        if(!option||option.disabled)return false\n        const selection=this.selection\n        return this.setValue(this._comboFlag('multi')?selection.includes(value)?selection.filter(item=>item!==value):[...selection,value]:value,originalEvent)\n    "
+                    },
+                    {
+                        "name": "removeValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "return this._comboFlag('multi')&&this.selection.includes(value)&&this.setValue(this.selection.filter(item=>item!==value),originalEvent)"
+                    },
+                    {
+                        "name": "_comboClear",
+                        "parameters": [],
+                        "body": "this._comboSet({query:'',searching:false,completion:null})"
+                    },
+                    {
+                        "name": "setOpen",
+                        "parameters": [
+                            "open",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._comboBlocked()||this._comboFlag('open')===Boolean(open))return false\n        this.open=Boolean(open)\n        if(!open)this._comboClear()\n        this._syncAnchoredPanel?.();this._emit(open?'open':'close',{open:Boolean(open),originalEvent});return true\n    "
+                    },
+                    {
+                        "name": "_comboInput",
+                        "parameters": [],
+                        "body": "return this.shadowRoot?.querySelector('input[part=input]')"
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this._comboInput()?.focus(options)"
+                    },
+                    {
+                        "name": "_syncComboField",
+                        "parameters": [],
+                        "body": "\n        const input=this._comboInput(),multi=this._comboFlag('multi'),selection=this.selection\n        let value=this._comboSingle()\n        if(multi){value=new FormData();if(this.name)for(const selected of selection)value.append(this.name,selected)}\n        this.internals?.setFormValue(this.controlUnavailable()?null:value,value)\n        if(!input)return\n        const missing=this._comboFlag('required')&&!selection.length&&!this._comboBlocked(),error=this._comboBlocked()?'':this.props.errorText(),flags={}\n        if(error)flags.customError=true\n        else if(missing)flags.valueMissing=true\n        const defaultMessage=()=>{\n            const control=this.ownerDocument.createElement('input');control.required=true;return control.validationMessage\n        }\n        this.internals?.setValidity(flags,error||(missing?defaultMessage():''),input)\n        this.toggleAttribute('data-invalid',!!(error||missing&&this._comboState[0]().reported))\n    "
+                    },
+                    {
+                        "name": "_restoreComboField",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const restored=value instanceof FormData?value.getAll(this.name).filter(item=>typeof item==='string'):value instanceof File||value===null?'':value\n        this._comboClear();this._comboSet({reported:false});this.value=this._comboNormalize(restored);this._syncComboField()\n    "
+                    },
+                    {
+                        "name": "_mountComboField",
+                        "parameters": [],
+                        "body": "\n        const report=()=>{this._comboSet({reported:true});this._syncComboField()}\n        this.addEventListener('invalid',report)\n        let mode\n        const stop=effect(()=>{\n            const multi=this._comboFlag('multi')\n            if(mode!==multi){mode=multi;this._comboClear();this.value=this._comboNormalize(this.props.value())}\n            this._propsSnapshot();this._formDisabledState[0]();this._syncComboField()\n        })\n        return ()=>{stop();this.removeEventListener('invalid',report)}\n    "
+                    },
+                    {
+                        "name": "_comboChoose",
+                        "parameters": [
+                            "value",
+                            "event"
+                        ],
+                        "body": "\n        event?.stopPropagation()\n        const changed=this.choose(value,event)\n        if(this._comboFlag('multi')){if(changed)this._comboClear()}\n        else if(changed||value===this._comboSingle())this.setOpen(false,event)\n        this.focus()\n    "
+                    },
+                    {
+                        "name": "_comboType",
+                        "parameters": [
+                            "event"
+                        ],
+                        "body": "\n        const input=this._comboInput()\n        if(!input)return\n        if(this._comboBlocked()){input.value=this._comboDisplay();return}\n        const query=input.value,multi=this._comboFlag('multi'),searchable=this._comboFlag('searchable')\n        this._comboSet({searching:true,completion:null})\n        if(multi||searchable)this._comboSet({query})\n        else if(query!==this._comboSingle()&&!this.setValue(query,event)){input.value=this._comboDisplay();return}\n        if(searchable)this._emit('search',{query,originalEvent:event})\n        this.setOpen(true,event)\n        const option=!event?.isComposing&&this.props.autocomplete()==='both'&&query?\n            this.normalizedOptions.find(option=>!option.disabled&&option.label.toLocaleLowerCase().startsWith(query.toLocaleLowerCase())):null\n        if(option){\n            this._comboSet({completion:{query,label:option.label}})\n            const complete=()=>{\n                if(this._comboState[0]().completion?.query!==query||this.shadowRoot?.activeElement!==input)return\n                input.value=option.label;input.setSelectionRange(query.length,option.label.length)\n            }\n            queueMicrotask(complete)\n            this.ownerDocument.defaultView?.requestAnimationFrame(complete)\n        }\n    "
+                    },
+                    {
+                        "name": "_comboKey",
+                        "parameters": [
+                            "event"
+                        ],
+                        "body": "\n        if(!event||event.isComposing||event.defaultPrevented||this._comboBlocked())return\n        const input=this._comboInput(),active=this.shadowRoot?.activeElement,multi=this._comboFlag('multi'),selected=this.selection\n        if(active===input&&this._comboFlag('open')&&!event.altKey&&!event.ctrlKey&&!event.metaKey){\n            const highlighted=this._comboHighlighted()\n            if(['Enter',' '].includes(event.key)&&highlighted){\n                event.preventDefault()\n                if(multi&&selected.includes(highlighted.value))this._comboClear();else this._comboChoose(highlighted.value,event)\n                return\n            }\n            const custom=this._comboQuery().trim()\n            if(event.key==='Enter'&&this._comboFlag('allowCustom')&&custom&&!this._comboOptions().length){\n                event.preventDefault()\n                if(multi&&selected.includes(custom)||this.setValue(multi?[...selected,custom]:custom,event)||!multi&&custom===this._comboSingle()){\n                    this._comboClear();if(!multi)this.setOpen(false,event)\n                }\n                return\n            }\n        }\n        if(event.key==='Backspace'&&active===input&&multi&&!this._comboState[0]().query){\n            if(selected.length&&this.removeValue(selected.at(-1),event))event.preventDefault()\n        }else if(event.key==='Escape'){\n            event.preventDefault();this.setOpen(false,event);this.focus()\n        }else if(['ArrowDown','ArrowUp'].includes(event.key)){\n            event.preventDefault()\n            if(!this._comboFlag('open'))this.setOpen(true,event)\n            const options=Array.from(this.shadowRoot?.querySelectorAll('[part=\"option\"]:not([disabled])')??[]),index=options.indexOf(active),direction=event.key==='ArrowDown'?1:-1\n            options[index<0?direction>0?0:options.length-1:(index+direction+options.length)%options.length]?.focus()\n        }else if(event.key==='Enter'&&active?.matches('[part=\"option\"]')){\n            event.preventDefault();active.click()\n        }\n    "
+                    },
+                    {
+                        "name": "_comboAction",
+                        "parameters": [
+                            "action",
+                            "value",
+                            "event"
+                        ],
+                        "body": "\n        if(action==='input')this._comboType(event)\n        else if(action==='key')this._comboKey(event)\n        else if(action==='field'){\n            if(!event?.composedPath().some(node=>node instanceof HTMLElement&&node.localName==='cb-button')){this.setOpen(true,event);this.focus()}\n        }else if(action==='toggle'){event?.stopPropagation();this.setOpen(!this._comboFlag('open'),event);this.focus()}\n        else if(action==='choose')this._comboChoose(value,event)\n        else if(action==='remove'){event?.stopPropagation();if(this.removeValue(value,event))this.focus()}\n    "
+                    },
+                    {
+                        "name": "_panelMode",
+                        "kind": "field",
+                        "value": "'combobox'"
+                    },
+                    {
+                        "name": "_panelIsOpen",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.open()) "
+                    },
+                    {
+                        "name": "_requestPanel",
+                        "parameters": [
+                            "open",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const hover = this._panelMode === 'hover', dropdown = this._panelMode === 'dropdown', context = this._panelMode === 'context'\n        if (this._panelMode === 'combobox') return this.setOpen(open,originalEvent)\n        if (this._panelMode === 'color-field') return this.setOpen(open,originalEvent)\n        if (this._panelMode === 'css-value') return this._cssRequestOpen(open,originalEvent)\n        if (this._panelMode === 'picker' && (this.controlUnavailable() || this._pickerReadOnly() || this._choiceFlag(this.props.native()))) return false\n        if (this._panelMode === 'select' && (this.controlUnavailable() || this._selectReadOnly() || this._choiceFlag(this.props.native()))) return false\n        if (!hover && !context && (!dropdown || open) && this._choiceFlag(this.props.disabled?.())) return false\n        if (this._panelIsOpen() === open) return true\n        const detail = hover || dropdown || context ? {open} : {open,originalEvent}\n        if (!hover && !context && !this._emit(dropdown ? 'beforeopenchange' : open ? 'beforeopen' : 'beforeclose', detail, true)) return false\n        this.open = open\n        this._syncAnchoredPanel?.()\n        this._emit(hover || dropdown || context ? 'openchange' : open ? 'open' : 'close', detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"combobox-field-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"combobox-field-rows\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"selection\": {\n        \"op\": \"combobox-field-selection\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n        const overlayRoot = this.shadowRoot\n        const context = this._panelMode === 'context', select = this._panelMode === 'select', picker = this._panelMode === 'picker', cssValue = this._panelMode === 'css-value', colorField = this._panelMode === 'color-field', combo = this._panelMode === 'combobox'\n        const anchor = context ? this : combo ? overlayRoot?.querySelector('[part~=\"input-shell\"]') : cssValue ? overlayRoot?.querySelector('[part=control]') : overlayRoot?.querySelector('[part~=\"anchor\"], [part~=\"trigger-anchor\"], cb-button[part~=\"trigger\"]')\n        const triggerSlot = anchor?.querySelector('slot')\n        const panel = overlayRoot?.querySelector(context ? '[part~=\"menu\"]' : '[part~=\"panel\"], [part~=\"popup\"]')\n        const doc = this.ownerDocument, view = doc.defaultView\n        let stopPanel = () => {}\n        if (anchor && panel && view) {\n            const dialog = this._panelMode === 'dialog', dropdown = this._panelMode === 'dropdown'\n            let openEvents, resize, timer, frame, last, shown = false, baselineWidth, baselineHeight\n            const measure = () => {\n                const rect = anchor.getBoundingClientRect()\n                const visual = view.visualViewport\n                const left = visual?.offsetLeft ?? 0, top = visual?.offsetTop ?? 0\n                return {left, top, width:visual?.width ?? view.innerWidth,height:visual?.height ?? view.innerHeight,\n                    anchorLeft:context ? Number(this.props.x()) || 0 : rect.left,anchorRight:rect.right,\n                    anchorTop:context ? Number(this.props.y()) || 0 : rect.top,anchorBottom:rect.bottom,\n                    panelWidth:panel.offsetWidth,panelHeight:panel.offsetHeight}\n            }\n            const cssLength = (raw, fallback, property) => {\n                if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw + 'px' : fallback\n                if (typeof raw !== 'string' || !raw.trim() || raw === 'none') return fallback\n                return view.CSS?.supports(property,'min(' + raw + ',1px)') ? raw.trim() : fallback\n            }\n            const place = metrics => {\n                if (!shown) return\n                const {left,top,width,height,anchorLeft,anchorRight,anchorTop,anchorBottom} = metrics\n                const dw = Math.max(0,width-16), dh = Math.max(0,height-16)\n                const maxWidth = cssLength(this.props.popupMaxWidth?.(), baselineWidth !== 'none' ? baselineWidth : dw+'px','max-width')\n                const maxHeight = cssLength(cssValue ? '240px' : this.props.popupMaxHeight?.(), baselineHeight !== 'none' ? baselineHeight : dh+'px','max-height')\n                panel.style.maxWidth = 'min(' + maxWidth + ',' + dw + 'px)'\n                panel.style.maxHeight = 'min(' + maxHeight + ',' + dh + 'px)'\n                panel.style.minWidth = (combo || select || cssValue || picker && this._pickerKind === 'time' || dropdown && this._choiceFlag(this.props.matchTriggerWidth())) ? 'min(' + (anchorRight-anchorLeft) +'px,' + panel.style.maxWidth + ')' : ''\n                const {width:w,height:h} = panel.getBoundingClientRect()\n                const placement = this.props.placement?.() || 'bottom-start'\n                let x = placement.endsWith('-end') ? anchorRight - w : anchorLeft\n                let y = placement.startsWith('top') ? anchorTop - h - 6 : anchorBottom + 6\n                if (context) {\n                    x = anchorLeft\n                    y = anchorTop\n                }\n                if (y + h > top + height - 8) y = anchorTop - h - (context ? 0 : 6)\n                y = Math.max(top + 8,Math.min(y,top + height - h - 8))\n                x = Math.max(left + 8,Math.min(x,left + width - w - 8))\n                panel.style.left = x + 'px'\n                panel.style.top = y + 'px'\n                last = measure()\n            }\n            const refresh = () => {\n                const now = measure()\n                if (!last || Object.keys(now).some(key => now[key] !== last[key])) place(now)\n            }\n            const keepTracking = () => {\n                if (!shown) return\n                refresh()\n                frame = view.requestAnimationFrame(keepTracking)\n            }\n            const inside = event => {\n                const path = event.composedPath()\n                return path.includes(anchor) || path.includes(panel)\n            }\n            const ownsFocus = () => {\n                let node = doc.activeElement\n                while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement\n                while (node) {\n                    if (node === panel || node === anchor) return true\n                    node = node.assignedSlot || node.parentNode || (node instanceof ShadowRoot ? node.host : null)\n                }\n                return false\n            }\n            const closePanel = () => {\n                if (!shown) { panel.hidden = true; return }\n                shown = false\n                openEvents?.abort()\n                resize?.disconnect()\n                if (frame !== undefined) view.cancelAnimationFrame(frame)\n                frame = undefined; last = undefined\n                if (panel.matches(':popover-open')) panel.hidePopover()\n                panel.hidden = true\n            }\n            const openPanel = () => {\n                if (shown) { place(measure()); return }\n                shown = true\n                panel.hidden = false\n                panel.setAttribute('popover','manual')\n                if (typeof panel.showPopover === 'function' && !panel.matches(':popover-open')) panel.showPopover()\n                const authored = view.getComputedStyle(panel)\n                baselineWidth = authored.maxWidth; baselineHeight = authored.maxHeight\n                Object.assign(panel.style,{position:'fixed',inset:'auto',margin:'0'})\n                place(measure())\n                openEvents = new AbortController()\n                const options = {capture:true,signal:openEvents.signal}\n                const dismiss = event => this._requestPanel(false,event)\n                doc.addEventListener('pointerdown',event => { if (!inside(event)) dismiss(event) },options)\n                if (dialog || dropdown) doc.addEventListener('focusin',event => { if (!inside(event)) dismiss(event) },options)\n                view.addEventListener('blur',event => { if (!ownsFocus()) dismiss(event) },{signal:openEvents.signal})\n                doc.addEventListener('keydown',event => {\n                    if (event.key !== 'Escape' || event.defaultPrevented || event.composedPath().some(node => node instanceof Element && node.hasAttribute('data-bfs-mention-open'))) return\n                    event.preventDefault()\n                    if (dismiss(event)) {\n                        if (combo) this._comboInput()?.focus()\n                        else if (cssValue) this._cssField()?.focus()\n                        else if (select || picker || colorField) anchor.focus()\n                        else if (dialog || dropdown) triggerSlot?.assignedElements({flatten:true})[0]?.focus()\n                    }\n                },{signal:openEvents.signal})\n                view.addEventListener('resize',refresh,options)\n                doc.addEventListener('scroll',refresh,options)\n                resize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null\n                resize?.observe(panel); resize?.observe(anchor)\n                frame = view.requestAnimationFrame(keepTracking)\n                if (context) queueMicrotask(() => { if (shown && this.isConnected) this.focus() })\n                else if (dropdown) queueMicrotask(() => { if (shown && this.isConnected) panel.querySelector('[part~=\"menu\"]')?.focus() })\n            }\n            const sync = () => {\n                if (!this.isConnected) return\n                const open = this._panelIsOpen() && (!(select || picker || colorField) || !this._choiceFlag(this.props.native())) && (!cssValue || this._cssSuggestions().length > 0)\n                if (!cssValue && this.hasAttribute('open') !== open) {\n                    const reflecting = this._reflectingHostAttrs ??= new Set()\n                    reflecting.add('open')\n                    try { this.toggleAttribute('open',open) } finally { reflecting.delete('open') }\n                }\n                if (dialog || dropdown) {\n                    const assigned = triggerSlot?.assignedElements({ flatten: true }) ?? []\n                    const fallback = dropdown ? anchor.querySelector('[part~=\"default-trigger\"]') : null\n                    const triggers = assigned.length ? assigned : fallback ? [fallback] : []\n                    for (const trigger of triggers) {\n                        trigger.setAttribute('aria-expanded',String(open))\n                        trigger.setAttribute('aria-haspopup',dropdown ? 'menu' : 'dialog')\n                    }\n                }\n                if (context) this.hidden = !open\n                if (open) openPanel()\n                else {\n                    closePanel()\n                    if (select && this.state.selectQuery()) this.setState({selectQuery:''})\n                }\n            }\n            this._syncAnchoredPanel = sync\n            const listeners = new AbortController()\n            const options = {signal:listeners.signal}\n            const schedule = open => {\n                view.clearTimeout(timer)\n                const raw = Number(this.props.delay?.() ?? 250)\n                timer = view.setTimeout(() => this._requestPanel(open),open ? Math.max(0,Number.isFinite(raw) ? raw : 250) : 80)\n            }\n            if (dialog || dropdown) {\n                anchor.addEventListener('click',event => this._requestPanel(!this._panelIsOpen(),event),options)\n                if (dropdown) for (const type of ['beforeaction','action']) anchor.addEventListener(type,event => event.stopPropagation(),options)\n                anchor.addEventListener('slotchange',sync,options)\n            } else if (!context && !select && !picker && !cssValue && !colorField && !combo) {\n                for (const target of [anchor,panel]) {\n                    target.addEventListener('pointerenter',() => schedule(true),options)\n                    target.addEventListener('pointerleave',() => schedule(false),options)\n                }\n                anchor.addEventListener('focus',() => schedule(true),{...options,capture:true})\n                anchor.addEventListener('blur',() => schedule(false),{...options,capture:true})\n            }\n            const effectStop = effect(() => {\n                this.props.open()\n                this.props.placement?.()\n                this.props.popupMaxWidth?.()\n                this.props.popupMaxHeight?.()\n                this.props.matchTriggerWidth?.()\n                if (context) { this.props.x(); this.props.y() }\n                if (select || picker || colorField) this.props.native()\n                queueMicrotask(sync)\n            })\n            sync()\n            stopPanel = () => {\n                effectStop()\n                listeners.abort()\n                view.clearTimeout(timer)\n                closePanel()\n                this._syncAnchoredPanel = undefined\n            }\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n        const disposeComboField = this._mountComboField()\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n            stopPanel()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n            disposeComboField()\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    }
+}

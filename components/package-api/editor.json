@@ -1,0 +1,381 @@
+{
+  "modules": {
+    "editor/artboard/ArtboardBase.ts": {
+      "classes": [
+        [
+          "ArtboardBase",
+          "cube-artboard-base.js"
+        ]
+      ],
+      "values": {
+        "ArtboardBase": [
+          "editor/artboard/ArtboardBase.ts",
+          "ArtboardBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/artboard/index.ts": {
+      "classes": [
+        [
+          "Artboard",
+          "cube-artboard.js"
+        ]
+      ],
+      "values": {
+        "Artboard": [
+          "editor/artboard/index.ts",
+          "Artboard"
+        ],
+        "ArtboardBase": [
+          "editor/artboard/ArtboardBase.ts",
+          "ArtboardBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/bezier/BezierBase.ts": {
+      "classes": [
+        [
+          "BezierBase",
+          "cube-bezier-base.js"
+        ]
+      ],
+      "values": {
+        "BezierBase": [
+          "editor/bezier/BezierBase.ts",
+          "BezierBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/bezier/index.ts": {
+      "classes": [
+        [
+          "Bezier",
+          "cube-bezier.js"
+        ]
+      ],
+      "values": {
+        "Bezier": [
+          "editor/bezier/index.ts",
+          "Bezier"
+        ],
+        "BezierBase": [
+          "editor/bezier/BezierBase.ts",
+          "BezierBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/device-frame/DeviceFrameBase.ts": {
+      "classes": [
+        [
+          "DeviceFrameBase",
+          "cube-device-frame-base.js"
+        ]
+      ],
+      "values": {
+        "DeviceFrameBase": [
+          "editor/device-frame/DeviceFrameBase.ts",
+          "DeviceFrameBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/device-frame/index.ts": {
+      "classes": [
+        [
+          "DeviceFrame",
+          "cube-device-frame.js"
+        ]
+      ],
+      "values": {
+        "DeviceFrame": [
+          "editor/device-frame/index.ts",
+          "DeviceFrame"
+        ],
+        "DeviceFrameBase": [
+          "editor/device-frame/DeviceFrameBase.ts",
+          "DeviceFrameBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/guide-overlay/GuideOverlayBase.ts": {
+      "classes": [
+        [
+          "GuideOverlayBase",
+          "cube-guide-overlay-base.js"
+        ]
+      ],
+      "values": {
+        "GuideOverlayBase": [
+          "editor/guide-overlay/GuideOverlayBase.ts",
+          "GuideOverlayBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/guide-overlay/index.ts": {
+      "classes": [
+        [
+          "GuideOverlay",
+          "cube-guide-overlay.js"
+        ]
+      ],
+      "values": {
+        "GuideOverlay": [
+          "editor/guide-overlay/index.ts",
+          "GuideOverlay"
+        ],
+        "GuideOverlayBase": [
+          "editor/guide-overlay/GuideOverlayBase.ts",
+          "GuideOverlayBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/marquee-selection/MarqueeSelectionBase.ts": {
+      "classes": [
+        [
+          "MarqueeSelectionBase",
+          "cube-marquee-selection-base.js"
+        ]
+      ],
+      "values": {
+        "MarqueeSelectionBase": [
+          "editor/marquee-selection/MarqueeSelectionBase.ts",
+          "MarqueeSelectionBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/marquee-selection/index.ts": {
+      "classes": [
+        [
+          "MarqueeSelection",
+          "cube-marquee-selection.js"
+        ]
+      ],
+      "values": {
+        "MarqueeSelection": [
+          "editor/marquee-selection/index.ts",
+          "MarqueeSelection"
+        ],
+        "MarqueeSelectionBase": [
+          "editor/marquee-selection/MarqueeSelectionBase.ts",
+          "MarqueeSelectionBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/property-group/PropertyGroupBase.ts": {
+      "classes": [
+        [
+          "PropertyGroupBase",
+          "cube-property-group-base.js"
+        ]
+      ],
+      "values": {
+        "PropertyGroupBase": [
+          "editor/property-group/PropertyGroupBase.ts",
+          "PropertyGroupBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/property-group/index.ts": {
+      "classes": [
+        [
+          "PropertyGroup",
+          "cube-property-group.js"
+        ]
+      ],
+      "values": {
+        "PropertyGroup": [
+          "editor/property-group/index.ts",
+          "PropertyGroup"
+        ],
+        "PropertyGroupBase": [
+          "editor/property-group/PropertyGroupBase.ts",
+          "PropertyGroupBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/rulers/RulersBase.ts": {
+      "classes": [
+        [
+          "RulersBase",
+          "cube-rulers-base.js"
+        ]
+      ],
+      "values": {
+        "RulersBase": [
+          "editor/rulers/RulersBase.ts",
+          "RulersBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/rulers/index.ts": {
+      "classes": [
+        [
+          "Rulers",
+          "cube-rulers.js"
+        ]
+      ],
+      "values": {
+        "Rulers": [
+          "editor/rulers/index.ts",
+          "Rulers"
+        ],
+        "RulersBase": [
+          "editor/rulers/RulersBase.ts",
+          "RulersBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/selection-overlay/SelectionOverlayBase.ts": {
+      "classes": [
+        [
+          "SelectionOverlayBase",
+          "cube-selection-overlay-base.js"
+        ]
+      ],
+      "values": {
+        "SelectionOverlayBase": [
+          "editor/selection-overlay/SelectionOverlayBase.ts",
+          "SelectionOverlayBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/selection-overlay/index.ts": {
+      "classes": [
+        [
+          "SelectionOverlay",
+          "cube-selection-overlay.js"
+        ]
+      ],
+      "values": {
+        "SelectionOverlay": [
+          "editor/selection-overlay/index.ts",
+          "SelectionOverlay"
+        ],
+        "SelectionOverlayBase": [
+          "editor/selection-overlay/SelectionOverlayBase.ts",
+          "SelectionOverlayBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/timeline/TimelineBase.ts": {
+      "classes": [
+        [
+          "TimelineBase",
+          "cube-timeline-base.js"
+        ]
+      ],
+      "values": {
+        "TimelineBase": [
+          "editor/timeline/TimelineBase.ts",
+          "TimelineBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/timeline/index.ts": {
+      "classes": [
+        [
+          "Timeline",
+          "cube-timeline.js"
+        ]
+      ],
+      "values": {
+        "Timeline": [
+          "editor/timeline/index.ts",
+          "Timeline"
+        ],
+        "TimelineBase": [
+          "editor/timeline/TimelineBase.ts",
+          "TimelineBase"
+        ]
+      },
+      "css": true
+    },
+    "editor/viewport/ViewportBase.ts": {
+      "classes": [
+        [
+          "ViewportBase",
+          "cube-viewport-base.js"
+        ]
+      ],
+      "values": {
+        "ViewportBase": [
+          "editor/viewport/ViewportBase.ts",
+          "ViewportBase"
+        ]
+      },
+      "css": false
+    },
+    "editor/viewport/index.ts": {
+      "classes": [
+        [
+          "Viewport",
+          "cube-viewport.js"
+        ]
+      ],
+      "values": {
+        "Viewport": [
+          "editor/viewport/index.ts",
+          "Viewport"
+        ],
+        "ViewportBase": [
+          "editor/viewport/ViewportBase.ts",
+          "ViewportBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "editor/index.d.ts": "export * from './viewport/index.js';\nexport * from './artboard/index.js';\nexport * from './rulers/index.js';\nexport * from './device-frame/index.js';\nexport * from './bezier/index.js';\nexport * from './timeline/index.js';\nexport * from './property-group/index.js';\nexport * from './selection-overlay/index.js';\nexport * from './guide-overlay/index.js';\nexport * from './marquee-selection/index.js';\n",
+    "editor/artboard/ArtboardBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { state } from '../../core/runtime.js';\nimport { type ArtboardGuide, type ArtboardGuideOperation } from './guides.js';\nimport type { ArtboardPreviewMode, ArtboardPreviewPreset, ArtboardPreviewLabels, ArtboardPreviewValue } from './preview.js';\nexport type { ArtboardPreviewMode, ArtboardPreviewPreset, ArtboardPreviewLabels, ArtboardPreviewValue, ArtboardPreviewDetail } from './preview.js';\nexport type { ArtboardGuide, ArtboardGuideOperation } from './guides.js';\nexport interface ArtboardGuidesDetail {\n    readonly value: readonly ArtboardGuide[];\n    readonly previousValue: readonly ArtboardGuide[];\n    readonly guide: ArtboardGuide;\n    readonly operation: ArtboardGuideOperation;\n    readonly originalEvent?: Event;\n}\nexport interface ArtboardGuideEndDetail extends ArtboardGuidesDetail {\n    readonly cancelled: boolean;\n}\nexport interface ArtboardProps extends ComponentProps {\n    /** Dimensions describe the content viewport instead of including the editor border. */\n    viewportSizing?: boolean;\n    showPreviewControls?: boolean;\n    previewMode?: ArtboardPreviewMode;\n    previewPresetId?: string;\n    previewPresets?: readonly ArtboardPreviewPreset[];\n    previewLabels?: ArtboardPreviewLabels;\n    previewLinked?: boolean;\n    previewDefaultSize?: ArtboardSize;\n    width?: number;\n    height?: number;\n    background?: string;\n    selected?: boolean;\n    selectable?: boolean;\n    showDimensions?: boolean;\n    dimensionsLabel?: string;\n    name?: string;\n    /** Leading icon in a noneditable selectable header. */\n    nameIcon?: string;\n    /** Secondary header text, such as a page route. */\n    nameDescription?: string;\n    editable?: boolean;\n    nameLabel?: string;\n    namePlaceholder?: string;\n    saveLabel?: string;\n    cancelLabel?: string;\n    resizable?: boolean;\n    minWidth?: number;\n    minHeight?: number;\n    resizeStep?: number;\n    resizeLabel?: string;\n    handleLabels?: Partial<Record<ArtboardResizeHandle, string>>;\n    guidesEnabled?: boolean;\n    showGuides?: boolean;\n    guides?: readonly ArtboardGuide[];\n    horizontalGuideLabel?: string;\n    verticalGuideLabel?: string;\n    guideLabel?: string;\n    guideDistanceLabel?: string;\n}\nexport interface ArtboardSelectDetail {\n    readonly selected: boolean;\n    readonly originalEvent?: Event;\n}\nexport interface ArtboardSize {\n    readonly width: number;\n    readonly height: number;\n}\nexport type ArtboardResizeHandle = 'e' | 's' | 'se';\nexport interface ArtboardRenameDetail {\n    readonly value: string;\n    readonly previousValue: string;\n    readonly originalEvent?: Event;\n}\nexport interface ArtboardResizeDetail {\n    readonly value: ArtboardSize;\n    readonly previousValue: ArtboardSize;\n    readonly originalEvent?: Event;\n}\n/** Headless behavior for a bounded, selectable document surface. */\nexport declare abstract class ArtboardBase extends Component<ArtboardProps> {\n    static observedAttributes: string[];\n    width: number | undefined;\n    showPreviewControls: boolean;\n    viewportSizing: boolean;\n    previewMode: ArtboardPreviewMode;\n    previewPresetId: string;\n    previewPresets: readonly ArtboardPreviewPreset[];\n    previewLabels: ArtboardPreviewLabels;\n    previewLinked: boolean;\n    previewDefaultSize: ArtboardSize | null;\n    protected previewValue: () => ArtboardPreviewValue;\n    setPreview(value: ArtboardPreviewValue, originalEvent?: Event): boolean;\n    height: number | undefined;\n    background: string;\n    selected: boolean;\n    selectable: boolean;\n    showDimensions: boolean;\n    dimensionsLabel: string;\n    name: string;\n    nameIcon: string;\n    nameDescription: string;\n    editable: boolean;\n    nameLabel: string;\n    namePlaceholder: string;\n    saveLabel: string;\n    cancelLabel: string;\n    resizable: boolean;\n    minWidth: number;\n    minHeight: number;\n    resizeStep: number;\n    resizeLabel: string;\n    handleLabels: Partial<Record<ArtboardResizeHandle, string>>;\n    guidesEnabled: boolean;\n    showGuides: boolean;\n    guides: readonly ArtboardGuide[];\n    horizontalGuideLabel: string;\n    verticalGuideLabel: string;\n    guideLabel: string;\n    guideDistanceLabel: string;\n    protected readonly contentSize: ReturnType<typeof state<ArtboardSize>>;\n    protected normalizedGuides: () => readonly ArtboardGuide[];\n    protected guidesVisible: () => boolean;\n    protected canEditGuides: () => boolean;\n    protected commitGuides: (value: readonly ArtboardGuide[], guide: ArtboardGuide, operation: ArtboardGuideOperation, originalEvent?: Event) => boolean;\n    protected explicitWidth: () => number;\n    protected explicitHeight: () => number;\n    protected artboardWidth: () => number;\n    protected artboardHeight: () => number;\n    protected accessibleName: () => string;\n    protected nameAccessibleName: () => string;\n    protected nameActionLabel: () => string;\n    protected canSelect(): boolean;\n    protected handlesVisible: () => boolean;\n    protected dimensionsText: () => string;\n    select(selected?: boolean, originalEvent?: Event): boolean;\n    rename: (value: string, originalEvent?: Event) => boolean;\n    protected requestRename: (value: string, originalEvent?: Event) => boolean;\n    protected commitRename: (value: string, originalEvent?: Event) => void;\n    private renameDetail;\n    resize: (width: number, height: number, originalEvent?: Event) => boolean;\n    center: (originalEvent?: Event) => boolean;\n}\n",
+    "editor/artboard/base.d.ts": "export { ArtboardBase } from './ArtboardBase.js';\nexport type { ArtboardPreviewMode, ArtboardPreviewPreset, ArtboardPreviewLabels, ArtboardPreviewValue, ArtboardPreviewDetail } from './preview.js';\nexport type { ArtboardProps, ArtboardSize, ArtboardResizeHandle, ArtboardRenameDetail, ArtboardResizeDetail, ArtboardSelectDetail, ArtboardGuide, ArtboardGuideOperation, ArtboardGuidesDetail, ArtboardGuideEndDetail } from './ArtboardBase.js';\n",
+    "editor/artboard/guides.d.ts": "/** x is a horizontal line (Y position); y is a vertical line (X position), as in GuideOverlay. */\nexport interface ArtboardGuide {\n    readonly id: string;\n    readonly axis: 'x' | 'y';\n    readonly position: number;\n}\nexport type ArtboardGuideOperation = 'create' | 'move' | 'remove' | 'cancel';\nexport declare function normalizeGuides(guides: readonly ArtboardGuide[]): readonly ArtboardGuide[];\nexport declare function equalGuides(left: readonly ArtboardGuide[], right: readonly ArtboardGuide[]): boolean;\nexport declare function snapGuide(position: number, extent: number, scale: number, guides: readonly ArtboardGuide[], guide: ArtboardGuide): number;\nexport declare function guideDistances(guide: ArtboardGuide, width: number, height: number): {\n    readonly start: number;\n    readonly end: number;\n};\n",
+    "editor/artboard/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ArtboardBase } from './ArtboardBase.js';\nexport declare class Artboard extends ArtboardBase {\n    stylesheet: string;\n    private observer?;\n    private previewController?;\n    private previewElement?;\n    private previewSyncPending;\n    private measureFrame?;\n    private releaseResize?;\n    private nameCenterTimer?;\n    private releaseGuide?;\n    private suppressGuideClick;\n    private readonly embeddedFrames;\n    private readonly highlightedGuide;\n    private readonly guideScale;\n    private get frame();\n    private get content();\n    render(): Template;\n    private activateHeader;\n    private openHeader;\n    private previewChoices;\n    private previewCategory;\n    private choosePreview;\n    private previewControls;\n    private frameStyle;\n    private contentStyle;\n    private containEvent;\n    private visibleGuides;\n    private guideExtent;\n    private guideName;\n    private distanceText;\n    private visualGuides;\n    private guideLayerStyle;\n    private guideHandleStyle;\n    private measureGuideScale;\n    private leaveGuide;\n    private endGuide;\n    private editGuide;\n    private createGuideKey;\n    private guideKey;\n    private beginGuide;\n    private clearGuideClick;\n    private selectFrame;\n    private selectKey;\n    private centerFrame;\n    private cancelNameCenter;\n    private beforeNameEdit;\n    private beforeRename;\n    private nameChanged;\n    private handleLabel;\n    protected mount(): void;\n    private syncPreviewControls;\n    protected syncView(): void;\n    protected update(name: string): void;\n    private contentChanged;\n    private syncEmbeddedFrames;\n    private selectFocusedFrame;\n    private contentElements;\n    private scheduleMeasure;\n    private measureContent;\n    private beginResize;\n    private resizeKey;\n}\nexport { ArtboardBase };\nexport type { ArtboardPreviewMode, ArtboardPreviewPreset, ArtboardPreviewLabels, ArtboardPreviewValue, ArtboardPreviewDetail } from './preview.js';\nexport type { ArtboardProps, ArtboardSize, ArtboardResizeHandle, ArtboardRenameDetail, ArtboardResizeDetail, ArtboardSelectDetail, ArtboardGuide, ArtboardGuideOperation, ArtboardGuidesDetail, ArtboardGuideEndDetail } from './ArtboardBase.js';\n",
+    "editor/artboard/preview.d.ts": "export type ArtboardPreviewMode = 'width' | 'device';\nexport interface ArtboardPreviewPreset {\n    readonly id: string;\n    readonly label: string;\n    readonly width: number;\n    readonly height: number;\n    readonly category?: 'mobile' | 'tablet' | 'desktop';\n}\nexport interface ArtboardPreviewLabels {\n    readonly controls?: string;\n    readonly mode?: string;\n    readonly widthOnly?: string;\n    readonly device?: string;\n    readonly size?: string;\n    readonly mobile?: string;\n    readonly tablet?: string;\n    readonly desktop?: string;\n    readonly custom?: string;\n    readonly default?: string;\n    readonly presets?: string;\n    readonly dimensions?: string;\n    readonly width?: string;\n    readonly height?: string;\n    readonly link?: string;\n    readonly unlink?: string;\n}\nexport interface ArtboardPreviewValue {\n    readonly mode: ArtboardPreviewMode;\n    readonly presetId: string;\n    readonly width: number;\n    readonly height: number;\n    readonly linked: boolean;\n}\nexport interface ArtboardPreviewDetail {\n    readonly value: ArtboardPreviewValue;\n    readonly previousValue: ArtboardPreviewValue;\n    readonly originalEvent?: Event;\n}\n",
+    "editor/bezier/BezierBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface BezierProps extends ComponentProps {\n    value?: string;\n    x1?: number;\n    y1?: number;\n    x2?: number;\n    y2?: number;\n    duration?: number;\n    playing?: boolean;\n    curveLabel?: string;\n    previewLabel?: string;\n    playLabel?: string;\n    pauseLabel?: string;\n    resetLabel?: string;\n    x1Label?: string;\n    y1Label?: string;\n    x2Label?: string;\n    y2Label?: string;\n}\nexport interface BezierValue {\n    readonly x1: number;\n    readonly y1: number;\n    readonly x2: number;\n    readonly y2: number;\n}\nexport interface BezierChangeDetail extends BezierValue {\n    readonly value: string;\n    readonly previousValue: string;\n    readonly originalEvent?: Event;\n}\n/** Headless cubic-bezier parsing, editing, and preview state. */\nexport declare abstract class BezierBase extends Component<BezierProps> {\n    static observedAttributes: string[];\n    value: string;\n    x1: number;\n    y1: number;\n    x2: number;\n    y2: number;\n    duration: number;\n    playing: boolean;\n    curveLabel: string;\n    previewLabel: string;\n    playLabel: string;\n    pauseLabel: string;\n    resetLabel: string;\n    x1Label: string;\n    y1Label: string;\n    x2Label: string;\n    y2Label: string;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected curve(): BezierValue;\n    protected cssValue: (curve?: BezierValue) => string;\n    protected text(name: 'curveLabel' | 'previewLabel' | 'playLabel' | 'pauseLabel' | 'resetLabel' | 'x1Label' | 'y1Label' | 'x2Label' | 'y2Label'): string;\n    setPoint(point: 1 | 2, x: number, y: number, originalEvent?: Event, commit?: boolean): boolean;\n    reset(originalEvent?: Event): boolean;\n    setPlaying(playing: boolean, originalEvent?: Event): boolean;\n    private applyCurve;\n    private adoptValue;\n}\n",
+    "editor/bezier/base.d.ts": "export { BezierBase } from './BezierBase.js';\nexport type { BezierProps } from './BezierBase.js';\n",
+    "editor/bezier/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BezierBase } from './BezierBase.js';\nexport declare class Bezier extends BezierBase {\n    stylesheet: string;\n    private get graph();\n    private drag?;\n    render(): Template;\n    protected syncView(): void;\n    private moveHandle;\n    private endHandle;\n    private keyHandle;\n    private point;\n}\nexport { BezierBase };\nexport type { BezierProps, BezierValue } from './BezierBase.js';\n",
+    "editor/device-frame/DeviceFrameBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type DevicePreset = 'desktop' | 'tablet' | 'mobile' | 'custom';\nexport type DeviceOrientation = 'portrait' | 'landscape';\nexport interface DeviceFrameProps extends ComponentProps {\n    device?: DevicePreset;\n    orientation?: DeviceOrientation;\n    width?: number;\n    height?: number;\n    showChrome?: boolean;\n    showOrientationControl?: boolean;\n    orientationLabel?: string;\n    screenLabel?: string;\n}\n/** Headless device sizing and orientation behavior. */\nexport declare abstract class DeviceFrameBase extends Component<DeviceFrameProps> {\n    static observedAttributes: string[];\n    device: DevicePreset;\n    orientation: DeviceOrientation;\n    width: number;\n    height: number;\n    showChrome: boolean;\n    showOrientationControl: boolean;\n    orientationLabel: string;\n    screenLabel: string;\n    protected preset: () => DevicePreset;\n    protected frameSize(): readonly [number, number];\n    protected chromeVisible(): boolean;\n    protected orientationControlVisible: () => boolean;\n    protected text(name: 'orientationLabel' | 'screenLabel'): string;\n    toggleOrientation(originalEvent?: Event): boolean;\n}\n",
+    "editor/device-frame/base.d.ts": "export { DeviceFrameBase } from './DeviceFrameBase.js';\nexport type { DeviceFrameProps } from './DeviceFrameBase.js';\n",
+    "editor/device-frame/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DeviceFrameBase } from './DeviceFrameBase.js';\nexport declare class DeviceFrame extends DeviceFrameBase {\n    stylesheet: string;\n    render(): Template;\n    private deviceStyle;\n}\nexport { DeviceFrameBase };\nexport type { DeviceFrameProps, DeviceOrientation, DevicePreset } from './DeviceFrameBase.js';\n",
+    "editor/guide-overlay/GuideOverlayBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport type EditorGuideType = 'snap' | 'measurement' | 'insertion';\nexport interface EditorGuide {\n    id: string;\n    axis: 'x' | 'y';\n    position: number;\n    start?: number;\n    end?: number;\n    label?: string;\n    type?: EditorGuideType;\n}\nexport interface GuideOverlayProps extends CommonProps {\n    guides?: readonly EditorGuide[];\n    zoom?: number;\n}\n/** Normalizes editor guides without owning document snapping policy. */\nexport declare abstract class GuideOverlayBase<P extends GuideOverlayProps = GuideOverlayProps> extends Component<P> {\n    static observedAttributes: string[];\n    guides: readonly EditorGuide[];\n    zoom: number;\n    protected normalizedGuides: () => readonly EditorGuide[];\n}\n",
+    "editor/guide-overlay/base.d.ts": "export { GuideOverlayBase } from './GuideOverlayBase.js';\nexport type { GuideOverlayProps, EditorGuide, EditorGuideType } from './GuideOverlayBase.js';\n",
+    "editor/guide-overlay/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { GuideOverlayBase } from './GuideOverlayBase.js';\nexport declare class GuideOverlay extends GuideOverlayBase {\n    stylesheet: string;\n    private layouts;\n    private frame?;\n    protected mount(): void;\n    protected syncView(): void;\n    private refreshLabels;\n    private placeLabels;\n    private labelStyle;\n    render(): Template;\n    private guideStyle;\n}\nexport { GuideOverlayBase };\nexport type { GuideOverlayProps, EditorGuide, EditorGuideType } from './GuideOverlayBase.js';\n",
+    "editor/guide-overlay/labels.d.ts": "export interface LabelBounds {\n    left: number;\n    top: number;\n    right: number;\n    bottom: number;\n}\n/** Keep numeric distances compact without rewriting descriptive/custom guide text. */\nexport declare function compactGuideLabel(label: string): string;\n/** Read composed clipping ancestors, including slots, without inspecting component internals. */\nexport declare function visibleLabelBounds(host: HTMLElement): LabelBounds;\n",
+    "editor/marquee-selection/MarqueeSelectionBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nimport type { EditorRect } from '../selection-overlay/SelectionOverlayBase.js';\nexport interface MarqueeTarget {\n    id: string;\n    rect: EditorRect;\n    disabled?: boolean;\n}\nexport interface MarqueeSelectionProps extends CommonProps {\n    targets?: readonly MarqueeTarget[];\n    disabled?: boolean;\n    threshold?: number;\n}\nexport interface EditorPoint {\n    x: number;\n    y: number;\n}\n/** Pointer marquee state and geometric hit testing independent from editor document models. */\nexport declare abstract class MarqueeSelectionBase<P extends MarqueeSelectionProps = MarqueeSelectionProps> extends Component<P> {\n    static observedAttributes: string[];\n    targets: readonly MarqueeTarget[];\n    disabled: boolean;\n    threshold: number;\n    protected startPoint?: EditorPoint;\n    protected currentPoint?: EditorPoint;\n    protected additive: boolean;\n    protected abstract syncMarquee(rect?: EditorRect): void;\n    begin(point: EditorPoint, additive?: boolean, originalEvent?: Event): boolean;\n    updateSelection(point: EditorPoint, originalEvent?: Event): void;\n    finish(originalEvent?: Event): readonly string[];\n    cancel(originalEvent?: Event): void;\n}\n",
+    "editor/marquee-selection/base.d.ts": "export { MarqueeSelectionBase } from './MarqueeSelectionBase.js';\nexport type { MarqueeSelectionProps, MarqueeTarget, EditorPoint } from './MarqueeSelectionBase.js';\n",
+    "editor/marquee-selection/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport type { EditorRect } from '../selection-overlay/SelectionOverlayBase.js';\nimport { MarqueeSelectionBase } from './MarqueeSelectionBase.js';\nexport declare class MarqueeSelection extends MarqueeSelectionBase {\n    stylesheet: string;\n    private readonly rectangle;\n    render(): Template;\n    protected mount(): void;\n    protected syncMarquee(rect?: EditorRect): void;\n    private pointerStart;\n}\nexport { MarqueeSelectionBase };\nexport type { MarqueeSelectionProps, MarqueeTarget, EditorPoint } from './MarqueeSelectionBase.js';\n",
+    "editor/property-group/PropertyGroupBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface PropertyGroupProps extends ComponentProps {\n    expanded?: boolean;\n    collapsible?: boolean;\n    dirty?: boolean;\n    mixed?: boolean;\n    resetLabel?: string;\n    mixedLabel?: string;\n    expandLabel?: string;\n    collapseLabel?: string;\n}\n/** Inspector group disclosure and reset behavior, independent from its property controls. */\nexport declare abstract class PropertyGroupBase<P extends PropertyGroupProps = PropertyGroupProps> extends Component<P> {\n    static observedAttributes: string[];\n    expanded: boolean;\n    collapsible: boolean;\n    dirty: boolean;\n    mixed: boolean;\n    resetLabel: string;\n    mixedLabel: string;\n    expandLabel: string;\n    collapseLabel: string;\n    toggle(originalEvent?: Event): boolean;\n    reset(originalEvent?: Event): boolean;\n    protected toggleLabel(): string;\n}\n",
+    "editor/property-group/base.d.ts": "export { PropertyGroupBase } from './PropertyGroupBase.js';\nexport type { PropertyGroupProps } from './PropertyGroupBase.js';\n",
+    "editor/property-group/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PropertyGroupBase } from './PropertyGroupBase.js';\nexport declare class PropertyGroup extends PropertyGroupBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { PropertyGroupBase };\nexport type { PropertyGroupProps } from './PropertyGroupBase.js';\n",
+    "editor/rulers/RulersBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface RulersProps extends ComponentProps {\n    zoom?: number;\n    originX?: number;\n    originY?: number;\n    majorStep?: number;\n    minorDivisions?: number;\n    cursorX?: number;\n    cursorY?: number;\n    showCursor?: boolean;\n    unit?: string;\n    coordinateLabel?: string;\n}\nexport interface RulerCursorDetail {\n    readonly x: number;\n    readonly y: number;\n    readonly value: {\n        readonly x: number;\n        readonly y: number;\n    };\n    readonly previousValue: {\n        readonly x: number;\n        readonly y: number;\n    };\n    readonly originalEvent?: Event;\n}\n/** Headless measurement and cursor behavior for editor rulers. */\nexport declare abstract class RulersBase extends Component<RulersProps> {\n    static observedAttributes: string[];\n    zoom: number;\n    originX: number;\n    originY: number;\n    majorStep: number;\n    minorDivisions: number;\n    cursorX: number;\n    cursorY: number;\n    showCursor: boolean;\n    unit: string;\n    coordinateLabel: string;\n    protected scale(): number;\n    protected step(): number;\n    protected divisions(): number;\n    protected cursorVisible: () => boolean;\n    protected coordinateText: () => string;\n    setCursor(x: number, y: number, originalEvent?: Event, commit?: boolean): boolean;\n}\n",
+    "editor/rulers/base.d.ts": "export { RulersBase } from './RulersBase.js';\nexport type { RulersProps } from './RulersBase.js';\n",
+    "editor/rulers/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RulersBase } from './RulersBase.js';\nexport declare class Rulers extends RulersBase {\n    stylesheet: string;\n    private readonly dimensions;\n    private get surface();\n    render(): Template;\n    protected mount(): void;\n    private ticks;\n    private trackPointer;\n    private onKeydown;\n}\nexport { RulersBase };\nexport type { RulersProps } from './RulersBase.js';\n",
+    "editor/selection-overlay/SelectionOverlayBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ComponentAction } from '../../core/actions.js';\nexport type SelectionAction = ComponentAction;\nexport type SelectionActionsAlign = 'start' | 'center' | 'end';\nexport interface SelectionActionDetail {\n    readonly action: SelectionAction;\n    readonly rect: EditorRect;\n    readonly rotation: number;\n    readonly originalEvent?: Event;\n}\nexport interface EditorRect {\n    x: number;\n    y: number;\n    width: number;\n    height: number;\n}\nexport type SelectionHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';\nexport interface SelectionOverlayProps extends ComponentProps {\n    rect?: EditorRect;\n    rotation?: number;\n    movable?: boolean;\n    resizable?: boolean;\n    rotatable?: boolean;\n    moveStep?: number;\n    minWidth?: number;\n    minHeight?: number;\n    showSize?: boolean;\n    moveLabel?: string;\n    resizeLabel?: string;\n    rotateLabel?: string;\n    sizeLabel?: string;\n    handleLabels?: Partial<Record<SelectionHandle, string>>;\n    actions?: readonly SelectionAction[];\n    actionsLabel?: string;\n    actionsAlign?: SelectionActionsAlign;\n}\n/** Controlled move, resize and rotation behavior for a selected editor object. */\nexport declare abstract class SelectionOverlayBase<P extends SelectionOverlayProps = SelectionOverlayProps> extends Component<P> {\n    static observedAttributes: string[];\n    rect: EditorRect;\n    rotation: number;\n    movable: boolean;\n    resizable: boolean;\n    rotatable: boolean;\n    moveStep: number;\n    minWidth: number;\n    minHeight: number;\n    showSize: boolean;\n    moveLabel: string;\n    resizeLabel: string;\n    rotateLabel: string;\n    sizeLabel: string;\n    handleLabels: Partial<Record<SelectionHandle, string>>;\n    actions: readonly SelectionAction[];\n    actionsLabel: string;\n    actionsAlign: SelectionActionsAlign;\n    protected normalizedActions: () => readonly SelectionAction[];\n    activateAction: (id: string, originalEvent?: Event) => boolean;\n    currentRect(): EditorRect;\n    moveBy(dx: number, dy: number, originalEvent?: Event): boolean;\n    resizeBy(handle: SelectionHandle, dx: number, dy: number, originalEvent?: Event): boolean;\n    setRotation(rotation: number, originalEvent?: Event): boolean;\n    protected handleLabel(handle: SelectionHandle): string;\n    protected allHandles: () => readonly SelectionHandle[];\n    protected normalizedStep(multiplier?: number): number;\n    private commitRect;\n}\n",
+    "editor/selection-overlay/base.d.ts": "export { SelectionOverlayBase } from './SelectionOverlayBase.js';\nexport type { SelectionOverlayProps, EditorRect, SelectionHandle, SelectionAction, SelectionActionDetail } from './SelectionOverlayBase.js';\n",
+    "editor/selection-overlay/controls.d.ts": "import type { EditorRect, SelectionActionsAlign } from './SelectionOverlayBase.js';\nexport interface ControlsPosition {\n    readonly x: number;\n    readonly y: number;\n    readonly placement: 'above' | 'below';\n}\nexport declare function positionControls(selection: EditorRect, size: {\n    width: number;\n    height: number;\n}, gap?: number, boundary?: EditorRect, aboveOnly?: boolean, align?: SelectionActionsAlign, avoid?: readonly EditorRect[]): ControlsPosition;\n/** A non-modal top-layer toolbar stays upright/unscaled, even inside a clipped, transformed world. */\nexport declare class SelectionControlsController {\n    private host;\n    private bar;\n    private enabled;\n    private gap;\n    private aboveOnly;\n    private align;\n    private frame?;\n    private disposed;\n    constructor(host: HTMLElement, bar: HTMLElement, enabled: () => boolean, gap: () => number, aboveOnly?: boolean, align?: () => SelectionActionsAlign);\n    refresh: () => void;\n    private hide;\n    private place;\n    private style;\n    dispose: () => void;\n}\n",
+    "editor/selection-overlay/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SelectionOverlayBase } from './SelectionOverlayBase.js';\nexport declare class SelectionOverlay extends SelectionOverlayBase {\n    stylesheet: string;\n    private controlsController?;\n    private get outline();\n    private get rotateHandle();\n    private get handles();\n    render(): Template;\n    private containEvent;\n    protected mount(): void;\n    protected syncView(): void;\n    private beginMove;\n    private beginResize;\n    private beginRotate;\n    private moveKey;\n    private resizeKey;\n}\nexport { SelectionOverlayBase };\nexport type { SelectionOverlayProps, EditorRect, SelectionHandle, SelectionAction, SelectionActionDetail, SelectionActionsAlign } from './SelectionOverlayBase.js';\n",
+    "editor/timeline/TimelineBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface TimelineKeyframe {\n    readonly id: string;\n    readonly time: number;\n    readonly label?: string;\n    readonly disabled?: boolean;\n}\nexport interface TimelineTrack {\n    readonly id: string;\n    readonly label: string;\n    readonly keyframes: readonly TimelineKeyframe[];\n    readonly disabled?: boolean;\n}\nexport interface TimelineProps extends ComponentProps {\n    tracks?: readonly TimelineTrack[];\n    duration?: number;\n    currentTime?: number;\n    playing?: boolean;\n    loop?: boolean;\n    snap?: number;\n    selectedKeyframeId?: string;\n    playLabel?: string;\n    pauseLabel?: string;\n    rewindLabel?: string;\n    addKeyframeLabel?: string;\n    playheadLabel?: string;\n    keyframeLabel?: string;\n    timeLabel?: string;\n}\nexport interface TimelineTimeDetail {\n    readonly value: number;\n    readonly previousValue: number;\n    readonly currentTime: number;\n    readonly duration: number;\n    readonly originalEvent?: Event;\n}\nexport interface TimelineKeyframeDetail {\n    readonly trackId: string;\n    readonly keyframe: TimelineKeyframe;\n    readonly originalEvent?: Event;\n}\n/** Headless timeline playback, scrubbing, selection, and keyframe editing behavior. */\nexport declare abstract class TimelineBase extends Component<TimelineProps> {\n    static observedAttributes: string[];\n    tracks: readonly TimelineTrack[];\n    duration: number;\n    currentTime: number;\n    playing: boolean;\n    loop: boolean;\n    snap: number;\n    selectedKeyframeId: string;\n    playLabel: string;\n    pauseLabel: string;\n    rewindLabel: string;\n    addKeyframeLabel: string;\n    playheadLabel: string;\n    keyframeLabel: string;\n    timeLabel: string;\n    protected timelineDuration: () => number;\n    protected timelineTime: (value?: number) => number;\n    protected timelineTracks(): readonly TimelineTrack[];\n    protected text(name: 'playLabel' | 'pauseLabel' | 'rewindLabel' | 'addKeyframeLabel' | 'playheadLabel' | 'keyframeLabel' | 'timeLabel'): string;\n    seek(time: number, originalEvent?: Event, commit?: boolean): boolean;\n    setPlaying(playing: boolean, originalEvent?: Event): boolean;\n    selectKeyframe(trackId: string, keyframeId: string, originalEvent?: Event): boolean;\n    moveKeyframe(trackId: string, keyframeId: string, time: number, originalEvent?: Event, commit?: boolean): boolean;\n    addKeyframe(trackId?: string, originalEvent?: Event): boolean;\n}\n",
+    "editor/timeline/base.d.ts": "export { TimelineBase } from './TimelineBase.js';\nexport type { TimelineProps } from './TimelineBase.js';\n",
+    "editor/timeline/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TimelineBase } from './TimelineBase.js';\nexport declare class Timeline extends TimelineBase {\n    stylesheet: string;\n    private get ruler();\n    private drag?;\n    private animationFrame;\n    private playbackStartedAt;\n    private playbackStartedFrom;\n    private track;\n    private keyframe;\n    private divisions;\n    render(): Template;\n    protected syncView(): void;\n    protected unmount(): void;\n    private scrub;\n    private seekAt;\n    private keyScrub;\n    private moveDrag;\n    private endDrag;\n    private keyKeyframe;\n    private ensurePlayback;\n    private formatTime;\n}\nexport { TimelineBase };\nexport type { TimelineKeyframe, TimelineProps, TimelineTrack } from './TimelineBase.js';\n",
+    "editor/viewport/ViewportBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { ComponentAction } from '../../core/actions.js';\nexport type ViewportActionPosition = 'top-left' | 'top-right' | 'bottom-right';\nexport interface ViewportAction extends ComponentAction {\n    readonly shortcut?: string;\n    readonly position: ViewportActionPosition;\n    readonly pressed?: boolean;\n}\nexport interface ViewportActionDetail {\n    readonly action: ViewportAction;\n    readonly pressed?: boolean;\n    readonly originalEvent?: Event;\n}\nexport interface ViewportProps extends ComponentProps {\n    zoom?: number;\n    minZoom?: number;\n    maxZoom?: number;\n    zoomStep?: number;\n    x?: number;\n    y?: number;\n    pannable?: boolean;\n    panTool?: boolean;\n    grid?: boolean;\n    controls?: boolean;\n    zoomInLabel?: string;\n    zoomOutLabel?: string;\n    resetLabel?: string;\n    zoomInShortcut?: string;\n    zoomOutShortcut?: string;\n    resetShortcut?: string;\n    positionLabel?: string;\n    actions?: readonly ViewportAction[];\n}\nexport interface ViewportValue {\n    readonly zoom: number;\n    readonly x: number;\n    readonly y: number;\n}\nexport interface ViewportChangeDetail extends ViewportValue {\n    readonly value: ViewportValue;\n    readonly previousValue: ViewportValue;\n    readonly originalEvent?: Event;\n}\n/** Headless pan and zoom behavior for an editor workspace. */\nexport declare abstract class ViewportBase extends Component<ViewportProps> {\n    static observedAttributes: string[];\n    zoom: number;\n    minZoom: number;\n    maxZoom: number;\n    zoomStep: number;\n    x: number;\n    y: number;\n    pannable: boolean;\n    panTool: boolean;\n    grid: boolean;\n    controls: boolean;\n    zoomInLabel: string;\n    zoomInShortcut: string;\n    zoomOutShortcut: string;\n    resetShortcut: string;\n    zoomOutLabel: string;\n    resetLabel: string;\n    positionLabel: string;\n    actions: readonly ViewportAction[];\n    protected actionsAt: (position: ViewportActionPosition) => readonly ViewportAction[];\n    activateAction: (id: string, originalEvent?: Event) => boolean;\n    protected normalizedZoom(value?: number): number;\n    protected viewportState(): ViewportValue;\n    protected canPan(): boolean;\n    protected panToolActive: () => boolean;\n    protected controlsVisible: () => boolean;\n    protected gridVisible(): boolean;\n    protected text(name: 'zoomInLabel' | 'zoomOutLabel' | 'resetLabel' | 'positionLabel'): string;\n    setViewport(zoom: number, x: number, y: number, originalEvent?: Event, commit?: boolean): boolean;\n    zoomBy(delta: number, originalEvent?: Event, commit?: boolean): boolean;\n    protected zoomAround: (delta: number, x: number, y: number, originalEvent?: Event, commit?: boolean) => boolean;\n    panBy(deltaX: number, deltaY: number, originalEvent?: Event, commit?: boolean): boolean;\n    reset(originalEvent?: Event): boolean;\n}\n",
+    "editor/viewport/base.d.ts": "export { ViewportBase } from './ViewportBase.js';\nexport type { ViewportProps, ViewportAction, ViewportActionPosition, ViewportActionDetail } from './ViewportBase.js';\n",
+    "editor/viewport/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ViewportBase } from './ViewportBase.js';\nexport declare class Viewport extends ViewportBase {\n    stylesheet: string;\n    private get surface();\n    private pan?;\n    private readonly hasTopCenterContent;\n    private topCenterSlotChange;\n    render(): Template;\n    private containEvent;\n    private actionButtons;\n    private positionText;\n    private onWheel;\n    protected mount(): void;\n    private centerArtboard;\n    private beginPan;\n    private movePan;\n    private endPan;\n    private onKeydown;\n}\nexport { ViewportBase };\nexport type { ViewportProps, ViewportAction, ViewportActionPosition, ViewportActionDetail } from './ViewportBase.js';\n"
+  }
+}

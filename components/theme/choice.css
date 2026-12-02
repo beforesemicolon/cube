@@ -1,0 +1,19 @@
+/* Keep the visible choice separate from the button and touch target height. */
+:host {
+  --cb-choice-size: var(--component-choice-size-md, 28px);
+}
+:host([data-size=tiny]) {
+  --cb-choice-size: var(--component-choice-size-tiny, 16px);
+}
+:host([data-size=xs]) {
+  --cb-choice-size: var(--component-choice-size-xs, 20px);
+}
+:host([data-size=sm]) {
+  --cb-choice-size: var(--component-choice-size-sm, 24px);
+}
+:host([data-size=lg]) {
+  --cb-choice-size: var(--component-choice-size-lg, 36px);
+}
+:host([data-size=xl]) {
+  --cb-choice-size: var(--component-choice-size-xl, 44px);
+}

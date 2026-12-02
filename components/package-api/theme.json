@@ -1,0 +1,45 @@
+{
+  "modules": {
+    "theme/theme-provider/ThemeProviderBase.ts": {
+      "classes": [
+        [
+          "ThemeProviderBase",
+          "cube-theme-provider-base.js"
+        ]
+      ],
+      "values": {
+        "ThemeProviderBase": [
+          "theme/theme-provider/ThemeProviderBase.ts",
+          "ThemeProviderBase"
+        ]
+      },
+      "css": false
+    },
+    "theme/theme-provider/index.ts": {
+      "classes": [
+        [
+          "ThemeProvider",
+          "cube-theme-provider.js"
+        ]
+      ],
+      "values": {
+        "ThemeProvider": [
+          "theme/theme-provider/index.ts",
+          "ThemeProvider"
+        ],
+        "ThemeProviderBase": [
+          "theme/theme-provider/ThemeProviderBase.ts",
+          "ThemeProviderBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "theme/index.d.ts": "export * from './tokens.js';\nexport * from './theme-provider/index.js';\n",
+    "theme/tokens.d.ts": "export type Appearance = 'light' | 'dark' | 'system';\nexport interface ThemeDefinition {\n    schemaVersion: string;\n    name: string;\n    tokens: Record<string, unknown> & {\n        color: Record<string, unknown>;\n    };\n}\nexport declare function flattenTheme(input: unknown, appearance: 'light' | 'dark'): Record<string, string>;\nexport declare const cubeTheme: ThemeDefinition;\nexport declare const lightTokens: Record<string, string>;\nexport declare const darkTokens: Record<string, string>;\nexport declare const token: (name: string) => string;\n",
+    "theme/theme-provider/ThemeProviderBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nimport { type Appearance, type ThemeDefinition } from '../tokens.js';\nexport interface ThemeProviderProps extends CommonProps {\n    src?: string;\n    theme?: ThemeDefinition | null;\n    appearance?: Appearance;\n}\nexport declare abstract class ThemeProviderBase extends Component<ThemeProviderProps> {\n    static observedAttributes: string[];\n    src: string;\n    theme: ThemeDefinition | null;\n    appearance: Appearance;\n    private loadController?;\n    private revision;\n    private loaded;\n    private original;\n    private query?;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected unmount(): void;\n    private restore;\n    private apply;\n    private load;\n}\n",
+    "theme/theme-provider/base.d.ts": "export { ThemeProviderBase } from './ThemeProviderBase.js';\n",
+    "theme/theme-provider/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ThemeProviderBase } from './ThemeProviderBase.js';\nexport declare class ThemeProvider extends ThemeProviderBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ThemeProviderBase };\nexport type { ThemeProviderProps } from './ThemeProviderBase.js';\n"
+  }
+}

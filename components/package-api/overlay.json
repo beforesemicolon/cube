@@ -1,0 +1,457 @@
+{
+  "modules": {
+    "overlay/alert-dialog/AlertDialogBase.ts": {
+      "classes": [
+        [
+          "AlertDialogBase",
+          "cube-alert-dialog-base.js"
+        ]
+      ],
+      "values": {
+        "AlertDialogBase": [
+          "overlay/alert-dialog/AlertDialogBase.ts",
+          "AlertDialogBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/alert-dialog/index.ts": {
+      "classes": [
+        [
+          "AlertDialog",
+          "cube-alert-dialog.js"
+        ]
+      ],
+      "values": {
+        "AlertDialog": [
+          "overlay/alert-dialog/index.ts",
+          "AlertDialog"
+        ],
+        "AlertDialogBase": [
+          "overlay/alert-dialog/AlertDialogBase.ts",
+          "AlertDialogBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/bottom-sheet/BottomSheetBase.ts": {
+      "classes": [
+        [
+          "BottomSheetBase",
+          "cube-bottom-sheet-base.js"
+        ]
+      ],
+      "values": {
+        "BottomSheetBase": [
+          "overlay/bottom-sheet/BottomSheetBase.ts",
+          "BottomSheetBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/bottom-sheet/index.ts": {
+      "classes": [
+        [
+          "BottomSheet",
+          "cube-bottom-sheet.js"
+        ]
+      ],
+      "values": {
+        "BottomSheet": [
+          "overlay/bottom-sheet/index.ts",
+          "BottomSheet"
+        ],
+        "BottomSheetBase": [
+          "overlay/bottom-sheet/BottomSheetBase.ts",
+          "BottomSheetBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/command-palette/CommandPaletteBase.ts": {
+      "classes": [
+        [
+          "CommandPaletteBase",
+          "cube-command-palette-base.js"
+        ]
+      ],
+      "values": {
+        "CommandPaletteBase": [
+          "overlay/command-palette/CommandPaletteBase.ts",
+          "CommandPaletteBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/command-palette/index.ts": {
+      "classes": [
+        [
+          "CommandPalette",
+          "cube-command-palette.js"
+        ]
+      ],
+      "values": {
+        "CommandPalette": [
+          "overlay/command-palette/index.ts",
+          "CommandPalette"
+        ],
+        "CommandPaletteBase": [
+          "overlay/command-palette/CommandPaletteBase.ts",
+          "CommandPaletteBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/context-menu/ContextMenuBase.ts": {
+      "classes": [
+        [
+          "ContextMenuBase",
+          "cube-context-menu-base.js"
+        ]
+      ],
+      "values": {
+        "ContextMenuBase": [
+          "overlay/context-menu/ContextMenuBase.ts",
+          "ContextMenuBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/context-menu/index.ts": {
+      "classes": [
+        [
+          "ContextMenu",
+          "cube-context-menu.js"
+        ]
+      ],
+      "values": {
+        "ContextMenu": [
+          "overlay/context-menu/index.ts",
+          "ContextMenu"
+        ],
+        "ContextMenuBase": [
+          "overlay/context-menu/ContextMenuBase.ts",
+          "ContextMenuBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/drawer/DrawerBase.ts": {
+      "classes": [
+        [
+          "DrawerBase",
+          "cube-drawer-base.js"
+        ]
+      ],
+      "values": {
+        "DrawerBase": [
+          "overlay/drawer/DrawerBase.ts",
+          "DrawerBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/drawer/index.ts": {
+      "classes": [
+        [
+          "Drawer",
+          "cube-drawer.js"
+        ]
+      ],
+      "values": {
+        "Drawer": [
+          "overlay/drawer/index.ts",
+          "Drawer"
+        ],
+        "DrawerBase": [
+          "overlay/drawer/DrawerBase.ts",
+          "DrawerBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/dropdown/DropdownBase.ts": {
+      "classes": [
+        [
+          "DropdownBase",
+          "cube-dropdown-base.js"
+        ]
+      ],
+      "values": {
+        "DropdownBase": [
+          "overlay/dropdown/DropdownBase.ts",
+          "DropdownBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/dropdown/index.ts": {
+      "classes": [
+        [
+          "Dropdown",
+          "cube-dropdown.js"
+        ]
+      ],
+      "values": {
+        "Dropdown": [
+          "overlay/dropdown/index.ts",
+          "Dropdown"
+        ],
+        "DropdownBase": [
+          "overlay/dropdown/DropdownBase.ts",
+          "DropdownBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/hover-card/HoverCardBase.ts": {
+      "classes": [
+        [
+          "HoverCardBase",
+          "cube-hover-card-base.js"
+        ]
+      ],
+      "values": {
+        "HoverCardBase": [
+          "overlay/hover-card/HoverCardBase.ts",
+          "HoverCardBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/hover-card/index.ts": {
+      "classes": [
+        [
+          "HoverCard",
+          "cube-hover-card.js"
+        ]
+      ],
+      "values": {
+        "HoverCard": [
+          "overlay/hover-card/index.ts",
+          "HoverCard"
+        ],
+        "HoverCardBase": [
+          "overlay/hover-card/HoverCardBase.ts",
+          "HoverCardBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/modal/ModalBase.ts": {
+      "classes": [
+        [
+          "ModalBase",
+          "cube-modal-base.js"
+        ]
+      ],
+      "values": {
+        "ModalBase": [
+          "overlay/modal/ModalBase.ts",
+          "ModalBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/modal/index.ts": {
+      "classes": [
+        [
+          "Modal",
+          "cube-modal.js"
+        ]
+      ],
+      "values": {
+        "ModalRenderer": [
+          "overlay/modal/renderer.ts",
+          "ModalRenderer"
+        ],
+        "Modal": [
+          "overlay/modal/index.ts",
+          "Modal"
+        ],
+        "ModalBase": [
+          "overlay/modal/ModalBase.ts",
+          "ModalBase"
+        ],
+        "showModal": [
+          "overlay/modal/service.ts",
+          "showModal"
+        ],
+        "hideModal": [
+          "overlay/modal/service.ts",
+          "hideModal"
+        ],
+        "closeAllModals": [
+          "overlay/modal/service.ts",
+          "closeAllModals"
+        ],
+        "configureModalHost": [
+          "overlay/modal/service.ts",
+          "configureModalHost"
+        ],
+        "getModalHost": [
+          "overlay/modal/service.ts",
+          "getModalHost"
+        ]
+      },
+      "css": true
+    },
+    "overlay/modal/renderer.ts": {
+      "classes": [
+        [
+          "ModalRenderer",
+          "cube-cube-modal-renderer.js"
+        ]
+      ],
+      "values": {
+        "ModalRenderer": [
+          "overlay/modal/renderer.ts",
+          "ModalRenderer"
+        ]
+      },
+      "css": false
+    },
+    "overlay/popover/PopoverBase.ts": {
+      "classes": [
+        [
+          "PopoverBase",
+          "cube-popover-base.js"
+        ]
+      ],
+      "values": {
+        "PopoverBase": [
+          "overlay/popover/PopoverBase.ts",
+          "PopoverBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/popover/index.ts": {
+      "classes": [
+        [
+          "Popover",
+          "cube-popover.js"
+        ]
+      ],
+      "values": {
+        "Popover": [
+          "overlay/popover/index.ts",
+          "Popover"
+        ],
+        "PopoverBase": [
+          "overlay/popover/PopoverBase.ts",
+          "PopoverBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/tooltip/TooltipBase.ts": {
+      "classes": [
+        [
+          "TooltipBase",
+          "cube-tooltip-base.js"
+        ]
+      ],
+      "values": {
+        "TooltipBase": [
+          "overlay/tooltip/TooltipBase.ts",
+          "TooltipBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/tooltip/index.ts": {
+      "classes": [
+        [
+          "Tooltip",
+          "cube-tooltip.js"
+        ]
+      ],
+      "values": {
+        "Tooltip": [
+          "overlay/tooltip/index.ts",
+          "Tooltip"
+        ],
+        "TooltipBase": [
+          "overlay/tooltip/TooltipBase.ts",
+          "TooltipBase"
+        ]
+      },
+      "css": true
+    },
+    "overlay/tooltip-provider/TooltipProviderBase.ts": {
+      "classes": [
+        [
+          "TooltipProviderBase",
+          "cube-tooltip-provider-base.js"
+        ]
+      ],
+      "values": {
+        "TooltipProviderBase": [
+          "overlay/tooltip-provider/TooltipProviderBase.ts",
+          "TooltipProviderBase"
+        ]
+      },
+      "css": false
+    },
+    "overlay/tooltip-provider/index.ts": {
+      "classes": [
+        [
+          "TooltipProvider",
+          "cube-tooltip-provider.js"
+        ]
+      ],
+      "values": {
+        "TooltipProvider": [
+          "overlay/tooltip-provider/index.ts",
+          "TooltipProvider"
+        ],
+        "TooltipProviderBase": [
+          "overlay/tooltip-provider/TooltipProviderBase.ts",
+          "TooltipProviderBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "overlay/index.d.ts": "export * from './context-menu/index.js';\nexport * from './dropdown/index.js';\nexport * from './command-palette/index.js';\nexport * from './tooltip/index.js';\nexport * from './tooltip-provider/index.js';\nexport * from './modal/index.js';\nexport * from './alert-dialog/index.js';\nexport * from './popover/index.js';\nexport * from './drawer/index.js';\nexport * from './hover-card/index.js';\nexport * from './bottom-sheet/index.js';\n",
+    "overlay/alert-dialog/AlertDialogBase.d.ts": "import { ModalBase, type ModalProps } from '../modal/ModalBase.js';\nexport interface AlertDialogProps extends ModalProps {\n    confirmLabel?: string;\n    destructive?: boolean;\n    busy?: boolean;\n}\n/** Confirmation semantics layered on the common modal lifecycle. */\nexport declare abstract class AlertDialogBase<P extends AlertDialogProps = AlertDialogProps> extends ModalBase<P> {\n    static observedAttributes: string[];\n    confirmLabel: string;\n    destructive: boolean;\n    busy: boolean;\n    protected confirmText: () => string;\n    protected confirm(event: Event): void;\n    protected cancel(event: Event): void;\n}\n",
+    "overlay/alert-dialog/base.d.ts": "export { AlertDialogBase } from './AlertDialogBase.js';\n",
+    "overlay/alert-dialog/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { AlertDialogBase } from './AlertDialogBase.js';\nexport declare class AlertDialog extends AlertDialogBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected dialogElement(): HTMLDialogElement | undefined;\n    protected syncDialog(): void;\n}\nexport { AlertDialogBase };\nexport type { AlertDialogProps } from './AlertDialogBase.js';\n",
+    "overlay/bottom-sheet/BottomSheetBase.d.ts": "import { ModalBase, type ModalProps } from '../modal/ModalBase.js';\nexport interface BottomSheetProps extends ModalProps {\n}\n/** Bottom-anchored dialog behavior without prescribing sheet content. */\nexport declare abstract class BottomSheetBase<P extends BottomSheetProps = BottomSheetProps> extends ModalBase<P> {\n}\n",
+    "overlay/bottom-sheet/base.d.ts": "export { BottomSheetBase } from './BottomSheetBase.js';\nexport type { BottomSheetProps } from './BottomSheetBase.js';\n",
+    "overlay/bottom-sheet/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BottomSheetBase } from './BottomSheetBase.js';\nexport declare class BottomSheet extends BottomSheetBase {\n    stylesheet: string;\n    private readonly headingId;\n    private readonly descriptionId;\n    render(): Template;\n    protected dialogElement(): HTMLDialogElement | undefined;\n    protected syncDialog(): void;\n}\nexport { BottomSheetBase };\nexport type { BottomSheetProps } from './BottomSheetBase.js';\n",
+    "overlay/command-palette/CommandPaletteBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ActionItem, type NormalizedItem } from '../../core/items.js';\nexport interface CommandPaletteProps extends ComponentProps {\n    items?: ActionItem[];\n    open?: boolean;\n    query?: string;\n    placeholder?: string;\n    emptyLabel?: string;\n}\n/** Command filtering and modal open state without prescribing result rendering. */\nexport declare abstract class CommandPaletteBase<P extends CommandPaletteProps = CommandPaletteProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[];\n    open: boolean;\n    query: string;\n    placeholder: string;\n    emptyLabel: string;\n    protected get results(): NormalizedItem[];\n    show(): void;\n    close(): void;\n    protected setOpen(open: boolean): void;\n    protected select(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "overlay/command-palette/base.d.ts": "export { CommandPaletteBase } from './CommandPaletteBase.js';\n",
+    "overlay/command-palette/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommandPaletteBase } from './CommandPaletteBase.js';\nexport declare class CommandPalette extends CommandPaletteBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommandPaletteBase };\nexport type { CommandPaletteProps } from './CommandPaletteBase.js';\n",
+    "overlay/context-menu/ContextMenuBase.d.ts": "import { MenuBase, type BaseMenuProps } from '../../navigation/menu/MenuBase.js';\nexport interface ContextMenuProps extends BaseMenuProps {\n    open?: boolean;\n    x?: number;\n    y?: number;\n}\n/** Context-menu visibility and pointer anchoring layered on MenuBase. */\nexport declare abstract class ContextMenuBase<P extends ContextMenuProps = ContextMenuProps> extends MenuBase<P> {\n    static observedAttributes: string[];\n    open: boolean;\n    x: number;\n    y: number;\n    showAt(x: number, y: number): void;\n    close(): void;\n    protected setOpen(open: boolean): void;\n}\n",
+    "overlay/context-menu/base.d.ts": "export { ContextMenuBase } from './ContextMenuBase.js';\n",
+    "overlay/context-menu/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ContextMenuBase } from './ContextMenuBase.js';\nexport declare class ContextMenu extends ContextMenuBase {\n    stylesheet: string;\n    private view?;\n    private popup?;\n    private point?;\n    render(): Template;\n    protected mount(): void;\n    protected syncView(): void;\n}\nexport { ContextMenuBase };\nexport type { ContextMenuProps } from './ContextMenuBase.js';\n",
+    "overlay/drawer/DrawerBase.d.ts": "import { ModalBase, type ModalProps } from '../modal/ModalBase.js';\nexport interface DrawerProps extends ModalProps {\n    placement?: 'start' | 'end';\n}\n/** Side-sheet dialog behavior without prescribing drawer rendering. */\nexport declare abstract class DrawerBase<P extends DrawerProps = DrawerProps> extends ModalBase<P> {\n    static observedAttributes: string[];\n    placement: 'start' | 'end';\n}\n",
+    "overlay/drawer/base.d.ts": "export { DrawerBase } from './DrawerBase.js';\nexport type { DrawerProps } from './DrawerBase.js';\n",
+    "overlay/drawer/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DrawerBase } from './DrawerBase.js';\nexport declare class Drawer extends DrawerBase {\n    stylesheet: string;\n    private readonly headingId;\n    private readonly descriptionId;\n    render(): Template;\n    protected dialogElement(): HTMLDialogElement | undefined;\n    protected syncDialog(): void;\n}\nexport { DrawerBase };\nexport type { DrawerProps } from './DrawerBase.js';\n",
+    "overlay/dropdown/DropdownBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { ActionItem, NormalizedItem } from '../../core/items.js';\nimport { type PopupConstraintProps, type PopupLength, type PopupPlacement } from '../../core/popup.js';\nimport type { ButtonIconOnlyBreakpoint, ButtonVariant } from '../../action/button/ButtonBase.js';\nexport interface DropdownProps extends ComponentProps, PopupConstraintProps {\n    items?: ActionItem[] | null;\n    value?: string;\n    loading?: boolean;\n    open?: boolean;\n    placement?: PopupPlacement;\n    icon?: string;\n    iconSrc?: string;\n    variant?: ButtonVariant;\n    iconOnly?: boolean;\n    iconOnlyAt?: ButtonIconOnlyBreakpoint;\n    wrap?: boolean;\n    matchTriggerWidth?: boolean;\n    /** Opt into a caret without changing text direction; omitted preserves the existing trigger. */\n    caretPosition?: 'start' | 'end';\n}\n/** Trigger, popup positioning and open-state behavior without choosing either renderer. */\nexport declare abstract class DropdownBase<P extends DropdownProps = DropdownProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[] | null;\n    value: string;\n    loading: boolean;\n    open: boolean;\n    placement: PopupPlacement;\n    icon: string;\n    iconSrc: string;\n    variant: ButtonVariant;\n    iconOnly: boolean;\n    iconOnlyAt: ButtonIconOnlyBreakpoint;\n    wrap: boolean;\n    matchTriggerWidth: boolean;\n    caretPosition: 'start' | 'end' | undefined;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    private popupController?;\n    protected abstract triggerElement(): HTMLElement | undefined;\n    protected abstract popupElement(): HTMLElement | undefined;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected toggle(): void;\n    protected select(item: NormalizedItem, originalEvent: Event, source?: 'menu' | 'primary'): boolean;\n    protected setOpen(open: boolean): void;\n    protected syncPopup(): void;\n}\n",
+    "overlay/dropdown/base.d.ts": "export { DropdownBase } from './DropdownBase.js';\n",
+    "overlay/dropdown/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DropdownBase } from './DropdownBase.js';\nexport declare class Dropdown extends DropdownBase {\n    stylesheet: string;\n    protected triggerElement(): HTMLElement | undefined;\n    protected popupElement(): HTMLElement | undefined;\n    private menuElement;\n    private menuVariant;\n    private defaultTriggerElement;\n    private stopTriggerAction;\n    private syncTrigger;\n    protected syncView(): void;\n    protected mount(): void;\n    render(): Template;\n}\nexport { DropdownBase };\nexport type { DropdownProps } from './DropdownBase.js';\n",
+    "overlay/hover-card/HoverCardBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nimport { type PopupConstraintProps, type PopupLength, type PopupPlacement } from '../../core/popup.js';\nexport interface HoverCardProps extends CommonProps, PopupConstraintProps {\n    open?: boolean;\n    placement?: PopupPlacement;\n    delay?: number;\n}\n/** Hover/focus intent and dismissal behavior without prescribing card content. */\nexport declare abstract class HoverCardBase<P extends HoverCardProps = HoverCardProps> extends Component<P> {\n    static observedAttributes: string[];\n    open: boolean;\n    placement: PopupPlacement;\n    delay: number;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    private timer?;\n    protected isOpen(): boolean;\n    protected abstract syncView(): void;\n    protected mount(): void;\n    protected update(): void;\n    protected unmount(): void;\n    protected schedule(open: boolean): void;\n    protected setOpen(open: boolean): void;\n}\n",
+    "overlay/hover-card/base.d.ts": "export { HoverCardBase } from './HoverCardBase.js';\nexport type { HoverCardProps } from './HoverCardBase.js';\n",
+    "overlay/hover-card/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { HoverCardBase } from './HoverCardBase.js';\nexport declare class HoverCard extends HoverCardBase {\n    stylesheet: string;\n    private popup?;\n    render(): Template;\n    protected mount(): void;\n    protected unmount(): void;\n    protected syncView(): void;\n    private validPlacement;\n}\nexport { HoverCardBase };\nexport type { HoverCardProps } from './HoverCardBase.js';\n",
+    "overlay/modal/ModalBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport type ModalSize = 'sm' | 'md' | 'lg' | 'full' | 'page';\nexport type ModalLayer = 'top' | 'document';\nexport type ModalCloseReason = 'close-button' | 'escape' | 'backdrop' | 'programmatic' | 'confirmed' | 'cancelled' | 'action' | 'replaced' | 'invalidated';\nexport interface ModalProps extends CommonProps {\n    open?: boolean;\n    heading?: string;\n    description?: string;\n    closeLabel?: string;\n    cancelLabel?: string;\n    showCancel?: boolean;\n    dismissible?: boolean;\n    closeOnBackdrop?: boolean;\n    modalSize?: ModalSize;\n    layer?: ModalLayer;\n    returnFocus?: boolean;\n}\n/** Native-dialog state and lifecycle without prescribing the dialog rendering. */\nexport declare abstract class ModalBase<P extends ModalProps = ModalProps> extends Component<P> {\n    static observedAttributes: string[];\n    open: boolean;\n    heading: string;\n    description: string;\n    closeLabel: string;\n    cancelLabel: string;\n    showCancel: boolean;\n    dismissible: boolean;\n    closeOnBackdrop: boolean;\n    modalSize: ModalSize;\n    layer: ModalLayer;\n    returnFocus: boolean;\n    private reflectingOpen;\n    private returnTarget?;\n    protected abstract dialogElement(): HTMLDialogElement | undefined;\n    protected abstract syncDialog(): void;\n    protected mount(): void;\n    protected update(): void;\n    show(): boolean;\n    close(reason?: ModalCloseReason): boolean;\n    protected handleCancel: (event: Event) => void;\n    protected handleBackdrop: (event: MouseEvent) => void;\n    protected closeText: () => string;\n    protected cancelText: () => string;\n    protected cancel(event: Event): void;\n    protected dismiss(reason: ModalCloseReason, originalEvent?: Event): void;\n    private setOpen;\n    private syncOpenState;\n    private captureReturnTarget;\n    private restoreFocus;\n}\n",
+    "overlay/modal/base.d.ts": "export { ModalBase } from './ModalBase.js';\n",
+    "overlay/modal/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ModalBase } from './ModalBase.js';\nexport { ModalRenderer } from './renderer.js';\nexport declare class Modal extends ModalBase {\n    stylesheet: string;\n    static observedAttributes: string[];\n    private view?;\n    render(): Template;\n    protected dialogElement(): HTMLDialogElement | undefined;\n    protected syncDialog(): void;\n}\nexport { ModalBase };\nexport type { ModalProps, ModalSize, ModalLayer, ModalCloseReason, } from './ModalBase.js';\nexport { showModal, hideModal, closeAllModals, configureModalHost, getModalHost, type ModalRequest, type ModalResult, type ModalAction, type ModalActionBoolean, type ModalActionContext, type ModalContent, type ModalBody, type ModalHandle, type ModalHostOptions, } from './service.js';\n",
+    "overlay/modal/renderer.d.ts": "import { Component } from '../../core/Component.js';\nimport { type Template } from '../../core/runtime.js';\n/** Stable application mount point for modals created by the global service. */\nexport declare class ModalRenderer extends Component {\n    static observedAttributes: string[];\n    stylesheet: string;\n    render(): Template;\n}\n",
+    "overlay/modal/service.d.ts": "import type { ButtonVariant } from '../../action/button/ButtonBase.js';\nimport type { Modal, ModalCloseReason, ModalLayer, ModalSize } from './index.js';\nimport type { ModalRenderer } from './renderer.js';\nexport interface ModalContent {\n    node: Node;\n    dispose?: () => void;\n}\nexport interface ModalRenderable {\n    render(target: DocumentFragment | Element | ShadowRoot): unknown;\n    unmount?(): unknown;\n}\nexport type ModalBody = string | Node | ModalContent | ModalRenderable;\nexport type ModalContentFactory = () => ModalBody;\nexport interface ModalActionContext {\n    readonly id: string;\n    readonly actionId: string;\n    readonly modal: Modal;\n    close(reason?: ModalCloseReason): boolean;\n}\nexport type ModalActionBoolean = boolean | (() => boolean);\nexport interface ModalAction {\n    id?: string;\n    label: string | (() => string);\n    icon?: string | (() => string);\n    iconSrc?: string;\n    variant?: ButtonVariant | 'cta' | 'outline' | 'text' | 'link' | 'icon';\n    value?: string;\n    hidden?: ModalActionBoolean;\n    disabled?: ModalActionBoolean;\n    loading?: ModalActionBoolean;\n    dismiss?: boolean;\n    href?: string;\n    target?: string;\n    onAction?: (context: ModalActionContext) => void | Promise<void>;\n    onClick?: () => void | Promise<void>;\n}\nexport interface ModalRequest {\n    id?: string;\n    title?: string;\n    heading?: string;\n    description?: string | (() => string);\n    body?: ModalBody | ModalContentFactory;\n    content?: ModalBody | ModalContentFactory;\n    contentStyles?: string;\n    footer?: Node;\n    dismissible?: boolean;\n    dismissable?: boolean;\n    closeOnBackdrop?: boolean;\n    modalSize?: ModalSize;\n    size?: ModalSize;\n    layer?: ModalLayer;\n    returnFocus?: boolean;\n    showFooter?: boolean;\n    showCancel?: boolean;\n    cancelLabel?: string;\n    closeLabel?: string;\n    actions?: readonly ModalAction[];\n    actionLabel?: string;\n    action?: (context: ModalActionContext) => void | Promise<void>;\n    actionDisabled?: ModalActionBoolean;\n    loading?: ModalActionBoolean;\n    onCancel?: (modal: Modal) => void | Promise<void>;\n    onError?: (error: Error) => void;\n}\nexport interface ModalResult {\n    id: string;\n    reason: ModalCloseReason;\n    actionId?: string;\n    value?: string;\n}\nexport interface ModalHostOptions {\n    parent?: HTMLElement;\n    renderer?: ModalRenderer;\n}\nexport type ModalHandle = Promise<ModalResult> & {\n    readonly id: string;\n    readonly element: Modal;\n    close(reason?: ModalCloseReason): boolean;\n    update(request: Partial<ModalRequest>): void;\n};\nexport declare function configureModalHost(next: ModalHostOptions): void;\nexport declare function getModalHost(): ModalRenderer;\nexport declare function showModal(request?: ModalRequest): ModalHandle;\nexport declare function hideModal(id?: string, reason?: ModalCloseReason): boolean;\nexport declare function closeAllModals(reason?: ModalCloseReason): void;\n",
+    "overlay/modal/view.d.ts": "import { type Template } from '../../core/runtime.js';\nexport interface ModalView {\n    root: Template;\n    readonly dialog?: HTMLDialogElement;\n}\ninterface ModalBindings {\n    heading: () => string;\n    description: () => string;\n    dismissible: () => boolean;\n    closeLabel: () => string;\n    modal: () => boolean;\n}\nexport declare function createModalView(bindings: ModalBindings, onClose: (event: Event) => void, onCancel: (event: Event) => void, onClick: (event: MouseEvent) => void, actions: Template, role?: string): ModalView;\nexport {};\n",
+    "overlay/popover/PopoverBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type PopupConstraintProps, type PopupLength, type PopupPlacement } from '../../core/popup.js';\nexport interface PopoverProps extends ComponentProps, PopupConstraintProps {\n    open?: boolean;\n    placement?: PopupPlacement;\n}\n/** Anchored disclosure state without prescribing trigger or panel content. */\nexport declare abstract class PopoverBase<P extends PopoverProps = PopoverProps> extends Component<P> {\n    static observedAttributes: string[];\n    open: boolean;\n    placement: PopupPlacement;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    protected isOpen(): boolean;\n    show(originalEvent?: Event): boolean;\n    close(originalEvent?: Event): boolean;\n    toggle: (originalEvent?: Event) => boolean;\n    private setOpen;\n}\n",
+    "overlay/popover/base.d.ts": "export { PopoverBase } from './PopoverBase.js';\nexport type { PopoverProps } from './PopoverBase.js';\n",
+    "overlay/popover/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PopoverBase } from './PopoverBase.js';\nexport declare class Popover extends PopoverBase {\n    stylesheet: string;\n    private popup?;\n    render(): Template;\n    protected mount(): void;\n    protected unmount(): void;\n    protected syncView(): void;\n    private validPlacement;\n    private syncTrigger;\n}\nexport { PopoverBase };\nexport type { PopoverProps } from './PopoverBase.js';\n",
+    "overlay/tooltip/TooltipBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport interface TooltipAnchor {\n    left: number;\n    top: number;\n    right: number;\n    bottom: number;\n}\nexport type TooltipPlacement = 'top' | 'top-start' | 'top-end' | 'right' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left';\nexport interface TooltipProps extends CommonProps {\n    content?: string;\n    shortcut?: string;\n    placement?: TooltipPlacement;\n    delay?: number;\n    open?: boolean;\n    anchorRect?: TooltipAnchor | null;\n    boundaryRect?: TooltipAnchor | null;\n}\n/** Hover/focus timing and visibility behavior without prescribing tooltip markup. */\nexport declare abstract class TooltipBase<P extends TooltipProps = TooltipProps> extends Component<P> {\n    static observedAttributes: string[];\n    content: string;\n    shortcut: string;\n    placement: TooltipProps['placement'];\n    delay: number;\n    open: boolean;\n    anchorRect: TooltipAnchor | null;\n    boundaryRect: TooltipAnchor | null;\n    private timer?;\n    protected abstract syncTooltip(): void;\n    protected mount(): void;\n    protected update(): void;\n    protected unmount(): void;\n    protected schedule(open: boolean): void;\n    protected setOpen(open: boolean): void;\n}\n",
+    "overlay/tooltip/base.d.ts": "export { TooltipBase } from './TooltipBase.js';\nexport type { TooltipProps, TooltipAnchor } from './TooltipBase.js';\n",
+    "overlay/tooltip/bounds.d.ts": "import type { TooltipAnchor } from './TooltipBase.js';\n/** Visible scrollports in the composed tree, in unscaled screen coordinates. */\nexport declare const tooltipScrollBoundary: (control: HTMLElement) => TooltipAnchor;\n",
+    "overlay/tooltip/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TooltipBase } from './TooltipBase.js';\nexport declare class Tooltip extends TooltipBase {\n    stylesheet: string;\n    private readonly tooltipId;\n    private readonly slottedContent;\n    private readonly anchorStyle;\n    private bubbleObserver?;\n    private positioningFrame?;\n    private describedElements;\n    private isSlot;\n    private get triggerSlot();\n    private get bubble();\n    render(): Template;\n    private contentChanged;\n    protected syncTooltip(): void;\n    protected mount(): void;\n    private schedulePosition;\n    private positionBubble;\n    protected unmount(): void;\n    private linkTrigger;\n    private restoreDescriptions;\n    private restoreDescription;\n}\nexport { TooltipBase };\nexport type { TooltipProps, TooltipAnchor, TooltipPlacement } from './TooltipBase.js';\n",
+    "overlay/tooltip-provider/TooltipProviderBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport interface TooltipProviderProps extends CommonProps {\n    enabled?: boolean;\n    delay?: number;\n}\n/** Opt-in scope for automatic button tooltips, including composed child controls. */\nexport declare abstract class TooltipProviderBase<P extends TooltipProviderProps = TooltipProviderProps> extends Component<P> {\n    static observedAttributes: string[];\n    enabled: boolean;\n    delay: number;\n    protected tooltipsEnabled: () => boolean;\n}\n",
+    "overlay/tooltip-provider/base.d.ts": "export { TooltipProviderBase } from './TooltipProviderBase.js';\nexport type { TooltipProviderProps } from './TooltipProviderBase.js';\n",
+    "overlay/tooltip-provider/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TooltipProviderBase } from './TooltipProviderBase.js';\nexport declare class TooltipProvider extends TooltipProviderBase {\n    stylesheet: string;\n    private readonly content;\n    private readonly shortcut;\n    private readonly anchor;\n    private readonly shown;\n    private hover?;\n    private focused?;\n    private active?;\n    private timer?;\n    private frame?;\n    private titles;\n    private described?;\n    render(): Template;\n    protected mount(): void;\n    protected update(): void;\n    protected unmount(): void;\n    private target;\n    private name;\n    private updateHint;\n    private pointerOver;\n    private pointerOut;\n    private focusIn;\n    private focusOut;\n    private keyDown;\n    private keyUp;\n    private schedule;\n    private track;\n    private close;\n    private dismiss;\n}\nexport { TooltipProviderBase };\nexport type { TooltipProviderProps } from './TooltipProviderBase.js';\n"
+  }
+}

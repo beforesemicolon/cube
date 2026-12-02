@@ -1,0 +1,395 @@
+{
+    "schemaVersion": "1.0",
+    "name": "WorkspaceBase",
+    "extends": "BaseComponent",
+    "description": "Lay out and remember optional workspace panels.",
+    "props": {
+        "variant": {
+            "type": "string",
+            "default": "default"
+        },
+        "startItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "endItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "bottomItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "startValue": {
+            "type": "string",
+            "default": ""
+        },
+        "endValue": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomValue": {
+            "type": "string",
+            "default": ""
+        },
+        "startOpen": {
+            "type": "boolean",
+            "default": true
+        },
+        "endOpen": {
+            "type": "boolean",
+            "default": true
+        },
+        "bottomOpen": {
+            "type": "boolean",
+            "default": false
+        },
+        "startSize": {
+            "type": "number",
+            "default": 280
+        },
+        "endSize": {
+            "type": "number",
+            "default": 360
+        },
+        "bottomSize": {
+            "type": "number",
+            "default": 240
+        },
+        "minStartSize": {
+            "type": "number",
+            "default": 180
+        },
+        "maxStartSize": {
+            "type": "number",
+            "default": 560
+        },
+        "minEndSize": {
+            "type": "number",
+            "default": 220
+        },
+        "maxEndSize": {
+            "type": "number",
+            "default": 720
+        },
+        "minBottomSize": {
+            "type": "number",
+            "default": 140
+        },
+        "maxBottomSize": {
+            "type": "number",
+            "default": 640
+        },
+        "resizeStep": {
+            "type": "number",
+            "default": 16
+        },
+        "mobileBreakpoint": {
+            "type": "number",
+            "default": 860
+        },
+        "mobilePanel": {
+            "type": "string",
+            "default": ""
+        },
+        "persistKey": {
+            "type": "string",
+            "default": ""
+        },
+        "startLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "endLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openStartLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeStartLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openEndLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeEndLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openBottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeBottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeMobileLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforepaneltoggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "paneltoggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforepanelresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "panelresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "layoutchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "state": {
+        "mobile": false
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-workspace-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_workspaceId",
+                        "kind": "field",
+                        "value": "'cb-workspace-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_workspaceRestored",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_workspaceContentEntries",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_workspaceReady",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "_workspacePanels",
+                        "kind": "field",
+                        "value": "['start','end','bottom']"
+                    },
+                    {
+                        "name": "_workspaceDefaults",
+                        "kind": "field",
+                        "value": "{start:[280,180,560],end:[360,220,720],bottom:[240,140,640]}"
+                    },
+                    {
+                        "name": "_workspaceText",
+                        "parameters": [
+                            "v"
+                        ],
+                        "body": "return typeof v==='string'||typeof v==='number'||typeof v==='boolean'?String(v):''"
+                    },
+                    {
+                        "name": "_workspaceNumber",
+                        "parameters": [
+                            "v",
+                            "fallback"
+                        ],
+                        "body": "return typeof v==='number'&&Number.isFinite(v)?v:fallback"
+                    },
+                    {
+                        "name": "_workspaceCap",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return key[0].toUpperCase()+key.slice(1)"
+                    },
+                    {
+                        "name": "_workspaceDisabled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "_workspaceTabbed",
+                        "parameters": [],
+                        "body": "return this.props.variant()==='tabbed'"
+                    },
+                    {
+                        "name": "_workspaceMobile",
+                        "parameters": [],
+                        "body": "return this.state.mobile()"
+                    },
+                    {
+                        "name": "_workspaceItems",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "\n        const data=this.props[panel+'Items'](),seen=new Set(),renderer=this._valueTemplates?.item\n        return (Array.isArray(data)?data:[]).filter(item=>{\n            if(!item||typeof item.id!=='string'||!item.id.trim()||typeof item.name!=='string'||!item.name.trim()||\n                seen.has(item.id)||(typeof item.renderContent!=='function'&&!renderer))return false\n            seen.add(item.id);return true\n        })\n    "
+                    },
+                    {
+                        "name": "_workspaceActive",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "\n        const value=this.props[panel+'Value'](),items=this._workspaceItems(panel)\n        return items.find(item=>item.id===value)??items[0]\n    "
+                    },
+                    {
+                        "name": "isPanelOpen",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "return this._workspacePanels.includes(panel)&&this._choiceFlag(this.props[panel+'Open']())"
+                    },
+                    {
+                        "name": "_workspaceExpanded",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "return this._workspaceMobile()?this.props.mobilePanel()===panel:this.isPanelOpen(panel)"
+                    },
+                    {
+                        "name": "_workspaceSetPanel",
+                        "parameters": [
+                            "panel",
+                            "open"
+                        ],
+                        "body": "\n        if(this._workspaceMobile()){\n            this.mobilePanel=open?panel:''\n            this.setAttribute('mobile-panel',this.mobilePanel)\n        }else this[panel+'Open']=open\n    "
+                    },
+                    {
+                        "name": "_workspaceBounds",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "\n        const cap=this._workspaceCap(panel),[initial,lo,hi]=this._workspaceDefaults[panel]\n        return {initial,min:this._workspaceNumber(this.props['min'+cap+'Size'](),lo),max:this._workspaceNumber(this.props['max'+cap+'Size'](),hi)}\n    "
+                    },
+                    {
+                        "name": "_workspaceClamp",
+                        "parameters": [
+                            "panel",
+                            "value"
+                        ],
+                        "body": "const {initial,min,max}=this._workspaceBounds(panel);return Math.min(max,Math.max(min,this._workspaceNumber(value,initial)))"
+                    },
+                    {
+                        "name": "panelSize",
+                        "parameters": [
+                            "panel"
+                        ],
+                        "body": "return this._workspaceClamp(panel,this.props[panel+'Size']())"
+                    },
+                    {
+                        "name": "_workspaceLayout",
+                        "parameters": [],
+                        "body": "\n        const layout={mobile:this._workspaceMobile(),mobilePanel:this.props.mobilePanel()}\n        for(const panel of this._workspacePanels){layout[panel+'Open']=this.isPanelOpen(panel);layout[panel+'Size']=this.panelSize(panel)}\n        return layout\n    "
+                    },
+                    {
+                        "name": "_workspacePersist",
+                        "parameters": [],
+                        "body": "\n        const key=this._workspaceText(this.props.persistKey()).trim()\n        if(!key)return\n        try{\n            const layout=this._workspaceLayout()\n            const values=this._workspacePanels.map(p=>Number(layout[p+'Open'])).concat(this._workspacePanels.map(p=>layout[p+'Size']))\n            const tabs=this._workspaceTabbed()?':'+this._workspacePanels.map(p=>encodeURIComponent(this._workspaceActive(p)?.id??'')).join(':'):''\n            localStorage.setItem(key,values.join(':')+tabs)\n        }catch{}\n    "
+                    },
+                    {
+                        "name": "_workspaceRestore",
+                        "parameters": [],
+                        "body": "\n        if(this._workspaceRestored)return\n        this._workspaceRestored=true\n        const key=this._workspaceText(this.props.persistKey()).trim()\n        if(!key)return\n        let stored\n        try{stored=(localStorage.getItem(key)??'').split(':')}catch{return}\n        const parts=stored.slice(0,6).map(Number)\n        if(![6,9].includes(stored.length)||parts.some(p=>!Number.isFinite(p)))return\n        this._workspacePanels.forEach((panel,i)=>{\n            this[panel+'Open']=parts[i]===1\n            this[panel+'Size']=this._workspaceClamp(panel,parts[i+3])\n            if(stored.length===9){try{this[panel+'Value']=decodeURIComponent(stored[i+6])}catch{}}\n        })\n    "
+                    },
+                    {
+                        "name": "selectTab",
+                        "parameters": [
+                            "panel",
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._workspaceDisabled()||!this._workspaceTabbed()||!this._workspacePanels.includes(panel)||!this._workspaceItems(panel).some(item=>item.id===id))return false\n        const previousValue=this._workspaceActive(panel)?.id??'',previousOpen=this._workspaceExpanded(panel),open=previousValue!==id||!previousOpen\n        const detail={panel,value:id,previousValue,open,previousOpen,originalEvent}\n        if(!this._emit('beforechange',detail,true)||open!==previousOpen&&!this._emit('beforepaneltoggle',{panel,open,originalEvent},true))return false\n        this[panel+'Value']=id;this._workspaceSetPanel(panel,open);this._workspacePersist();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "togglePanel",
+                        "parameters": [
+                            "panel",
+                            "open=!this.isPanelOpen(panel)",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._workspaceDisabled()||!this._workspacePanels.includes(panel))return false\n        const detail={panel,open,originalEvent}\n        if(!this._emit('beforepaneltoggle',detail,true))return false\n        this._workspaceSetPanel(panel,open);this._workspacePersist();this._emit('paneltoggle',detail);this._emit('layoutchange',this._workspaceLayout());return true\n    "
+                    },
+                    {
+                        "name": "resizePanel",
+                        "parameters": [
+                            "panel",
+                            "size",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._workspaceDisabled()||!this._workspacePanels.includes(panel))return false\n        const next=this._workspaceClamp(panel,size),detail={panel,size:next,originalEvent}\n        if(next===this.panelSize(panel)||!this._emit('beforepanelresize',detail,true))return false\n        this[panel+'Size']=next;this._workspacePersist();this._emit('panelresize',detail);this._emit('layoutchange',this._workspaceLayout());return true\n    "
+                    },
+                    {
+                        "name": "_workspaceView",
+                        "parameters": [],
+                        "body": "\n        const mobile=this._workspaceMobile(),ready=this._workspaceReady[0](),disabled=this._workspaceDisabled(),tabbed=this._workspaceTabbed()\n        const panels=this._workspacePanels.map(panel=>{\n            const items=tabbed?this._workspaceItems(panel):[],active=this._workspaceActive(panel),expanded=this._workspaceExpanded(panel)\n            const id=this._workspaceId+'-'+panel,panelId=id+'-panel',tabId=key=>id+'-'+encodeURIComponent(key)+'-tab'\n            const tabItems=items.map(item=>{\n                const iconOnly=!!(item.iconName||item.iconSrc),isActive=item.id===active?.id,selected=expanded&&isActive\n                return {...item,id:tabId(item.id),itemId:item.id,iconOnly,\n                    label:item.collapsedName||item.name,nameText:iconOnly||!item.collapsedName?item.name:item.collapsedName+': '+item.name,\n                    title:item.name+(item.shortcut?' ('+item.shortcut+')':''),selected:String(selected),tabIndex:isActive?0:-1}\n            })\n            const content=[]\n            if(tabbed&&ready&&expanded&&active){\n                const factory=active.renderContent??this._valueTemplates?.item\n                const previous=this._workspaceContentEntries.get(panel)\n                let entry=previous\n                if(previous?.id!==active.id||previous.factory!==factory){\n                    let evaluated=false,result=null\n                    entry={id:active.id,factory,render:()=>{\n                        if(evaluated)return result\n                        evaluated=true\n                        try{result=typeof active.renderContent==='function'?active.renderContent():factory?.(active)}\n                        catch(error){this._emit('error',{code:'COMPONENT_ERROR',error,component:this.localName})}\n                        return result\n                    }}\n                    this._workspaceContentEntries.set(panel,entry)\n                }\n                content.push({...entry,name:active.name,description:active.description})\n            }else this._workspaceContentEntries.delete(panel)\n            const cap=this._workspaceCap(panel),{min,max}=this._workspaceBounds(panel)\n            return {name:panel,label:this.props[panel+'Label'](),tabItems,panelId,labelledBy:tabId(active?.id??''),content,\n                disabled,tabbed,visible:expanded,closed:!expanded,empty:!items.length,expanded:expanded?'':null,\n                railHidden:mobile||this.isPanelOpen(panel),tabIndex:disabled||mobile?-1:0,min,max,value:this.panelSize(panel),\n                orientation:panel==='bottom'?'horizontal':'vertical',openLabel:this.props['open'+cap+'Label'](),closeLabel:this.props['close'+cap+'Label']()}\n        })\n        return {panels,tabbed,disabled,mainLabel:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')}\n    "
+                    },
+                    {
+                        "name": "_mountWorkspace",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,slot=root?.querySelector('slot[name=header]'),header=slot?.parentElement\n        if(!root)return ()=>{}\n        const lifetime=new AbortController(),{signal}=lifetime\n        this._workspaceRestore()\n        const resize=()=>{\n            const next=this.getBoundingClientRect().width<=Math.max(320,this._workspaceNumber(this.props.mobileBreakpoint(),860))\n            if(next===this._workspaceMobile())return\n            this.setState({mobile:next})\n            if(!next)this.mobilePanel=''\n            this._emit('layoutchange',this._workspaceLayout())\n        }\n        resize()\n        const observer=new ResizeObserver(resize);observer.observe(this)\n        const stopResponsive=effect(resize)\n        const stopLayout=effect(()=>{\n            const tabbed=this._workspaceTabbed()\n            this.dataset.variant=tabbed?'tabbed':'default'\n            this.toggleAttribute('data-mobile',this._workspaceMobile())\n            this.setAttribute('mobile-panel',this.props.mobilePanel())\n            for(const panel of this._workspacePanels){\n                const size=this.panelSize(panel)+'px',empty=tabbed&&!this._workspaceItems(panel).length,open=this.isPanelOpen(panel)\n                this.toggleAttribute('data-'+panel+'-open',open)\n                this.style.setProperty('--workspace-'+panel+'-size',size)\n                this.style.setProperty('--workspace-'+panel+'-rail',empty?'0px':'40px')\n                this.style.setProperty('--workspace-'+panel+'-track',empty?'0px':open?size:'40px')\n            }\n        })\n        const showHeader=()=>{if(header)header.hidden=!slot.assignedNodes({flatten:true}).length}\n        slot?.addEventListener('slotchange',showHeader,{signal});showHeader()\n        this._workspaceReady[1](true)\n        const command=event=>event.composedPath().find(node=>node instanceof HTMLElement&&node.matches('cb-button[data-workspace-command]')&&node.getRootNode()===root)\n        for(const type of ['action','beforeaction'])root.addEventListener(type,event=>{\n            const target=command(event);if(!target)return\n            event.stopPropagation();if(type!=='action')return\n            const kind=target.getAttribute('data-workspace-command'),panel=target.getAttribute('data-panel')\n            if(kind==='tab')this.selectTab(panel,target.getAttribute('data-workspace-id'),event)\n            else if(kind==='backdrop'){\n                const current=this.props.mobilePanel()\n                if(!current)return\n                const active=this._workspaceTabbed()?this._workspaceActive(current):null\n                if(active)this.selectTab(current,active.id,event);else this.togglePanel(current,false,event)\n            }else this.togglePanel(panel,kind==='open',event)\n        },{signal})\n        const handle=event=>event.target instanceof HTMLElement&&event.target.matches('[part~=resize-handle]')?event.target:null\n        root.addEventListener('keydown',event=>{\n            const target=handle(event),key=event.key\n            if(target){\n                const panel=target.getAttribute('data-panel'),step=Math.max(1,this._workspaceNumber(this.props.resizeStep(),16))*(event.shiftKey?4:1)\n                if(this._workspaceMobile()||this._workspaceDisabled()||!this._workspacePanels.includes(panel))return\n                const {min,max}=this._workspaceBounds(panel),direction=panel==='start'?1:-1\n                let next\n                if(key==='Home')next=min;else if(key==='End')next=max\n                else if(panel==='bottom'&&(key==='ArrowUp'||key==='ArrowDown'))next=this.panelSize(panel)+(key==='ArrowUp'?step:-step)\n                else if(panel!=='bottom'&&(key==='ArrowLeft'||key==='ArrowRight'))next=this.panelSize(panel)+(key==='ArrowRight'?step:-step)*direction\n                if(next!==undefined){event.preventDefault();this.resizePanel(panel,next,event)}\n                return\n            }\n            const tab=command(event)\n            if(tab?.getAttribute('data-workspace-command')!=='tab')return\n            const list=tab.parentElement,options=[...list.querySelectorAll('cb-button[role=tab]')].filter(node=>!node.disabled)\n            const orientation=list.getAttribute('aria-orientation'),index=options.indexOf(tab)\n            const direction=orientation==='horizontal'?(key==='ArrowRight'?1:key==='ArrowLeft'?-1:0):(key==='ArrowDown'?1:key==='ArrowUp'?-1:0)\n            if(!options.length||(!direction&&key!=='Home'&&key!=='End'))return\n            event.preventDefault()\n            const next=options[key==='Home'?0:key==='End'?options.length-1:(index+direction+options.length)%options.length]\n            for(const option of options)option.tabIndex=option===next?0:-1\n            next.focus()\n        },{signal})\n        let drag=null\n        root.addEventListener('pointerdown',event=>{\n            const target=handle(event)\n            if(!target||this._workspaceMobile()||this._workspaceDisabled())return\n            const panel=target.getAttribute('data-panel')\n            if(!this._workspacePanels.includes(panel))return\n            drag={target,panel,id:event.pointerId,start:panel==='bottom'?event.clientY:event.clientX,size:this.panelSize(panel)}\n            target.dataset.resizing='';target.setPointerCapture(event.pointerId)\n        },{signal})\n        root.addEventListener('pointermove',event=>{\n            if(!drag||drag.id!==event.pointerId)return\n            const pos=drag.panel==='bottom'?event.clientY:event.clientX,dir=drag.panel==='start'?1:-1\n            this.resizePanel(drag.panel,drag.size+(pos-drag.start)*dir,event)\n        },{signal})\n        const end=event=>{\n            if(!drag||drag.id!==event.pointerId)return\n            const {target}=drag;drag=null;target.removeAttribute('data-resizing')\n            if(target.hasPointerCapture(event.pointerId))target.releasePointerCapture(event.pointerId)\n        }\n        root.addEventListener('pointerup',end,{signal});root.addEventListener('pointercancel',end,{signal})\n        return ()=>{lifetime.abort();observer.disconnect();stopLayout();stopResponsive();this._workspaceContentEntries.clear();this._workspaceReady[1](false)}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"workspace-view\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeWorkspace = this._mountWorkspace()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeWorkspace()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    }
+}

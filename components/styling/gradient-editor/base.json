@@ -1,0 +1,673 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GradientEditorBase",
+    "extends": "FieldControlBase",
+    "description": "Share CSS gradient parsing, normalization, gestures, and cancelable updates.",
+    "props": {
+        "typeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "linearLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "radialLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "angleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "shapeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "circleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "ellipseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "extentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closestSideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closestCornerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "farthestSideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "farthestCornerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "positionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topLeftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topRightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "leftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "centerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLeftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomRightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "stopsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "stopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addStopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeStopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "hueLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saturationLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "brightnessLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "alphaLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "redLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "greenLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "blueLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "hexLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "planeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "samplerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "swatchesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "updateSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "transparentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "allowAlpha": {
+            "type": "boolean",
+            "default": true
+        },
+        "allowSampler": {
+            "type": "boolean",
+            "default": true
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "helpText": {
+            "type": "string",
+            "default": ""
+        },
+        "angle": {
+            "type": "number",
+            "default": 90
+        },
+        "swatches": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "stops": {
+            "type": "array",
+            "items": "object",
+            "default": [
+                {
+                    "id": "start",
+                    "color": "#2563eb",
+                    "position": 0
+                },
+                {
+                    "id": "end",
+                    "color": "#8b5cf6",
+                    "position": 100
+                }
+            ]
+        },
+        "type": {
+            "type": "enum",
+            "options": [
+                "linear",
+                "radial"
+            ],
+            "default": "linear"
+        },
+        "shape": {
+            "type": "enum",
+            "options": [
+                "circle",
+                "ellipse"
+            ],
+            "default": "circle"
+        },
+        "extent": {
+            "type": "enum",
+            "options": [
+                "closest-side",
+                "closest-corner",
+                "farthest-side",
+                "farthest-corner"
+            ],
+            "default": "farthest-corner"
+        },
+        "position": {
+            "type": "enum",
+            "options": [
+                "left top",
+                "center top",
+                "right top",
+                "left center",
+                "center",
+                "right center",
+                "left bottom",
+                "center bottom",
+                "right bottom"
+            ],
+            "default": "center"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "stopselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-gradient-editor-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_gradientField",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_gradientSelection",
+                        "kind": "field",
+                        "value": "state('')"
+                    },
+                    {
+                        "name": "_gradientRowsCache",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_gradientFlag",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return this._choiceFlag(this.props[key]())"
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": "return this._gradientFlag('disabled')||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_gradientBlocked",
+                        "parameters": [],
+                        "body": "return this.controlUnavailable()||this._gradientFlag('readOnly')"
+                    },
+                    {
+                        "name": "_gradientNode",
+                        "parameters": [
+                            "part"
+                        ],
+                        "body": "return this.shadowRoot?.querySelector('[part~=\"'+part+'\"]')"
+                    },
+                    {
+                        "name": "model",
+                        "parameters": [],
+                        "body": "return normalizeGradientModel({type:this.props.type(),angle:this.props.angle(),shape:this.props.shape(),\n        extent:this.props.extent(),position:this.props.position(),stops:this.props.stops()})"
+                    },
+                    {
+                        "name": "cssValue",
+                        "parameters": [],
+                        "body": "return serializeGradient(this.model())"
+                    },
+                    {
+                        "name": "selectedStop",
+                        "parameters": [],
+                        "body": "const stops=this.model().stops;return stops.find(stop=>stop.id===this._gradientSelection[0]())??stops[0]"
+                    },
+                    {
+                        "name": "selectedStopId",
+                        "parameters": [],
+                        "body": "return this.selectedStop()?.id??''"
+                    },
+                    {
+                        "name": "_gradientFormat",
+                        "parameters": [
+                            "position"
+                        ],
+                        "body": "return Math.round(position*10)/10+'%'"
+                    },
+                    {
+                        "name": "_gradientName",
+                        "parameters": [
+                            "index",
+                            "position"
+                        ],
+                        "body": "return this.props.stopLabel().replaceAll('{index}',String(index+1)).replaceAll('{position}',this._gradientFormat(position))"
+                    },
+                    {
+                        "name": "_gradientSetModel",
+                        "parameters": [
+                            "model"
+                        ],
+                        "body": "\n        this.type=model.type;this.angle=model.angle;this.shape=model.shape;this.extent=model.extent;this.position=model.position;this.stops=model.stops\n    "
+                    },
+                    {
+                        "name": "_gradientAdopt",
+                        "parameters": [],
+                        "body": "\n        const source=this.props.value()\n        if(this._lastGradientValue===source)return\n        this._lastGradientValue=source\n        const model=parseGradient(typeof source==='string'?source:'')\n        if(model)this._gradientSetModel(model)\n    "
+                    },
+                    {
+                        "name": "_gradientSet",
+                        "parameters": [
+                            "source",
+                            "selected",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._gradientBlocked())return false\n        const model=normalizeGradientModel(source),value=serializeGradient(model),previousValue=this.cssValue()\n        if(value===previousValue)return false\n        const detail={...model,value,previousValue,selectedStopId:selected,originalEvent}\n        if(!this._emit('beforechange',detail,true))return false\n        this._lastGradientValue=value;this._gradientSetModel(model);this._gradientSelection[1](selected);this.value=value\n        this._syncGradientField();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "event"
+                        ],
+                        "body": "\n        const model=parseGradient(typeof value==='string'?value:'')\n        return model?this._gradientSet(model,this.selectedStopId(),event):false\n    "
+                    },
+                    {
+                        "name": "selectStop",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const stop=this.model().stops.find(candidate=>candidate.id===id)\n        if(!stop||this.controlUnavailable())return false\n        this._gradientSelection[1](id);this._syncGradientField();this._emit('stopselect',{stop,originalEvent});return true\n    "
+                    },
+                    {
+                        "name": "_gradientPercent",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return Math.round(Math.min(100,Math.max(0,Number.isFinite(value)?value:0))*10)/10"
+                    },
+                    {
+                        "name": "addStop",
+                        "parameters": [
+                            "raw",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const model=this.model(),position=this._gradientPercent(raw),\n            closest=[...model.stops].sort((a,b)=>Math.abs(a.position-position)-Math.abs(b.position-position))[0],ids=new Set(model.stops.map(stop=>stop.id))\n        let index=this._gradientId||0,id\n        do{id='stop-'+(++index)}while(ids.has(id))\n        this._gradientId=index\n        return this._gradientSet({...model,stops:[...model.stops,{id,position,color:closest?.color??'#808080'}]},id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "removeStop",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const model=this.model(),index=model.stops.findIndex(stop=>stop.id===id)\n        if(model.stops.length<=2||index<0)return false\n        const stops=model.stops.filter(stop=>stop.id!==id)\n        return this._gradientSet({...model,stops},stops[Math.min(index,stops.length-1)].id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "moveStop",
+                        "parameters": [
+                            "id",
+                            "position",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const model=this.model()\n        if(!model.stops.some(stop=>stop.id===id))return false\n        return this._gradientSet({...model,stops:model.stops.map(stop=>stop.id===id?{...stop,position:this._gradientPercent(position)}:stop)},id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "changeStopColor",
+                        "parameters": [
+                            "id",
+                            "color",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const model=this.model()\n        if(typeof color!=='string'||!parseHexColor(color)||!model.stops.some(stop=>stop.id===id))return false\n        return this._gradientSet({...model,stops:model.stops.map(stop=>stop.id===id?{...stop,color:normalizeColor(color)}:stop)},id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "changeType",
+                        "parameters": [
+                            "type",
+                            "event"
+                        ],
+                        "body": "return this._gradientSet({...this.model(),type},this.selectedStopId(),event)"
+                    },
+                    {
+                        "name": "changeAngle",
+                        "parameters": [
+                            "angle",
+                            "event"
+                        ],
+                        "body": "return this._gradientSet({...this.model(),angle},this.selectedStopId(),event)"
+                    },
+                    {
+                        "name": "changeShape",
+                        "parameters": [
+                            "shape",
+                            "event"
+                        ],
+                        "body": "return this._gradientSet({...this.model(),shape},this.selectedStopId(),event)"
+                    },
+                    {
+                        "name": "changeExtent",
+                        "parameters": [
+                            "extent",
+                            "event"
+                        ],
+                        "body": "return this._gradientSet({...this.model(),extent},this.selectedStopId(),event)"
+                    },
+                    {
+                        "name": "changePosition",
+                        "parameters": [
+                            "position",
+                            "event"
+                        ],
+                        "body": "return this._gradientSet({...this.model(),position},this.selectedStopId(),event)"
+                    },
+                    {
+                        "name": "_gradientOptions",
+                        "parameters": [
+                            "kind"
+                        ],
+                        "body": "\n        const definitions={\n            shape:['circle','ellipse'],\n            extent:['closest-side','closest-corner','farthest-side','farthest-corner'],\n            position:['left top','center top','right top','left center','center','right center','left bottom','center bottom','right bottom'],\n        }\n        const labels={\n            shape:['circle','ellipse'],\n            extent:['closestSide','closestCorner','farthestSide','farthestCorner'],\n            position:['topLeft','top','topRight','left','center','right','bottomLeft','bottom','bottomRight'],\n        }\n        return (definitions[kind]||[]).map((value,index)=>({value,label:this.props[labels[kind][index]+'Label']()||value}))\n    "
+                    },
+                    {
+                        "name": "_gradientRows",
+                        "parameters": [],
+                        "body": "\n        const ids=this.model().stops.map(stop=>stop.id),cache=this._gradientRowsCache\n        for(const id of cache.keys())if(!ids.includes(id))cache.delete(id)\n        return ids.map(id=>{if(!cache.has(id))cache.set(id,{id});return cache.get(id)})\n    "
+                    },
+                    {
+                        "name": "_gradientView",
+                        "parameters": [],
+                        "body": "\n        const model=this.model(),selected=this.selectedStop(),label=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',\n            error=this.props.errorText(),disabled=this.controlUnavailable(),blocked=this._gradientBlocked()\n        return {...model,label,typeLabel:this.props.typeLabel()||label,linear:model.type==='linear',radial:model.type==='radial',hideLinear:model.type!=='linear',hideRadial:model.type!=='radial',blocked,disabled,\n            stopColor:selected.color,stopLabel:this._gradientName(model.stops.findIndex(stop=>stop.id===selected.id),selected.position),\n            disabledRemove:blocked||model.stops.length<=2,css:serializeGradient(model),\n            validationError:error&&!blocked?'true':null,required:this._gradientFlag('required')&&!this._gradientFlag('readOnly'),\n            description:[this.props.description(),this.props.helpText(),error].filter(Boolean).join(' ')||null,\n            modes:[{id:'linear',label:this.props.linearLabel()||'linear'},{id:'radial',label:this.props.radialLabel()||'radial'}]}\n    "
+                    },
+                    {
+                        "name": "_gradientHandles",
+                        "parameters": [],
+                        "body": "return Array.from(this.shadowRoot?.querySelectorAll('[part~=\"stop\"]')??[])"
+                    },
+                    {
+                        "name": "_locateGradientStop",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "return this._gradientHandles().find(node=>node.dataset.stopId===id)"
+                    },
+                    {
+                        "name": "_gradientUpdateDom",
+                        "parameters": [],
+                        "body": "\n        const model=this.model(),selected=this.selectedStop()\n        this._gradientNode('track-color')?.style.setProperty('--cb-track-gradient',\n            'linear-gradient(90deg, '+model.stops.map(stop=>stop.color+' '+stop.position+'%').join(', ')+')')\n        this._gradientNode('stop-color')?.style.setProperty('--cb-selected-stop-position',selected.position+'%')\n        for(let index=0;index<model.stops.length;index++){\n            const stop=model.stops[index],node=this._locateGradientStop(stop.id)\n            if(!node)continue\n            node.style.insetInlineStart=stop.position+'%'\n            node.style.setProperty('--cb-stop-color',stop.color)\n            const label=this._gradientName(index,stop.position)\n            if(node.accessibleLabel!==label)node.accessibleLabel=label\n            node.toggleAttribute('data-selected',stop.id===selected.id)\n            node.setAttribute('aria-valuenow',String(stop.position))\n            node.setAttribute('aria-valuetext',this._gradientFormat(stop.position))\n        }\n    "
+                    },
+                    {
+                        "name": "_syncGradientField",
+                        "parameters": [],
+                        "body": "\n        const value=this.cssValue(),control=this._gradientNode('hidden-control')\n        this.internals?.setFormValue(this.controlUnavailable()?null:value,value)\n        const message=this._gradientBlocked()?'':this.props.errorText()\n        if(control)this.internals?.setValidity(message?{customError:true}:{},message,control)\n        this.toggleAttribute('data-invalid',Boolean(message));this._gradientUpdateDom()\n    "
+                    },
+                    {
+                        "name": "_restoreGradientField",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.value=value instanceof FormData?String(value.get(this.name)??''):typeof value==='string'?value:''\n        this._lastGradientValue=undefined;this._gradientAdopt();this._syncGradientField()\n    "
+                    },
+                    {
+                        "name": "_mountGradientField",
+                        "parameters": [],
+                        "body": "\n        const scope=this.ownerDocument.defaultView\n        let frame\n        const stop=effect(()=>{\n            this._propsSnapshot();this._formDisabledState[0]();this._gradientSelection[0]()\n            this._gradientAdopt();this._syncGradientField()\n            if(frame!==undefined)scope?.cancelAnimationFrame(frame)\n            frame=scope?.requestAnimationFrame(()=>{if(this.isConnected)this._gradientUpdateDom()})\n        })\n        return ()=>{stop();if(frame!==undefined)scope?.cancelAnimationFrame(frame);this._gradientDrag=undefined}\n    "
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this._gradientNode(this.model().type==='linear'?'angle':'shape')?.focus(options)"
+                    },
+                    {
+                        "name": "_gradientFocus",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "this.ownerDocument.defaultView?.requestAnimationFrame(()=>{if(this.isConnected)this._locateGradientStop(id)?.focus()})"
+                    },
+                    {
+                        "name": "_gradientOpen",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "\n        const picker=this._gradientNode('stop-color')\n        if(!picker||!this.selectStop(id,event))return\n        if(picker.open)picker.setOpen(false,event)\n        if(!picker.setOpen(true,event))return\n        queueMicrotask(()=>picker.focusEditor())\n        event?.stopPropagation();event?.preventDefault()\n    "
+                    },
+                    {
+                        "name": "_gradientStep",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "\n        const stop=this.model().stops.find(row=>row.id===id)\n        if(!stop)return\n        const map={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1},key=event.key\n        if(key==='Enter'||key===' '){this._gradientOpen(id,event);return}\n        if(key==='Delete'||key==='Backspace'){\n            event.preventDefault();if(this.removeStop(id,event))this._gradientFocus(this.selectedStopId());return\n        }\n        if(key!=='Home'&&key!=='End'&&!Object.hasOwn(map,key))return\n        event.preventDefault();this.moveStop(id,key==='Home'?0:key==='End'?100:stop.position+map[key]*(event.shiftKey?10:1),event)\n        this._locateGradientStop(id)?.focus()\n    "
+                    },
+                    {
+                        "name": "_gradientAction",
+                        "parameters": [
+                            "action",
+                            "id",
+                            "event"
+                        ],
+                        "body": "\n        const value=event?.detail?.value,track=this._gradientNode('track'),drag=this._gradientDrag\n        if(action==='track'){\n            if(event?.target instanceof HTMLElement&&event.target.matches('[part~=track],[part~=track-color]')&&track){\n                const box=track.getBoundingClientRect();if(box.width)this.addStop((event.clientX-box.left)/box.width*100,event)\n            }\n        }else if(action==='dragstart'){\n            if(event?.button!==0||this._gradientBlocked())return\n            this.selectStop(id,event);this._gradientDrag={id,pointer:event.pointerId,handle:event.currentTarget}\n            try{event.currentTarget?.setPointerCapture(event.pointerId)}catch{}\n            event.preventDefault();event.stopPropagation()\n        }else if(['dragmove','dragend'].includes(action)){\n            if(!drag||event?.pointerId!==drag.pointer)return\n            if(action==='dragend'){\n                if(drag.handle?.hasPointerCapture(event.pointerId))drag.handle.releasePointerCapture(event.pointerId)\n                this._gradientDrag=undefined\n            }else if(track){\n                const box=track.getBoundingClientRect();if(box.width)this.moveStop(drag.id,(event.clientX-box.left)/box.width*100,event)\n            }\n            event.preventDefault();event.stopPropagation()\n        }else if(action==='key'){if(event)this._gradientStep(id,event)}\n        else if(action==='editor-close'){\n            const source=event?.detail?.originalEvent\n            if(source?.type==='click'||source instanceof KeyboardEvent&&source.key==='Escape')this._gradientFocus(this.selectedStopId())\n        }else{\n            event?.stopPropagation()\n            if(action==='select')this.selectStop(id,event)\n            else if(action==='open')this._gradientOpen(id,event)\n            else if(action==='add'){\n                const stops=this.model().stops\n                let max=-1,mid=50\n                for(let i=1;i<stops.length;i++){\n                    const gap=stops[i].position-stops[i-1].position\n                    if(gap>max){max=gap;mid=stops[i-1].position+gap/2}\n                }\n                this.addStop(mid,event)\n            }else if(action==='remove'){\n                if(this.removeStop(this.selectedStopId(),event))this._gradientFocus(this.selectedStopId())\n            }else if(action==='color')this.changeStopColor(this.selectedStopId(),value,event)\n            else if(action==='type'&&['linear','radial'].includes(value))this.changeType(value,event)\n            else if(action==='angle'&&typeof value==='number')this.changeAngle(value,event)\n            else if(action==='shape'&&this._gradientOptions('shape').some(option=>option.value===value))this.changeShape(value,event)\n            else if(action==='extent'&&this._gradientOptions('extent').some(option=>option.value===value))this.changeExtent(value,event)\n            else if(action==='position'&&this._gradientOptions('position').some(option=>option.value===value))this.changePosition(value,event)\n        }\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"gradient-field-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"gradient-field-rows\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"shapes\": {\n        \"op\": \"gradient-field-options-shape\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"extents\": {\n        \"op\": \"gradient-field-options-extent\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"positions\": {\n        \"op\": \"gradient-field-options-position\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n        const disposeGradientField = this._mountGradientField()\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n            disposeGradientField()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ],
+                "imports": [
+                    {
+                        "src": "library-asset:dist/site-builder/assets/css-values-runtime.js",
+                        "names": {
+                            "normalizeColor": "normalizeColor",
+                            "parseHexColor": "parseHexColor",
+                            "normalizeGradientModel": "normalizeGradientModel",
+                            "parseGradient": "parseGradient",
+                            "serializeGradient": "serializeGradient"
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

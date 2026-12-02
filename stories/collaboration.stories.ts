@@ -24,3 +24,12 @@ export const RemoteCursor: Story = componentStory('cb-remote-cursor', { label: '
 export const CommentPin: Story = componentStory('cb-comment-pin', { label: 'Comment pin', accessibleLabel: 'Comment pin canvas' })
 
 export const CommentThread: Story = componentStory('cb-comment-thread', { label: 'Comment thread', items })
+
+export const ActivityFeed: Story = componentStory('cb-activity-feed', {
+    accessibleLabel: 'Project activity',
+    emptyLabel: 'No activity',
+    items: [
+        { id: '1', actor: 'Maya Chen', initials: 'MC', description: 'Updated the project', timestamp: '2026-11-29T12:00:00Z', timestampLabel: 'November 29 at 12:00' },
+        { id: '2', actor: 'Noah Williams', initials: 'NW', description: 'Created the project', timestamp: '2026-11-28T09:00:00Z', timestampLabel: 'November 28 at 09:00' },
+    ],
+})

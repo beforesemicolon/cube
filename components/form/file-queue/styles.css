@@ -1,0 +1,49 @@
+@import '../../theme/editor.css';
+
+:host {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--spacing-sm, 8px);
+}
+[part='items'] {
+    display: grid;
+    gap: var(--spacing-xs, 4px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+[part='item'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-sm, 8px);
+    padding: var(--spacing-sm, 8px);
+    border: 1px solid var(--color-separator, #dae0e4);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--color-surface, #fff);
+}
+[part='details'] {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--spacing-xs, 4px);
+}
+[part='name'] {
+    font-weight: 550;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[part='status'],
+[part='empty'] {
+    color: var(--color-muted-foreground, #606b73);
+}
+[part='empty'] {
+    margin: 0;
+}
+[part='error'] {
+    color: var(--color-danger, #b4233c);
+    overflow-wrap: anywhere;
+}
+[part='progress'] {
+    inline-size: min(100%, 24rem);
+}

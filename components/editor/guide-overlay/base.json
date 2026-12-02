@@ -1,0 +1,83 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GuideOverlayBase",
+    "extends": "BaseComponent",
+    "description": "Normalize editor guides, preserving their identifiers and axes.",
+    "props": {
+        "guides": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "zoom": {
+            "type": "number",
+            "default": 1
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-guide-overlay-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_guideNumber",
+                        "parameters": [
+                            "value",
+                            "fallback = 0"
+                        ],
+                        "body": "\n        return typeof value==='number' && Number.isFinite(value) ? value : fallback\n    "
+                    },
+                    {
+                        "name": "_guideText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        return typeof value==='string' || typeof value==='number' || typeof value==='boolean' ? String(value) : ''\n    "
+                    },
+                    {
+                        "name": "_guideCompactLabel",
+                        "parameters": [
+                            "label"
+                        ],
+                        "body": "\n        const number = '[+-]?(?:\\\\d+(?:\\\\.\\\\d+)?|\\\\.\\\\d+)'\n        const distance = number + '(?:\\\\s*px)?'\n        const measurement = new RegExp('^(?:(?:width|height)\\\\s*:?\\\\s*)?'+distance+'(?:\\\\s*[·×x]\\\\s*'+distance+')*$', 'i')\n        return measurement.test(label.trim()) ? label.trim().replace(/^(?:width|height)\\s*:?\\s*/i,'').replace(/\\s*px\\b/gi,'') : label\n    "
+                    },
+                    {
+                        "name": "_guideRows",
+                        "parameters": [],
+                        "body": "\n        const source = this.props.guides()\n        if (!Array.isArray(source)) return []\n        const ids = new Set()\n        return source.flatMap((raw,index) => {\n            if (!raw || typeof raw!=='object') return []\n            const id=this._guideText(raw.id).trim() || 'guide-'+(index+1)\n            if (ids.has(id)) return []\n            ids.add(id)\n            const type=['measurement','insertion'].includes(raw.type) ? raw.type : 'snap'\n            const label=this._guideText(raw.label)\n            return [{id,type,part:'line '+type+'-guide',axis:raw.axis==='y'?'y':'x',label,labelText:this._guideCompactLabel(label),\n                position:this._guideNumber(raw.position),start:this._guideNumber(raw.start),end:this._guideNumber(raw.end)}]\n        })\n    "
+                    },
+                    {
+                        "name": "_visibleGuideBounds",
+                        "parameters": [
+                            "view"
+                        ],
+                        "body": "\n        const rect=this.getBoundingClientRect(), visual=view.visualViewport\n        const bounds={\n            left:Math.max(rect.left,visual?.offsetLeft??0), top:Math.max(rect.top,visual?.offsetTop??0),\n            right:Math.min(rect.right,(visual?.offsetLeft??0)+(visual?.width??view.innerWidth)),\n            bottom:Math.min(rect.bottom,(visual?.offsetTop??0)+(visual?.height??view.innerHeight)),\n        }\n        for (let node=this.assignedSlot||this.parentNode; node; node=node instanceof ShadowRoot ? node.host :\n            node instanceof HTMLElement && node.assignedSlot ? node.assignedSlot : node.parentNode) {\n            if (!(node instanceof HTMLElement)) continue\n            const style=view.getComputedStyle(node)\n            const clipsX=/^(auto|scroll|hidden|clip)$/.test(style.overflowX)\n            const clipsY=/^(auto|scroll|hidden|clip)$/.test(style.overflowY)\n            if (!clipsX && !clipsY) continue\n            const clip=node.getBoundingClientRect()\n            const sx=node.offsetWidth?clip.width/node.offsetWidth:1, sy=node.offsetHeight?clip.height/node.offsetHeight:1\n            const left=clip.left+node.clientLeft*sx, top=clip.top+node.clientTop*sy\n            if (clipsX) {bounds.left=Math.max(bounds.left,left);bounds.right=Math.min(bounds.right,left+node.clientWidth*sx)}\n            if (clipsY) {bounds.top=Math.max(bounds.top,top);bounds.bottom=Math.min(bounds.bottom,top+node.clientHeight*sy)}\n        }\n        return bounds\n    "
+                    },
+                    {
+                        "name": "_mountGuideOverlay",
+                        "parameters": [],
+                        "body": "\n        const view=this.ownerDocument.defaultView\n        if(!view) return () => {}\n        let frame, rows=[], zoom=1\n        const schedule = () => { if(frame===undefined) frame=view.requestAnimationFrame(place) }\n        const place=()=>{\n            frame=undefined\n            if(!this.isConnected) return\n            const lines=new Map([...this.shadowRoot.querySelectorAll('[part~=line]')].map(node=>[node.dataset.id,node]))\n            const labels=new Map([...this.shadowRoot.querySelectorAll('[part=label]')].map(node=>[node.dataset.guideLabelId,node]))\n            for(const guide of rows){\n                const line=lines.get(guide.id)\n                if(!line)continue\n                const start=(guide.start*zoom)+'px', position=(guide.position*zoom)+'px'\n                const extent=guide.end>guide.start ? ((guide.end-guide.start)*zoom)+'px' : '100%'\n                if(guide.axis==='x'){line.style.insetInlineStart=start;line.style.insetBlockStart=position;line.style.inlineSize=extent;line.style.removeProperty('block-size')}\n                else{line.style.insetBlockStart=start;line.style.insetInlineStart=position;line.style.blockSize=extent;line.style.removeProperty('inline-size')}\n            }\n            if(!labels.size)return\n            schedule()\n            const bounds=this._visibleGuideBounds(view), rect=this.getBoundingClientRect()\n            const scaleX=this.offsetWidth?rect.width/this.offsetWidth:0,scaleY=this.offsetHeight?rect.height/this.offsetHeight:0\n            const width=bounds.right-bounds.left,height=bounds.bottom-bounds.top\n            for(const guide of rows){\n                const label=labels.get(guide.id)\n                if(!label)continue\n                const line=lines.get(guide.id)?.getBoundingClientRect()\n                if(!line||width<=0||height<=0||!scaleX||!scaleY||line.right<=bounds.left||line.left>=bounds.right||line.bottom<=bounds.top||line.top>=bounds.bottom){\n                    label.style.visibility='hidden';continue\n                }\n                const sizeX=Math.min(label.offsetWidth,width),sizeY=Math.min(label.offsetHeight,height)\n                const middle=guide.end>guide.start ? (guide.start+guide.end)/2 : guide.start\n                const x=rect.left+(guide.axis==='x'?middle:guide.position)*zoom*scaleX\n                const y=rect.top+(guide.axis==='x'?guide.position:middle)*zoom*scaleY\n                label.style.left=((Math.max(bounds.left,Math.min(x-sizeX/2,bounds.right-sizeX))-rect.left)/scaleX)+'px'\n                label.style.top=((Math.max(bounds.top,Math.min(y-sizeY/2,bounds.bottom-sizeY))-rect.top)/scaleY)+'px'\n                label.style.maxWidth=width+'px';label.style.maxHeight=height+'px'\n                label.style.scale=(1/scaleX)+' '+(1/scaleY)\n                label.style.visibility='visible'\n            }\n        }\n        const stop=effect(()=>{rows=this._guideRows();zoom=Math.max(.01,this._guideNumber(this.props.zoom(),1));schedule()})\n        return ()=>{stop(); if(frame!==undefined)view.cancelAnimationFrame(frame)}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"rows\": {\n        \"op\": \"guide-overlay-rows\",\n        \"value\": {\n            \"get\": \"props.guides\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeGuides = this._mountGuideOverlay()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeGuides()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    }
+}

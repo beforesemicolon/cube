@@ -1,0 +1,524 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ArtboardBase",
+    "extends": "EditorSurfaceBase",
+    "description": "An independently selectable and resizable document surface.",
+    "props": {
+        "width": {
+            "oneOf": [
+                "null",
+                "number"
+            ],
+            "default": null
+        },
+        "height": {
+            "oneOf": [
+                "null",
+                "number"
+            ],
+            "default": null
+        },
+        "viewportSizing": {
+            "type": "boolean",
+            "default": false
+        },
+        "showPreviewControls": {
+            "type": "boolean",
+            "default": false
+        },
+        "previewMode": {
+            "type": "string",
+            "default": "width"
+        },
+        "previewPresetId": {
+            "type": "string",
+            "default": "default"
+        },
+        "previewPresets": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "previewLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "previewLinked": {
+            "type": "boolean",
+            "default": false
+        },
+        "previewDefaultSize": {
+            "oneOf": [
+                "null",
+                "object"
+            ],
+            "default": null
+        },
+        "background": {
+            "type": "string",
+            "default": ""
+        },
+        "selected": {
+            "type": "boolean",
+            "default": false
+        },
+        "selectable": {
+            "type": "boolean",
+            "default": true
+        },
+        "showDimensions": {
+            "type": "boolean",
+            "default": true
+        },
+        "dimensionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "name": {
+            "type": "string",
+            "default": ""
+        },
+        "nameIcon": {
+            "type": "string",
+            "default": ""
+        },
+        "nameDescription": {
+            "type": "string",
+            "default": ""
+        },
+        "editable": {
+            "type": "boolean",
+            "default": true
+        },
+        "nameLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "namePlaceholder": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resizable": {
+            "type": "boolean",
+            "default": true
+        },
+        "minWidth": {
+            "type": "number",
+            "default": 1
+        },
+        "minHeight": {
+            "type": "number",
+            "default": 1
+        },
+        "resizeStep": {
+            "type": "number",
+            "default": 1
+        },
+        "resizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "handleLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "guidesEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "showGuides": {
+            "type": "boolean",
+            "default": true
+        },
+        "guides": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "horizontalGuideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "verticalGuideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "guideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "guideDistanceLabel": {
+            "type": "string",
+            "default": "{start}px · {end}px"
+        }
+    },
+    "events": {
+        "beforepreviewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "previewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeguideschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "guideschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "guideend": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "select": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "resize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforecenter": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "center": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "headeractivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "headerdoubleactivate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "state": {
+        "measured": {
+            "width": 0,
+            "height": 0
+        },
+        "scale": {
+            "x": 1,
+            "y": 1
+        },
+        "highlighted": {
+            "id": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-artboard-base",
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_boardNum",
+                        "parameters": [
+                            "value",
+                            "fallback=0"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_boardText",
+                        "parameters": [
+                            "v",
+                            "fallback=''"
+                        ],
+                        "body": "return typeof v==='string'||typeof v==='number'||typeof v==='boolean'?String(v):fallback"
+                    },
+                    {
+                        "name": "_boardFlag",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return this._choiceFlag(this.props[key]())"
+                    },
+                    {
+                        "name": "_boardDisabled",
+                        "parameters": [],
+                        "body": "return this._boardFlag('disabled')"
+                    },
+                    {
+                        "name": "_boardDevice",
+                        "parameters": [],
+                        "body": "return this.props.previewMode()==='device'"
+                    },
+                    {
+                        "name": "_boardHasGuides",
+                        "parameters": [],
+                        "body": "return this._boardFlag('guidesEnabled')&&this._boardFlag('showGuides')"
+                    },
+                    {
+                        "name": "_boardCanGuide",
+                        "parameters": [],
+                        "body": "return this._boardHasGuides()&&!this._boardDisabled()"
+                    },
+                    {
+                        "name": "_boardCanSelect",
+                        "parameters": [],
+                        "body": "return this._boardFlag('selectable')&&!this._boardDisabled()"
+                    },
+                    {
+                        "name": "_boardHandles",
+                        "parameters": [],
+                        "body": "return !this._boardDisabled()&&!this._boardDevice()&&this._boardFlag('selected')&&this._boardFlag('resizable')"
+                    },
+                    {
+                        "name": "_boardExplicit",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return Math.max(0,this._boardNum(this.props[key]()))"
+                    },
+                    {
+                        "name": "_boardSize",
+                        "parameters": [],
+                        "body": "\n        const size=this.state.measured()\n        return {width:this._boardExplicit('width')||Math.max(1,size.width),height:this._boardExplicit('height')||Math.max(1,size.height)}\n    "
+                    },
+                    {
+                        "name": "_boardAccessible",
+                        "parameters": [],
+                        "body": "return this.props.accessibleLabel()||this.props.name()||this.props.label()||''"
+                    },
+                    {
+                        "name": "_boardPreview",
+                        "parameters": [],
+                        "body": "return {mode:this._boardDevice()?'device':'width',presetId:this._boardText(this.props.previewPresetId(),'custom'),\n        ...this._boardSize(),linked:this._boardFlag('previewLinked')}"
+                    },
+                    {
+                        "name": "setPreview",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!value||this._boardDisabled()||!['width','device'].includes(value.mode)||!Number.isFinite(value.width)||!Number.isFinite(value.height)||value.width<1||value.height<1)return false\n        const previousValue=this._boardPreview(),next={...value,width:Math.max(this._boardNum(this.props.minWidth(),1),value.width),\n            height:Math.max(this._boardNum(this.props.minHeight(),1),value.height)}\n        if(JSON.stringify(next)===JSON.stringify(previousValue))return false\n        const detail={value:next,previousValue,originalEvent}\n        if(!this._emit('beforepreviewchange',detail,true))return false\n        this.previewMode=next.mode;this.previewPresetId=next.presetId;this.previewLinked=next.linked\n        this.width=next.width;this.height=next.height;this._emit('previewchange',detail);return true\n    "
+                    },
+                    {
+                        "name": "select",
+                        "parameters": [
+                            "selected=true",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!this._boardCanSelect()||selected===this._boardFlag('selected'))return false\n        const detail={selected,originalEvent}\n        if(!this._emit('beforeselect',detail,true))return false\n        this.selected=selected;this.toggleAttribute('selected',selected);this._emit('select',detail);return true\n    "
+                    },
+                    {
+                        "name": "_boardRenameRequest",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const next=this._boardText(value),previousValue=this.props.name()\n        return !this._boardDisabled()&&this._boardFlag('editable')&&next!==previousValue&&this._emit('beforechange',{value:next,previousValue,originalEvent},true)\n    "
+                    },
+                    {
+                        "name": "_boardRename",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const next=this._boardText(value),previousValue=this.props.name()\n        this.name=next;this._emit('change',{value:next,previousValue,originalEvent})\n    "
+                    },
+                    {
+                        "name": "rename",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!this._boardRenameRequest(value,originalEvent))return false\n        this._boardRename(value,originalEvent);return true\n    "
+                    },
+                    {
+                        "name": "resize",
+                        "parameters": [
+                            "width",
+                            "height",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._boardDisabled()||this._boardDevice()||!this._boardFlag('resizable'))return false\n        const previousValue=this._boardSize(),value={\n            width:Math.max(1,this._boardNum(this.props.minWidth(),1),this._boardNum(width,previousValue.width)),\n            height:Math.max(1,this._boardNum(this.props.minHeight(),1),this._boardNum(height,previousValue.height))}\n        if(value.width===previousValue.width&&value.height===previousValue.height)return false\n        const detail={value,previousValue,originalEvent}\n        if(!this._emit('beforeresize',detail,true))return false\n        this.width=value.width;this.height=value.height;this._emit('resize',detail);return true\n    "
+                    },
+                    {
+                        "name": "center",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._boardDisabled())return false\n        const detail={originalEvent};if(!this._emit('beforecenter',detail,true))return false\n        this._emit('center',detail);return true\n    "
+                    },
+                    {
+                        "name": "_boardChoices",
+                        "parameters": [],
+                        "body": "\n        const source=this.props.previewPresets()\n        return (Array.isArray(source)?source:[]).filter(preset=>preset?.id&&Number.isFinite(preset.width)&&preset.width>=1&&Number.isFinite(preset.height)&&preset.height>=1)\n    "
+                    },
+                    {
+                        "name": "_boardPreviewOptions",
+                        "parameters": [],
+                        "body": "\n        const labels=this.props.previewLabels()||{}\n        return [{value:'default',label:labels.default||'Artboard'},...this._boardChoices().map(item=>({value:item.id,label:item.label+' · '+item.width+' × '+item.height}))]\n    "
+                    },
+                    {
+                        "name": "_boardPreviewSegments",
+                        "parameters": [],
+                        "body": "\n        const labels=this.props.previewLabels()||{},choices=this._boardChoices()\n        return ['mobile','tablet','desktop'].map(id=>({id,icon:id,label:labels[id]||id,disabled:!choices.some(item=>item.category===id)}))\n    "
+                    },
+                    {
+                        "name": "_boardChoosePreview",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "\n        const preset=this._boardChoices().find(item=>item.id===id)\n        if(!preset&&id!=='default')return\n        if(preset&&!this._boardDevice())this.previewDefaultSize=this._boardSize()\n        const base=this.props.previewDefaultSize(),size=this._boardSize()\n        this.setPreview({...this._boardPreview(),mode:preset?'device':'width',presetId:preset?.id||'default',\n            width:preset?.width||base?.width||size.width,height:preset?.height||base?.height||size.height},event)\n    "
+                    },
+                    {
+                        "name": "_boardGuideList",
+                        "parameters": [
+                            "source=this.props.guides()"
+                        ],
+                        "body": "\n        const ids=new Set()\n        return (Array.isArray(source)?source:[]).flatMap(guide=>{\n            if(!guide||typeof guide.id!=='string'||!guide.id.trim()||ids.has(guide.id)||!['x','y'].includes(guide.axis)||!Number.isFinite(guide.position)||guide.position<0)return []\n            ids.add(guide.id);return [{id:guide.id,axis:guide.axis,position:guide.position}]\n        })\n    "
+                    },
+                    {
+                        "name": "_boardExtent",
+                        "parameters": [
+                            "axis"
+                        ],
+                        "body": "const size=this._boardSize();return axis==='y'?size.width:size.height"
+                    },
+                    {
+                        "name": "_boardGuideDistance",
+                        "parameters": [
+                            "guide"
+                        ],
+                        "body": "\n        const round=value=>String(Math.round(value*100)/100)\n        return this.props.guideDistanceLabel().replaceAll('{start}',round(guide.position)).replaceAll('{end}',round(this._boardExtent(guide.axis)-guide.position))\n    "
+                    },
+                    {
+                        "name": "_boardCommitGuides",
+                        "parameters": [
+                            "value",
+                            "guide",
+                            "operation",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const previousValue=this._boardGuideList(),next=this._boardGuideList(value)\n        if((operation!=='cancel'&&!this._boardCanGuide())||JSON.stringify(previousValue)===JSON.stringify(next))return false\n        const detail={value:next,previousValue,guide,operation,originalEvent}\n        if(operation!=='cancel'&&!this._emit('beforeguideschange',detail,true))return false\n        this.guides=next;this._emit('guideschange',detail);return true\n    "
+                    },
+                    {
+                        "name": "_boardEditGuide",
+                        "parameters": [
+                            "guide",
+                            "operation",
+                            "event"
+                        ],
+                        "body": "\n        const previous=this._boardGuideList()\n        const next=operation==='remove'?previous.filter(item=>item.id!==guide.id):\n            previous.some(item=>item.id===guide.id)?previous.map(item=>item.id===guide.id?guide:item):[...previous,guide]\n        return this._boardCommitGuides(next,guide,operation,event)\n    "
+                    },
+                    {
+                        "name": "_boardEndGuide",
+                        "parameters": [
+                            "previousValue",
+                            "guide",
+                            "operation",
+                            "cancelled",
+                            "originalEvent"
+                        ],
+                        "body": "\n        this._emit('guideend',{value:this._boardGuideList(),previousValue,guide,operation,cancelled,originalEvent})\n    "
+                    },
+                    {
+                        "name": "_boardGuideId",
+                        "parameters": [],
+                        "body": "return 'guide-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_boardVisualGuides",
+                        "parameters": [],
+                        "body": "\n        const selected=this.state.highlighted().id,size=this._boardSize()\n        return this._boardHasGuides()?this._boardGuideList().filter(guide=>guide.position<=this._boardExtent(guide.axis)).map(guide=>({\n            ...guide,start:0,end:guide.axis==='y'?size.height:size.width,label:selected===guide.id?this._boardGuideDistance(guide):'',type:'snap'\n        })):[]\n    "
+                    },
+                    {
+                        "name": "_boardView",
+                        "parameters": [],
+                        "body": "\n        const size=this._boardSize(),selected=this._boardFlag('selected'),selectable=this._boardCanSelect(),editable=this._boardFlag('editable'),\n            name=this.props.name(),accessible=this._boardAccessible(),nameLabel=this.props.nameLabel()||accessible,\n            nameDescription=this.props.nameDescription(),preview=this.props.previewLabels()||{},choices=this._boardChoices(),\n            preset=choices.find(option=>option.id===this.props.previewPresetId()),\n            dimensions=this.props.dimensionsLabel().replace('{width}',String(Math.round(size.width))).replace('{height}',String(Math.round(size.height)))\n        const guides=this._boardHasGuides()?this._boardGuideList().filter(guide=>guide.position<=this._boardExtent(guide.axis)):[]\n        return {disabled:this._boardDisabled(),disabledText:this._boardDisabled()?'true':null,selected:selected?'':null,\n            current:selectable&&selected?'true':null,selectableDisabled:!selectable,tabIndex:selectable?0:-1,accessible,\n            device:this._boardDevice()?'':null,viewportSizing:this._boardFlag('viewportSizing')?'':null,\n            nameLabel,nameActionLabel:[nameLabel,name||this.props.namePlaceholder()].filter(Boolean).join(': '),\n            handles:this._boardHandles()?['e','s','se'].map(id=>({id,part:'resize-handle handle-'+id,\n                label:(this.props.resizeLabel()||accessible).replaceAll('{handle}',this._boardText(this.props.handleLabels()?.[id],id))})):[],\n            edgeHidden:!selectable&&!this._boardHandles(),resizableData:this._boardHandles()?'':null,editable,nameDescription,\n            dimensions,hideDimensions:!this._boardFlag('showDimensions')||!dimensions,hideGuides:!this._boardHasGuides(),\n            guides,guideDisabled:!this._boardCanGuide(),guideRows:guides.map(guide=>({...guide,extent:this._boardExtent(guide.axis),\n                name:(this.props.guideLabel()||accessible+' {id}').replaceAll('{id}',guide.id).replaceAll('{axis}',guide.axis).replaceAll('{position}',String(guide.position)),\n                positionText:this._boardGuideDistance(guide),orientation:guide.axis==='y'?'horizontal':'vertical'})),\n            previewName:preview.controls||'',presetName:preview.presets||'',segmentName:preview.size||'',presetId:preset?.id||'default',\n            category:this._boardDevice()?preset?.category||'':''}\n    "
+                    },
+                    {
+                        "name": "_mountArtboard",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,frame=root?.querySelector('[part~=frame]'),content=root?.querySelector('div[part=content]'),\n            header=root?.querySelector('[part=header]'),guideLayer=root?.querySelector('[part=guide-layer]'),view=this.ownerDocument.defaultView\n        if(!root||!frame||!content||!view)return ()=>{}\n        const life=new AbortController(),{signal}=life\n        const listen=(element,type,action,options={})=>element?.addEventListener(type,action,{signal,...options})\n        const belongs=(event,selector)=>event.composedPath().find(node=>node instanceof HTMLElement&&node.getRootNode()===root&&node.matches(selector))\n        const elements=()=>[...this.querySelectorAll('*')].filter(node=>node instanceof HTMLElement)\n        let measureFrame,chrome,chromeElement,releaseGuide,releaseResize,suppressGuideClick=false,nameTimer\n        const embeddedFrames=new Map()\n        const measure=()=>{\n            measureFrame=undefined\n            if(signal.aborted||!this.isConnected)return\n            const bounds=content.getBoundingClientRect(),sx=content.offsetWidth?bounds.width/content.offsetWidth:1,sy=content.offsetHeight?bounds.height/content.offsetHeight:1\n            let width=Math.max(content.offsetWidth,content.scrollWidth),height=Math.max(content.offsetHeight,content.scrollHeight)\n            for(const element of elements()){\n                if(!element.getClientRects().length)continue\n                const box=element.getBoundingClientRect()\n                width=Math.max(width,(box.left-bounds.left)/(sx||1)+Math.max(element.offsetWidth,element.scrollWidth))\n                height=Math.max(height,(box.top-bounds.top)/(sy||1)+Math.max(element.offsetHeight,element.scrollHeight))\n            }\n            const size={width:Math.ceil(width-.001)+(this._boardFlag('viewportSizing')?0:frame.offsetWidth-frame.clientWidth),\n                height:Math.ceil(height-.001)+(this._boardFlag('viewportSizing')?0:frame.offsetHeight-frame.clientHeight)}\n            const previous=this.state.measured()\n            if(previous.width!==size.width||previous.height!==size.height)this.setState({measured:size})\n        }\n        const queueMeasure=()=>{if(measureFrame===undefined&&!signal.aborted)measureFrame=view.requestAnimationFrame(measure)}\n        const measurements=new ResizeObserver(queueMeasure)\n        const contentChanged=()=>{\n            const nodes=elements(),frames=new Set(nodes.filter(node=>node instanceof HTMLIFrameElement&&node.closest('cb-artboard')===this))\n            measurements.disconnect();measurements.observe(content);nodes.forEach(node=>measurements.observe(node))\n            for(const [iframe,binding] of embeddedFrames){\n                if(frames.has(iframe)&&iframe.contentDocument===binding.document)continue\n                binding.dispose();embeddedFrames.delete(iframe)\n            }\n            for(const iframe of frames){\n                if(embeddedFrames.has(iframe))continue\n                const document=iframe.contentDocument,select=event=>this.select(true,event)\n                document?.addEventListener('click',select,true)\n                embeddedFrames.set(iframe,{document,dispose:()=>document?.removeEventListener('click',select,true)})\n            }\n            queueMeasure()\n        }\n        const mutations=new MutationObserver(records=>{if(records.some(record=>record.target!==this||record.type!=='attributes'))contentChanged()})\n        mutations.observe(this,{childList:true,subtree:true,characterData:true,attributes:true})\n        listen(this,'load',contentChanged,{capture:true});listen(content,'slotchange',contentChanged)\n        listen(view,'blur',event=>queueMicrotask(()=>{\n            if(signal.aborted||!this.ownerDocument.hasFocus())return\n            let focused=this.ownerDocument.activeElement\n            while(focused?.shadowRoot?.activeElement)focused=focused.shadowRoot.activeElement\n            if(focused instanceof HTMLIFrameElement&&embeddedFrames.get(focused)?.document===null)this.select(true,event)\n        }))\n        const syncChrome=()=>{\n            if(signal.aborted)return\n            const controls=root.querySelector('[part=preview-controls]')\n            if(controls!==chromeElement){chrome?.dispose();chromeElement=controls;chrome=controls?this._editorChrome(controls,()=>this._boardFlag('showPreviewControls'),()=>48,true):null}\n            chrome?.refresh()\n        }\n        const chromeObserver=new MutationObserver(syncChrome)\n        chromeObserver.observe(root,{childList:true,subtree:true})\n        const sizes=effect(()=>{\n            const measured=this.state.measured(),width=this._boardExplicit('width'),height=this._boardExplicit('height')\n            const background=this.props.background()\n            frame.style.inlineSize=width||measured.width?(width||measured.width)+'px':'max-content'\n            frame.style.blockSize=height||measured.height?(height||measured.height)+'px':'auto'\n            frame.style.background=CSS.supports('background',background)?background:'var(--color-surface)'\n            content.style.inlineSize=width?'100%':'max-content';content.style.blockSize=height?'100%':'auto'\n            this.props.viewportSizing();this.props.showPreviewControls();this.props.disabled();this.props.showGuides();this.props.guidesEnabled()\n            if(!this._boardCanGuide())releaseGuide?.(true)\n            queueMeasure();queueMicrotask(syncChrome)\n        })\n        const guidePaint=()=>{\n            if(!guideLayer)return\n            const scale=this.state.scale(),size=this._boardSize()\n            guideLayer.style.inlineSize=size.width+'px';guideLayer.style.blockSize=size.height+'px'\n            guideLayer.style.setProperty('--guide-hit-x',10/scale.x+'px');guideLayer.style.setProperty('--guide-hit-y',10/scale.y+'px')\n            for(const button of guideLayer.querySelectorAll('[part=guide-handle]')){\n                const axis=button.getAttribute('data-axis'),position=Number(button.getAttribute('aria-valuenow'))\n                if(axis==='y')Object.assign(button.style,{insetInlineStart:position+'px',insetBlockStart:'0',inlineSize:'var(--guide-hit-x)',blockSize:'100%',translate:'-50% 0',cursor:'ew-resize'})\n                else Object.assign(button.style,{insetInlineStart:'0',insetBlockStart:position+'px',inlineSize:'100%',blockSize:'var(--guide-hit-y)',translate:'0 -50%',cursor:'ns-resize'})\n            }\n        }\n        const guideElements=new MutationObserver(guidePaint)\n        if(guideLayer)guideElements.observe(guideLayer,{childList:true,subtree:true})\n        const stopGuides=effect(()=>{this.state.scale();this._boardSize();this.props.guides();this._boardHasGuides();guidePaint();queueMicrotask(()=>{if(!signal.aborted)guidePaint()})})\n        const measureScale=()=>{\n            const bounds=frame.getBoundingClientRect(),next={x:Math.max(.01,bounds.width/frame.offsetWidth)||1,y:Math.max(.01,bounds.height/frame.offsetHeight)||1}\n            const prior=this.state.scale()\n            if(next.x!==prior.x||next.y!==prior.y)this.setState({scale:next})\n        }\n        const stopName=()=>{if(nameTimer!==undefined)view.clearTimeout(nameTimer);nameTimer=undefined}\n        listen(frame,'pointerdown',()=>{suppressGuideClick=false},{capture:true})\n        listen(frame,'pointerenter',measureScale)\n        listen(frame,'click',event=>{\n            const path=event.composedPath()\n            if(path.find(node=>node instanceof HTMLElement&&node.localName==='cb-artboard')!==this||\n                belongs(event,'[part=header],[part=guide-layer],[part~=resize-handle],[part=preview-controls]'))return\n            if(suppressGuideClick){suppressGuideClick=false;event.preventDefault();event.stopPropagation();return}\n            this.select(true,event)\n        },{capture:true})\n        listen(frame,'dblclick',event=>{event.stopPropagation();event.preventDefault();this.center(event)})\n        listen(frame,'keydown',event=>{if(event.target===frame&&['Enter',' '].includes(event.key)){event.preventDefault();this.select(true,event)}})\n        for(const type of ['pointerdown','click','dblclick','keydown'])listen(header,type,event=>event.stopPropagation())\n        listen(header,'beforeedit',event=>{\n            event.stopPropagation();const source=event.detail?.originalEvent,original=source instanceof CustomEvent?source.detail?.originalEvent:source\n            stopName()\n            if(!original||original instanceof KeyboardEvent&&original.key==='F2'||original instanceof MouseEvent&&original.detail>=2)return\n            event.preventDefault();this.select(true,original)\n            if(original instanceof MouseEvent&&original.detail>0)nameTimer=view.setTimeout(()=>{nameTimer=undefined;this.center(original)},300)\n            else this.center(original)\n        })\n        listen(header,'beforechange',event=>{\n            if(event.target?.localName!=='cb-editable-label')return\n            event.stopPropagation()\n            if(!this._boardRenameRequest(event.detail?.value,event.detail?.originalEvent))event.preventDefault()\n        })\n        listen(header,'change',event=>{\n            if(event.target?.localName!=='cb-editable-label')return\n            event.stopPropagation();this._boardRename(event.detail?.value,event.detail?.originalEvent)\n        })\n        for(const type of ['editstart','beforeeditcancel','editend'])listen(header,type,event=>event.stopPropagation())\n        const activateHeader=(type,event)=>{\n            event.stopPropagation()\n            if(this._boardCanSelect()&&(this._boardFlag('selected')||this.select(true,event)))this._emit(type,{originalEvent:event})\n        }\n        listen(header,'action',event=>{if(belongs(event,'[part~=name-select]'))activateHeader('headeractivate',event)})\n        listen(header,'dblclick',event=>{if(belongs(event,'[part~=name-select]'))activateHeader('headerdoubleactivate',event)})\n        for(const type of ['pointerdown','click','dblclick','keydown','change'])listen(root,type,event=>{\n            const controls=belongs(event,'[part=preview-controls]')\n            if(!controls)return\n            event.stopPropagation()\n            if(type==='change'){\n                if(event.target.localName==='cb-select')this._boardChoosePreview(event.detail?.value,event)\n                if(event.target.localName==='cb-segmented-control'){\n                    const id=this._boardChoices().find(item=>item.category===event.detail?.value)?.id\n                    if(id||!event.detail?.value)this._boardChoosePreview(id||'default',event)\n                }\n            }\n        })\n        listen(guideLayer,'pointerenter',measureScale);listen(guideLayer,'dblclick',event=>event.stopPropagation())\n        const guideOf=target=>this._boardGuideList().find(guide=>guide.id===target.getAttribute('data-guide-id'))\n        for(const type of ['pointerover','focusin','pointerout','focusout'])listen(guideLayer,type,event=>{\n            const target=belongs(event,'[part=guide-handle]')\n            if(type==='focusin')measureScale()\n            if(target&&(type==='pointerover'||type==='focusin'))this.setState({highlighted:{id:target.getAttribute('data-guide-id')}})\n            else if(!releaseGuide&&(type==='pointerout'||type==='focusout'))this.setState({highlighted:{id:''}})\n        })\n        listen(guideLayer,'keydown',event=>{\n            const target=belongs(event,'[part=guide-handle]'),guide=target&&guideOf(target)\n            if(!guide)return\n            event.stopPropagation()\n            if(!this._boardCanGuide())return\n            const key=event.key,axis=guide.axis,extent=this._boardExtent(axis),prev=this._boardGuideList()\n            const lower=axis==='y'?'ArrowLeft':'ArrowUp',higher=axis==='y'?'ArrowRight':'ArrowDown'\n            if(![lower,higher,'Home','End','Delete','Backspace'].includes(key))return\n            event.preventDefault()\n            const next={...guide,position:key==='Home'?0:key==='End'?extent:Math.max(0,Math.min(extent,guide.position+(event.shiftKey?10:1)*(key===lower?-1:1)))}\n            const operation=['Delete','Backspace'].includes(key)?'remove':'move'\n            if(this._boardEditGuide(next,operation,event))this._boardEndGuide(prev,next,operation,false,event)\n        })\n        for(const type of ['click','beforeaction','action'])listen(guideLayer,type,event=>{\n            const target=belongs(event,'[part=guide-handle],[part~=guide-edge]')\n            if(!target)return\n            event.stopPropagation()\n            const axis=target.getAttribute('data-axis'),source=event.detail?.originalEvent\n            if(type!=='action'||!target.matches('[part~=guide-edge]')||!this._boardCanGuide()||source instanceof MouseEvent&&source.detail>0)return\n            const previous=this._boardGuideList(),guide={id:this._boardGuideId(),axis,position:this._boardExtent(axis)/2}\n            if(this._boardEditGuide(guide,'create',source??event))this._boardEndGuide(previous,guide,'create',false,source??event)\n        })\n        listen(guideLayer,'pointerdown',event=>{\n            const target=belongs(event,'[part=guide-handle],[part~=guide-edge]')\n            if(!target||event.button!==0||!this._boardCanGuide())return\n            event.preventDefault();event.stopPropagation();suppressGuideClick=true\n            releaseGuide?.(true,event);releaseResize?.();measureScale()\n            const axis=target.getAttribute('data-axis'),previous=this._boardGuideList(),existing=guideOf(target)\n            const operation=existing?'move':'create',drag=new AbortController(),id=event.pointerId\n            let guide=existing??{id:this._boardGuideId(),axis,position:0},changed=false,moved=false,outside=false\n            this.setState({highlighted:{id:guide.id}});target.setPointerCapture(id)\n            const move=next=>{\n                if(next.pointerId!==id||!this._boardCanGuide()||!moved&&Math.hypot(next.clientX-event.clientX,next.clientY-event.clientY)<3)return\n                moved=true;measureScale()\n                const bounds=frame.getBoundingClientRect(),scale=this.state.scale(),factor=axis==='y'?scale.x:scale.y,extent=this._boardExtent(axis)\n                const value=axis==='y'?(next.clientX-bounds.left)/factor:(next.clientY-bounds.top)/factor\n                outside=value< -6/factor||value>extent+6/factor\n                if(outside)return\n                const bounded=Math.max(0,Math.min(extent,value)),candidates=[0,extent/2,extent,...this._boardGuideList()\n                    .filter(other=>other.id!==guide.id&&other.axis===axis).map(other=>other.position)].filter(n=>n>=0&&n<=extent)\n                const closest=candidates.reduce((best,n)=>Math.abs(n-bounded)<Math.abs(best-bounded)?n:best,0)\n                guide={...guide,position:Math.abs(closest-bounded)<=6/Math.max(.01,factor)?closest:Math.max(0,Math.min(extent,Math.round(bounded)))}\n                changed=this._boardEditGuide(guide,operation,next)||changed\n            }\n            const finish=(cancel,source)=>{\n                drag.abort();releaseGuide=undefined\n                if(target.hasPointerCapture(id))target.releasePointerCapture(id)\n                if(cancel&&changed)this._boardCommitGuides(previous,guide,'cancel',source)\n                else if(!cancel&&moved&&outside)changed=this._boardEditGuide(guide,'remove',source??event)||changed\n                if(changed)this._boardEndGuide(previous,guide,cancel?'cancel':outside&&!this._boardGuideList().some(item=>item.id===guide.id)?'remove':operation,cancel,source)\n                this.setState({highlighted:{id:''}})\n            }\n            releaseGuide=finish\n            target.addEventListener('pointermove',move,{signal:drag.signal})\n            target.addEventListener('pointerup',e=>{if(e.pointerId===id){move(e);finish(false,e)}},{signal:drag.signal})\n            for(const type of ['pointercancel','lostpointercapture'])target.addEventListener(type,e=>{if(e.pointerId===id)finish(true,e)},{signal:drag.signal})\n            this.ownerDocument.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish(true,e)}},{signal:drag.signal,capture:true})\n        })\n        for(const type of ['click','action','beforeaction'])listen(root,type,event=>{if(belongs(event,'[part~=resize-handle]'))event.stopPropagation()})\n        listen(root,'pointerdown',event=>{\n            const target=belongs(event,'[part~=resize-handle],[part~=selection-edge]')\n            if(!target||event.button!==0||!this._boardHandles())return\n            event.preventDefault();event.stopPropagation();releaseResize?.()\n            const handle=target.getAttribute('data-handle'),bounds=frame.getBoundingClientRect(),size=this._boardSize(),\n                sx=bounds.width/frame.offsetWidth||1,sy=bounds.height/frame.offsetHeight||1,id=event.pointerId,drag=new AbortController()\n            const dx=handle.includes('e')?1:handle.includes('w')?-1:0,dy=handle.includes('s')?1:handle.includes('n')?-1:0\n            const release=()=>{drag.abort();if(target.hasPointerCapture(id))target.releasePointerCapture(id);releaseResize=undefined}\n            releaseResize=release;target.setPointerCapture(id)\n            target.addEventListener('pointermove',next=>{\n                if(next.pointerId===id&&this._boardHandles())this.resize(size.width+dx*(next.clientX-event.clientX)/sx,size.height+dy*(next.clientY-event.clientY)/sy,next)\n            },{signal:drag.signal})\n            for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,release,{signal:drag.signal})\n        })\n        listen(root,'keydown',event=>{\n            const target=belongs(event,'[part~=resize-handle]')\n            if(!target)return\n            event.stopPropagation()\n            if(!this._boardHandles()||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return\n            event.preventDefault()\n            const step=Math.max(1,this._boardNum(this.props.resizeStep(),1))*(event.shiftKey?10:1),handle=target.getAttribute('data-handle'),size=this._boardSize()\n            const dx=handle.includes('e')?(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0):0,\n                dy=handle.includes('s')?(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0):0\n            if(dx||dy)this.resize(size.width+dx,size.height+dy,event)\n        })\n        syncChrome();contentChanged()\n        return ()=>{life.abort();stopName();chrome?.dispose();chromeObserver.disconnect();guideElements.disconnect();measurements.disconnect();mutations.disconnect()\n            if(measureFrame!==undefined)view.cancelAnimationFrame(measureFrame)\n            releaseResize?.();releaseGuide?.(true)\n            for(const binding of embeddedFrames.values())binding.dispose()\n            sizes();stopGuides()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"artboard-view\",\n        \"value\": {\n            \"get\": \"props.name\"\n        }\n    },\n    \"guides\": {\n        \"op\": \"artboard-guides\",\n        \"value\": {\n            \"get\": \"props.guides\"\n        }\n    },\n    \"previewOptions\": {\n        \"op\": \"artboard-preview-options\",\n        \"value\": {\n            \"get\": \"props.previewPresets\"\n        }\n    },\n    \"previewSegments\": {\n        \"op\": \"artboard-preview-segments\",\n        \"value\": {\n            \"get\": \"props.previewPresets\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeArtboard = this._mountArtboard()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeArtboard()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    }
+}

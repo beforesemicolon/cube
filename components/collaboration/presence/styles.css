@@ -96,3 +96,14 @@
     box-shadow: 0 0 0 2px Highlight;
   }
 }
+
+[part~=selections] {
+  flex-wrap: wrap;
+  gap: var(--spacing-sm,8px);
+  padding-block: var(--spacing-2xs,4px);
+}
+[part~=selected-member],
+[part~=add-member] {
+  display: block;
+  flex: 0 0 auto;
+}

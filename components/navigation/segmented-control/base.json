@@ -1,0 +1,129 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SegmentedControlBase",
+    "extends": "ChoiceGroupBase",
+    "description": "Grouped single and multiple choice with optional closable items.",
+    "props": {
+        "iconOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowEmpty": {
+            "type": "boolean",
+            "default": false
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": false
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "iconOnlyAt": {
+            "type": "string",
+            "default": ""
+        },
+        "values": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-segmented-control-base",
+            "hostAttributes": {
+                "data-icon-only-at": {
+                    "when": {
+                        "truthy": {
+                            "get": "computed.breakpoint"
+                        }
+                    },
+                    "then": {
+                        "get": "computed.breakpoint"
+                    },
+                    "else": null
+                }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"breakpoint\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.iconOnlyAt\"\n        },\n        \"entries\": {\n            \"sm\": \"sm\",\n            \"md\": \"md\",\n            \"lg\": \"lg\"\n        },\n        \"fallback\": \"\"\n    },\n    \"hintMode\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.iconOnly\"\n        },\n        \"then\": true,\n        \"else\": {\n            \"get\": \"computed.breakpoint\"\n        }\n    },\n    \"selected\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.multiple\"\n        },\n        \"then\": {\n            \"get\": \"props.values\"\n        },\n        \"else\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"choice-rows\",\n        \"value\": {\n            \"get\": \"computed.allChoices\"\n        },\n        \"multiple\": {\n            \"get\": \"props.multiple\"\n        },\n        \"allowEmpty\": {\n            \"get\": \"props.allowEmpty\"\n        },\n        \"selection\": {\n            \"get\": \"computed.selected\"\n        },\n        \"showHint\": {\n            \"get\": \"computed.hintMode\"\n        },\n        \"closeLabel\": {\n            \"get\": \"props.closeLabel\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-stacked\": \"props.stacked\",\n    \"data-icon-only-at\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"computed.breakpoint\"\n            }\n        },\n        \"then\": {\n            \"get\": \"computed.breakpoint\"\n        },\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "pick": [
+            {
+                "use": "component.choice-group.pick",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.choice-group.remove",
+                "with": {
+                    "id": "{{row.id}}",
+                    "source": "rows"
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.roving-focus",
+                "with": {
+                    "part": "item",
+                    "orientation": "{{computed.orientation}}"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    }
+}

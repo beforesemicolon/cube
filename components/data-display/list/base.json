@@ -1,0 +1,102 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ScrollListBase",
+    "extends": "BaseComponent",
+    "description": "Scrollable collection with retained iterable item identity and threshold events.",
+    "props": {
+        "gap": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": 0
+        },
+        "orientation": {
+            "type": "enum",
+            "options": [
+                "vertical",
+                "horizontal"
+            ],
+            "default": "vertical"
+        },
+        "offset": {
+            "type": "number",
+            "default": 100
+        },
+        "items": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "oneOf": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "object",
+                    "null"
+                ]
+            }
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-scroll-list-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_renderHolder",
+                        "kind": "field",
+                        "value": "state({render:null})"
+                    },
+                    {
+                        "name": "_listEntryId",
+                        "kind": "field",
+                        "value": "0"
+                    },
+                    {
+                        "name": "renderItem",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this._renderHolder[0]().render "
+                    },
+                    {
+                        "name": "renderItem",
+                        "kind": "set",
+                        "parameters": [
+                            "render"
+                        ],
+                        "body": " this._renderHolder[1]({render:typeof render === 'function' ? render : null}) "
+                    },
+                    {
+                        "name": "_listEntries",
+                        "parameters": [],
+                        "body": "\n        const source = this.props.items()\n        const render = this.renderItem\n        const sameRenderer = this._entriesRenderer === render\n        if (sameRenderer && this._entries && this._itemsCache === source) return this._entries\n        const old = new Map(sameRenderer ? (this._entries ?? []).map(entry => [entry.key,entry]) : [])\n        const data = this._itemsCache === source ? (this._itemsData ?? []) : source instanceof Map ? [...source] :\n            source && typeof source[Symbol.iterator] === 'function' ? Array.from(source,(item,index) => [index,item]) : []\n        this._itemsData = data\n        this._itemsCache = source\n        this._entriesRenderer = render\n        this._entries = data.map(([key,item]) => {\n            const previous = old.get(key)\n            if (previous && Object.is(item,previous.item)) return previous\n            return {key,item,renderKey:previous?.renderKey ?? ++this._listEntryId,render: () => render?.(item,key)}\n        })\n        return this._entries\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"listEntries\": {\n        \"op\": \"scroll-list-items\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"listOrientation\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.orientation\"\n        },\n        \"entries\": {\n            \"horizontal\": \"horizontal\"\n        },\n        \"fallback\": \"vertical\"\n    },\n    \"listLabel\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n        let stopScrollList = () => {}\n        const list = this.shadowRoot?.querySelector('[part~=\"items\"]')\n        const listScope = this.ownerDocument.defaultView\n        if (list && listScope) {\n            let frame, nearEnd = false, previousItems = this.props.items(), previousAxis = this.props.orientation(), previousOffset = this.props.offset()\n            const dimensions = () => {\n                const orientation = this.props.orientation() === 'horizontal' ? 'horizontal' : 'vertical'\n                const horizontal = orientation === 'horizontal'\n                const viewportSize = horizontal ? this.clientWidth : this.clientHeight\n                if (viewportSize <= 0 || !this.getClientRects().length) return\n                const scrollSize = horizontal ? this.scrollWidth : this.scrollHeight\n                const scrollOffset = horizontal ? Math.abs(this.scrollLeft) : Math.max(0,this.scrollTop)\n                return {orientation,viewportSize,scrollSize,scrollOffset,remaining:Math.max(0,scrollSize-viewportSize-scrollOffset)}\n            }\n            const check = () => {\n                const metric = dimensions()\n                if (!metric) return\n                const offset = Number(this.props.offset())\n                const atEnd = metric.remaining <= (Number.isFinite(offset) ? Math.max(0,offset) : 0)\n                if (!atEnd) { nearEnd = false; return }\n                if (nearEnd) return\n                nearEnd = true\n                this._emit('loadmoreitems',{...metric,itemCount:this._listEntries().length})\n            }\n            const queue = () => {\n                if (frame === undefined) frame = listScope.requestAnimationFrame(() => { frame = undefined; check() })\n            }\n            const scroll = event => { if (event.target === this) check() }\n            this.addEventListener('scroll',scroll)\n            const observer = new ResizeObserver(queue)\n            observer.observe(this); observer.observe(list)\n            const live = effect(() => {\n                const items = this.props.items(), axis = this.props.orientation(), offset = this.props.offset()\n                const gap = this.props.gap()\n                this._renderHolder[0]()\n                if (items !== previousItems || axis !== previousAxis) nearEnd = false\n                if (offset !== previousOffset) check()\n                previousItems = items; previousAxis = axis; previousOffset = offset\n                const length = typeof gap === 'number' && Number.isFinite(gap) ? Math.max(0,gap) + 'px' :\n                    typeof gap === 'string' && listScope.CSS.supports('gap',gap) ? gap : '0px'\n                list.style.setProperty('--cb-list-gap',length)\n                queue()\n            })\n            stopScrollList = () => {\n                live(); this.removeEventListener('scroll',scroll); observer.disconnect()\n                if (frame !== undefined) listScope.cancelAnimationFrame(frame)\n            }\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n            stopScrollList()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "events": {
+        "loadmoreitems": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

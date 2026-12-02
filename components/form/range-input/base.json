@@ -1,0 +1,252 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RangeInputBase",
+    "extends": "NumericInputBase",
+    "description": "Form-associated native scalar and ordered-range values.",
+    "props": {
+        "valueText": {
+            "type": "string",
+            "default": ""
+        },
+        "startLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "endLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "startValue": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "endValue": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "single",
+                "double"
+            ],
+            "default": "single"
+        },
+        "componentName": {
+            "type": "string",
+            "default": "range-input"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-range-input-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "range"
+                }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_rangeControl",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_rangeDouble",
+                        "parameters": [],
+                        "body": " return this.props.variant() === 'double' "
+                    },
+                    {
+                        "name": "_rangeBounds",
+                        "parameters": [],
+                        "body": "\n        const min = this._numericValue(this.props.min()) ?? 0\n        const max = Math.max(min, this._numericValue(this.props.max()) ?? 100)\n        const rawStep = this._numericValue(this.props.step())\n        const step = rawStep && rawStep > 0 ? rawStep : 1\n        const last = min + Math.floor(Number(((max - min) / step).toPrecision(14))) * step\n        return { min, max: Math.max(min, Math.min(max, Number(last.toPrecision(14)))), step }\n    "
+                    },
+                    {
+                        "name": "_rangeNormalize",
+                        "parameters": [
+                            "values"
+                        ],
+                        "body": "\n        const {min, max, step} = this._rangeBounds()\n        const normalize = (value, fallback) => {\n            const number = Math.max(min, Math.min(max, this._numericValue(value) ?? fallback))\n            return Math.max(min, Math.min(max, Number((min + Math.round((number - min) / step) * step).toPrecision(14))))\n        }\n        const start = normalize(values[0], min), end = normalize(values[1], max)\n        return start <= end ? [start, end] : [end, start]\n    "
+                    },
+                    {
+                        "name": "rangeValue",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this._rangeNormalize([this.props.startValue(), this.props.endValue()]) "
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        return this._rangeDouble() ? false : super.setValue(value, originalEvent)\n    "
+                    },
+                    {
+                        "name": "setRangeValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": " return this._commitRange(value, originalEvent) "
+                    },
+                    {
+                        "name": "_commitRange",
+                        "parameters": [
+                            "input",
+                            "originalEvent",
+                            "thumb"
+                        ],
+                        "body": "\n        if (!this._rangeDouble() || this.controlUnavailable() || this._choiceFlag(this.props.readOnly()) ||\n            !Array.isArray(input) || input.length !== 2 || !input.every(Number.isFinite)) return false\n        const previousValue = this.rangeValue, value = this._rangeNormalize(input)\n        if (previousValue[0] === value[0] && previousValue[1] === value[1]) return false\n        const detail = {value, previousValue, originalEvent, ...(thumb ? {thumb} : {})}\n        if (!this._emit('beforechange', detail, true)) return false\n        this.startValue = value[0]\n        this.endValue = value[1]\n        this._syncRangeField()\n        this._emit('change', detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_setRangeThumb",
+                        "parameters": [
+                            "thumb",
+                            "value",
+                            "event"
+                        ],
+                        "body": "\n        const [start, end] = this.rangeValue\n        return this._commitRange(thumb === 'start' ? [Math.min(value, end), end] : [start, Math.max(value, start)], event, thumb)\n    "
+                    },
+                    {
+                        "name": "_syncRangeField",
+                        "kind": "field",
+                        "value": "() => {\n        if (!this.internals) return\n        if (!this._rangeDouble()) {\n            this._syncNumericForm()\n            const field = this._controlElement()\n            if (field instanceof HTMLInputElement) {\n                const min = Number(field.min), max = Number(field.max)\n                const step = Number(field.step) > 0 ? Number(field.step) : 1\n                const scalar = Math.max(min, Math.min(max, this._numericValue(this.props.value()) ?? 0))\n                const displayed = Math.max(min, Math.min(max, Number((min + Math.round((scalar - min) / step) * step).toPrecision(14))))\n                if (field.value !== String(displayed)) field.value = String(displayed)\n                const fraction = max > min ? Math.max(0, Math.min(1, (field.valueAsNumber - min) / (max - min))) : 0\n                field.style.setProperty('--cb-range-fill', (Number.isFinite(fraction) ? fraction * 100 : 0) + '%')\n            }\n            return\n        }\n        const [start, end] = this.rangeValue, disabled = this.controlUnavailable()\n        const data = new FormData()\n        if (this.name) for (const value of [start, end]) data.append(this.name, String(value))\n        this.internals.setFormValue(disabled ? null : data, data)\n        const root = this.shadowRoot\n        const track = root?.querySelector('[part~=\"range-track\"]')\n        const startThumb = track?.querySelector('[part~=\"start-thumb\"]')\n        const endThumb = track?.querySelector('[part~=\"end-thumb\"]')\n        if (track) {\n            const {min,max} = this._rangeBounds()\n            const ratio = value => max === min ? '0%' : (100 * (value - min) / (max - min)) + '%'\n            track.style.setProperty('--cb-range-start', ratio(start))\n            track.style.setProperty('--cb-range-end', ratio(end))\n        }\n        if (startThumb && endThumb) {\n            startThumb.value = String(start)\n            endThumb.value = String(end)\n            endThumb.disabled = disabled\n            this._syncScalarFieldValidity(startThumb, disabled)\n        }\n    }"
+                    },
+                    {
+                        "name": "_restoreRangeState",
+                        "parameters": [
+                            "state"
+                        ],
+                        "body": "\n        if (this._rangeDouble() && state instanceof FormData) {\n            const values = state.getAll(this.name)\n            if (values.length === 2) {\n                this.startValue = this._numericValue(values[0])\n                this.endValue = this._numericValue(values[1])\n            }\n        } else this.value = this._numericValue(state)\n        this._syncRangeField()\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"bounds\": {\n        \"op\": \"range-bounds\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    },\n    \"endpoints\": {\n        \"op\": \"range-endpoints\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    },\n    \"startDefault\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"computed.accessibleName\"\n            },\n            \"Minimum\"\n        ],\n        \"separator\": \": \"\n    },\n    \"startName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.startLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.startDefault\"\n        }\n    },\n    \"endDefault\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"computed.accessibleName\"\n            },\n            \"Maximum\"\n        ],\n        \"separator\": \": \"\n    },\n    \"endName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.endLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.endDefault\"\n        }\n    },\n    \"disabledFlag\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.disabled\"\n        }\n    },\n    \"readOnlyFlag\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.readOnly\"\n        }\n    },\n    \"requiredFlag\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.required\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-kind\": {\n        \"when\": true,\n        \"then\": \"range\"\n    },\n    \"data-invalid\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.errorText\"\n                    }\n                },\n                {\n                    \"neq\": [\n                        {\n                            \"get\": \"attributes.data-field-invalid\"\n                        },\n                        null\n                    ]\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n        if (!this._legacySlider) this._initialRange ??= [this.props.startValue(), this.props.endValue()]\n        const syncRange = () => { if (this.isConnected) this._syncRangeField() }\n        const stopRange = effect(() => {\n            this._propsSnapshot()\n            this._formDisabledState?.[0]()\n            queueMicrotask(syncRange)\n        })\n        const rangeRoot = this.shadowRoot\n        const containRangeInput = event => { if (event.target !== this) event.stopPropagation() }\n        for (const type of ['input','change','beforeinput']) rangeRoot?.addEventListener(type, containRangeInput)\n        const finishSliderPointer = () => { this._pointerActive = false }\n        if (this._legacySlider) for (const type of ['pointerup','pointercancel']) this.ownerDocument.addEventListener(type, finishSliderPointer)\n        syncRange()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n            stopRange()\n            for (const type of ['input','change','beforeinput']) rangeRoot?.removeEventListener(type, containRangeInput)\n            if (this._legacySlider) {\n                finishSliderPointer()\n                for (const type of ['pointerup','pointercancel']) this.ownerDocument.removeEventListener(type, finishSliderPointer)\n            }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "handlers": {
+        "start": [
+            {
+                "use": "component.range.thumb",
+                "with": {
+                    "thumb": "start"
+                }
+            }
+        ],
+        "end": [
+            {
+                "use": "component.range.thumb",
+                "with": {
+                    "thumb": "end"
+                }
+            }
+        ],
+        "track": [
+            {
+                "use": "component.range.track"
+            }
+        ]
+    }
+}

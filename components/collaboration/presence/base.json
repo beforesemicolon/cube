@@ -1,0 +1,237 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PresenceBase",
+    "extends": "BaseComponent",
+    "description": "Participant visibility, labels and controlled actions.",
+    "props": {
+        "summary": {
+            "type": "string",
+            "default": ""
+        },
+        "overflowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selection": {
+            "type": "boolean",
+            "default": false
+        },
+        "maxVisible": {
+            "type": "number",
+            "default": 2
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "choices": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-presence-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "presenceItems",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " const items = this.props.items(); return Array.isArray(items) ? items : [] "
+                    },
+                    {
+                        "name": "visibleItems",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "\n        const max = this.props.maxVisible();\n        return this.presenceItems.slice(0, Math.max(1, Math.floor(typeof max === 'number' && Number.isFinite(max) ? max : 2)))\n    "
+                    },
+                    {
+                        "name": "hiddenItems",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.presenceItems.slice(this.visibleItems.length) "
+                    },
+                    {
+                        "name": "summaryText",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this._presenceText(this.props.summary()) "
+                    },
+                    {
+                        "name": "emptyText",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this._presenceText(this.props.emptyLabel()) "
+                    },
+                    {
+                        "name": "presenceLabel",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this._presenceText(this.props.accessibleLabel()).trim() || this._presenceText(this.props.label()).trim() "
+                    },
+                    {
+                        "name": "_presenceText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": " return ['string','number','boolean'].includes(typeof value) ? String(value) : '' "
+                    },
+                    {
+                        "name": "overflowText",
+                        "parameters": [
+                            "count = this.hiddenItems.length"
+                        ],
+                        "body": "\n        return this._presenceText(this.props.overflowLabel()).replaceAll('{count}',String(count)) || '+' + count\n    "
+                    },
+                    {
+                        "name": "_presenceChoices",
+                        "parameters": [],
+                        "body": "\n        const choices = this.props.choices()\n        if (!Array.isArray(choices)) return []\n        const seen = new Set(this.presenceItems.map(item => item?.id))\n        return choices.filter(item => {\n            if (!item?.id || seen.has(item.id)) return false\n            seen.add(item.id)\n            return true\n        })\n    "
+                    },
+                    {
+                        "name": "_presenceSelection",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.selection()) "
+                    },
+                    {
+                        "name": "_presenceDisabled",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.disabled()) "
+                    },
+                    {
+                        "name": "_presenceRows",
+                        "parameters": [
+                            "items"
+                        ],
+                        "body": "\n        const disabled = this._presenceDisabled(), selected = this._presenceSelection()\n        const template = this._presenceText(this.props.removeLabel()).trim() || 'Remove {item}'\n        return items.filter(item => item && typeof item === 'object').map(item => {\n            const label = this._presenceText(item.accessibleLabel).trim() || item.label\n            return { ...item, labelText: label, disabled: disabled || Boolean(item.disabled),\n                removable: selected && item.removable !== false,\n                removeText: this._presenceText(item.removeLabel).trim() || template.replaceAll('{item}',label) }\n        })\n    "
+                    },
+                    {
+                        "name": "_presenceView",
+                        "parameters": [],
+                        "body": "\n        const choices = this._presenceChoices()\n        return {\n            size: this.presenceItems.length,\n            all: this._presenceRows(this.presenceItems),\n            visible: this._presenceRows(this.visibleItems),\n            hidden: this.hiddenItems.length,\n            initials: '+' + this.hiddenItems.length,\n            summary: this.summaryText,\n            empty: this.emptyText,\n            label: this.presenceLabel || null,\n            overflowText: this.overflowText(),\n            addText: this._presenceText(this.props.addLabel()).trim() || 'Add participant',\n            pickerDisabled: this._presenceDisabled() || !choices.some(item => !item.disabled),\n            choices: choices.map(item => ({ id: item.id, disabled: item.disabled,\n                label: this._presenceText(item.accessibleLabel).trim() || [item.label, item.description].filter(Boolean).join(', '),\n                renderItem: this._valueTemplates?.choice ? () => this._valueTemplates.choice(item) : undefined })),\n        }\n    "
+                    },
+                    {
+                        "name": "addChoice",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item = this._presenceChoices().find(choice => choice.id === id)\n        if (!this._presenceSelection() || !item || item.disabled) return false\n        return this._emitPresence('add', {item,value:id,originalEvent})\n    "
+                    },
+                    {
+                        "name": "removeSelection",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item = this.presenceItems.find(candidate => candidate?.id === id)\n        if (!this._presenceSelection() || !item || item.disabled || item.removable === false) return false\n        return this._emitPresence('remove', {item,value:id,originalEvent})\n    "
+                    },
+                    {
+                        "name": "activate",
+                        "parameters": [
+                            "item",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if (!item || item.disabled) return false\n        return this._emitPresence('action', {item,value:item.id,originalEvent})\n    "
+                    },
+                    {
+                        "name": "activateOverflow",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        const items = this.hiddenItems\n        return items.length ? this._emitPresence('overflow', {items,count:items.length,originalEvent}) : false\n    "
+                    },
+                    {
+                        "name": "_emitPresence",
+                        "parameters": [
+                            "type",
+                            "detail"
+                        ],
+                        "body": "\n        if (this._presenceDisabled() || !this._emit('before' + type,detail,true)) return false\n        this._emit(type,detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"presence\": {\n        \"op\": \"presence-view\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"selected\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.selection\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "overflow": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeoverflow": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "add": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "remove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        }
+    }
+}

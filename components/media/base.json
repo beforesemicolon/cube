@@ -1,0 +1,998 @@
+{
+    "schemaVersion": "1.0",
+    "name": "MediaBase",
+    "extends": "BaseComponent",
+    "description": "Shared native playback, accessibility and audio/video controller presentation.",
+    "props": {
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "mediaTitle": {
+            "type": "string",
+            "default": ""
+        },
+        "poster": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyText": {
+            "type": "string",
+            "default": ""
+        },
+        "errorText": {
+            "type": "string",
+            "default": ""
+        },
+        "bufferingText": {
+            "type": "string",
+            "default": ""
+        },
+        "liveText": {
+            "type": "string",
+            "default": ""
+        },
+        "playLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "pauseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "stopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "backwardLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "forwardLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "seekLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "volumeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "muteLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "unmuteLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rateLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "captionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "captionsOffLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "fullscreenLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "exitFullscreenLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "autoplay": {
+            "type": "boolean",
+            "default": false
+        },
+        "muted": {
+            "type": "boolean",
+            "default": false
+        },
+        "loop": {
+            "type": "boolean",
+            "default": false
+        },
+        "seekStep": {
+            "type": "number",
+            "default": 10
+        },
+        "playbackRate": {
+            "type": "number",
+            "default": 1
+        },
+        "preload": {
+            "type": "enum",
+            "options": [
+                "none",
+                "metadata",
+                "auto"
+            ],
+            "default": "metadata"
+        },
+        "crossOrigin": {
+            "type": "enum",
+            "options": [
+                "",
+                "anonymous",
+                "use-credentials"
+            ],
+            "default": ""
+        },
+        "tracks": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "state": {
+        "mediaPlayback": {
+            "type": "object",
+            "default": {
+                "position": 0,
+                "duration": 0,
+                "paused": true,
+                "volume": 1,
+                "muted": false,
+                "rate": 1,
+                "seekStart": 0,
+                "seekEnd": 0
+            }
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-media-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_mediaPlaybackRevision",
+                        "kind": "field",
+                        "value": "0"
+                    },
+                    {
+                        "name": "_mediaWaiting",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_mediaError",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_mediaElement",
+                        "parameters": [],
+                        "body": " return this.shadowRoot?.querySelector('audio[part~=\"media\"],video[part~=\"media\"]') "
+                    },
+                    {
+                        "name": "_mediaURL",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        if (typeof value !== 'string' || !value.trim()) return ''\n        const url = new URL(value,this.baseURI)\n        if (!['https:','http:','blob:'].includes(url.protocol) && !(url.protocol === 'data:' && /^data:(audio|video)\\//i.test(url.href))) {\n            throw new TypeError('Unsupported media URL protocol')\n        }\n        return url.href\n    "
+                    },
+                    {
+                        "name": "_optionalMediaURL",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        try { return this._mediaURL(value) } catch { return '' }\n    "
+                    },
+                    {
+                        "name": "_mediaRanges",
+                        "parameters": [],
+                        "body": "\n        const node = this._mediaElement(), ranges = []\n        if (!node) return ranges\n        for (let i=0;i<node.seekable.length;i++) {\n            const start = node.seekable.start(i), end = node.seekable.end(i)\n            if (Number.isFinite(start) && Number.isFinite(end) && end>=start) ranges.push([Math.max(0,start),end])\n        }\n        if (!ranges.length && node.readyState>0 && Number.isFinite(node.duration) && node.duration>=0) ranges.push([0,node.duration])\n        return ranges\n    "
+                    },
+                    {
+                        "name": "_mediaClock",
+                        "parameters": [
+                            "seconds"
+                        ],
+                        "body": "\n        if (!Number.isFinite(seconds) || seconds<0) return '0:00'\n        const value=Math.floor(seconds), hours=Math.floor(value/3600), minutes=Math.floor(value%3600/60), sec=String(value%60).padStart(2,'0')\n        return hours ? hours+':'+String(minutes).padStart(2,'0')+':'+sec : minutes+':'+sec\n    "
+                    },
+                    {
+                        "name": "_mediaSnapshot",
+                        "parameters": [],
+                        "body": "\n        const node=this._mediaElement(), ranges=this._mediaRanges()\n        return node ? {\n            position:Number.isFinite(node.currentTime) ? node.currentTime : 0,duration:node.duration,\n            paused:node.paused,ended:node.ended,volume:node.volume,muted:node.muted,rate:node.playbackRate,\n            buffering:this._mediaWaiting,error:node.error,seekStart:ranges[0]?.[0]??0,seekEnd:ranges.at(-1)?.[1]??0,\n        } : {position:0,paused:true,volume:1,muted:false,rate:1,seekStart:0,seekEnd:0}\n    "
+                    },
+                    {
+                        "name": "_mediaNotify",
+                        "parameters": [],
+                        "body": "\n        if (!this._mediaConnected) return\n        const snapshot=this._mediaSnapshot()\n        const media=this._mediaElement()\n        const activeTrack=Array.from(media?.textTracks ?? []).findIndex(track=>track.mode==='showing')\n        this.setState({mediaPlayback:{...snapshot,activeTrack,failed:this.hasPlaybackError,fullscreen:this.ownerDocument.fullscreenElement===this}})\n        this._emit('mediachange',snapshot)\n    "
+                    },
+                    {
+                        "name": "_mediaFail",
+                        "parameters": [
+                            "error"
+                        ],
+                        "body": "\n        this._mediaError = error\n        this.onError?.(error)\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "hasPlaybackError",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return Boolean(this._mediaError) "
+                    },
+                    {
+                        "name": "play",
+                        "async": true,
+                        "parameters": [],
+                        "body": "\n        const media=this._mediaElement()\n        if (!this._mediaConnected || !media) return false\n        this._mediaError=null\n        const revision=++this._mediaPlaybackRevision\n        try {\n            await media.play()\n            return this._mediaConnected && this._mediaPlaybackRevision===revision\n        } catch(error) {\n            if (this._mediaConnected && this._mediaPlaybackRevision===revision) this._mediaFail(error)\n            return false\n        } finally { this._mediaNotify() }\n    "
+                    },
+                    {
+                        "name": "pause",
+                        "parameters": [],
+                        "body": "\n        ++this._mediaPlaybackRevision\n        this._mediaElement()?.pause()\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "stop",
+                        "parameters": [],
+                        "body": " this.pause(); this.seek(this._mediaRanges()[0]?.[0]??0) "
+                    },
+                    {
+                        "name": "seek",
+                        "parameters": [
+                            "position"
+                        ],
+                        "body": "\n        if (typeof position !== 'number' || !Number.isFinite(position)) return false\n        const media=this._mediaElement(), ranges=this._mediaRanges()\n        if (!media || !this._mediaConnected || !ranges.length) return false\n        const next=ranges.some(([start,end])=>position>=start&&position<=end) ? position :\n            ranges.flat().reduce((best,value)=>Math.abs(value-position)<Math.abs(best-position)?value:best)\n        try { media.currentTime=next; this._mediaNotify(); return true }\n        catch(error) { this._mediaFail(error); return false }\n    "
+                    },
+                    {
+                        "name": "backward",
+                        "parameters": [],
+                        "body": " this.seek((this._mediaElement()?.currentTime??0) - this._seekStep()) "
+                    },
+                    {
+                        "name": "forward",
+                        "parameters": [],
+                        "body": " this.seek((this._mediaElement()?.currentTime??0) + this._seekStep()) "
+                    },
+                    {
+                        "name": "_seekStep",
+                        "parameters": [],
+                        "body": "\n        const step=this.props.seekStep()\n        return Math.max(0,typeof step==='number'&&Number.isFinite(step)?step:10)\n    "
+                    },
+                    {
+                        "name": "setVolume",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const media=this._mediaElement()\n        if (!media || !Number.isFinite(value)) return\n        media.volume=Math.min(1,Math.max(0,value)); this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "setMuted",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.muted=Boolean(value)\n        const media=this._mediaElement()\n        if (media) media.muted=this.muted\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "setRate",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.playbackRate=value\n        const media=this._mediaElement()\n        if (media && Number.isFinite(value) && value>0) media.playbackRate=Math.min(4,Math.max(0.25,value))\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "fullscreen",
+                        "async": true,
+                        "parameters": [],
+                        "body": "\n        try {\n            if (this.ownerDocument.fullscreenElement===this) await this.ownerDocument.exitFullscreen()\n            else if (this.requestFullscreen) await this.requestFullscreen()\n        } catch(error) { this.onError?.(error) }\n    "
+                    },
+                    {
+                        "name": "_mediaView",
+                        "parameters": [],
+                        "body": "\n        const p=this.state.mediaPlayback() ?? {}, input=this.props.src(), src=this._optionalMediaURL(input)\n        const tracks=this.props.tracks(), activeTrack=p.activeTrack ?? -1\n        const validTracks=Array.isArray(tracks)?tracks.filter(track=>track&&typeof track.src==='string'&&track.src.trim()):[]\n        // Keep the native error presentation distinct from an empty player.\n        // Only the checked URL may reach the native element.\n        const invalidSource=typeof input==='string'&&!!input.trim()&&!src\n        const noSeek=!invalidSource && (!src || (p.seekEnd??0)<=(p.seekStart??0))\n        const transportDisabled=!src&&!invalidSource\n        const status=invalidSource||p.failed||p.error?this.props.errorText():!src?this.props.emptyText():p.buffering?this.props.bufferingText():''\n        const accessible=this.props.accessibleLabel() || this.props.mediaTitle()\n        return { ...p,src,noSeek,transportDisabled,status,accessible,position:p.position??0,seekStart:p.seekStart??0,seekEnd:Math.max(p.seekStart??0,p.seekEnd??0),\n            time:this._mediaClock(p.position) + ' / ' + (p.duration===Infinity?this.props.liveText():this._mediaClock(p.duration)),\n            playLabel:p.paused===false?this.props.pauseLabel():this.props.playLabel(),playIcon:p.paused===false?'pause':'play',\n            muteLabel:p.muted?this.props.unmuteLabel():this.props.muteLabel(),muteIcon:p.muted?'muted':'volume',\n            fullLabel:p.fullscreen?this.props.exitFullscreenLabel():this.props.fullscreenLabel(),\n            canFullscreen:Boolean(this.ownerDocument.fullscreenEnabled && this.requestFullscreen),\n            rates:[0.5,0.75,1,1.25,1.5,2].map(rate=>({value:String(rate),label:String(rate)+'×'})),\n            rate:String(p.rate??1),selectedTrack:String(activeTrack),\n            tracks:validTracks.map((track,index)=>({id:index,src:this._optionalMediaURL(track.src),language:track.language??'',label:track.label??track.language??'',default:this._choiceFlag(track.default)})),\n            captions:[{value:'-1',label:this.props.captionsOffLabel()},...validTracks.map((track,index)=>({value:String(index),label:track.label||track.language||''}))],\n            poster:this._optionalMediaURL(this.props.poster()) || null, crossOrigin:this.props.crossOrigin() || null\n        }\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"media-player-view\",\n        \"value\": {\n            \"get\": \"props.src\"\n        }\n    },\n    \"isVideo\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": false\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const media=this._mediaElement()\n        const mediaDocument=this.ownerDocument\n        this._mediaConnected=Boolean(media)\n        const mediaListeners=new AbortController()\n        let stopMedia=()=>{}\n        if (media) {\n            for (const name of ['play','playing','pause','ended','timeupdate','durationchange','loadedmetadata','progress','waiting','stalled','canplay','emptied','loadstart','error','volumechange','ratechange']) {\n                media.addEventListener(name,()=>{\n                    if (['waiting','stalled','loadstart'].includes(name)) this._mediaWaiting=true\n                    if (['playing','pause','ended','canplay','loadedmetadata','emptied','error'].includes(name)) this._mediaWaiting=false\n                    if (name==='error'&&media.error) this._mediaFail(media.error)\n                    else this._mediaNotify()\n                },{signal:mediaListeners.signal})\n            }\n            mediaDocument.addEventListener('fullscreenchange',()=>this._mediaNotify(),{signal:mediaListeners.signal})\n            let previousSource\n            stopMedia=effect(()=>{\n                const text=this.props.src(), rate=this.props.playbackRate()\n                const muted=this._choiceFlag(this.props.muted())\n                if (media.muted!==muted) media.muted=muted\n                if (typeof rate==='number' && Number.isFinite(rate) && rate>0) {\n                    const next=Math.min(4,Math.max(0.25,rate))\n                    if (media.playbackRate!==next) media.playbackRate=next\n                }\n                if (previousSource!==text) {\n                    previousSource=text\n                    ++this._mediaPlaybackRevision\n                    this._mediaError=null\n                    try {\n                        const source=this._mediaURL(text)\n                        if (source!==(media.getAttribute('src')??'')) {\n                            media.pause()\n                            if (source) media.setAttribute('src',source)\n                            else media.removeAttribute('src')\n                            media.load()\n                        }\n                    } catch(error) {\n                        media.pause();media.removeAttribute('src');media.load()\n                        this._mediaFail(error)\n                    }\n                }\n                this._mediaNotify()\n            })\n        }\n        const disposeMedia = () => {\n            this._mediaConnected=false\n            ++this._mediaPlaybackRevision\n            mediaListeners.abort()\n            stopMedia()\n            media?.pause()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n            disposeMedia()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "mediachange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "block",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "var(--typography-body-font-size, 14px)/var(--typography-body-line-height, 1.5) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "container-type": "inline-size"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,select,input": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,select": {
+                    "min-height": "var(--component-control-height, 28px)",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--radius-sm, 6px)",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--spacing-xs, 4px) var(--spacing-sm, 8px)"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "touch-action": "manipulation"
+                },
+                "button:hover": {
+                    "background": "var(--color-selection, #EAF1FF)"
+                },
+                "button:disabled": {
+                    "opacity": ".5",
+                    "cursor": "not-allowed"
+                },
+                ":focus-visible": {
+                    "outline": "2px solid var(--color-focus, #2563EB)",
+                    "outline-offset": "2px"
+                },
+                "input[type=range]": {
+                    "accent-color": "var(--color-primary, #2563EB)",
+                    "min-height": "var(--component-control-height, 28px)",
+                    "min-width": "0"
+                },
+                "[part~=status]": {
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=actions]": {
+                    "display": "flex",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "flex-wrap": "wrap",
+                    "align-items": "center"
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "animation": "none !important",
+                        "transition": "none !important"
+                    }
+                },
+                "[part=player]": {
+                    "background": "var(--color-surface, #FFFFFF)",
+                    "border": "1px solid var(--color-separator, #DAE0E4)",
+                    "border-radius": "var(--radius-md, 10px)",
+                    "padding": "var(--spacing-md, 14px)"
+                },
+                "[part=title]": {
+                    "font-weight": "600",
+                    "font-size": "var(--component-title-font-size,14px)",
+                    "margin-block-end": "var(--spacing-sm, 8px)"
+                },
+                "video": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "aspect-ratio": "var(--component-media-aspect-ratio, 16 / 9)",
+                    "background": "var(--color-background, #F2F3F2)",
+                    "object-fit": "contain",
+                    "border-radius": "var(--radius-sm, 6px)"
+                },
+                "audio": {
+                    "display": "none"
+                },
+                "[part=timeline]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-md, 14px)",
+                    "margin-block": "var(--spacing-sm, 8px)"
+                },
+                "[part=seek],[part=volume]": {
+                    "--component-range-input-width": "100%",
+                    "--component-range-input-min-width": "0px",
+                    "--component-range-input-thumb-size": "14px",
+                    "--component-control-height-md": "28px"
+                },
+                "[part=seek]": {
+                    "flex": "1",
+                    "min-inline-size": "0"
+                },
+                "[part=time]": {
+                    "flex": "none",
+                    "font": "var(--component-caption-font-size,11px)/1.4 var(--typography-mono-font-family, ui-monospace, monospace)",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "[part=controls],[part=transport],[part=settings]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "flex-wrap": "wrap"
+                },
+                "[part=controls]": {
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)"
+                },
+                "[part=volume]": {
+                    "inline-size": "var(--component-media-volume-width,72px)",
+                    "min-inline-size": "0",
+                    "margin-inline-end": "var(--spacing-xs, 4px)"
+                },
+                "[part=rate]": {
+                    "inline-size": "var(--component-media-rate-width,72px)"
+                },
+                "[part=captions]": {
+                    "max-inline-size": "var(--component-media-captions-width,128px)"
+                },
+                "[part=status]": {
+                    "margin-block-start": "var(--spacing-sm, 8px)"
+                },
+                ":host(:fullscreen)": {
+                    "background": "var(--color-background, #F2F3F2)",
+                    "display": "block",
+                    "inline-size": "100vw",
+                    "block-size": "100vh",
+                    "overflow": "hidden"
+                },
+                ":host(:fullscreen) [part=player]": {
+                    "display": "grid",
+                    "grid-template-rows": "max-content minmax(0, 1fr) max-content max-content max-content max-content",
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "border": "0",
+                    "border-radius": "0",
+                    "padding": "0",
+                    "overflow": "hidden"
+                },
+                ":host(:fullscreen) video": {
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    "min-block-size": "0",
+                    "aspect-ratio": "auto",
+                    "border-radius": "0",
+                    "background": "var(--component-media-fullscreen-background, #0F1113)",
+                    "object-fit": "var(--component-media-fullscreen-fit,contain)"
+                },
+                ":host(:fullscreen) [part=title]": {
+                    "padding": "var(--spacing-md, 14px) var(--spacing-md, 14px) 0",
+                    "margin": "0"
+                },
+                ":host(:fullscreen) [part=timeline]": {
+                    "padding-inline": "var(--spacing-md, 14px)"
+                },
+                ":host(:fullscreen) [part=controls]": {
+                    "padding": "0 var(--spacing-md, 14px) var(--spacing-md, 14px)"
+                },
+                ":host(:fullscreen) [part=status]": {
+                    "padding-inline": "var(--spacing-md, 14px)"
+                },
+                "@container (max-width:360px)": {
+                    "[part=timeline]": {
+                        "gap": "var(--spacing-sm, 8px)"
+                    },
+                    "[part=settings]": {
+                        "flex": "1",
+                        "justify-content": "flex-end"
+                    },
+                    "[part=volume]": {
+                        "inline-size": "var(--component-media-volume-compact-width,48px)"
+                    }
+                }
+            }
+        }
+    ],
+    "handlers": {
+        "play": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "play"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "stop"
+                }
+            }
+        ],
+        "backward": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "backward"
+                }
+            }
+        ],
+        "forward": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "forward"
+                }
+            }
+        ],
+        "mute": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "mute"
+                }
+            }
+        ],
+        "seek": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "seek"
+                }
+            }
+        ],
+        "volume": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "volume"
+                }
+            }
+        ],
+        "rate": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "rate"
+                }
+            }
+        ],
+        "captions": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "captions"
+                }
+            }
+        ],
+        "fullscreen": [
+            {
+                "use": "component.media-player.control",
+                "with": {
+                    "action": "fullscreen"
+                }
+            }
+        ],
+        "stopEvent": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "section",
+            "attributes": {
+                "part": "player",
+                "role": "group",
+                "aria-label": "{{computed.view.accessible}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "title",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.mediaTitle"
+                                    }
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        }
+                    },
+                    "children": [
+                        "{{props.mediaTitle}}"
+                    ]
+                },
+                {
+                    "name": "video",
+                    "attributes": {
+                        "part": "media",
+                        "aria-label": "{{computed.view.accessible}}",
+                        "autoplay": "{{props.autoplay}}",
+                        "loop": "{{props.loop}}",
+                        "muted": "{{props.muted}}",
+                        "preload": "{{props.preload}}",
+                        "crossorigin": "{{computed.view.crossOrigin}}",
+                        "playsinline": true,
+                        "poster": "{{computed.view.poster}}"
+                    },
+                    "children": [
+                        {
+                            "name": "track",
+                            "attributes": {
+                                "part": "track",
+                                "kind": "captions",
+                                "src": "{{item.src}}",
+                                "srclang": "{{item.language}}",
+                                "label": "{{item.label}}",
+                                "default": "{{item.default}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.tracks}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            }
+                        }
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.isVideo"
+                        }
+                    },
+                    "fallback": [
+                        {
+                            "name": "audio",
+                            "attributes": {
+                                "part": "media",
+                                "aria-label": "{{computed.view.accessible}}",
+                                "autoplay": "{{props.autoplay}}",
+                                "loop": "{{props.loop}}",
+                                "muted": "{{props.muted}}",
+                                "preload": "{{props.preload}}",
+                                "crossorigin": "{{computed.view.crossOrigin}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "track",
+                                    "attributes": {
+                                        "part": "track",
+                                        "kind": "captions",
+                                        "src": "{{item.src}}",
+                                        "srclang": "{{item.language}}",
+                                        "label": "{{item.label}}",
+                                        "default": "{{item.default}}"
+                                    },
+                                    "repeat": {
+                                        "items": "{{computed.view.tracks}}",
+                                        "item": "item",
+                                        "key": "{{item.id}}"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "timeline"
+                    },
+                    "children": [
+                        {
+                            "name": "RangeInput",
+                            "attributes": {
+                                "part": "seek",
+                                "exportparts": "control:seek-control",
+                                "step": "0.1",
+                                "min": "{{computed.view.seekStart}}",
+                                "max": "{{computed.view.seekEnd}}",
+                                "value": "{{computed.view.position}}",
+                                "accessible-label": "{{props.seekLabel}}",
+                                "value-text": "{{computed.view.time}}",
+                                "disabled": "{{computed.view.noSeek}}"
+                            },
+                            "events": {
+                                "change": "seek"
+                            }
+                        },
+                        {
+                            "name": "output",
+                            "attributes": {
+                                "part": "time",
+                                "aria-live": "off"
+                            },
+                            "children": [
+                                "{{computed.view.time}}"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "controls"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "transport"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "backward",
+                                        "icon-only": true,
+                                        "icon": "backward",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "{{props.backwardLabel}}",
+                                        "accessible-label": "{{props.backwardLabel}}",
+                                        "title": "{{props.backwardLabel}}",
+                                        "disabled": "{{computed.view.noSeek}}"
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "backward"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "play",
+                                        "icon-only": true,
+                                        "icon": "{{computed.view.playIcon}}",
+                                        "variant": "primary",
+                                        "size": "sm",
+                                        "label": "{{computed.view.playLabel}}",
+                                        "accessible-label": "{{computed.view.playLabel}}",
+                                        "title": "{{computed.view.playLabel}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.view.transportDisabled"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "play"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "stop",
+                                        "icon-only": true,
+                                        "icon": "stop",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "{{props.stopLabel}}",
+                                        "accessible-label": "{{props.stopLabel}}",
+                                        "title": "{{props.stopLabel}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.view.transportDisabled"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "stop"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "forward",
+                                        "icon-only": true,
+                                        "icon": "forward",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "{{props.forwardLabel}}",
+                                        "accessible-label": "{{props.forwardLabel}}",
+                                        "title": "{{props.forwardLabel}}",
+                                        "disabled": "{{computed.view.noSeek}}"
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "forward"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "settings"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "mute",
+                                        "icon-only": true,
+                                        "icon": "{{computed.view.muteIcon}}",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "{{computed.view.muteLabel}}",
+                                        "accessible-label": "{{computed.view.muteLabel}}",
+                                        "title": "{{computed.view.muteLabel}}"
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "mute"
+                                    }
+                                },
+                                {
+                                    "name": "RangeInput",
+                                    "attributes": {
+                                        "part": "volume",
+                                        "exportparts": "control:volume-control",
+                                        "min": 0,
+                                        "max": 1,
+                                        "step": "0.05",
+                                        "value": "{{computed.view.volume}}",
+                                        "accessible-label": "{{props.volumeLabel}}"
+                                    },
+                                    "events": {
+                                        "change": "volume"
+                                    }
+                                },
+                                {
+                                    "name": "Select",
+                                    "attributes": {
+                                        "part": "rate",
+                                        "exportparts": "control:rate-control",
+                                        "accessible-label": "{{props.rateLabel}}",
+                                        "title": "{{props.rateLabel}}",
+                                        "value": "{{computed.view.rate}}",
+                                        "options": "{{computed.view.rates}}"
+                                    },
+                                    "events": {
+                                        "change": "rate"
+                                    }
+                                },
+                                {
+                                    "name": "Select",
+                                    "attributes": {
+                                        "part": "captions",
+                                        "exportparts": "control:captions-control",
+                                        "accessible-label": "{{props.captionsLabel}}",
+                                        "title": "{{props.captionsLabel}}",
+                                        "value": "{{computed.view.selectedTrack}}",
+                                        "options": "{{computed.view.captions}}",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.view.tracks.length"
+                                                    }
+                                                },
+                                                "then": "",
+                                                "else": null
+                                            }
+                                        }
+                                    },
+                                    "events": {
+                                        "change": "captions"
+                                    },
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.isVideo"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "fullscreen",
+                                        "icon-only": true,
+                                        "icon": "fullscreen",
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "{{computed.view.fullLabel}}",
+                                        "accessible-label": "{{computed.view.fullLabel}}",
+                                        "title": "{{computed.view.fullLabel}}",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.view.canFullscreen"
+                                                    }
+                                                },
+                                                "then": "",
+                                                "else": null
+                                            }
+                                        },
+                                        "exportparts": "control:fullscreen-control,label:fullscreen-label,button-label:fullscreen-label,icon:fullscreen-icon,description:fullscreen-description"
+                                    },
+                                    "events": {
+                                        "beforeaction": "stopEvent",
+                                        "action": "fullscreen"
+                                    },
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.isVideo"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "status",
+                        "role": "status",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.view.status"
+                                    }
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        }
+                    },
+                    "children": [
+                        "{{computed.view.status}}"
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "name": "transcript",
+                        "part": "transcript"
+                    }
+                }
+            ]
+        }
+    ],
+    "dependencies": {
+        "localSources": {
+            "media-src": [
+                "data:",
+                "blob:"
+            ]
+        }
+    }
+}

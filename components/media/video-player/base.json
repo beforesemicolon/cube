@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1.0",
+    "name": "VideoPlayerBase",
+    "extends": "MediaBase",
+    "description": "Shared native video player.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-video-player-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"isVideo\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": true\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const media=this._mediaElement()\n        const mediaDocument=this.ownerDocument\n        this._mediaConnected=Boolean(media)\n        const mediaListeners=new AbortController()\n        let stopMedia=()=>{}\n        if (media) {\n            for (const name of ['play','playing','pause','ended','timeupdate','durationchange','loadedmetadata','progress','waiting','stalled','canplay','emptied','loadstart','error','volumechange','ratechange']) {\n                media.addEventListener(name,()=>{\n                    if (['waiting','stalled','loadstart'].includes(name)) this._mediaWaiting=true\n                    if (['playing','pause','ended','canplay','loadedmetadata','emptied','error'].includes(name)) this._mediaWaiting=false\n                    if (name==='error'&&media.error) this._mediaFail(media.error)\n                    else this._mediaNotify()\n                },{signal:mediaListeners.signal})\n            }\n            mediaDocument.addEventListener('fullscreenchange',()=>this._mediaNotify(),{signal:mediaListeners.signal})\n            let previousSource\n            stopMedia=effect(()=>{\n                const text=this.props.src(), rate=this.props.playbackRate()\n                const muted=this._choiceFlag(this.props.muted())\n                if (media.muted!==muted) media.muted=muted\n                if (typeof rate==='number' && Number.isFinite(rate) && rate>0) {\n                    const next=Math.min(4,Math.max(0.25,rate))\n                    if (media.playbackRate!==next) media.playbackRate=next\n                }\n                if (previousSource!==text) {\n                    previousSource=text\n                    ++this._mediaPlaybackRevision\n                    this._mediaError=null\n                    try {\n                        const source=this._mediaURL(text)\n                        if (source!==(media.getAttribute('src')??'')) {\n                            media.pause()\n                            if (source) media.setAttribute('src',source)\n                            else media.removeAttribute('src')\n                            media.load()\n                        }\n                    } catch(error) {\n                        media.pause();media.removeAttribute('src');media.load()\n                        this._mediaFail(error)\n                    }\n                }\n                this._mediaNotify()\n            })\n        }\n        const disposeMedia = () => {\n            this._mediaConnected=false\n            ++this._mediaPlaybackRevision\n            mediaListeners.abort()\n            stopMedia()\n            media?.pause()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n            disposeMedia()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    }
+}

@@ -1,4 +1,4 @@
-@import '../../theme/editor.css';
+@import '../../theme/field.css';
 :host {
     display: block;
     inline-size: var(--component-editable-list-width, 420px);
@@ -18,7 +18,7 @@
 }
 [part~='item'] {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: [content] minmax(0, 1fr) [actions] auto;
     align-items: center;
     gap: var(--spacing-sm, 8px);
     min-block-size: var(--cb-height);
@@ -27,15 +27,30 @@
     border-radius: var(--radius-sm);
     background: var(--color-surface);
 }
+[part~='item']:has(> [part~='item-icon']) {
+    grid-template-columns: [icon] auto [content] minmax(0, 1fr) [actions] auto;
+}
+[part~='item-icon'] {
+    grid-column: icon;
+}
+[part~='item'] > :is(slot[name^='item-content-'], [part~='edit-input']) {
+    grid-column: content;
+}
+[part~='item'] > :is([part~='item-actions'], [part~='edit-actions']) {
+    grid-column: actions;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
 [part~='item-copy'] {
     display: grid;
     min-inline-size: 0;
 }
 slot[name^='item-content-'] {
+    display: block;
     min-inline-size: 0;
 }
 slot[name^='item-actions-'] {
-    min-inline-size: 0;
+    display: contents;
 }
 ::slotted([slot^='item-content-']) {
     min-inline-size: 0;
@@ -93,8 +108,11 @@ slot[name^='item-actions-'] {
     gap: var(--spacing-sm, 8px);
 }
 :host([data-variant='chips']) [part~='item'] {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
     min-block-size: var(--cb-height);
     padding: 0 var(--spacing-sm, 8px);
     background: var(--color-surface-subtle, var(--color-surface));
+}
+
+[part~='item-body'] {
+    min-inline-size: 0;
 }

@@ -1,0 +1,1407 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Switch",
+    "extends": "SwitchBase",
+    "description": "Control a binary choice in a form.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-switch",
+            "client": {
+                "members": [
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-kind\": {\n        \"when\": true,\n        \"then\": \"choice\"\n    },\n    \"data-invalid\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.errorText\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"attributes.data-field-invalid\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"checked\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n        const stopChoice = effect(() => this._syncNativeField())\n        const containChoiceEvent = (event) => { if (event.target !== this) event.stopPropagation() }\n        const choiceRoot = this.shadowRoot\n        for (const event of ['input', 'change', 'beforeinput']) choiceRoot?.addEventListener(event, containChoiceEvent)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n            stopChoice()\n            for (const event of ['input', 'change', 'beforeinput']) choiceRoot?.removeEventListener(event, containChoiceEvent)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"checked\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : false\n        this[\"checked\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"checked\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"checked\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"checked\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "--cb-field-font-size": "max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)))",
+                    "--cb-field-background": "var(--component-field-background,var(--color-surface,#fff))",
+                    "--cb-field-hover": "var(--component-field-hover,var(--cb-field-background))",
+                    "--cb-field-border": "var(--component-field-border,var(--color-separator,#D6D6D6))",
+                    "--cb-field-border-hover": "var(--component-field-border-hover,#B5B5B5)",
+                    "--cb-field-radius": "var(--component-field-radius,4px)",
+                    "--cb-field-padding-inline": "var(--component-field-padding-inline,var(--spacing-md,14px))",
+                    "--cb-field-padding-block": "var(--component-field-padding-block,10px)",
+                    "--cb-field-line-height": "var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)))",
+                    "--cb-field-height": "var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)))"
+                },
+                ":host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree))": {
+                    "font-size": "var(--cb-field-font-size)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part]": {
+                    "font-size": "var(--cb-field-font-size)",
+                    "min-block-size": "var(--cb-field-height)",
+                    "padding": "var(--cb-field-padding-block) var(--cb-field-padding-inline)",
+                    "line-height": "var(--cb-field-line-height)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]": {
+                    "appearance": "none",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-radius": "var(--cb-field-radius)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none",
+                    "transition": "background-color var(--motion-duration-fast,100ms) ease-out, border-color var(--motion-duration-fast,100ms) ease-out"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-border-hover)",
+                    "background": "var(--cb-field-hover)"
+                },
+                ":where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true])": {
+                    "border-color": "var(--cb-field-focus,var(--color-primary,#2563EB))",
+                    "background": "var(--cb-field-background)"
+                },
+                ":where(input,textarea)[readonly]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none"
+                },
+                ":where(input,textarea,select):disabled,:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),cb-button[part~=trigger][part~=control][aria-disabled=true]": {
+                    "border-color": "color-mix(in srgb, var(--cb-field-border) 45%, transparent)",
+                    "background": "var(--cb-field-background)",
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "box-shadow": "none"
+                },
+                ":where(input:not([type=checkbox],[type=radio]),textarea,select):disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":host([data-invalid])": {
+                    "--cb-field-border": "var(--color-danger,#B4233C)",
+                    "--cb-field-border-hover": "var(--color-danger,#B4233C)",
+                    "--cb-field-focus": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)[part][aria-invalid=true],[part~=shell][data-invalid]": {
+                    "border-color": "var(--color-danger,#B4233C)"
+                },
+                ":where(input,textarea,select)::placeholder": {
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "opacity": "1"
+                }
+            }
+        },
+        {
+            "content": {
+                "@media (forced-colors:active)": {
+                    ":where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])": {
+                        "border-color": "ButtonText",
+                        "background": "Canvas",
+                        "box-shadow": "none"
+                    }
+                },
+                ":host": {
+                    "--cb-choice-size": "var(--component-choice-size-md, 28px)"
+                },
+                ":host([data-size=tiny])": {
+                    "--cb-choice-size": "var(--component-choice-size-tiny, 16px)"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-choice-size": "var(--component-choice-size-xs, 20px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-choice-size": "var(--component-choice-size-sm, 24px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-choice-size": "var(--component-choice-size-lg, 36px)"
+                },
+                ":host([data-size=xl])": {
+                    "--cb-choice-size": "var(--component-choice-size-xl, 44px)"
+                }
+            }
+        },
+        {
+            "content": {
+                ":host": {
+                    "inline-size": "var(--component-studio-inline-size, auto)",
+                    "min-inline-size": "0",
+                    "container-type": "inline-size"
+                },
+                ":host([data-kind=\"text\"]),:host([data-kind=\"textarea\"]),:host([data-kind=\"number\"]),:host([data-kind=\"search\"]),:host([data-kind=\"select\"]),:host([data-kind=\"range\"]),:host([data-kind=\"file\"]),:host([data-kind=\"color\"]),:host([data-kind=\"tokens\"])": {
+                    "inline-size": "var(--component-studio-control-width, 320px)",
+                    "max-inline-size": "100%",
+                    "min-inline-size": "min(100%, var(--component-studio-control-min-width, 240px))"
+                },
+                ":host([data-kind=\"file\"][presentation=\"button\"])": {
+                    "inline-size": "fit-content",
+                    "min-inline-size": "0",
+                    "container-type": "normal"
+                },
+                ":host([data-kind=\"range\"])": {
+                    "inline-size": "var( --component-range-input-width, var(--component-range-slider-width, var(--component-studio-control-width, 320px)) )",
+                    "max-inline-size": "100%",
+                    "min-inline-size": "min(100%, var(--component-range-input-min-width, var(--component-range-slider-min-width, 240px)))"
+                },
+                ":host([data-kind=\"choice\"])": {
+                    "display": "inline-block",
+                    "inline-size": "fit-content",
+                    "max-inline-size": "100%",
+                    "container-type": "normal"
+                },
+                ":host([data-kind=\"tokens\"])": {
+                    "inline-size": "var( --component-token-input-width, var(--component-studio-control-width, 320px) )",
+                    "max-inline-size": "100%",
+                    "min-inline-size": "min(100%, var( --component-token-input-min-width, var(--component-studio-control-min-width, 240px) ))"
+                },
+                ":host([data-kind=\"collection\"]),:host([data-kind=\"collaboration\"]),:host([data-kind=\"status\"]),:host([data-kind=\"progress\"]),:host([data-kind=\"display\"]),:host([data-kind=\"panel\"]),:host([data-kind=\"editor\"])": {
+                    "inline-size": "min(100%, var(--component-studio-panel-width, 360px))"
+                },
+                ":host([data-kind=\"canvas\"]),:host([data-kind=\"shell\"])": {
+                    "inline-size": "min(100%, var(--component-studio-canvas-width, 520px))"
+                },
+                "[part~=root]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label-row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=body]": {
+                    "min-inline-size": "0"
+                },
+                "[part~=control]": {
+                    "inline-size": "100%",
+                    "min-inline-size": "0"
+                },
+                "textarea[part~=control]": {
+                    "resize": "vertical"
+                },
+                "input[type=range][part~=control]": {
+                    "display": "block",
+                    "appearance": "none",
+                    "inline-size": "100%",
+                    "min-block-size": "var(--cb-height)",
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent",
+                    "cursor": "pointer"
+                },
+                "input[type=range][part~=control]::-webkit-slider-runnable-track": {
+                    "block-size": "var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px))",
+                    "border-radius": "999px",
+                    "background": "linear-gradient(\n      to right,\n      var(--color-primary) var(--cb-range-fill, 0%),\n      var(--color-track) var(--cb-range-fill, 0%))"
+                },
+                "input[type=range][part~=control]::-webkit-slider-thumb": {
+                    "appearance": "none",
+                    "inline-size": "var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))",
+                    "block-size": "var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))",
+                    "margin-block-start": "calc((var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px)) - var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))) / 2)",
+                    "border": "2px solid var(--color-primary)",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary)"
+                },
+                "input[type=range][part~=control]::-moz-range-track": {
+                    "block-size": "var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px))",
+                    "border-radius": "999px",
+                    "background": "var(--color-track)"
+                },
+                "input[type=range][part~=control]::-moz-range-progress": {
+                    "block-size": "var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px))",
+                    "border-radius": "999px",
+                    "background": "var(--color-primary)"
+                },
+                "input[type=range][part~=control]::-moz-range-thumb": {
+                    "inline-size": "var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))",
+                    "block-size": "var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))",
+                    "border": "2px solid var(--color-primary)",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary)"
+                },
+                "input[type=range][part~=control]:disabled": {
+                    "cursor": "not-allowed",
+                    "opacity": "var(--component-disabled-opacity, 0.5)"
+                },
+                "[part~=choice]": {
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "min-block-size": "var(--cb-height)",
+                    "cursor": "pointer"
+                },
+                "[part~=choice-copy]": {
+                    "display": "grid",
+                    "gap": "1px",
+                    "min-inline-size": "0"
+                },
+                "[part~=choice-description]": {
+                    "color": "var(--color-muted-foreground)",
+                    "font-size": "var(--component-caption-font-size, 11px)"
+                },
+                "[part~=choice] [part~=control]": {
+                    "inline-size": "16px",
+                    "min-block-size": "16px",
+                    "padding": "0",
+                    "accent-color": "var(--color-primary)"
+                },
+                "[part~=choice-control]:not(.visual-control)": {
+                    "inline-size": "var(--component-checkbox-size, var(--cb-choice-size))",
+                    "block-size": "var(--component-checkbox-size, var(--cb-choice-size))",
+                    "min-inline-size": "var(--component-checkbox-size, var(--cb-choice-size))",
+                    "min-block-size": "var(--component-checkbox-size, var(--cb-choice-size))",
+                    "flex": "none",
+                    "margin": "0",
+                    "appearance": "none",
+                    "display": "inline-grid",
+                    "place-items": "center",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-radius": "4px",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none"
+                },
+                "[part~=choice]:hover [part~=choice-control]:not(.visual-control):not(:disabled):not(:checked):not(:indeterminate)": {
+                    "border-color": "var(--cb-field-border-hover)"
+                },
+                "[part~=choice-control]:not(.visual-control)::before": {
+                    "content": "\"\"",
+                    "inline-size": "60%",
+                    "block-size": "60%",
+                    "background": "var(--color-primary-foreground, #fff)",
+                    "clip-path": "polygon(12% 45%, 25% 32%, 43% 51%, 77% 15%, 91% 29%, 43% 80%)",
+                    "scale": "0"
+                },
+                "[part~=choice-control]:not(.visual-control):is(:checked,:indeterminate)": {
+                    "border-color": "var(--color-primary)",
+                    "background": "var(--color-primary)",
+                    "box-shadow": "none"
+                },
+                "[part~=choice-control]:not(.visual-control):is(:checked,:indeterminate)::before": {
+                    "scale": "1"
+                },
+                "[part~=choice-control]:not(.visual-control):indeterminate::before": {
+                    "clip-path": "inset(40% 8%)"
+                },
+                "[part~=choice]:has([part~=choice-control]:disabled)": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=choice-control]:disabled:not(.visual-control),[part~=choice-control]:disabled+[part~=switch-track]": {
+                    "opacity": "var(--component-disabled-opacity, 0.5)",
+                    "filter": "grayscale(1)"
+                },
+                "[part~=choice]:has([part~=choice-control]:disabled) [part~=choice-copy]": {
+                    "opacity": "var(--component-disabled-opacity, 0.5)"
+                },
+                "[data-component=radio] [part~=choice-control]": {
+                    "inline-size": "var(--component-radio-size, var(--cb-choice-size))",
+                    "block-size": "var(--component-radio-size, var(--cb-choice-size))",
+                    "min-inline-size": "var(--component-radio-size, var(--cb-choice-size))",
+                    "min-block-size": "var(--component-radio-size, var(--cb-choice-size))",
+                    "border-radius": "50%"
+                },
+                "[data-component=radio] [part~=choice-control]:not(.visual-control)::before": {
+                    "inline-size": "var(--component-radio-dot-size, 44%)",
+                    "block-size": "var(--component-radio-dot-size, 44%)",
+                    "border-radius": "50%",
+                    "background": "var(--color-primary)",
+                    "clip-path": "none"
+                },
+                "[data-component=radio] [part~=choice-control]:not(.visual-control):checked": {
+                    "background": "var(--cb-field-background)"
+                },
+                "[part~=list]": {
+                    "display": "grid",
+                    "gap": "2px",
+                    "margin": "0",
+                    "padding": "var(--spacing-xs, 4px)",
+                    "list-style": "none",
+                    "border": "1px solid var(--color-border)",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--color-surface)",
+                    "max-block-size": "240px",
+                    "overflow": "auto"
+                },
+                "[part~=item]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "inline-size": "100%",
+                    "text-align": "start",
+                    "border-color": "transparent",
+                    "background": "transparent"
+                },
+                "[part~=item]::part(control)": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "inline-size": "100%",
+                    "padding": "var(--spacing-xs, 4px) var(--spacing-md, 14px)",
+                    "text-align": "inherit"
+                },
+                "[part~=item]::part(button-label)": {
+                    "display": "contents"
+                }
+            }
+        },
+        {
+            "content": {
+                "[part~=item]": {
+                    "min-block-size": "var(--cb-height)",
+                    "border": "1px solid transparent",
+                    "border-radius": "var(--radius-sm)"
+                },
+                "[part~=item]:hover:not([data-disabled])": {
+                    "background": "var(--color-active)"
+                },
+                "[part~=item-main]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=item-copy]": {
+                    "display": "grid",
+                    "gap": "1px",
+                    "min-inline-size": "0"
+                },
+                "[part~=item-description]": {
+                    "margin-inline-start": "auto",
+                    "white-space": "nowrap"
+                },
+                "[part~=item-icon]": {
+                    "inline-size": "16px",
+                    "block-size": "16px",
+                    "color": "var(--color-muted-foreground)",
+                    "flex": "none"
+                },
+                "[part~=item][aria-selected=true],[part~=item][aria-pressed=true]": {
+                    "background": "var(--color-selection)",
+                    "border-color": "var(--color-primary)"
+                },
+                "[part~=list][data-layout=segmented]": {
+                    "display": "flex",
+                    "gap": "0",
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent",
+                    "overflow": "visible"
+                },
+                "[part~=list][data-layout=segmented] [part~=item]": {
+                    "justify-content": "center",
+                    "min-inline-size": "52px",
+                    "border-color": "var(--color-border)",
+                    "border-radius": "0",
+                    "margin-inline-start": "-1px"
+                },
+                "[part~=list][data-layout=segmented] [part~=item]:first-child": {
+                    "margin-inline-start": "0",
+                    "border-start-start-radius": "var(--radius-sm)",
+                    "border-end-start-radius": "var(--radius-sm)"
+                },
+                "[part~=list][data-layout=segmented] [part~=item]:last-child": {
+                    "border-start-end-radius": "var(--radius-sm)",
+                    "border-end-end-radius": "var(--radius-sm)"
+                },
+                "[part~=list][data-layout=trail]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "4px",
+                    "padding": "0",
+                    "border": "0",
+                    "background": "transparent",
+                    "overflow": "auto"
+                },
+                "[part~=list][data-layout=trail] [part~=item]": {
+                    "inline-size": "auto",
+                    "padding-inline": "4px"
+                },
+                "[part~=separator]": {
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=list][data-layout=table]": {
+                    "padding": "0",
+                    "gap": "0",
+                    "border-radius": "var(--radius-sm)",
+                    "overflow": "hidden"
+                },
+                "[part~=table-header],[part~=list][data-layout=table] [part~=item]": {
+                    "display": "grid",
+                    "grid-template-columns": "minmax(100px, 1fr) minmax(120px, 1.2fr)",
+                    "gap": "12px",
+                    "min-block-size": "30px",
+                    "align-items": "center",
+                    "padding": "4px 10px",
+                    "border": "0",
+                    "border-block-end": "1px solid var(--color-separator)",
+                    "border-radius": "0"
+                },
+                "[part~=table-header]": {
+                    "background": "var(--color-surface-muted)",
+                    "font-size": "11px",
+                    "font-weight": "650",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=list][data-layout=tree]": {
+                    "padding": "0",
+                    "border": "0",
+                    "border-radius": "0",
+                    "background": "transparent",
+                    "max-block-size": "none",
+                    "overflow": "visible"
+                },
+                "[part~=list][data-layout=tree] [part~=item]": {
+                    "justify-content": "flex-start"
+                },
+                "[part~=list][data-layout=tree] [part~=item]:nth-of-type(n+3)": {
+                    "padding-inline-start": "28px"
+                },
+                "[part~=list][data-layout=grid]": {
+                    "grid-template-columns": "repeat(3, minmax(72px, 1fr))",
+                    "gap": "8px",
+                    "padding": "8px",
+                    "max-block-size": "none"
+                },
+                "[part~=list][data-layout=grid] [part~=item]": {
+                    "display": "grid",
+                    "justify-items": "start",
+                    "gap": "8px",
+                    "min-block-size": "82px",
+                    "padding": "10px",
+                    "border-color": "var(--color-separator)",
+                    "background": "var(--color-surface-muted)"
+                },
+                "[part~=list][data-layout=grid] [part~=item-icon]": {
+                    "inline-size": "28px",
+                    "block-size": "28px",
+                    "color": "var(--color-primary)"
+                },
+                "[part~=panel],[part~=shell],[part~=canvas],[part~=editor],[part~=collaboration]": {
+                    "border": "1px solid var(--color-border)",
+                    "border-radius": "var(--radius-md)",
+                    "background": "var(--color-surface)",
+                    "padding": "var(--spacing-md, 14px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=display]": {
+                    "min-inline-size": "0"
+                },
+                "[part~=panel-header]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "padding-block-end": "var(--spacing-sm, 8px)",
+                    "border-block-end": "1px solid var(--color-separator)"
+                },
+                "[part~=content]": {
+                    "display": "block",
+                    "min-block-size": "var(--cb-height)",
+                    "padding-block": "var(--spacing-sm, 8px)"
+                },
+                "[part~=composed-content]>slot": {
+                    "display": "contents"
+                },
+                "[part~=panel-content]": {
+                    "display": "grid",
+                    "gap": "var(--spacing-sm, 8px)"
+                },
+                "[part~=canvas]": {
+                    "position": "relative",
+                    "display": "grid",
+                    "place-items": "center",
+                    "aspect-ratio": "var(--component-canvas-aspect-ratio, 16/9)",
+                    "overflow": "hidden",
+                    "background-color": "var(--color-surface-muted)",
+                    "background-image": "linear-gradient(var(--color-separator) 1px, transparent 1px),\n    linear-gradient(\n      90deg,\n      var(--color-separator) 1px,\n      transparent 1px)",
+                    "background-size": "16px 16px"
+                },
+                "[part~=canvas][tabindex=\"0\"]": {
+                    "cursor": "pointer"
+                },
+                "[part~=canvas-stage]": {
+                    "position": "relative",
+                    "inline-size": "76%",
+                    "block-size": "66%",
+                    "border": "1px solid var(--color-separator)",
+                    "background": "var(--color-surface)",
+                    "box-shadow": "none"
+                },
+                "[part~=canvas-marker]": {
+                    "position": "absolute",
+                    "inset": "24% 20%",
+                    "border": "1px solid var(--color-primary)",
+                    "background": "color-mix(in srgb, var(--color-selection) 70%, transparent)",
+                    "border-radius": "2px"
+                },
+                "[part~=handle]": {
+                    "position": "absolute",
+                    "inline-size": "7px",
+                    "block-size": "7px",
+                    "border": "1px solid var(--color-primary)",
+                    "background": "var(--color-surface)",
+                    "border-radius": "1px"
+                },
+                "[part~=handle]:nth-child(2)": {
+                    "inset": "-4px auto auto -4px"
+                },
+                "[part~=handle]:nth-child(3)": {
+                    "inset": "-4px -4px auto auto"
+                },
+                "[part~=handle]:nth-child(4)": {
+                    "inset": "auto auto -4px -4px"
+                },
+                "[part~=handle]:nth-child(5)": {
+                    "inset": "auto -4px -4px auto"
+                },
+                "[part~=guide]": {
+                    "position": "absolute",
+                    "background": "var(--color-danger)",
+                    "opacity": "0.85"
+                },
+                "[part~=guide][data-axis=x]": {
+                    "inset": "50% 0 auto",
+                    "block-size": "1px"
+                },
+                "[part~=guide][data-axis=y]": {
+                    "inset": "0 auto 0 50%",
+                    "inline-size": "1px"
+                },
+                "[part~=cursor-label]": {
+                    "position": "absolute",
+                    "inset": "22% auto auto 58%",
+                    "padding": "2px 6px",
+                    "border-radius": "3px",
+                    "background": "var(--color-primary)",
+                    "color": "var(--color-primary-foreground)",
+                    "font-size": "10px"
+                },
+                "[part~=cursor-icon]": {
+                    "position": "absolute",
+                    "inset": "34% auto auto 53%",
+                    "color": "var(--color-primary)",
+                    "inline-size": "20px",
+                    "block-size": "20px"
+                },
+                "[part~=meter]": {
+                    "inline-size": "100%",
+                    "accent-color": "var(--color-primary)"
+                },
+                "[part~=swatch]": {
+                    "inline-size": "var(--cb-height)",
+                    "block-size": "var(--cb-height)",
+                    "border-radius": "var(--radius-sm)",
+                    "border": "1px solid var(--color-border)",
+                    "background": "var(--cb-studio-color, transparent)",
+                    "flex": "none"
+                },
+                "[part~=token]": {
+                    "display": "inline-flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "border": "1px solid var(--color-border)",
+                    "border-radius": "999px",
+                    "padding": "2px var(--spacing-sm, 8px)",
+                    "background": "var(--color-surface-muted)"
+                },
+                "cb-button[part~=token]": {
+                    "inline-size": "auto",
+                    "border": "0",
+                    "padding": "0",
+                    "background": "transparent"
+                },
+                "cb-button[part~=token]::part(control)": {
+                    "min-inline-size": "0",
+                    "min-block-size": "var(--cb-field-line-height)",
+                    "block-size": "var(--cb-field-line-height)",
+                    "line-height": "1",
+                    "border-radius": "999px",
+                    "padding": "0 var(--spacing-sm, 8px)"
+                },
+                "[part~=token-list]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xs, 4px)",
+                    "align-items": "center",
+                    "min-block-size": "var(--cb-field-height)",
+                    "padding": "var(--cb-field-padding-block) var(--cb-field-padding-inline)"
+                },
+                "[part~=status]": {
+                    "min-block-size": "1lh"
+                },
+                "[part~=error]": {
+                    "font-size": "var(--component-caption-font-size, 11px)",
+                    "color": "var(--color-danger)",
+                    "margin": "0"
+                },
+                ":host([data-invalid]) [part~=control],:host([data-invalid]) [part~=field-shell],:host([data-invalid]) [part~=panel]": {
+                    "border-color": "var(--color-danger)"
+                },
+                "[part~=status-card]": {
+                    "display": "grid",
+                    "grid-template-columns": "auto minmax(0, 1fr)",
+                    "gap": "10px",
+                    "align-items": "start",
+                    "min-inline-size": "min(320px, 100%)"
+                },
+                "[part~=status-icon]": {
+                    "inline-size": "20px",
+                    "block-size": "20px",
+                    "color": "var(--color-primary)"
+                },
+                "[part~=status-title]": {
+                    "font-weight": "650"
+                },
+                "[part~=status-copy]": {
+                    "color": "var(--color-muted-foreground)",
+                    "font-size": "11px"
+                },
+                "[part~=empty-illustration]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "inline-size": "42px",
+                    "block-size": "42px",
+                    "border-radius": "10px",
+                    "background": "var(--color-selection)",
+                    "color": "var(--color-primary)"
+                },
+                "[part~=skeleton-line]": {
+                    "display": "block",
+                    "block-size": "8px",
+                    "border-radius": "999px",
+                    "background": "var(--color-track)",
+                    "margin-block": "5px"
+                },
+                "[part~=skeleton-line]:last-child": {
+                    "inline-size": "68%"
+                },
+                "[part~=spinner-ring]": {
+                    "display": "inline-block",
+                    "inline-size": "22px",
+                    "block-size": "22px",
+                    "border": "2px solid var(--color-track)",
+                    "border-inline-end-color": "var(--color-primary)",
+                    "border-radius": "50%",
+                    "animation": "cb-studio-spin 0.8s linear infinite"
+                },
+                "[part~=field-shell]": {
+                    "display": "flex",
+                    "align-items": "stretch",
+                    "min-inline-size": "0"
+                },
+                "[part~=field-shell] [part~=control]": {
+                    "flex": "1",
+                    "min-inline-size": "0",
+                    "inline-size": "0",
+                    "border-radius": "var(--cb-field-radius) 0 0 var(--cb-field-radius)"
+                },
+                "[part~=field-shell]:not([part~=stepper])>input": {
+                    "padding-inline": "var(--cb-field-padding-inline)",
+                    "appearance": "textfield"
+                },
+                "[part~=field-shell]:not([part~=stepper])>input::-webkit-inner-spin-button,[part~=field-shell]:not([part~=stepper])>input::-webkit-outer-spin-button": {
+                    "appearance": "none",
+                    "margin": "0"
+                },
+                "[part~=field-shell][part~=stepper]": {
+                    "isolation": "isolate"
+                },
+                "[part~=field-shell][part~=stepper]>*": {
+                    "position": "relative"
+                },
+                "[part~=field-shell][part~=stepper]>*+*": {
+                    "margin-inline-start": "-1px"
+                },
+                "[part~=field-shell][part~=stepper] [part~=control]": {
+                    "flex": "1",
+                    "text-align": "center",
+                    "border-radius": "0",
+                    "appearance": "textfield"
+                },
+                "[part~=field-shell][part~=stepper] [part~=control]::-webkit-inner-spin-button,[part~=field-shell][part~=stepper] [part~=control]::-webkit-outer-spin-button": {
+                    "margin": "0",
+                    "appearance": "none"
+                },
+                "[part~=field-shell][part~=stepper] [part~=stepper-button]": {
+                    "display": "block",
+                    "flex": "none",
+                    "inline-size": "var(--cb-height)",
+                    "min-inline-size": "var(--cb-height)"
+                },
+                "[part~=stepper-button]::part(control)": {
+                    "block-size": "100%"
+                },
+                "[part~=field-shell][part~=stepper] [part~=decrement-button]": {
+                    "--component-button-radius-start-start": "var(--cb-field-radius)",
+                    "--component-button-radius-start-end": "0",
+                    "--component-button-radius-end-end": "0",
+                    "--component-button-radius-end-start": "var(--cb-field-radius)"
+                },
+                "[part~=field-shell][part~=stepper] [part~=increment-button]": {
+                    "--component-button-radius-start-start": "0",
+                    "--component-button-radius-start-end": "var(--cb-field-radius)",
+                    "--component-button-radius-end-end": "var(--cb-field-radius)",
+                    "--component-button-radius-end-start": "0"
+                },
+                "[part~=field-shell][part~=stepper]>:hover": {
+                    "z-index": "1"
+                },
+                "[part~=field-shell][part~=stepper]>:focus-within": {
+                    "z-index": "2"
+                },
+                ":host([data-invalid]) [part~=field-shell][part~=stepper] [part~=control],:host([data-invalid]) [part~=decrement-button]::part(control),:host([data-invalid]) [part~=increment-button]::part(control)": {
+                    "border-color": "var(--color-danger)"
+                },
+                "[part~=field-affix]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "min-inline-size": "42px",
+                    "padding-inline": "8px",
+                    "border": "1px solid var(--cb-field-border)",
+                    "border-inline-start": "0",
+                    "border-radius": "0 var(--cb-field-radius) var(--cb-field-radius) 0",
+                    "background": "var(--cb-field-background)",
+                    "box-shadow": "none",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=unit-select]": {
+                    "--component-select-width": "auto",
+                    "display": "block",
+                    "inline-size": "max-content",
+                    "min-inline-size": "calc(3ch + 13px)",
+                    "flex": "none"
+                },
+                "[part~=unit-static]": {
+                    "min-inline-size": "calc(3ch + 13px)",
+                    "padding-inline": "6px"
+                },
+                "[part~=unit-select]::part(indicator)": {
+                    "display": "none"
+                },
+                "[part~=unit-select]::part(root)": {
+                    "display": "block",
+                    "block-size": "100%"
+                },
+                "[part~=unit-select]::part(native)": {
+                    "display": "none"
+                },
+                "[part~=unit-select]::part(trigger)": {
+                    "block-size": "100%",
+                    "min-block-size": "var(--cb-height)",
+                    "padding-inline": "0",
+                    "border-inline-start": "0",
+                    "border-start-start-radius": "0",
+                    "border-end-start-radius": "0",
+                    "background": "var(--cb-field-background)",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=unit-select]::part(trigger-control)": {
+                    "padding-inline": "6px"
+                },
+                "[part~=unit-select]::part(trigger-label)": {
+                    "justify-content": "center"
+                },
+                "[part~=unit-select]::part(popup)": {
+                    "inline-size": "max-content",
+                    "min-inline-size": "88px"
+                },
+                "@container (max-width:80px)": {
+                    "[part~=field-shell]:not([part~=stepper])>input": {
+                        "padding-inline": "var(--component-field-compact-padding-inline, 1px)"
+                    }
+                },
+                "@container (max-width:112px)": {
+                    "[part~=field-shell]>input:has(+[part~=unit])": {
+                        "padding-inline": "var(--component-field-compact-padding-inline, 1px)",
+                        "min-inline-size": "min(60%, calc(2ch + 2 * var(--component-field-compact-padding-inline, 1px) + 3px))",
+                        "font-variant-numeric": "tabular-nums"
+                    },
+                    "[part~=unit-select],[part~=unit-static]": {
+                        "flex": "0 1 auto",
+                        "min-inline-size": "min(40%, calc(2ch + 4px))"
+                    },
+                    "[part~=unit-static],[part~=unit-select]::part(trigger-control)": {
+                        "padding-inline": "1px"
+                    }
+                },
+                "@container (max-width:52px)": {
+                    "[part~=unit-static],[part~=unit-select]::part(trigger-control)": {
+                        "padding-inline": "0"
+                    }
+                },
+                "[part~=field-affix][data-side=start]": {
+                    "border-inline": "1px solid var(--cb-field-border)",
+                    "border-inline-end": "0",
+                    "border-radius": "var(--cb-field-radius) 0 0 var(--cb-field-radius)"
+                },
+                "[part~=field-shell][data-prefix] [part~=control]": {
+                    "border-radius": "0 var(--cb-field-radius) var(--cb-field-radius) 0"
+                },
+                "[part~=text-input-shell]:not([data-prefix]) [part~=control]": {
+                    "border-radius": "var(--cb-field-radius)"
+                },
+                "[part~=input-icon]": {
+                    "min-inline-size": "var(--cb-height)",
+                    "padding-inline": "0"
+                },
+                "[part~=input-icon-glyph]": {
+                    "inline-size": "16px",
+                    "block-size": "16px"
+                },
+                "[part~=textarea]": {
+                    "max-block-size": "calc(var(--cb-textarea-max-rows, 1000) * 1.25em + 1em + 2px)"
+                },
+                "[part~=suggestions]": {
+                    "margin-block-start": "4px"
+                },
+                "[part~=switch-track]": {
+                    "position": "relative",
+                    "inline-size": "32px",
+                    "block-size": "18px",
+                    "border-radius": "999px",
+                    "background": "var(--color-track)",
+                    "transition": "background-color var(--motion-duration-fast) ease-out"
+                },
+                "[part~=switch-thumb]": {
+                    "position": "absolute",
+                    "inset": "2px auto 2px 2px",
+                    "inline-size": "14px",
+                    "border-radius": "50%",
+                    "background": "var(--color-surface)",
+                    "box-shadow": "none",
+                    "transition": "translate var(--motion-duration-fast) ease-out"
+                },
+                "[part~=choice-control]:checked+[part~=switch-track]": {
+                    "background": "var(--color-primary)"
+                },
+                "[part~=choice-control]:checked+[part~=switch-track] [part~=switch-thumb]": {
+                    "translate": "14px 0"
+                },
+                "[part~=choice-control].visual-control": {
+                    "position": "absolute",
+                    "opacity": "0",
+                    "pointer-events": "none"
+                },
+                "[part~=dropzone]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "gap": "6px",
+                    "min-inline-size": "280px",
+                    "min-block-size": "104px",
+                    "padding": "16px",
+                    "border": "1px dashed var(--color-border)",
+                    "border-radius": "var(--radius-md)",
+                    "background": "var(--color-surface-muted)",
+                    "text-align": "center",
+                    "cursor": "pointer"
+                },
+                "[part~=dropzone-icon]": {
+                    "inline-size": "22px",
+                    "block-size": "22px",
+                    "color": "var(--color-primary)"
+                },
+                "[part~=editor-grid]": {
+                    "display": "grid",
+                    "grid-template-columns": "repeat(2, minmax(0, 1fr))",
+                    "gap": "8px",
+                    "min-inline-size": "min(320px, 100%)"
+                },
+                "[part~=editor-field]": {
+                    "display": "grid",
+                    "gap": "3px"
+                },
+                "[part~=editor-field-label]": {
+                    "font-size": "10px",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=editor-field-value]": {
+                    "min-block-size": "28px",
+                    "padding": "5px 8px",
+                    "border": "1px solid var(--color-border)",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--color-surface-muted)"
+                },
+                "[part~=preview-block]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "min-block-size": "86px",
+                    "border": "1px solid var(--color-separator)",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--color-surface-muted)",
+                    "color": "var(--color-muted-foreground)"
+                },
+                "[part~=panel-toolbar]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "4px",
+                    "padding": "4px",
+                    "border": "1px solid var(--color-separator)",
+                    "border-radius": "var(--radius-sm)",
+                    "background": "var(--color-surface-muted)"
+                },
+                "[part~=panel-toolbar] [part~=tool]": {
+                    "min-inline-size": "56px"
+                },
+                "[part~=panel-toolbar] [part~=tool]::part(control)": {
+                    "inline-size": "100%"
+                },
+                "[part~=shell-bar]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "8px",
+                    "min-inline-size": "min(520px, 100%)"
+                },
+                "[part~=shell-group]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "6px"
+                },
+                "@keyframes cb-studio-spin": {
+                    "to": {
+                        "rotate": "1turn"
+                    }
+                },
+                "@container (max-width:240px)": {
+                    "[part~=panel-header]": {
+                        "flex-wrap": "wrap"
+                    }
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "switch"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "label",
+                            "attributes": {
+                                "part": "choice"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "control choice-control",
+                                        "type": "checkbox",
+                                        "aria-label": "{{computed.accessibleName}}",
+                                        "role": "switch",
+                                        "class": "visual-control",
+                                        "aria-invalid": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.errorText"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "attributes.data-field-invalid"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.readOnly"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.help"
+                                                }
+                                            },
+                                            "then": "{{computed.help}}",
+                                            "else": null
+                                        },
+                                        "checked": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.checked"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "form.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "required": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.required"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "events": {
+                                        "change": "commitChoice"
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "switch-track"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "switch-thumb"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "choice-copy",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "any": [
+                                                        {
+                                                            "truthy": {
+                                                                "get": "props.label"
+                                                            }
+                                                        },
+                                                        {
+                                                            "truthy": {
+                                                                "get": "props.description"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "choice-label"
+                                            },
+                                            "children": [
+                                                "{{props.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "choice-description description",
+                                                "hidden": {
+                                                    "$when": {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "props.description"
+                                                            }
+                                                        }
+                                                    },
+                                                    "then": true,
+                                                    "else": null
+                                                }
+                                            },
+                                            "children": [
+                                                "{{props.description}}"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "error",
+                        "role": "alert",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.errorText"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{props.errorText}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

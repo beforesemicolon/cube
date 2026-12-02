@@ -1,0 +1,311 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ImageBase",
+    "extends": "BaseComponent",
+    "props": {
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "alt": {
+            "type": "string",
+            "default": ""
+        },
+        "fallbackSrc": {
+            "type": "string",
+            "default": ""
+        },
+        "fallbackIcon": {
+            "type": "string",
+            "default": "image"
+        },
+        "loading": {
+            "type": "enum",
+            "options": [
+                "lazy",
+                "eager"
+            ],
+            "default": "lazy"
+        },
+        "decoding": {
+            "type": "enum",
+            "options": [
+                "async",
+                "sync",
+                "auto"
+            ],
+            "default": "async"
+        },
+        "fit": {
+            "type": "enum",
+            "options": [
+                "cover",
+                "contain",
+                "fill",
+                "none",
+                "scale-down"
+            ],
+            "default": "cover"
+        },
+        "position": {
+            "type": "string",
+            "default": "center"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "image",
+                "thumbnail"
+            ],
+            "default": "image"
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "height": {
+            "type": "string",
+            "default": ""
+        },
+        "aspectRatio": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "errorLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "description": "Shared source, fallback, loading and sizing options for Cube images.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-image-base",
+            "hostAttributes": {
+                "data-variant": "computed.variant"
+            },
+            "hostStyles": {
+                "--component-image-fit": "computed.fit",
+                "--component-image-position": "computed.position",
+                "--component-image-width": "props.width",
+                "--component-image-height": "props.height",
+                "--component-image-aspect-ratio": "props.aspectRatio"
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"src\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.src\"\n        }\n    },\n    \"fallback\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.fallbackSrc\"\n        }\n    },\n    \"loading\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.loading\"\n        },\n        \"entries\": {\n            \"lazy\": \"lazy\",\n            \"eager\": \"eager\"\n        },\n        \"fallback\": \"lazy\"\n    },\n    \"decoding\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.decoding\"\n        },\n        \"entries\": {\n            \"async\": \"async\",\n            \"sync\": \"sync\",\n            \"auto\": \"auto\"\n        },\n        \"fallback\": \"async\"\n    },\n    \"fit\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.fit\"\n        },\n        \"entries\": {\n            \"contain\": \"contain\",\n            \"cover\": \"cover\",\n            \"fill\": \"fill\",\n            \"none\": \"none\",\n            \"scale-down\": \"scale-down\"\n        },\n        \"fallback\": \"cover\"\n    },\n    \"variant\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"image\": \"image\",\n            \"thumbnail\": \"thumbnail\"\n        },\n        \"fallback\": \"image\"\n    },\n    \"position\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.position\"\n        },\n        \"fallback\": \"center\"\n    },\n    \"status\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.src\"\n        },\n        \"then\": \"loading\",\n        \"else\": \"empty\"\n    }\n} }"
+                    },
+                    {
+                        "name": "_slotContentState",
+                        "kind": "field",
+                        "value": "state({})"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-variant\": \"computed.variant\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"--component-image-fit\": \"computed.fit\",\n    \"--component-image-position\": \"computed.position\",\n    \"--component-image-width\": \"props.width\",\n    \"--component-image-height\": \"props.height\",\n    \"--component-image-aspect-ratio\": \"props.aspectRatio\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n        const observedSlots = new Set([\n    \"fallback\"\n])\n        const elementOnlySlots = new Set([])\n        const syncSlot = (slot) => {\n            if (!(slot instanceof HTMLSlotElement)) return\n            const name = slot.getAttribute('data-bfs-observe-slot')\n            if (!observedSlots.has(name)) return\n            const present = elementOnlySlots.has(name) ? slot.assignedElements().length > 0 :\n                slot.assignedNodes().some(node => node.nodeType === 1 || Boolean(node.textContent?.trim()))\n            if (this._slotContentState[0]()[name] !== present)\n                this._slotContentState[1]({ ...this._slotContentState[0](), [name]: present })\n        }\n        const slotChange = (event) => syncSlot(event.target)\n        this.shadowRoot?.addEventListener('slotchange', slotChange)\n        this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(syncSlot)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n        void this._invoke(\"resetImage\")\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.shadowRoot?.removeEventListener('slotchange', slotChange)\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    },
+                    {
+                        "name": "onUpdate",
+                        "parameters": [
+                            "name",
+                            "newValue",
+                            "oldValue"
+                        ],
+                        "body": "\n\n        void this._invoke([\n    {\n        \"use\": \"component.image.reset\",\n        \"when\": {\n            \"any\": [\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"input.name\"\n                        },\n                        \"src\"\n                    ]\n                },\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"input.name\"\n                        },\n                        \"fallbackSrc\"\n                    ]\n                }\n            ]\n        }\n    }\n], { name, newValue, oldValue })\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    },
+    "state": {
+        "activeSource": {
+            "type": "string",
+            "default": ""
+        },
+        "status": {
+            "type": "string",
+            "default": "empty"
+        },
+        "willFallback": false
+    },
+    "events": {
+        "load": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "error": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "lifecycle": {
+        "mount": "resetImage",
+        "update": [
+            {
+                "use": "component.image.reset",
+                "when": {
+                    "any": [
+                        {
+                            "eq": [
+                                {
+                                    "get": "input.name"
+                                },
+                                "src"
+                            ]
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "input.name"
+                                },
+                                "fallbackSrc"
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "handlers": {
+        "resetImage": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.src}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "{{computed.status}}"
+            }
+        ],
+        "component.image.reset": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.src}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "{{computed.status}}"
+            }
+        ],
+        "onImageLoad": [
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "loaded"
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "load",
+                    "detail": {
+                        "src": "{{state.activeSource}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "onImageError": [
+            {
+                "use": "component.state.set",
+                "path": "willFallback",
+                "value": false
+            },
+            {
+                "use": "component.state.set",
+                "path": "willFallback",
+                "value": true,
+                "when": {
+                    "all": [
+                        {
+                            "truthy": {
+                                "get": "computed.fallback"
+                            }
+                        },
+                        {
+                            "neq": [
+                                {
+                                    "get": "computed.fallback"
+                                },
+                                {
+                                    "get": "state.activeSource"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "error",
+                    "detail": {
+                        "src": "{{state.activeSource}}",
+                        "originalEvent": "{{event}}",
+                        "fallbackSrc": "{{computed.fallback}}",
+                        "willFallback": "{{state.willFallback}}"
+                    }
+                }
+            },
+            {
+                "use": "component.image.fallback",
+                "when": {
+                    "truthy": {
+                        "get": "state.willFallback"
+                    }
+                }
+            },
+            {
+                "use": "component.image.error",
+                "unless": {
+                    "truthy": {
+                        "get": "state.willFallback"
+                    }
+                }
+            }
+        ],
+        "component.image.fallback": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": "{{computed.fallback}}"
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "loading"
+            }
+        ],
+        "component.image.error": [
+            {
+                "use": "component.state.set",
+                "path": "activeSource",
+                "value": ""
+            },
+            {
+                "use": "component.state.set",
+                "path": "status",
+                "value": "error"
+            }
+        ]
+    }
+}

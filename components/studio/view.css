@@ -1,4 +1,5 @@
 @import '../theme/field.css';
+@import '../theme/choice.css';
 :host {
     inline-size: var(--component-studio-inline-size, auto);
     min-inline-size: 0;
@@ -27,11 +28,11 @@
 }
 :host([data-kind='range']) {
     inline-size: var(
-        --component-range-slider-width,
-        var(--component-studio-control-width, 320px)
+        --component-range-input-width,
+        var(--component-range-slider-width, var(--component-studio-control-width, 320px))
     );
     max-inline-size: 100%;
-    min-inline-size: min(100%, var(--component-range-slider-min-width, 240px));
+    min-inline-size: min(100%, var(--component-range-input-min-width, var(--component-range-slider-min-width, 240px)));
 }
 :host([data-kind='choice']) {
     display: inline-block;
@@ -99,7 +100,7 @@ input[type='range'][part~='control'] {
     cursor: pointer;
 }
 input[type='range'][part~='control']::-webkit-slider-runnable-track {
-    block-size: var(--component-range-slider-track-height, 4px);
+    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));
     border-radius: 999px;
     background: linear-gradient(
         to right,
@@ -109,12 +110,12 @@ input[type='range'][part~='control']::-webkit-slider-runnable-track {
 }
 input[type='range'][part~='control']::-webkit-slider-thumb {
     appearance: none;
-    inline-size: var(--component-range-slider-thumb-size, 16px);
-    block-size: var(--component-range-slider-thumb-size, 16px);
+    inline-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));
+    block-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));
     margin-block-start: calc(
         (
-                var(--component-range-slider-track-height, 4px) -
-                    var(--component-range-slider-thumb-size, 16px)
+                var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px)) -
+                    var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px))
             ) /
             2
     );
@@ -123,18 +124,18 @@ input[type='range'][part~='control']::-webkit-slider-thumb {
     background: var(--color-primary);
 }
 input[type='range'][part~='control']::-moz-range-track {
-    block-size: var(--component-range-slider-track-height, 4px);
+    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));
     border-radius: 999px;
     background: var(--color-track);
 }
 input[type='range'][part~='control']::-moz-range-progress {
-    block-size: var(--component-range-slider-track-height, 4px);
+    block-size: var(--component-range-input-track-height, var(--component-range-slider-track-height, 4px));
     border-radius: 999px;
     background: var(--color-primary);
 }
 input[type='range'][part~='control']::-moz-range-thumb {
-    inline-size: var(--component-range-slider-thumb-size, 16px);
-    block-size: var(--component-range-slider-thumb-size, 16px);
+    inline-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));
+    block-size: var(--component-range-input-thumb-size, var(--component-range-slider-thumb-size, 16px));
     border: 2px solid var(--color-primary);
     border-radius: 50%;
     background: var(--color-primary);
@@ -166,10 +167,10 @@ input[type='range'][part~='control']:disabled {
     accent-color: var(--color-primary);
 }
 [part~='choice-control']:not(.visual-control) {
-    inline-size: var(--component-checkbox-size, var(--cb-height));
-    block-size: var(--component-checkbox-size, var(--cb-height));
-    min-inline-size: var(--component-checkbox-size, var(--cb-height));
-    min-block-size: var(--component-checkbox-size, var(--cb-height));
+    inline-size: var(--component-checkbox-size, var(--cb-choice-size));
+    block-size: var(--component-checkbox-size, var(--cb-choice-size));
+    min-inline-size: var(--component-checkbox-size, var(--cb-choice-size));
+    min-block-size: var(--component-checkbox-size, var(--cb-choice-size));
     flex: none;
     margin: 0;
     appearance: none;
@@ -223,10 +224,10 @@ input[type='range'][part~='control']:disabled {
     opacity: var(--component-disabled-opacity, 0.5);
 }
 [data-component='radio'] [part~='choice-control'] {
-    inline-size: var(--component-radio-size, var(--cb-height));
-    block-size: var(--component-radio-size, var(--cb-height));
-    min-inline-size: var(--component-radio-size, var(--cb-height));
-    min-block-size: var(--component-radio-size, var(--cb-height));
+    inline-size: var(--component-radio-size, var(--cb-choice-size));
+    block-size: var(--component-radio-size, var(--cb-choice-size));
+    min-inline-size: var(--component-radio-size, var(--cb-choice-size));
+    min-block-size: var(--component-radio-size, var(--cb-choice-size));
     border-radius: 50%;
 }
 [data-component='radio'] [part~='choice-control']:not(.visual-control)::before {
@@ -749,19 +750,33 @@ cb-button[part~='token']::part(control) {
     inline-size: max-content;
     min-inline-size: 88px;
 }
-/* Narrow inspector cells still need room for the numeric value. Long unit
-   labels retain their intrinsic width; only the short suffix padding shrinks. */
 @container (max-width:80px) {
     [part~='field-shell']:not([part~='stepper']) > input {
         padding-inline: var(--component-field-compact-padding-inline, 1px);
     }
+}
+/* Reserve two digits plus the input's borders and padding before sizing the
+   unit. Let the selector's label truncate if wider fallback fonts need room. */
+@container (max-width:112px) {
+    [part~='field-shell'] > input:has(+ [part~='unit']) {
+        padding-inline: var(--component-field-compact-padding-inline, 1px);
+        min-inline-size: min(60%, calc(2ch + 2 * var(--component-field-compact-padding-inline, 1px) + 3px));
+        font-variant-numeric: tabular-nums;
+    }
     [part~='unit-select'],
     [part~='unit-static'] {
-        min-inline-size: calc(2ch + 4px);
+        flex: 0 1 auto;
+        min-inline-size: min(40%, calc(2ch + 4px));
     }
     [part~='unit-static'],
     [part~='unit-select']::part(trigger-control) {
-        padding-inline: 2px;
+        padding-inline: 1px;
+    }
+}
+@container (max-width:52px) {
+    [part~='unit-static'],
+    [part~='unit-select']::part(trigger-control) {
+        padding-inline: 0;
     }
 }
 [part~='field-affix'][data-side='start'] {

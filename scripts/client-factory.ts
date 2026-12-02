@@ -1,4 +1,6 @@
 import { build, type Plugin } from 'esbuild'
+import { readFile } from 'node:fs/promises'
+import { componentDocsEntries, compatibilityEntries } from './component-entries.js'
 import { resolve } from 'node:path'
 import { browserStyles } from './styles.js'
 
@@ -17,6 +19,15 @@ export function clientFactory(): Plugin {
                 const suppliedRuntime: Plugin = {
                     name: 'supplied-webcomponent',
                     setup(inner) {
+                        if (category) {
+                            const permitted = new Set([...componentDocsEntries, ...compatibilityEntries].filter(entry => entry.path.startsWith(category + '/')).map(entry =>
+                                `cb-${entry.name}`))
+                            inner.onLoad({ filter: /[\\/]core[\\/]Component\.ts$/ }, async args => {
+                                const body = await readFile(args.path, 'utf8')
+                                return { loader: 'ts', resolveDir: resolve(args.path, '..'), contents: body.replace('    const existing = customElements.get(tag)',
+                                    `    if (!${JSON.stringify([...permitted])}.includes(tag)) return\n    const existing = customElements.get(tag)`) }
+                            })
+                        }
                         inner.onResolve({ filter: /^@beforesemicolon\/web-component$/ }, () => ({ path: 'runtime', namespace: 'cube-runtime' }))
                         inner.onLoad({ filter: /^runtime$/, namespace: 'cube-runtime' }, () => ({ loader: 'js', contents:
                             `export const { WebComponent, HtmlTemplate, html, css, state, effect, element, repeat, when, is, isNot, and, or, oneOf, val, pick, unsafeHTML } = cubeRuntime;` }))

@@ -10,8 +10,8 @@ type PreviewArgs = Record<string, PreviewValue>
 export const fieldControlTags = new Set([
     'cb-verification-code',
     'cb-rich-text-editor',
-    'cb-text-input', 'cb-textarea', 'cb-number-input', 'cb-unit-input', 'cb-css-value-input', 'cb-combobox', 'cb-range-slider', 'cb-stepper',
-    'cb-date-picker', 'cb-time-picker', 'cb-file-picker', 'cb-token-input', 'cb-masked-input', 'cb-select', 'cb-slider',
+    'cb-text-input', 'cb-textarea', 'cb-number-input', 'cb-unit-input', 'cb-css-value-input', 'cb-combobox', 'cb-range-input', 'cb-stepper',
+    'cb-date-picker', 'cb-time-picker', 'cb-file-picker', 'cb-token-input', 'cb-masked-input', 'cb-select',
     'cb-code-editor', 'cb-json-editor', 'cb-editable-list', 'cb-linked-values', 'cb-color-picker', 'cb-gradient-editor',
 ])
 
@@ -144,6 +144,16 @@ function seedPreview(tag: string, node: HTMLElement, args: PreviewArgs): void {
         node.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))'; node.style.gap = '8px'
         node.append(demoSurface('1'), demoSurface('2'), demoSurface('3'), demoSurface('4'), demoSurface('5'), demoSurface('6'))
     } else if (tag === 'cb-sidebar') node.append(demoSurface('Pages and layers'))
+    else if (tag === 'cb-page') {
+        const bar = document.createElement('cb-action-bar')
+        bar.slot = 'action-bar'
+        bar.append(demoButton('Refresh'))
+        const body = document.createElement('div')
+        body.style.cssText = 'display:grid;gap:12px;padding:12px'
+        for (const label of ['Overview', 'Files', 'Notes', 'Settings', 'Activity', 'Team'])
+            body.append(demoSurface(label))
+        node.append(bar, body)
+    }
     else if (tag === 'cb-resizable-panel') node.append(demoSurface('Drag the outside edge or focus it and use arrow keys.'))
     else if (tag === 'cb-docked-panel') node.append(demoSurface('Docked inspector content'))
     else if (tag === 'cb-panel-header') {
@@ -265,7 +275,7 @@ function wireInteraction(tag: string, node: HTMLElement, wrapper: HTMLElement): 
 }
 
 export function preview(tag: string, args: PreviewArgs) {
-    const wrapper = document.createElement('div'); wrapper.style.cssText = 'min-height:140px;max-width:960px;width:100%;padding:24px;box-sizing:border-box;background:var(--color-background);color:var(--color-foreground)'
+    const wrapper = document.createElement('div'); wrapper.style.cssText = 'min-height:140px;width:100%;padding:24px;box-sizing:border-box;background:var(--color-background);color:var(--color-foreground)'
     if (['cb-status','cb-empty-state','cb-skeleton','cb-progress','cb-spinner','cb-toast','cb-alert','cb-banner','cb-flashbar'].includes(tag)) wrapper.style.background='light-dark(var(--color-surface-muted),var(--color-surface))'
     const node = document.createElement(tag); seedPreview(tag, node, args); Object.assign(node, fieldControlTags.has(tag) ? controlArgs(args) : args)
     if (tag === 'cb-workspace') {

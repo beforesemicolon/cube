@@ -1,0 +1,139 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PropertyGroupBase",
+    "extends": "BaseComponent",
+    "description": "Manage inspector disclosure, reset requests and mixed values.",
+    "props": {
+        "expanded": {
+            "type": "boolean",
+            "default": true
+        },
+        "collapsible": {
+            "type": "boolean",
+            "default": true
+        },
+        "dirty": {
+            "type": "boolean",
+            "default": false
+        },
+        "mixed": {
+            "type": "boolean",
+            "default": false
+        },
+        "resetLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "mixedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-property-group-base",
+            "hostAttributes": {
+                "data-dirty": "props.dirty",
+                "data-mixed": "props.mixed"
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"toggleLabel\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.expanded\"\n        },\n        \"then\": {\n            \"get\": \"props.collapseLabel\"\n        },\n        \"else\": {\n            \"get\": \"props.expandLabel\"\n        }\n    },\n    \"accessibleName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.toggleLabel\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_declaredCommands",
+                        "kind": "field",
+                        "value": "{ ...this._declaredCommands, ...{\n    \"toggle\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"props.disabled\"\n                        }\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"props.collapsible\"\n                    }\n                }\n            ]\n        },\n        \"before\": \"beforeexpansionchange\",\n        \"toggle\": {\n            \"prop\": \"expanded\"\n        },\n        \"after\": \"expansionchange\"\n    },\n    \"reset\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"props.disabled\"\n                        }\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"props.dirty\"\n                    }\n                }\n            ]\n        },\n        \"eventOnly\": true,\n        \"before\": \"beforereset\",\n        \"after\": \"reset\"\n    }\n} }"
+                    },
+                    {
+                        "name": "toggle",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": " return this._command(\"toggle\", originalEvent) "
+                    },
+                    {
+                        "name": "reset",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": " return this._command(\"reset\", originalEvent) "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-dirty\": \"props.dirty\",\n    \"data-mixed\": \"props.mixed\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        },
+        "beforereset": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true,
+            "cancelable": true
+        },
+        "reset": {
+            "type": "CustomEvent",
+            "composed": true,
+            "bubbles": true
+        }
+    },
+    "handlers": {
+        "toggleGroup": [
+            {
+                "use": "component.event.claim-target"
+            },
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "toggle"
+                }
+            }
+        ],
+        "resetGroup": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "component.command",
+                "with": {
+                    "name": "reset"
+                }
+            }
+        ]
+    }
+}

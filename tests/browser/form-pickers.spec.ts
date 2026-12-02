@@ -139,8 +139,8 @@ test('radio group owns its options, keyboard selection and form value', async ({
         }
     })
     expect(indicatorGeometry).toMatchObject({
-        width: 36,
-        height: 36,
+        width: 28,
+        height: 28,
         padding: '0px',
         alignItems: 'center',
         justifyItems: 'center',

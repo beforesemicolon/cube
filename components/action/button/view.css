@@ -304,6 +304,25 @@
         white-space: nowrap;
     }
 }
+/* Inline actions fit with surrounding text without changing button typography. */
+:host([data-variant='inline']:not([data-bare])) [part~='control'] {
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary, #2563eb);
+    box-shadow: none;
+}
+:host([data-variant='inline']:not([data-bare]))
+    [part~='control']:hover:not(:disabled):not([aria-disabled='true']) {
+    color: var(--color-primary-hover, #1d50b3);
+}
+:host([data-variant='inline']:not([data-bare]))
+    [part~='control'][aria-pressed='true'] {
+    text-decoration: underline;
+}
 [part~='description'] {
     display: block;
     margin-block-start: var(--spacing-xs, 4px);

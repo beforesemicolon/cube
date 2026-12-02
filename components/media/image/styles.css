@@ -56,6 +56,14 @@
     object-position: var(--component-image-position, center);
 }
 
+/* Keep a box for native lazy-loading before the downloaded pixels are visible. */
+[part~='image'][data-pending='true'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
 [part~='loading'],
 [part~='fallback'] {
     display: grid;
