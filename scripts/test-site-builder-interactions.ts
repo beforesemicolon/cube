@@ -2747,3 +2747,25 @@ export async function exerciseColorPicker(page: Page): Promise<unknown> {
     await expect(trigger).toBeFocused()
     return {value:await picker.evaluate(node=>(node as HTMLElement & {value:string}).value)}
 }
+
+export async function exerciseGradientEditor(page: Page): Promise<unknown> {
+    const editor=page.locator('cb-gradient-editor[data-cube-parity]')
+    await editor.getByRole('spinbutton',{name:'Angle',exact:true}).fill('45')
+    await expect(editor).toHaveJSProperty('value','linear-gradient(45deg, #2563eb 0%, #8b5cf6 100%)')
+    await editor.getByRole('button',{name:'Add stop',exact:true}).click()
+    const handles=editor.locator('[part=stop]')
+    await expect(handles).toHaveCount(3)
+    const middle=handles.nth(1)
+    await middle.press('ArrowRight')
+    await expect(middle).toHaveAttribute('aria-valuenow','51')
+    await middle.press('Enter')
+    const hex=editor.getByRole('textbox',{name:'HEX',exact:true})
+    await expect(hex).toBeFocused()
+    await hex.fill('#aabbcc80')
+    await expect.poll(()=>editor.evaluate(node=>(node as HTMLElement & {value:string}).value)).toContain('#aabbcc80 51%')
+    await page.keyboard.press('Escape')
+    await expect(middle).toBeFocused()
+    await editor.getByRole('radio',{name:'Radial',exact:true}).click()
+    await expect(editor.getByRole('button',{name:/^Shape:/})).toBeVisible()
+    return { value:await editor.evaluate(node=>(node as HTMLElement & {value:string}).value) }
+}

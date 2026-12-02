@@ -1,0 +1,513 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GradientEditor",
+    "extends": "GradientEditorBase",
+    "description": "Edit linear and radial gradients by adjusting geometry, colors, and accessible stops.",
+    "category": "styling",
+    "config": {
+        "webComponent": {
+            "tag": "cb-gradient-editor"
+        }
+    },
+    "handlers": {
+        "type": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "type"
+                }
+            }
+        ],
+        "angle": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "angle"
+                }
+            }
+        ],
+        "shape": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "shape"
+                }
+            }
+        ],
+        "extent": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "extent"
+                }
+            }
+        ],
+        "position": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "position"
+                }
+            }
+        ],
+        "add": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "add"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "remove"
+                }
+            }
+        ],
+        "track": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "track"
+                }
+            }
+        ],
+        "select": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "select",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "open": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "open",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "dragstart": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "dragstart",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "dragmove": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "dragmove",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "dragend": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "dragend",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "key": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "key",
+                    "id": "{{stop.id}}"
+                }
+            }
+        ],
+        "color": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "color"
+                }
+            }
+        ],
+        "editor-close": [
+            {
+                "use": "component.gradient-field.action",
+                "input": {
+                    "action": "editor-close"
+                }
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n  display: block;\n  inline-size: var(--component-gradient-editor-width,560px);\n  max-inline-size: 100%;\n  min-inline-size: min(100%, var(--component-gradient-editor-min-width,320px));\n  container-type: inline-size;\n}\n[part~=root] {\n  display: grid;\n  gap: var(--spacing-md,14px);\n  min-inline-size: 0;\n}\n[part~=track] {\n  background-color: var(--color-surface, #FFFFFF);\n  background-image:\n    conic-gradient(\n      var(--color-separator, #DAE0E4) 25%,\n      var(--color-surface, #FFFFFF) 0 50%,\n      var(--color-separator, #DAE0E4) 0 75%,\n      var(--color-surface, #FFFFFF) 0);\n  background-size: 12px 12px;\n}\n[part~=geometry] {\n  display: flex;\n  align-items: end;\n  gap: var(--spacing-sm,8px);\n  flex-wrap: wrap;\n}\n[part~=mode] {\n  flex: none;\n}\n[part~=angle-field] {\n  display: grid;\n  gap: var(--spacing-xs,4px);\n  min-inline-size: 88px;\n}\n[part~=control-label],\n[part~=section-label] {\n  color: var(--color-muted-foreground, #606B73);\n  font-size: var(--component-caption-font-size,11px);\n  font-weight: 600;\n}\n[part~=angle] {\n  inline-size: 88px;\n  font-variant-numeric: tabular-nums;\n}\n[part~=radial-controls] {\n  display: flex;\n  align-items: end;\n  gap: var(--spacing-sm,8px);\n  flex: 1;\n  flex-wrap: wrap;\n}\n[part~=select-field] {\n  display: grid;\n  gap: var(--spacing-xs,4px);\n  min-inline-size: 0;\n}\n[part~=shape],\n[part~=extent],\n[part~=position] {\n  --component-select-width:var(--component-gradient-select-width,132px);\n}\n[part~=stops] {\n  display: grid;\n  gap: var(--spacing-sm,8px);\n}\n[part~=stops-header] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-sm,8px);\n}\n[part~=stop-actions] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs,4px);\n}\n[part~=track] {\n  position: relative;\n  block-size: 38px;\n  margin: 0 10px 32px;\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--radius-md);\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent);\n  cursor: crosshair;\n  touch-action: none;\n  user-select: none;\n}\n[part~=track-color] {\n  position: absolute;\n  inset: 0;\n  border-radius: calc(var(--radius-md) - 1px);\n  background: var(--cb-track-gradient);\n  pointer-events: none;\n}\n[part~=stop] {\n  position: absolute;\n  inset-block-start: 100%;\n  display: block;\n  inline-size: 22px;\n  min-inline-size: 22px;\n  block-size: 28px;\n  min-block-size: 28px;\n  padding: 8px 3px 2px;\n  border: 0;\n  border-radius: 0;\n  background: transparent !important;\n  transform: translate(-50%, 3px);\n  color: var(--color-muted-foreground, #606B73);\n  cursor: ew-resize;\n  touch-action: none;\n}\n[part~=stop]::part(control),\n[part~=stop]::part(button-label) {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n  overflow: visible;\n  cursor: inherit;\n  touch-action: inherit;\n}\n[part~=stop]::before {\n  content: \"\";\n  position: absolute;\n  inset-block-start: 0;\n  inset-inline-start: 7px;\n  border-inline: 4px solid transparent;\n  border-block-end: 7px solid currentColor;\n}\n[part~=stop-swatch] {\n  display: block;\n  inline-size: 16px;\n  block-size: 16px;\n  border: 2px solid var(--color-surface-raised, #FFFFFF);\n  border-radius: 3px;\n  background: var(--cb-stop-color);\n  box-shadow: 0 0 0 1px currentColor;\n}\n[part~=stop][data-selected] {\n  z-index: 1;\n  color: var(--color-primary, #2563EB);\n}\n[part~=stop][data-selected] [part~=stop-swatch] {\n  box-shadow: 0 0 0 2px currentColor;\n}\n[part~=stop-color] {\n  position: absolute;\n  z-index: 2;\n  inset-block-start: calc(100% + 31px);\n  inset-inline-start: var(--cb-selected-stop-position);\n  inline-size: 1px;\n  min-inline-size: 1px;\n  block-size: 1px;\n  transform: translateX(-50%);\n  --component-color-picker-trigger-size:1px;\n}\n[part~=stop-color]::part(trigger) {\n  visibility: hidden;\n  padding: 0;\n  border: 0;\n}\n[part~=hidden-control] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n:host([data-disabled]) [part~=track] {\n  cursor: not-allowed;\n  opacity: var(--component-disabled-opacity,.5);\n}\n:host([data-invalid]) [part~=track] {\n  border-color: var(--color-danger, #B4233C);\n}\n@container (max-width:420px) {\n  [part~=geometry],\n  [part~=radial-controls] {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    inline-size: 100%;\n  }\n  [part~=mode] {\n    grid-column: 1/-1;\n  }\n  [part~=shape],\n  [part~=extent],\n  [part~=position] {\n    --component-select-width:100%;\n  }\n}\n@media (pointer: coarse) {\n  [part~=track] {\n    block-size: 44px;\n    margin-block-end: 38px;\n  }\n  [part~=stop] {\n    inline-size: 30px;\n    min-inline-size: 30px;\n    block-size: 34px;\n    min-block-size: 34px;\n  }\n  [part~=stop]::before {\n    inset-inline-start: 11px;\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "geometry"
+                    },
+                    "children": [
+                        {
+                            "name": "SegmentedControl",
+                            "attributes": {
+                                "part": "mode",
+                                "size": "{{props.size}}",
+                                "disabled": "{{computed.view.blocked}}",
+                                "exportparts": "group:mode-group,item:mode-item,item-label:mode-label",
+                                "value": "{{computed.view.type}}",
+                                "items": "{{computed.view.modes}}",
+                                "accessible-label": "{{computed.view.typeLabel}}"
+                            },
+                            "events": {
+                                "change": "type"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "angle-field",
+                                "hidden": "{{computed.view.hideLinear}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "control-label"
+                                    },
+                                    "children": [
+                                        "{{props.angleLabel}}"
+                                    ]
+                                },
+                                {
+                                    "name": "UnitInput",
+                                    "attributes": {
+                                        "part": "angle",
+                                        "size": "{{props.size}}",
+                                        "disabled": "{{computed.view.blocked}}",
+                                        "exportparts": "control:angle-control",
+                                        "unit": "deg",
+                                        "units": "[\"deg\"]",
+                                        "min": -1000000,
+                                        "max": 1000000,
+                                        "step": 1,
+                                        "value": "{{computed.view.angle}}",
+                                        "accessible-label": "{{props.angleLabel}}"
+                                    },
+                                    "events": {
+                                        "change": "angle"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "radial-controls",
+                                "hidden": "{{computed.view.hideRadial}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "select-field shape-field"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "control-label shape-label"
+                                            },
+                                            "children": [
+                                                "{{props.shapeLabel}}"
+                                            ],
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "props.shapeLabel"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "Select",
+                                            "attributes": {
+                                                "part": "shape",
+                                                "size": "{{props.size}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "accessible-label": "{{props.shapeLabel}}",
+                                                "value": "{{computed.view.shape}}",
+                                                "options": "{{computed.shapes}}",
+                                                "searchable": false
+                                            },
+                                            "events": {
+                                                "change": "shape"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "select-field extent-field"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "control-label extent-label"
+                                            },
+                                            "children": [
+                                                "{{props.extentLabel}}"
+                                            ],
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "props.extentLabel"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "Select",
+                                            "attributes": {
+                                                "part": "extent",
+                                                "size": "{{props.size}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "accessible-label": "{{props.extentLabel}}",
+                                                "value": "{{computed.view.extent}}",
+                                                "options": "{{computed.extents}}",
+                                                "searchable": false
+                                            },
+                                            "events": {
+                                                "change": "extent"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "label",
+                                    "attributes": {
+                                        "part": "select-field position-field"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "control-label position-label"
+                                            },
+                                            "children": [
+                                                "{{props.positionLabel}}"
+                                            ],
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "props.positionLabel"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "name": "Select",
+                                            "attributes": {
+                                                "part": "position",
+                                                "size": "{{props.size}}",
+                                                "disabled": "{{computed.view.blocked}}",
+                                                "accessible-label": "{{props.positionLabel}}",
+                                                "value": "{{computed.view.position}}",
+                                                "options": "{{computed.positions}}",
+                                                "searchable": false
+                                            },
+                                            "events": {
+                                                "change": "position"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "stops"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "stops-header"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "section-label"
+                                    },
+                                    "children": [
+                                        "{{props.stopsLabel}}"
+                                    ]
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "stop-actions"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "add-stop",
+                                                "exportparts": "control:add-stop-control,label:add-stop-label,button-label:add-stop-label,icon:add-stop-icon,description:add-stop-description",
+                                                "icon-only": true,
+                                                "icon": "plus",
+                                                "variant": "ghost",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.addStopLabel}}",
+                                                "disabled": "{{computed.view.blocked}}"
+                                            },
+                                            "events": {
+                                                "action": "add"
+                                            }
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "remove-stop",
+                                                "exportparts": "control:remove-stop-control,label:remove-stop-label,button-label:remove-stop-label,icon:remove-stop-icon,description:remove-stop-description",
+                                                "icon-only": true,
+                                                "icon": "close",
+                                                "variant": "ghost",
+                                                "size": "sm",
+                                                "accessible-label": "{{props.removeStopLabel}}",
+                                                "disabled": "{{computed.view.disabledRemove}}"
+                                            },
+                                            "events": {
+                                                "action": "remove"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "track",
+                                "role": "group",
+                                "aria-label": "{{props.stopsLabel}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "track-color"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "stop",
+                                        "exportparts": "control:stop-control,label:stop-label,button-label:stop-label,icon:stop-icon,description:stop-description",
+                                        "data-stop-id": "{{stop.id}}",
+                                        "data-bare": "",
+                                        "data-semantic-host": "",
+                                        "role": "slider",
+                                        "disabled": "{{computed.view.blocked}}",
+                                        "aria-valuemin": "0",
+                                        "aria-valuemax": "100",
+                                        "aria-description": "{{props.helpText}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "stop-swatch"
+                                            }
+                                        }
+                                    ],
+                                    "events": {
+                                        "action": "select",
+                                        "dblclick": "open",
+                                        "pointerdown": "dragstart",
+                                        "pointermove": "dragmove",
+                                        "pointerup": "dragend",
+                                        "pointercancel": "dragend",
+                                        "keydown": "key"
+                                    },
+                                    "repeat": {
+                                        "items": "{{computed.rows}}",
+                                        "item": "stop",
+                                        "key": "stop.id"
+                                    }
+                                },
+                                {
+                                    "name": "ColorPicker",
+                                    "attributes": {
+                                        "part": "stop-color",
+                                        "exportparts": "root:stop-color-root,trigger:stop-color-trigger,trigger-swatch:stop-color-swatch,popup:stop-color-popup",
+                                        "value": "{{computed.view.stopColor}}",
+                                        "accessible-label": "{{computed.view.stopLabel}}",
+                                        "disabled": "{{computed.view.disabled}}",
+                                        "read-only": "{{props.readOnly}}",
+                                        "allow-alpha": "{{props.allowAlpha}}",
+                                        "allow-sampler": "{{props.allowSampler}}",
+                                        "swatches": "{{props.swatches}}",
+                                        "hue-label": "{{props.hueLabel}}",
+                                        "saturation-label": "{{props.saturationLabel}}",
+                                        "alpha-label": "{{props.alphaLabel}}",
+                                        "red-label": "{{props.redLabel}}",
+                                        "green-label": "{{props.greenLabel}}",
+                                        "blue-label": "{{props.blueLabel}}",
+                                        "hex-label": "{{props.hexLabel}}",
+                                        "plane-label": "{{props.planeLabel}}",
+                                        "sampler-label": "{{props.samplerLabel}}",
+                                        "close-label": "{{props.closeLabel}}",
+                                        "swatches-label": "{{props.swatchesLabel}}",
+                                        "add-swatch-label": "{{props.addSwatchLabel}}",
+                                        "update-swatch-label": "{{props.updateSwatchLabel}}",
+                                        "remove-swatch-label": "{{props.removeSwatchLabel}}",
+                                        "transparent-label": "{{props.transparentLabel}}",
+                                        "value-label": "{{props.brightnessLabel}}"
+                                    },
+                                    "events": {
+                                        "change": "color",
+                                        "close": "editor-close"
+                                    }
+                                }
+                            ],
+                            "events": {
+                                "click": "track"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "input",
+                    "attributes": {
+                        "part": "hidden-control",
+                        "type": "text",
+                        "tabindex": -1,
+                        "value": "{{computed.view.css}}",
+                        "disabled": "{{computed.view.disabled}}",
+                        "readonly": "{{props.readOnly}}",
+                        "required": "{{computed.view.required}}",
+                        "aria-label": "{{computed.view.label}}",
+                        "aria-invalid": "{{computed.view.validationError}}",
+                        "aria-description": "{{computed.view.description}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,317 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GradientEditorBase",
+    "extends": "FieldControlBase",
+    "description": "Share CSS gradient parsing, normalization, gestures, and cancelable updates.",
+    "props": {
+        "typeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "linearLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "radialLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "angleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "shapeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "circleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "ellipseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "extentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closestSideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closestCornerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "farthestSideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "farthestCornerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "positionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topLeftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "topRightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "leftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "centerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLeftLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomRightLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "stopsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "stopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addStopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeStopLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "hueLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saturationLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "brightnessLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "alphaLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "redLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "greenLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "blueLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "hexLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "planeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "samplerLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "swatchesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "updateSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeSwatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "transparentLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "allowAlpha": {
+            "type": "boolean",
+            "default": true
+        },
+        "allowSampler": {
+            "type": "boolean",
+            "default": true
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "helpText": {
+            "type": "string",
+            "default": ""
+        },
+        "angle": {
+            "type": "number",
+            "default": 90
+        },
+        "swatches": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "stops": {
+            "type": "array",
+            "items": "object",
+            "default": [
+                {
+                    "id": "start",
+                    "color": "#2563eb",
+                    "position": 0
+                },
+                {
+                    "id": "end",
+                    "color": "#8b5cf6",
+                    "position": 100
+                }
+            ]
+        },
+        "type": {
+            "type": "enum",
+            "options": [
+                "linear",
+                "radial"
+            ],
+            "default": "linear"
+        },
+        "shape": {
+            "type": "enum",
+            "options": [
+                "circle",
+                "ellipse"
+            ],
+            "default": "circle"
+        },
+        "extent": {
+            "type": "enum",
+            "options": [
+                "closest-side",
+                "closest-corner",
+                "farthest-side",
+                "farthest-corner"
+            ],
+            "default": "farthest-corner"
+        },
+        "position": {
+            "type": "enum",
+            "options": [
+                "left top",
+                "center top",
+                "right top",
+                "left center",
+                "center",
+                "right center",
+                "left bottom",
+                "center bottom",
+                "right bottom"
+            ],
+            "default": "center"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "stopselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-gradient-editor-base",
+            "computed": {
+                "view": {
+                    "op": "gradient-field-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "rows": {
+                    "op": "gradient-field-rows",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "shapes": {
+                    "op": "gradient-field-options-shape",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "extents": {
+                    "op": "gradient-field-options-extent",
+                    "value": {
+                        "get": "props.value"
+                    }
+                },
+                "positions": {
+                    "op": "gradient-field-options-position",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "gradient-field",
+            "valueProp": "value"
+        }
+    }
+}
