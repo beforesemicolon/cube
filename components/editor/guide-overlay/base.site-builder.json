@@ -1,0 +1,33 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GuideOverlayBase",
+    "extends": "BaseComponent",
+    "description": "Normalize editor guides, preserving their identifiers and axes.",
+    "props": {
+        "guides": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "zoom": {
+            "type": "number",
+            "default": 1
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-guide-overlay-base",
+            "guideOverlay": true,
+            "computed": {
+                "rows": {
+                    "op": "guide-overlay-rows",
+                    "value": {
+                        "get": "props.guides"
+                    }
+                }
+            }
+        }
+    }
+}

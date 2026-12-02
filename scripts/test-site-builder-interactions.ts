@@ -2027,3 +2027,33 @@ export async function exerciseMarqueeSelection(page: Page): Promise<object> {
     await page.mouse.up()
     return { selected:await host.getAttribute('data-selection') }
 }
+
+export async function exerciseGuideOverlay(page: Page): Promise<object> {
+    const host = page.locator('cb-guide-overlay[data-cube-parity]')
+    await host.evaluate(node => {
+        const stage = document.createElement('div')
+        stage.style.position = 'relative'
+        stage.style.width = '220px'
+        stage.style.height = '100px'
+        stage.style.overflow = 'hidden'
+        node.before(stage)
+        stage.append(node)
+        Object.assign(node,{guides:[
+            {id:'left',axis:'x',position:38,start:0,end:2,label:'Width 38px',type:'measurement'},
+            {id:'right',axis:'y',position:200,start:0,end:60,label:'Custom label'},
+            {id:'outside',axis:'y',position:300,start:0,end:60,label:'Out of view'},
+        ]})
+    })
+    const left = host.locator('[data-guide-label-id=left]')
+    await expect(left).toHaveText('38')
+    await expect(left).toBeVisible()
+    const right = host.locator('[data-guide-label-id=right]')
+    await expect(right).toHaveText('Custom label')
+    await expect(right).toBeVisible()
+    await expect(host.locator('[data-guide-label-id=outside]')).not.toBeVisible()
+    await expect(host.locator('[data-id=left]')).toHaveCSS('width','2px')
+    await host.evaluate(node=>Object.assign(node,{zoom:.5}))
+    await expect(host.locator('[data-id=left]')).toHaveCSS('width','1px')
+    await expect(host.locator('[data-guide-label-id=outside]')).toBeVisible()
+    return {labels:await host.locator('[part=label]').allTextContents()}
+}
