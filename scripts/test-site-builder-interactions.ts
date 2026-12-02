@@ -2490,3 +2490,52 @@ export async function exerciseFlashbar(page: Page): Promise<unknown> {
     await expect(host.getByRole('status')).toHaveCount(0)
     return {dismissed:JSON.parse((await host.getAttribute('data-dismissed'))!)}
 }
+
+export async function exerciseModalRenderer(page: Page): Promise<unknown> {
+    const renderer=page.locator('cb-modal-renderer[data-cube-parity]')
+    const editor=renderer.locator('cb-modal')
+    await expect(renderer).toHaveCSS('position','fixed')
+    await expect(renderer).toHaveCSS('pointer-events','none')
+    await expect(editor.locator('dialog')).toBeHidden()
+    await editor.evaluate(node=>{
+        const modal=node as HTMLElement & {open:boolean}
+        // The application service enables pointer events on mounted dialogs.
+        modal.style.pointerEvents='auto'
+        modal.open=true
+    })
+    const dialog=renderer.getByRole('dialog',{name:'Mounted dialog'})
+    await expect(dialog).toBeVisible()
+    await expect(renderer.getByText('Rendered in the application mount')).toBeVisible()
+    const notice = await editor.evaluate(node => {
+        const modal = node as HTMLElement & {
+            emit(name: string, detail: object): void
+        }
+        let observed: unknown
+        modal.parentElement?.addEventListener('modalaction', event => {
+            observed = {
+                detail: (event as CustomEvent).detail,
+                bubbles: event.bubbles,
+                composed: event.composed,
+            }
+        }, { once: true })
+        modal.emit('modalaction', { actionId: 'publish' })
+        return observed
+    })
+    assert.deepEqual(notice, {
+        detail: { actionId: 'publish' },
+        bubbles: true,
+        composed: true,
+    })
+    await editor.getByRole('button',{name:'Close dialog',exact:true}).click()
+    await expect(dialog).toBeHidden()
+    await expect(renderer.locator('cb-modal')).toHaveCount(1)
+    await editor.evaluate(node=>{
+        const replacement=document.createElement('cb-modal') as HTMLElement & {heading:string;open:boolean}
+        replacement.heading='Replacement dialog'
+        replacement.style.pointerEvents='auto'
+        node.replaceWith(replacement)
+        replacement.open=true
+    })
+    await expect(renderer.getByRole('dialog',{name:'Replacement dialog'})).toBeVisible()
+    return {children:await renderer.locator('cb-modal').count()}
+}

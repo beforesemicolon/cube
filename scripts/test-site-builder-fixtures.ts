@@ -73,6 +73,10 @@ function cubeNode(slug: string, attributes: Record<string, string> = {}, childre
 export function componentFixture(entry: CubeCase): FixtureNode {
     const children = ['popover','hover-card'].includes(entry.slug)
         ? [{ name: 'button', attributes: { slot: 'trigger' }, children: ['Inspect details'] }, { name: 'input', attributes: { 'aria-label': 'Details' } }]
+        : entry.slug === 'modal-renderer'
+        ? [cubeNode('modal', { heading: 'Mounted dialog', 'cancel-label': 'Close dialog' }, [
+            { name: 'p', children: ['Rendered in the application mount'] },
+        ])]
         : entry.slug === 'tooltip'
         ? [{ name: 'button', attributes: { 'aria-describedby': 'existing-help' }, children: ['Open settings'] }]
         : entry.slug === 'tooltip-provider'
