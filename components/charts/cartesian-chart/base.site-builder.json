@@ -1,0 +1,36 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CartesianChartBase",
+    "extends": "ChartBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-cartesian-chart-base",
+            "chartKind": "cartesian"
+        }
+    },
+    "props": {
+        "series": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "xAxis": {
+            "type": "object",
+            "default": {}
+        },
+        "yAxis": {
+            "type": "object",
+            "default": {}
+        },
+        "inverted": {
+            "type": "boolean",
+            "default": false
+        },
+        "stacking": {
+            "type": "string",
+            "optional": true
+        }
+    }
+}

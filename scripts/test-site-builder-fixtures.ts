@@ -26,6 +26,14 @@ export interface FixtureNode extends Omit<TemplateNodeV1, 'children' | 'attribut
     children?: Array<FixtureNode | string>
 }
 
+const chartAttributes = {
+    heading: 'Sales', 'empty-text': 'No data available.', 'loading-text': 'Loading chart',
+    'error-text': 'Unable to load chart.', 'no-match-text': 'No visible data',
+    'legend-label': 'Legend', 'table-label': 'View data table', 'series-label': 'Series',
+    'category-label': 'Category', 'value-label': 'Value', 'navigate-label': 'Explore chart',
+    'instructions-text': 'Use arrow keys to explore data points.', 'pinned-text': 'Pinned', 'unpin-label': 'Unpin',
+} as const
+
 const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     button: { label: 'Save changes', variant: 'primary' },
     link: { href: '#example', label: 'Read more' },
@@ -40,6 +48,9 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
     'rich-text-editor': { value: 'Hello world', variant: 'box', 'accessible-label': 'Content', 'toolbar-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
     'rich-text-toolbar': { 'accessible-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
+    'file-browser': { 'accessible-label': 'Project files', 'search-label': 'Search files', 'upload-enabled': 'true', 'upload-label': 'Upload files', 'root-label': 'Files', 'empty-label': 'No files', 'grid-view-label': 'Grid', 'table-view-label': 'Table', 'select-entry-label': 'Select {entry}', 'deselect-entry-label': 'Deselect {entry}', 'name-label': 'Name', 'type-label': 'Type', 'size-label': 'Size', 'modified-label': 'Updated' },
+    'cartesian-chart': chartAttributes,
+    'pie-chart': chartAttributes,
     table: { label: 'Project items', 'empty-label': 'Nothing to show', 'resize-column-label': 'Resize {column}', 'sort-ascending-label': 'Sort {column} ascending', 'sort-descending-label': 'Sort {column} descending', 'select-row-label': 'Select {row}', 'deselect-row-label': 'Deselect {row}', 'select-all-label': 'Select all' },
     combobox: { 'accessible-label': 'Choose channels', 'toggle-label': 'Show options', 'remove-label': 'Remove {label}', 'empty-label': 'No matches', multi: 'true', 'allow-custom': 'true' },
     'gradient-editor': { 'accessible-label': 'Edit background gradient', 'type-label': 'Type', 'linear-label': 'Linear', 'radial-label': 'Radial', 'angle-label': 'Angle', 'shape-label': 'Shape', 'extent-label': 'Size', 'position-label': 'Origin', 'stops-label': 'Color stops', 'stop-label': 'Color stop {index} at {position}', 'add-stop-label': 'Add stop', 'remove-stop-label': 'Remove stop', 'hex-label': 'HEX', 'plane-label': 'Color plane', 'close-label': 'Close color' },

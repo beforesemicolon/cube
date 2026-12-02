@@ -1,0 +1,343 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileBrowserBase",
+    "extends": "BaseComponent",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-file-browser-base",
+            "resourceBrowser": true,
+            "computed": {
+                "view": {
+                    "op": "resource-browser-view",
+                    "value": null
+                },
+                "entries": {
+                    "op": "resource-browser-entries",
+                    "value": null
+                },
+                "picked": {
+                    "op": "resource-browser-selected",
+                    "value": null
+                },
+                "rows": {
+                    "op": "resource-browser-rows",
+                    "value": null
+                },
+                "columns": {
+                    "op": "resource-browser-columns",
+                    "value": null
+                }
+            }
+        }
+    },
+    "props": {
+        "entries": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "pathItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "actions": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "currentFolderId": {
+            "type": "string",
+            "default": ""
+        },
+        "query": {
+            "type": "string",
+            "default": ""
+        },
+        "view": {
+            "type": "string",
+            "default": "grid"
+        },
+        "sortBy": {
+            "type": "string",
+            "default": "name"
+        },
+        "sortDirection": {
+            "type": "string",
+            "default": "asc"
+        },
+        "selectionMode": {
+            "type": "string",
+            "default": "single"
+        },
+        "selectedIds": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "string"
+            }
+        },
+        "maxSelections": {
+            "type": "number",
+            "default": 0
+        },
+        "selectionCountLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectionLimitLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectedFilesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "clearSelectionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeSelectionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchable": {
+            "type": "boolean",
+            "default": true
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "toolbarEnabled": {
+            "type": "boolean",
+            "default": true
+        },
+        "createFolderEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "createFolderLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "createFolderDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "uploading": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "refreshing": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "actionMenuLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectionActionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchPlaceholder": {
+            "type": "string",
+            "default": ""
+        },
+        "gridViewLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "tableViewLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "breadcrumbLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandPathLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rootLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "nameLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "typeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "modifiedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyIcon": {
+            "type": "string",
+            "default": "folder"
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "noMatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "deselectEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortAscendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortDescendingLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforefilterchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "filterchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeviewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "viewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforenavigate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "navigate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "selectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeentryopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "entryopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforesortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "sortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "createfolderrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "uploadrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "refreshrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

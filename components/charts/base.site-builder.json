@@ -1,0 +1,586 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChartBase",
+    "extends": "BaseComponent",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-chart-base",
+            "chart": true,
+            "computed": {
+                "view": {
+                    "op": "chart-view",
+                    "value": null
+                },
+                "legend": {
+                    "op": "chart-legend",
+                    "value": null
+                },
+                "data": {
+                    "op": "chart-table",
+                    "value": null
+                }
+            }
+        }
+    },
+    "props": {
+        "heading": {
+            "type": "string",
+            "default": ""
+        },
+        "description": {
+            "type": "string",
+            "default": ""
+        },
+        "status": {
+            "type": "string",
+            "default": "finished"
+        },
+        "height": {
+            "type": "number",
+            "optional": true
+        },
+        "visibleSeries": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "optional": true
+        },
+        "visibleSegments": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "optional": true
+        },
+        "zoomable": {
+            "type": "boolean",
+            "default": false
+        },
+        "patterns": {
+            "type": "boolean",
+            "default": false
+        },
+        "accessibleLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingText": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyText": {
+            "type": "string",
+            "default": ""
+        },
+        "noMatchText": {
+            "type": "string",
+            "default": ""
+        },
+        "errorText": {
+            "type": "string",
+            "default": ""
+        },
+        "retryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "showAllLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "legendLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "tableLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "seriesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "categoryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "valueLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rangeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "percentageLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "missingText": {
+            "type": "string",
+            "default": ""
+        },
+        "navigateLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "instructionsText": {
+            "type": "string",
+            "default": ""
+        },
+        "pinnedText": {
+            "type": "string",
+            "default": ""
+        },
+        "unpinLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "zoomInLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "zoomOutLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resetZoomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "messages": {
+            "type": "object",
+            "optional": true
+        },
+        "valueFormatter": {
+            "type": "object",
+            "optional": true
+        }
+    },
+    "scripts": [
+        {
+            "src": "library-asset:dist/site-builder/assets/chart.js",
+            "type": "module"
+        }
+    ],
+    "handlers": {
+        "legend": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "legend",
+                    "id": "{{legend.id}}"
+                }
+            }
+        ],
+        "pin": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "pin"
+                }
+            }
+        ],
+        "focus": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "focus"
+                }
+            }
+        ],
+        "blur": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "blur"
+                }
+            }
+        ],
+        "keyboard": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "keyboard"
+                }
+            }
+        ],
+        "unpin": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "unpin"
+                }
+            }
+        ],
+        "all": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "all"
+                }
+            }
+        ],
+        "retry": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "retry"
+                }
+            }
+        ],
+        "zoom-in": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "zoom-in"
+                }
+            }
+        ],
+        "zoom-out": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "zoom-out"
+                }
+            }
+        ],
+        "zoom-reset": [
+            {
+                "use": "component.chart.action",
+                "input": {
+                    "action": "zoom-reset"
+                }
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/common.css */\n:host {\n  display: block;\n  color: var(--color-foreground, #20262B);\n  font: var(--typography-body-font-size, 14px)/var(--typography-body-line-height, 1.5) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  container-type: inline-size;\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\nselect,\ninput {\n  font: inherit;\n  color: inherit;\n}\nbutton,\nselect {\n  min-height: var(--component-control-height, 28px);\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--radius-sm, 6px);\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);\n}\nbutton {\n  cursor: pointer;\n  touch-action: manipulation;\n}\nbutton:hover {\n  background: var(--color-selection, #EAF1FF);\n}\nbutton:disabled {\n  opacity: .5;\n  cursor: not-allowed;\n}\n:focus-visible {\n  outline: 2px solid var(--color-focus, #2563EB);\n  outline-offset: 2px;\n}\ninput[type=range] {\n  accent-color: var(--color-primary, #2563EB);\n  min-height: var(--component-control-height, 28px);\n  min-width: 0;\n}\n[part~=status] {\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=actions] {\n  display: flex;\n  gap: var(--spacing-sm, 8px);\n  flex-wrap: wrap;\n  align-items: center;\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n\n/* components/charts/view.css */\n[part=chart] {\n  padding: var(--spacing-lg, 16px);\n  border: 1px solid var(--color-separator, #DAE0E4);\n  border-radius: var(--radius-md, 10px);\n  background: var(--color-surface, #FFFFFF);\n}\n[part=title] {\n  font-weight: 600;\n  font-size: var(--component-title-font-size,14px);\n}\n[part=description],\n[part=instructions] {\n  color: var(--color-muted-foreground, #606B73);\n}\n[part=legend] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--spacing-sm, 8px);\n  margin-block: var(--spacing-sm, 8px);\n}\n[part=legend-item] {\n  display: inline-flex;\n  max-inline-size: 100%;\n}\n[part=legend-swatch] {\n  display: inline-block;\n  inline-size: var(--component-chart-swatch-size,10px);\n  block-size: var(--component-chart-swatch-size,10px);\n  border: 1px solid currentColor;\n  border-radius: var(--component-chart-swatch-radius,2px);\n}\ncb-button[part=navigator]::part(description) {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n[part=plot] {\n  width: 100%;\n  height: var(--component-chart-height, 320px);\n  min-width: 0;\n}\n[part=instructions] {\n  font-size: .85em;\n}\n[part=details] {\n  min-height: 1.5em;\n}\ncb-expandable-section[part=data] {\n  margin-block-start: var(--spacing-sm, 8px);\n}\ncb-table[part=data-table] {\n  --component-table-min-width:100%;\n  --component-table-max-height:none;\n}\n@container (max-width:480px) {\n  [part=chart] {\n    padding: var(--spacing-sm, 8px);\n  }\n  [part=actions] {\n    gap: var(--spacing-xs, 4px);\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "section",
+            "attributes": {
+                "part": "chart",
+                "data-chart-ref": "group",
+                "role": "group",
+                "aria-label": "{{computed.view.groupLabel}}",
+                "aria-describedby": "{{computed.view.descriptionId}}",
+                "aria-busy": "{{computed.view.busy}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "title",
+                        "id": "{{computed.view.titleId}}",
+                        "hidden": "{{computed.view.hideHeading}}"
+                    },
+                    "children": [
+                        "{{computed.view.heading}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "description",
+                        "id": "{{computed.view.descriptionId}}",
+                        "hidden": "{{computed.view.hideDescription}}"
+                    },
+                    "children": [
+                        "{{computed.view.description}}"
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "legend",
+                        "role": "group",
+                        "aria-label": "{{computed.view.legendLabel}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "legend-item",
+                                "exportparts": "control:legend-item-control,label:legend-item-label,button-label:legend-item-label,icon:legend-item-icon,description:legend-item-description",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "pressed": "{{legend.visible}}",
+                                "label": "{{legend.name}}",
+                                "accessible-label": "{{legend.name}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "legend-swatch",
+                                        "slot": "prefix",
+                                        "aria-hidden": "true",
+                                        "data-chart-swatch": "{{legend.id}}"
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "legend-label"
+                                    },
+                                    "children": [
+                                        "{{legend.name}}"
+                                    ]
+                                }
+                            ],
+                            "events": {
+                                "change": "legend"
+                            },
+                            "repeat": {
+                                "items": "{{computed.legend}}",
+                                "item": "legend",
+                                "key": "legend.id"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "plot",
+                        "data-chart-ref": "plot",
+                        "aria-hidden": "true",
+                        "hidden": "{{computed.view.hasStatus}}"
+                    }
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "status",
+                        "role": "status",
+                        "hidden": "{{computed.view.noStatus}}"
+                    },
+                    "children": [
+                        "{{computed.view.status}}"
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "navigator",
+                                "exportparts": "control:navigator-control,label:navigator-label,button-label:navigator-label,icon:navigator-icon,description:navigator-description",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "pressed": "{{computed.view.pinned}}",
+                                "label": "{{computed.view.navigatorLabel}}",
+                                "accessible-label": "{{computed.view.navigatorAccessible}}",
+                                "description": "{{computed.view.instructions}}",
+                                "disabled": "{{computed.view.unavailable}}"
+                            },
+                            "events": {
+                                "change": "pin",
+                                "focusin": "focus",
+                                "focusout": "blur",
+                                "keydown": "keyboard"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "unpin",
+                                "label": "{{computed.view.unpinLabel}}",
+                                "accessible-label": "{{computed.view.unpinLabel}}",
+                                "icon-only": false,
+                                "icon": "",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideUnpin}}"
+                            },
+                            "events": {
+                                "action": "unpin"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "show-all",
+                                "label": "{{computed.view.showAllLabel}}",
+                                "accessible-label": "{{computed.view.showAllLabel}}",
+                                "icon-only": false,
+                                "icon": "",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideShowAll}}"
+                            },
+                            "events": {
+                                "action": "all"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "retry",
+                                "label": "{{computed.view.retryLabel}}",
+                                "accessible-label": "{{computed.view.retryLabel}}",
+                                "icon-only": false,
+                                "icon": "",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideRetry}}"
+                            },
+                            "events": {
+                                "action": "retry"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "zoom-in",
+                                "label": "{{computed.view.zoomInLabel}}",
+                                "accessible-label": "{{computed.view.zoomInLabel}}",
+                                "icon-only": true,
+                                "icon": "plus",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideZoom}}"
+                            },
+                            "events": {
+                                "action": "zoom-in"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "zoom-out",
+                                "label": "{{computed.view.zoomOutLabel}}",
+                                "accessible-label": "{{computed.view.zoomOutLabel}}",
+                                "icon-only": true,
+                                "icon": "minus",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideZoom}}"
+                            },
+                            "events": {
+                                "action": "zoom-out"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "reset-zoom",
+                                "label": "{{computed.view.resetZoomLabel}}",
+                                "accessible-label": "{{computed.view.resetZoomLabel}}",
+                                "icon-only": true,
+                                "icon": "reset",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "hidden": "{{computed.view.hideZoom}}"
+                            },
+                            "events": {
+                                "action": "zoom-reset"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "instructions",
+                        "id": "{{computed.view.keysId}}",
+                        "hidden": "{{computed.view.hideInstructions}}"
+                    },
+                    "children": [
+                        "{{computed.view.instructions}}"
+                    ]
+                },
+                {
+                    "name": "p",
+                    "attributes": {
+                        "part": "details",
+                        "role": "status",
+                        "hidden": "{{computed.view.hideDetails}}"
+                    },
+                    "children": [
+                        "{{computed.view.details}}"
+                    ]
+                },
+                {
+                    "name": "ExpandableSection",
+                    "attributes": {
+                        "part": "data",
+                        "exportparts": "trigger:data-trigger,label:data-label,counter:data-counter,panel:data-panel,content:data-content",
+                        "variant": "default",
+                        "heading-level": 2,
+                        "disable-content-padding": true,
+                        "label": "{{computed.view.tableLabel}}",
+                        "counter": "{{computed.view.counter}}",
+                        "hidden": "{{computed.view.hideTable}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Table",
+                            "attributes": {
+                                "part": "data-table",
+                                "exportparts": "root:data-table-root,table:data-table-grid,head:data-table-head,row:data-table-row,cell:data-table-cell",
+                                "density": "compact",
+                                "resizable": false,
+                                "wrap": true,
+                                "label": "{{computed.view.tableLabel}}",
+                                "empty-label": "{{computed.view.emptyText}}",
+                                "loading-label": "{{computed.view.loadingText}}",
+                                "items": "{{computed.data.rows}}",
+                                "columns": "{{computed.data.columns}}",
+                                "item-key": "id"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "data-chart-ref": "probe",
+                        "part": "color-probe",
+                        "hidden": true
+                    }
+                }
+            ]
+        }
+    ],
+    "events": {
+        "error": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "visibilitychange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "select": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "zoomchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "retry": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

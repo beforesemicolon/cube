@@ -2817,3 +2817,45 @@ export async function exerciseTable(page: Page): Promise<Record<string, string |
     await expect.poll(async()=>Number(await resizer.getAttribute('aria-valuenow'))).toBeGreaterThan(before)
     return {first:await table.locator('tbody [part~=data-row]').first().getAttribute('data-row-key')}
 }
+
+export async function exerciseFileBrowser(page: Page): Promise<{selected: string; upload: boolean}> {
+    const host = page.locator('cb-file-browser[data-cube-parity]')
+    await expect(host.getByText('No files')).toBeVisible()
+    await host.evaluate(node => Object.assign(node, {
+        entries: [{ id: 'folder', type: 'folder', name: 'Projects' },
+            { id: 'sheet', type: 'file', name: 'Budget.csv', metadata: ['Finance'], size: 45 }],
+    }))
+    await expect(host.locator('[data-id=sheet] cb-icon[name=table]')).toBeVisible()
+    await expect(host.getByText('file · Finance')).toBeVisible()
+    await host.getByRole('option', { name: 'Select Budget.csv' }).click()
+    await expect(host).toHaveJSProperty('selectedIds', ['sheet'])
+    await expect(host.getByRole('button', { name: '1 selected' })).toBeVisible()
+    await host.evaluate(node => node.addEventListener('uploadrequest', () => { document.body.dataset.resourceUpload = 'true' }))
+    await host.getByRole('button', { name: 'Upload files' }).click()
+    await host.evaluate(node => { Reflect.set(node, 'view', 'table') })
+    await expect(host.getByRole('row').filter({ hasText: 'Budget.csv' }).locator('cb-icon[name=table]')).toBeVisible()
+    return { selected: await host.getByRole('button', { name: '1 selected' }).getAttribute('label') ?? '', upload: await page.locator('body').getAttribute('data-resource-upload') === 'true' }
+}
+
+export async function exerciseChart(page: Page, kind: 'cartesian' | 'pie'): Promise<{ rows: number; details: boolean }> {
+    const host = page.locator(`cb-${kind}-chart[data-cube-parity]`)
+    await expect(host.locator('[part=status]')).toHaveText('No data available.')
+    await host.evaluate((node, pie) => {
+        Reflect.set(node, 'series', pie
+            ? { id: 'sales', name: 'Sales', data: [{ id: 'red', name: 'Red', value: 4 }, { id: 'blue', name: 'Blue', value: 6 }] }
+            : [{ id: 'amount', name: 'Amount', type: 'line', data: [4, 6, 11] }])
+    }, kind === 'pie')
+    await expect(host.locator('[part=plot] svg')).toBeVisible()
+    const toggle = host.locator('cb-button[part=legend-item]').first().getByRole('button')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    const navigator = host.locator('[part=navigator]').getByRole('button')
+    await navigator.focus()
+    await navigator.press('ArrowRight')
+    await expect(host.locator('[part=details]')).toContainText('6')
+    await host.getByRole('button', { name: /View data table/ }).click()
+    const rows = await host.getByRole('table', { name: 'View data table' }).getByRole('row').count()
+    return { rows, details: true }
+}

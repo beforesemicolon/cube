@@ -1,0 +1,29 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PieChartBase",
+    "extends": "ChartBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-pie-chart-base",
+            "chartKind": "pie"
+        }
+    },
+    "props": {
+        "series": {
+            "type": "object",
+            "optional": true
+        },
+        "variant": {
+            "type": "string",
+            "optional": true
+        },
+        "innerTitle": {
+            "type": "string",
+            "default": ""
+        },
+        "innerDescription": {
+            "type": "string",
+            "default": ""
+        }
+    }
+}

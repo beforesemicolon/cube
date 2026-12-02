@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CartesianChart",
+    "extends": "CartesianChartBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cartesian-chart"
+        }
+    },
+    "description": "Interactive cartesian chart with keyboard navigation and an accessible data table.",
+    "category": "charts"
+}

@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PieChart",
+    "extends": "PieChartBase",
+    "config": {
+        "webComponent": {
+            "tag": "cb-pie-chart"
+        }
+    },
+    "description": "Interactive pie chart with keyboard navigation and an accessible data table.",
+    "category": "charts"
+}

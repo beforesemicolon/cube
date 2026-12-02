@@ -1,0 +1,782 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileBrowser",
+    "extends": "FileBrowserBase",
+    "description": "Browse and select files and folders in a grid or sortable table.",
+    "category": "data-display",
+    "config": {
+        "webComponent": {
+            "tag": "cb-file-browser"
+        }
+    },
+    "handlers": {
+        "query": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "query"
+                }
+            }
+        ],
+        "view": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "view"
+                }
+            }
+        ],
+        "refresh": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "refresh"
+                }
+            }
+        ],
+        "create": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "create"
+                }
+            }
+        ],
+        "upload": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "upload"
+                }
+            }
+        ],
+        "navigate": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "navigate"
+                }
+            }
+        ],
+        "engage": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "engage",
+                    "id": "{{entry.id}}"
+                }
+            }
+        ],
+        "open": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "open",
+                    "id": "{{entry.id}}"
+                }
+            }
+        ],
+        "action": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "action"
+                }
+            }
+        ],
+        "entry-action": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "action",
+                    "id": "{{entry.id}}"
+                }
+            }
+        ],
+        "selection-candidate": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "selection-candidate"
+                }
+            }
+        ],
+        "selection-change": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "selection-change"
+                }
+            }
+        ],
+        "row-open": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "row-open"
+                }
+            }
+        ],
+        "sort": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "sort"
+                }
+            }
+        ],
+        "clear": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "clear"
+                }
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "remove",
+                    "id": "{{picked.id}}"
+                }
+            }
+        ],
+        "escape": [
+            {
+                "use": "component.resource-browser.action",
+                "input": {
+                    "action": "escape"
+                }
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    },
+    "styles": [
+        {
+            "content": "/* components/theme/box-sizing.css */\n:host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* components/theme/interaction.css */\n:where(button, a[href], area[href], summary, select, label, input[type=button], input[type=submit], input[type=reset], input[type=image], input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: pointer;\n}\n:host(:is([role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem])) {\n  cursor: pointer;\n}\n:disabled,\n[aria-disabled=true],\nlabel:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(button, a[href], summary, select, label, input, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=treeitem]) {\n  cursor: not-allowed;\n}\n\n/* components/theme/editor.css */\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* components/data-display/file-browser/styles.css */\n:host {\n  display: block;\n  flex: 1;\n  block-size: 100%;\n  min-block-size: 0;\n  inline-size: 100%;\n  min-inline-size: 0;\n  container-type: inline-size;\n}\n[part~=browser] {\n  block-size: var(--component-file-browser-height, 100%);\n  min-block-size: 0;\n  overflow: hidden;\n}\n[part~=toolbar] {\n  flex: none;\n  --component-action-bar-padding-block: 0;\n  --component-action-bar-padding-inline: 0;\n  --component-action-bar-border: 0;\n  --component-action-bar-radius: 0;\n  --component-action-bar-background: transparent;\n}\n[part~=toolbar-main] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm, 8px);\n  min-inline-size: 0;\n  flex: 1;\n}\n[part~=toolbar-actions] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--spacing-xs, 4px);\n}\n[part~=search] {\n  display: block;\n  inline-size: min(280px, 100%);\n  min-inline-size: 0;\n}\n[part~=path] {\n  padding-block-end: var(--spacing-sm, 8px);\n  flex: none;\n  border-block-end: 1px solid var(--color-separator);\n}\n[part~=content] {\n  flex: 1 1 auto;\n  min-inline-size: 0;\n  min-block-size: 0;\n  overflow: auto;\n  overscroll-behavior: contain;\n}\n[part~=grid] {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));\n  gap: var(--spacing-sm, 8px);\n}\n[part~=entry-shell] {\n  position: relative;\n  min-inline-size: 0;\n}\n[part~=entry] {\n  display: block;\n  min-inline-size: 0;\n  min-block-size: 132px;\n  padding: 0;\n  text-align: start;\n  background: var(--color-surface);\n  border: 1px solid var(--color-separator);\n  border-radius: var(--radius-sm);\n}\n[part~=entry-actions] {\n  position: absolute;\n  z-index: 1;\n  inset-block-start: var(--spacing-xs, 4px);\n  inset-inline-end: var(--spacing-xs, 4px);\n}\n[part~=entry]::part(control) {\n  display: block;\n  box-sizing: border-box;\n  inline-size: 100%;\n  block-size: auto;\n  padding: var(--spacing-sm, 8px);\n  text-align: inherit;\n}\n[part~=entry]::part(button-label) {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: var(--spacing-sm, 8px);\n  white-space: normal;\n}\n[part~=entry][aria-selected=true] {\n  border-color: var(--color-primary);\n  background: var(--color-selection);\n}\n[part~=entry-preview] {\n  position: relative;\n  display: grid;\n  place-items: center;\n  min-inline-size: 0;\n  min-block-size: 160px;\n  overflow: hidden;\n  border-radius: var(--radius-sm);\n  background: var(--color-surface-muted);\n}\n[part~=entry-thumbnail] {\n  position: absolute;\n  inset: 0;\n  inline-size: 100%;\n  block-size: 100%;\n  --component-image-placeholder-color: var(--color-primary);\n}\n[part~=entry-thumbnail]::part(fallback-icon),\n[part~=entry-icon] {\n  --component-icon-size: 32px;\n  inline-size: 32px;\n  block-size: 32px;\n  color: var(--color-primary);\n}\n[part~=entry-copy] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  min-inline-size: 0;\n}\n[part~=entry-name] {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 600;\n}\n[part~=entry-meta] {\n  min-inline-size: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size, 11px);\n}\n[part~=selection-check] {\n  position: absolute;\n  inset-block-start: 6px;\n  inset-inline-end: 6px;\n  padding: 3px;\n  border-radius: 50%;\n  color: var(--color-primary-foreground, #fff);\n  background: var(--color-primary);\n  --component-icon-size: 12px;\n}\n[part~=selection] {\n  flex: none;\n  align-self: flex-start;\n}\n[part~=selection-count] {\n  white-space: nowrap;\n}\n[part~=selection-toolbar] {\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size, 11px);\n  margin-block-end: var(--spacing-sm, 8px);\n}\n[part~=selected-files] {\n  max-block-size: 220px;\n  overscroll-behavior: contain;\n}\n[part~=selected-file] {\n  min-inline-size: 0;\n}\n[part~=selected-file-name] {\n  min-inline-size: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n[part~=remove-selection] {\n  flex: none;\n}\n[part~=state] {\n  display: grid;\n  place-items: center;\n  min-block-size: 180px;\n  color: var(--color-muted-foreground);\n  text-align: center;\n}\n[part~=file-name] {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--spacing-sm, 8px);\n  min-inline-size: 0;\n}\n@container (max-width:520px) {\n  [part~=toolbar]::part(bar) {\n    flex-direction: column;\n    align-items: stretch;\n  }\n  [part~=toolbar]::part(start),\n  [part~=toolbar]::part(actions) {\n    inline-size: 100%;\n    max-inline-size: none;\n  }\n  [part~=toolbar-main],\n  [part~=toolbar-actions],\n  [part~=search] {\n    inline-size: 100%;\n  }\n  [part~=toolbar-actions] {\n    flex-wrap: wrap;\n    min-inline-size: 0;\n  }\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "Col",
+            "attributes": {
+                "part": "browser",
+                "gap": "md",
+                "role": "region",
+                "tabindex": -1,
+                "aria-label": "{{computed.view.accessible}}"
+            },
+            "children": [
+                {
+                    "name": "ActionBar",
+                    "attributes": {
+                        "part": "toolbar",
+                        "wrap": true,
+                        "accessible-label": "{{computed.view.accessible}}"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "toolbar-main",
+                                "slot": "start"
+                            },
+                            "children": [
+                                {
+                                    "name": "TextInput",
+                                    "attributes": {
+                                        "part": "search",
+                                        "hidden": "{{computed.view.hideSearch}}",
+                                        "accessible-label": "{{props.searchLabel}}",
+                                        "placeholder": "{{props.searchPlaceholder}}",
+                                        "value": "{{props.query}}",
+                                        "disabled": "{{computed.view.unavailable}}"
+                                    },
+                                    "events": {
+                                        "change": "query"
+                                    }
+                                },
+                                {
+                                    "name": "Popover",
+                                    "attributes": {
+                                        "part": "selection",
+                                        "accessible-label": "{{computed.view.listLabel}}",
+                                        "popup-max-width": "360px",
+                                        "popup-max-height": "360px",
+                                        "disabled": "{{computed.view.unavailable}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "selection-count",
+                                                "slot": "trigger",
+                                                "variant": "secondary",
+                                                "size": "sm",
+                                                "label": "{{computed.view.countLabel}}",
+                                                "disabled": "{{computed.view.unavailable}}"
+                                            }
+                                        },
+                                        {
+                                            "name": "Row",
+                                            "attributes": {
+                                                "part": "selection-toolbar",
+                                                "gap": "sm",
+                                                "align": "center",
+                                                "justify": "space-between"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "role": "status"
+                                                    },
+                                                    "children": [
+                                                        "{{computed.view.selectStatus}}"
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "Button",
+                                                    "attributes": {
+                                                        "part": "clear-selection",
+                                                        "label": "{{props.clearSelectionLabel}}",
+                                                        "size": "xs",
+                                                        "variant": "ghost",
+                                                        "hidden": "{{computed.view.hideClear}}",
+                                                        "disabled": "{{computed.view.unavailable}}"
+                                                    },
+                                                    "events": {
+                                                        "action": "clear"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "List",
+                                            "attributes": {
+                                                "part": "selected-files",
+                                                "gap": "xs",
+                                                "accessible-label": "{{computed.view.listLabel}}"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "Row",
+                                                    "attributes": {
+                                                        "part": "selected-file",
+                                                        "role": "listitem",
+                                                        "align": "center",
+                                                        "justify": "space-between",
+                                                        "gap": "sm"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "selected-file-name",
+                                                                "title": "{{picked.name}}"
+                                                            },
+                                                            "children": [
+                                                                "{{picked.name}}"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "name": "Button",
+                                                            "attributes": {
+                                                                "part": "remove-selection",
+                                                                "icon": "close",
+                                                                "icon-only": true,
+                                                                "variant": "ghost",
+                                                                "size": "xs",
+                                                                "accessible-label": "{{picked.label}}",
+                                                                "disabled": "{{computed.view.unavailable}}"
+                                                            },
+                                                            "events": {
+                                                                "action": "remove"
+                                                            }
+                                                        }
+                                                    ],
+                                                    "repeat": {
+                                                        "items": "{{computed.picked}}",
+                                                        "item": "picked",
+                                                        "key": "{{picked.id}}"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "events": {
+                                        "keydown": "escape"
+                                    },
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.view.selectInToolbar"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "slot",
+                                    "attributes": {
+                                        "name": "toolbar",
+                                        "part": "toolbar-content"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "toolbar-actions"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "refresh",
+                                        "icon": "reset",
+                                        "icon-only": true,
+                                        "label": "{{props.refreshLabel}}",
+                                        "hidden": "{{computed.view.hideRefresh}}",
+                                        "loading": "{{props.refreshing}}",
+                                        "disabled": "{{computed.view.disableRefresh}}"
+                                    },
+                                    "events": {
+                                        "action": "refresh"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "create-folder",
+                                        "icon": "folderAdd",
+                                        "label": "{{props.createFolderLabel}}",
+                                        "hidden": "{{computed.view.hideCreate}}",
+                                        "disabled": "{{computed.view.disableCreate}}"
+                                    },
+                                    "events": {
+                                        "action": "create"
+                                    }
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "upload",
+                                        "icon": "upload",
+                                        "label": "{{props.uploadLabel}}",
+                                        "hidden": "{{computed.view.hideUpload}}",
+                                        "loading": "{{props.uploading}}",
+                                        "disabled": "{{computed.view.disableUpload}}"
+                                    },
+                                    "events": {
+                                        "action": "upload"
+                                    }
+                                },
+                                {
+                                    "name": "Dropdown",
+                                    "attributes": {
+                                        "part": "selection-actions",
+                                        "icon": "more",
+                                        "icon-only": true,
+                                        "label": "{{props.selectionActionsLabel}}",
+                                        "items": "{{computed.view.selectionActions}}"
+                                    },
+                                    "events": {
+                                        "change": "action"
+                                    },
+                                    "when": {
+                                        "truthy": {
+                                            "get": "computed.view.hasSelectionActions"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "SegmentedControl",
+                                    "attributes": {
+                                        "part": "view-toggle",
+                                        "accessible-label": "{{computed.view.accessible}}",
+                                        "value": "{{props.view}}",
+                                        "disabled": "{{computed.view.unavailable}}",
+                                        "items": "{{computed.view.views}}"
+                                    },
+                                    "events": {
+                                        "change": "view"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.view.toolbar"
+                        }
+                    }
+                },
+                {
+                    "name": "Popover",
+                    "attributes": {
+                        "part": "selection",
+                        "accessible-label": "{{computed.view.listLabel}}",
+                        "popup-max-width": "360px",
+                        "popup-max-height": "360px",
+                        "disabled": "{{computed.view.unavailable}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "selection-count",
+                                "slot": "trigger",
+                                "variant": "secondary",
+                                "size": "sm",
+                                "label": "{{computed.view.countLabel}}",
+                                "disabled": "{{computed.view.unavailable}}"
+                            }
+                        },
+                        {
+                            "name": "Row",
+                            "attributes": {
+                                "part": "selection-toolbar",
+                                "gap": "sm",
+                                "align": "center",
+                                "justify": "space-between"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "role": "status"
+                                    },
+                                    "children": [
+                                        "{{computed.view.selectStatus}}"
+                                    ]
+                                },
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "clear-selection",
+                                        "label": "{{props.clearSelectionLabel}}",
+                                        "size": "xs",
+                                        "variant": "ghost",
+                                        "hidden": "{{computed.view.hideClear}}",
+                                        "disabled": "{{computed.view.unavailable}}"
+                                    },
+                                    "events": {
+                                        "action": "clear"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "List",
+                            "attributes": {
+                                "part": "selected-files",
+                                "gap": "xs",
+                                "accessible-label": "{{computed.view.listLabel}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "Row",
+                                    "attributes": {
+                                        "part": "selected-file",
+                                        "role": "listitem",
+                                        "align": "center",
+                                        "justify": "space-between",
+                                        "gap": "sm"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "selected-file-name",
+                                                "title": "{{picked.name}}"
+                                            },
+                                            "children": [
+                                                "{{picked.name}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "remove-selection",
+                                                "icon": "close",
+                                                "icon-only": true,
+                                                "variant": "ghost",
+                                                "size": "xs",
+                                                "accessible-label": "{{picked.label}}",
+                                                "disabled": "{{computed.view.unavailable}}"
+                                            },
+                                            "events": {
+                                                "action": "remove"
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.picked}}",
+                                        "item": "picked",
+                                        "key": "{{picked.id}}"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "events": {
+                        "keydown": "escape"
+                    },
+                    "when": {
+                        "truthy": {
+                            "get": "computed.view.selectStandalone"
+                        }
+                    }
+                },
+                {
+                    "name": "Breadcrumb",
+                    "attributes": {
+                        "part": "path",
+                        "accessible-label": "{{props.breadcrumbLabel}}",
+                        "expand-label": "{{props.expandPathLabel}}",
+                        "items": "{{computed.view.paths}}"
+                    },
+                    "events": {
+                        "navigate": "navigate"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "content"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "state"
+                            },
+                            "children": [
+                                {
+                                    "name": "Skeleton",
+                                    "attributes": {
+                                        "variant": "{{computed.view.loadingVariant}}",
+                                        "rows": 4,
+                                        "columns": 3,
+                                        "accessible-label": "{{props.loadingLabel}}"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.loading"
+                                }
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "state",
+                                "role": "status"
+                            },
+                            "children": [
+                                {
+                                    "name": "EmptyState",
+                                    "attributes": {
+                                        "icon": "{{props.emptyIcon}}",
+                                        "heading": "{{computed.view.emptyHeading}}"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.empty"
+                                }
+                            }
+                        },
+                        {
+                            "name": "Table",
+                            "attributes": {
+                                "part": "table",
+                                "label": "{{computed.view.accessible}}",
+                                "accessible-label": "{{computed.view.accessible}}",
+                                "items": "{{computed.rows}}",
+                                "columns": "{{computed.columns}}",
+                                "selectable-field": "selectable",
+                                "selection-mode": "{{computed.view.tableSelection}}",
+                                "selected-keys": "{{props.selectedIds}}",
+                                "item-key": "id",
+                                "row-activation": true,
+                                "sort-by": "{{props.sortBy}}",
+                                "sort-direction": "{{props.sortDirection}}",
+                                "resizable": true,
+                                "sticky-header": true,
+                                "select-row-label": "{{computed.view.selectRowLabel}}",
+                                "deselect-row-label": "{{computed.view.deselectRowLabel}}",
+                                "sort-ascending-label": "{{props.sortAscendingLabel}}",
+                                "sort-descending-label": "{{props.sortDescendingLabel}}"
+                            },
+                            "events": {
+                                "beforeselectionchange": "selection-candidate",
+                                "selectionchange": "selection-change",
+                                "rowactivate": "row-open",
+                                "sortchange": "sort"
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.showTable"
+                                }
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "grid",
+                                "role": "{{computed.view.gridRole}}",
+                                "aria-multiselectable": "{{computed.view.multi}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "entry-shell",
+                                        "data-id": "{{entry.id}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "entry",
+                                                "exportparts": "control:entry-control,label:entry-label,button-label:entry-label,icon:entry-icon,description:entry-description",
+                                                "data-bare": true,
+                                                "data-semantic-host": true,
+                                                "disabled": "{{entry.disabled}}",
+                                                "role": "{{entry.role}}",
+                                                "aria-selected": "{{entry.ariaSelected}}",
+                                                "accessible-label": "{{entry.label}}"
+                                            },
+                                            "children": [
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "entry-preview"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "Image",
+                                                            "attributes": {
+                                                                "part": "entry-thumbnail",
+                                                                "exportparts": "image:entry-image,fallback:entry-fallback,fallback-icon:entry-fallback-icon",
+                                                                "src": "{{entry.thumbnail}}",
+                                                                "fallback-icon": "{{entry.icon}}",
+                                                                "alt": ""
+                                                            },
+                                                            "events": {
+                                                                "error": "stop"
+                                                            },
+                                                            "when": {
+                                                                "truthy": {
+                                                                    "get": "entry.hasImage"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "name": "Icon",
+                                                            "attributes": {
+                                                                "name": "{{entry.icon}}",
+                                                                "part": "entry-icon icon",
+                                                                "decorative": true
+                                                            },
+                                                            "when": {
+                                                                "not": {
+                                                                    "truthy": {
+                                                                        "get": "entry.hasImage"
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "name": "Icon",
+                                                            "attributes": {
+                                                                "name": "check",
+                                                                "part": "selection-check",
+                                                                "decorative": true
+                                                            },
+                                                            "when": {
+                                                                "truthy": {
+                                                                    "get": "entry.isSelected"
+                                                                }
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "span",
+                                                    "attributes": {
+                                                        "part": "entry-copy"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "entry-name"
+                                                            },
+                                                            "children": [
+                                                                "{{entry.name}}"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "name": "span",
+                                                            "attributes": {
+                                                                "part": "entry-meta"
+                                                            },
+                                                            "children": [
+                                                                "{{entry.meta}}"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "events": {
+                                                "action": "engage",
+                                                "dblclick": "open"
+                                            }
+                                        },
+                                        {
+                                            "name": "Dropdown",
+                                            "attributes": {
+                                                "part": "entry-actions",
+                                                "icon": "three-dots-vertical",
+                                                "icon-only": true,
+                                                "size": "sm",
+                                                "label": "{{props.actionMenuLabel}}",
+                                                "items": "{{entry.actions}}"
+                                            },
+                                            "events": {
+                                                "change": "entry-action"
+                                            },
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "entry.hasActions"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.entries}}",
+                                        "item": "entry",
+                                        "key": "{{entry.id}}"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.showGrid"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
