@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BottomSheetBase",
+    "extends": "PanelDialogView",
+    "description": "Bottom positioned dialog.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-bottom-sheet-base",
+            "computed": {
+                "sheetMode": {
+                    "op": "boolean-attribute",
+                    "value": true
+                }
+            }
+        }
+    }
+}

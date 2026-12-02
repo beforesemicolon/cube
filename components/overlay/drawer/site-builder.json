@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Drawer",
+    "extends": "DrawerBase",
+    "description": "Accessible drawer dialog.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-drawer"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host {\n  display: contents;\n}\n[part~=dialog] {\n  position: fixed;\n  inset-block: 0;\n  inset-inline-start: auto;\n  inline-size: min(var(--component-drawer-width,400px), calc(100vw - 24px));\n  max-block-size: none;\n  block-size: 100dvh;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-inline-start: 1px solid var(--color-separator);\n  border-radius: 0;\n  background: var(--color-surface);\n  color: var(--color-foreground);\n  box-shadow: none;\n}\n:host([data-placement=start]) [part~=dialog] {\n  inset-inline-start: 0;\n  inset-inline-end: auto;\n  border-inline-start: 0;\n  border-inline-end: 1px solid var(--color-separator);\n  box-shadow: none;\n}\n[part~=dialog]::backdrop {\n  background: var(--component-overlay-backdrop,rgba(10,16,22,.48));\n}\n[part~=header] {\n  display: flex;\n  align-items: start;\n  justify-content: space-between;\n  gap: var(--spacing-md,14px);\n  padding: var(--spacing-lg,16px);\n  border-block-end: 1px solid var(--color-separator);\n}\n[part~=heading] {\n  display: block;\n  font-weight: 650;\n}\n[part~=description] {\n  display: block;\n  margin-block-start: 4px;\n  color: var(--color-muted-foreground);\n}\n[part~=body] {\n  padding: var(--spacing-lg,16px);\n  overflow: auto;\n}\n[part~=footer] {\n  display: flex;\n  justify-content: flex-end;\n  gap: var(--spacing-sm,8px);\n  padding: var(--spacing-md,14px) var(--spacing-lg,16px);\n  border-block-start: 1px solid var(--color-separator);\n}\n"
+        }
+    ]
+}

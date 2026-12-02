@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AlertDialog",
+    "extends": "AlertDialogBase",
+    "description": "Accessible alert-dialog dialog.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-alert-dialog"
+        }
+    }
+}

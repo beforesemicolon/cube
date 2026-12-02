@@ -1,0 +1,187 @@
+{
+    "schemaVersion": "1.0",
+    "name": "UnitInput",
+    "extends": "UnitInputBase",
+    "description": "Responsive numeric field and an independent unit selector.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-unit-input"
+        }
+    },
+    "handlers": {
+        "selectUnit": [
+            {
+                "use": "component.unit-input.choose"
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "unit-input"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "field-shell"
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "control input",
+                                        "type": "number",
+                                        "aria-label": "{{computed.accessibleName}}",
+                                        "aria-invalid": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.errorText"
+                                                        }
+                                                    },
+                                                    {
+                                                        "neq": [
+                                                            {
+                                                                "get": "attributes.data-field-invalid"
+                                                            },
+                                                            null
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.readOnly"
+                                                }
+                                            },
+                                            "then": "true",
+                                            "else": null
+                                        },
+                                        "aria-description": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.help"
+                                                }
+                                            },
+                                            "then": "{{computed.help}}",
+                                            "else": null
+                                        },
+                                        "value": "{{props.value}}",
+                                        "placeholder": "{{props.placeholder}}",
+                                        "min": "{{props.min}}",
+                                        "max": "{{props.max}}",
+                                        "step": "{{props.step}}",
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "form.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.readOnly"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "required": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.required"
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "aria-valuetext": "{{computed.unitView.valueText}}"
+                                    },
+                                    "events": {
+                                        "input": "commitNumber"
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "field-affix unit unit-static",
+                                        "aria-hidden": "true",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.unitView.showStatic"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "children": [
+                                        "{{computed.unitView.text}}"
+                                    ]
+                                },
+                                {
+                                    "name": "Select",
+                                    "attributes": {
+                                        "part": "unit unit-select",
+                                        "size": "{{props.size}}",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.unitView.showSelect"
+                                                    }
+                                                }
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "options": "{{computed.unitView.options}}",
+                                        "value": "{{computed.unitView.selected}}",
+                                        "accessible-label": "{{props.unitLabel}}",
+                                        "disabled": "{{computed.unitView.disabled}}",
+                                        "read-only": "{{props.readOnly}}",
+                                        "popup-max-width": "{{props.popupMaxWidth}}",
+                                        "popup-max-height": "{{props.popupMaxHeight}}"
+                                    },
+                                    "events": {
+                                        "change": "selectUnit"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

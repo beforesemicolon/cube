@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BottomSheet",
+    "extends": "BottomSheetBase",
+    "description": "Accessible bottom-sheet dialog.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-bottom-sheet"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host {\n  display: contents;\n}\n[part~=dialog] {\n  position: fixed;\n  inset: auto 0 0;\n  inline-size: min(var(--component-bottom-sheet-width,720px), 100vw);\n  max-block-size: min(85dvh, 760px);\n  margin: 0 auto;\n  padding: 0;\n  border: 1px solid var(--color-separator);\n  border-block-end: 0;\n  border-radius: var(--radius-lg) var(--radius-lg) 0 0;\n  background: var(--color-surface);\n  color: var(--color-foreground);\n  box-shadow: none;\n}\n[part~=dialog]::backdrop {\n  background: var(--component-overlay-backdrop,rgba(10,16,22,.48));\n}\n[part~=drag-handle] {\n  inline-size: 40px;\n  block-size: 4px;\n  margin: 8px auto 0;\n  border-radius: 999px;\n  background: var(--color-border);\n}\n[part~=header] {\n  display: flex;\n  align-items: start;\n  justify-content: space-between;\n  gap: var(--spacing-md,14px);\n  padding: var(--spacing-md,14px) var(--spacing-lg,16px);\n  border-block-end: 1px solid var(--color-separator);\n}\n[part~=heading] {\n  display: block;\n  font-weight: 650;\n}\n[part~=description] {\n  display: block;\n  margin-block-start: 4px;\n  color: var(--color-muted-foreground);\n}\n[part~=body] {\n  padding: var(--spacing-lg,16px);\n  overflow: auto;\n}\n[part~=footer] {\n  display: flex;\n  justify-content: flex-end;\n  gap: var(--spacing-sm,8px);\n  padding: var(--spacing-md,14px) var(--spacing-lg,16px);\n  border-block-start: 1px solid var(--color-separator);\n}\n"
+        }
+    ]
+}

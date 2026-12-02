@@ -1,0 +1,81 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CommandPaletteBase",
+    "extends": "BaseComponent",
+    "description": "Modal open state, command filtering and cancelable action events.",
+    "props": {
+        "query": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "object",
+                    "string"
+                ]
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-command-palette-base",
+            "commandPalette": true,
+            "computed": {
+                "commandItems": {
+                    "op": "keyed-items",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "commandResults": {
+                    "op": "command-results",
+                    "value": {
+                        "get": "props.query"
+                    }
+                },
+                "accessible": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

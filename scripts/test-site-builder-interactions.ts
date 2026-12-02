@@ -1829,3 +1829,124 @@ export async function exercisePlainField(page: Page, kind: 'text-input' | 'texta
     assert.equal(value,'Version '+token+' works')
     return { value }
 }
+
+export async function exerciseCommandPalette(page: Page): Promise<object> {
+    const host = page.locator('cb-command-palette[data-cube-parity]')
+    await host.evaluate(node => {
+        const palette = node as HTMLElement & { show(): void }
+        Object.assign(palette, {accessibleLabel:'Editor commands', emptyLabel:'No matching commands', items:[
+            {id:'new',label:'New file',description:'Start an empty file'},
+            {id:'close',label:'Close tab',shortcut:'Ctrl+W'},
+            {id:'locked',label:'Locked',disabled:true},
+        ]})
+        palette.addEventListener('beforeaction',event=>event.preventDefault(),{once:true})
+        palette.addEventListener('action',event=>{palette.dataset.chosen=(event as CustomEvent).detail.id})
+        palette.show()
+    })
+    const dialog = host.locator('dialog')
+    await expect(dialog).toBeVisible()
+    const input = dialog.getByRole('textbox',{name:'Editor commands'})
+    await expect(input).toBeFocused()
+    await input.fill('Ctrl+W')
+    const result = dialog.getByRole('menuitem',{name:'Close tab',exact:true})
+    await expect(dialog.getByRole('menuitem')).toHaveCount(1)
+    await result.click()
+    await expect(dialog).toBeVisible()
+    await result.click()
+    await expect(dialog).toBeHidden()
+    await expect(host).toHaveAttribute('data-chosen','close')
+
+    await host.evaluate(node => { (node as HTMLElement & {show():void}).show() })
+    await input.fill('unmatched')
+    await expect(dialog.getByText('No matching commands')).toBeVisible()
+    await input.press('Escape')
+    await expect(dialog).toBeHidden()
+    return { selected: await host.getAttribute('data-chosen') }
+}
+
+export async function exerciseNativeDialog(page:Page, kind:'modal'|'alert-dialog'|'drawer'|'bottom-sheet'):Promise<object> {
+    const host = page.locator(`cb-${kind}[data-cube-parity]`)
+    const dialog = host.locator('dialog')
+    await host.evaluate(node=>{
+        const trigger=document.createElement('button');trigger.id='return-dialog';trigger.textContent='Open dialog'
+        node.before(trigger)
+        const source=node as HTMLElement & {show():boolean}
+        Object.assign(source,{heading:'Review changes',description:'Check the details.',closeLabel:'Close',cancelLabel:'Cancel',confirmLabel:'Confirm',placement:'start'})
+        trigger.addEventListener('click',()=>source.show())
+        source.addEventListener('cancel',event=>{source.dataset.reason=(event as CustomEvent).detail.reason})
+        source.addEventListener('close',event=>{source.dataset.closed=(event as CustomEvent).detail.reason})
+    })
+    const trigger = page.getByRole('button',{name:'Open dialog'})
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    assert.equal(await dialog.evaluate(node=>node.matches(':modal')),true)
+    if(kind==='modal'){
+        await host.evaluate(node=>node.setAttribute('modal-size','lg'))
+        await expect(dialog).toHaveCSS('width','600px')
+    }
+    if(kind==='drawer') await expect.poll(async()=>Math.round((await dialog.boundingBox())!.x)).toBe(0)
+    if(kind==='bottom-sheet') {
+        const viewport=page.viewportSize()!
+        await expect.poll(async()=>{const box=(await dialog.boundingBox())!; return Math.round(box.y+box.height)}).toBe(viewport.height)
+    }
+    if(kind==='alert-dialog'){
+        await host.evaluate(node=>node.addEventListener('beforeconfirm',event=>event.preventDefault(),{once:true}))
+        const confirm=dialog.getByRole('button',{name:'Confirm',exact:true})
+        await confirm.click()
+        await expect(dialog).toBeVisible()
+        await confirm.click()
+        await expect(host).toHaveAttribute('data-closed','confirmed')
+    } else {
+        await host.evaluate(node=>Object.assign(node,{dismissible:false}))
+        await page.keyboard.press('Escape')
+        await expect(dialog).toBeVisible()
+        await host.evaluate(node=>Object.assign(node,{dismissible:true}))
+        await page.keyboard.press('Escape')
+        await expect(host).toHaveAttribute('data-reason','escape')
+    }
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await host.evaluate(node=>Object.assign(node,{layer:'document',open:true}))
+    await expect(dialog).toBeVisible()
+    assert.equal(await dialog.evaluate(node=>node.matches(':modal')),false)
+    await host.evaluate(node=>{(node as HTMLElement & {close():boolean}).close()})
+    await expect(dialog).toBeHidden()
+    return { closed: await host.getAttribute('data-closed') }
+}
+
+export async function exerciseUnitInput(page:Page):Promise<object> {
+    const host=page.locator('cb-unit-input[data-cube-parity]')
+    await host.evaluate(node=>Object.assign(node,{accessibleLabel:'Length',unitLabel:'Length unit',units:['px','rem'],unit:'px',value:42}))
+    const field=host.getByRole('spinbutton',{name:'Length'})
+    await expect(field).toHaveValue('42')
+    await expect(field).toHaveAttribute('aria-valuetext','42 px')
+    await host.getByRole('button',{name:'Length unit: px',exact:true}).click()
+    await host.getByRole('option',{name:'rem',exact:true}).click()
+    await expect(field).toHaveAttribute('aria-valuetext','42 rem')
+    await expect(field).toHaveValue('42')
+    await host.evaluate(node=>Object.assign(node,{units:[]}))
+    await expect(host.locator('[part~=unit-static]')).toHaveText('rem')
+    await expect(host.locator('[part~=unit-static]')).toBeVisible()
+    return { unit: await host.getAttribute('unit'), value:await field.inputValue() }
+}
+
+export async function exerciseLinkedValues(page:Page):Promise<object> {
+    const host=page.locator('cb-linked-values[data-cube-parity]')
+    await host.evaluate(node=>{
+        const form=document.createElement('form')
+        node.before(form)
+        Object.assign(node,{values:[40,20],names:['width','height'],fieldLabels:['Width','Height'],linkLabel:'Link dimensions',unlinkLabel:'Unlink dimensions',linked:true})
+        form.append(node)
+    })
+    const width=host.getByRole('spinbutton',{name:'Width',exact:true})
+    const height=host.getByRole('spinbutton',{name:'Height',exact:true})
+    await expect(width).toHaveValue('40')
+    await width.fill('80')
+    await expect(height).toHaveValue('40')
+    await host.getByRole('button',{name:'Unlink dimensions'}).click()
+    await width.fill('100')
+    await expect(height).toHaveValue('40')
+    const data = await host.evaluate(node=>Object.fromEntries(new FormData(node.closest('form')!)))
+    assert.deepEqual(data,{width:'100',height:'40'})
+    return { data }
+}

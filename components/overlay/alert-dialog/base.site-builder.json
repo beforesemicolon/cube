@@ -1,0 +1,58 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AlertDialogBase",
+    "extends": "StandardDialogView",
+    "description": "Confirmation, pending state and destructive variant.",
+    "props": {
+        "busy": {
+            "type": "boolean",
+            "default": false
+        },
+        "destructive": {
+            "type": "boolean",
+            "default": false
+        },
+        "confirmLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-alert-dialog-base",
+            "computed": {
+                "alertMode": {
+                    "op": "boolean-attribute",
+                    "value": true
+                },
+                "modalLayoutSize": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.modalSize"
+                    },
+                    "entries": {
+                        "sm": "sm",
+                        "md": "md",
+                        "lg": "lg",
+                        "full": "full",
+                        "page": "page"
+                    },
+                    "fallback": "sm"
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeconfirm": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "confirm": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

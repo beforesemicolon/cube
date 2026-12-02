@@ -1,0 +1,127 @@
+{
+    "schemaVersion": "1.0",
+    "name": "LinkedValuesBase",
+    "extends": "FieldControlBase",
+    "description": "Preserve a numeric ratio and serialize independent named values.",
+    "props": {
+        "values": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                }
+            ],
+            "default": [
+                0,
+                0
+            ]
+        },
+        "names": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "default": []
+        },
+        "fieldLabels": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "default": []
+        },
+        "linked": {
+            "type": "boolean",
+            "default": false
+        },
+        "min": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "max": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "step": {
+            "type": "number",
+            "default": 1
+        },
+        "linkLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "unlinkLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "linked-values",
+            "valueProp": "values"
+        },
+        "webComponent": {
+            "tag": "cb-cube-linked-values-base",
+            "computed": {
+                "pair": {
+                    "op": "linked-values-view",
+                    "value": {
+                        "get": "props.values"
+                    }
+                },
+                "accessible": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforelinkchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "linkchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

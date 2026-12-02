@@ -1,0 +1,77 @@
+{
+    "schemaVersion": "1.0",
+    "name": "UnitInputBase",
+    "extends": "NumericInputBase",
+    "description": "Selectable unit alongside a numeric form value.",
+    "props": {
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "unit": {
+            "type": "string",
+            "default": ""
+        },
+        "unitLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "units": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "string",
+                    "object"
+                ]
+            },
+            "default": []
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "160px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "240px"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-unit-input-base",
+            "unitInput": true,
+            "computed": {
+                "unitOptions": {
+                    "op": "select-options",
+                    "value": {
+                        "get": "props.units"
+                    }
+                },
+                "unitView": {
+                    "op": "unit-input-view",
+                    "value": {
+                        "get": "props.unit"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeunitchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "unitchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

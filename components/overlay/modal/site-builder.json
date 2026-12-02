@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Modal",
+    "extends": "StandardDialogView",
+    "description": "Accessible modal dialog.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-modal"
+        }
+    }
+}
