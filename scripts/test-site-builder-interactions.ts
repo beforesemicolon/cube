@@ -1950,3 +1950,33 @@ export async function exerciseLinkedValues(page:Page):Promise<object> {
     assert.deepEqual(data,{width:'100',height:'40'})
     return { data }
 }
+
+export async function exerciseMaskedInput(page: Page): Promise<object> {
+    const host = page.locator('cb-masked-input[data-cube-parity]')
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        const fieldset = document.createElement('fieldset')
+        form.append(fieldset)
+        const field = document.createElement('cb-masked-input')
+        Object.assign(field, {name:'code',value:'AB12',mask:'AA-99',accessibleLabel:'Code',unmask:true})
+        fieldset.append(field)
+        node.after(form)
+    })
+    const second = page.locator('form cb-masked-input')
+    const field = second.getByRole('textbox', { name: 'Code' })
+    await expect(field).toHaveValue('AB-12')
+    await expect(field).toHaveAttribute('placeholder', '__-__')
+    await second.evaluate(node => node.addEventListener('beforechange', e => e.preventDefault(), { once:true }))
+    await field.fill('CD34')
+    await expect(field).toHaveValue('AB-12')
+    await field.fill('EF78')
+    await expect(field).toHaveValue('EF-78')
+    const data = await second.evaluate(node => Object.fromEntries(new FormData(node.closest('form')!)))
+    assert.deepEqual(data, {code:'EF78'})
+    await second.evaluate(node => node.closest('form')!.reset())
+    await expect(field).toHaveValue('AB-12')
+    await second.evaluate(node => { node.closest('fieldset')!.disabled = true })
+    await expect(field).toBeDisabled()
+    assert.deepEqual(await second.evaluate(node => Object.fromEntries(new FormData(node.closest('form')!))), {})
+    return {data, restored:await field.inputValue()}
+}

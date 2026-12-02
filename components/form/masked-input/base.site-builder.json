@@ -1,0 +1,87 @@
+{
+    "schemaVersion": "1.0",
+    "name": "MaskedInputBase",
+    "extends": "FieldControlBase",
+    "description": "Native editable value with digit, letter, and literal mask tokens.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "mask": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "maskPlaceholder": {
+            "type": "string",
+            "default": "_"
+        },
+        "guide": {
+            "type": "boolean",
+            "default": true
+        },
+        "unmask": {
+            "type": "boolean",
+            "default": false
+        },
+        "inputMode": {
+            "type": "string",
+            "default": "text"
+        },
+        "autocomplete": {
+            "type": "string",
+            "default": "off"
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "masked-input"
+        },
+        "webComponent": {
+            "tag": "cb-cube-masked-input-base",
+            "controlPart": "control",
+            "literalStringProps": [
+                "value",
+                "mask",
+                "maskPlaceholder"
+            ],
+            "computed": {
+                "mask": {
+                    "op": "masked-input-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "input": [
+            {
+                "use": "component.masked-input.input"
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ]
+    }
+}
