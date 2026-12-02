@@ -353,7 +353,7 @@
     "@babel/types": "^8.0.6",
     "@beforesemicolon/builder": "^2.0.1",
     "@beforesemicolon/cube-native-oracle": "npm:@beforesemicolon/cube@1.4.1",
-    "@beforesemicolon/site-builder": "file:vendor/preview/beforesemicolon-site-builder-1.19.0.tgz",
+    "@beforesemicolon/site-builder": "1.19.0",
     "@playwright/test": "^1.64.1",
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-docs": "^10.6.2",
@@ -370,6 +370,5 @@
     "type": "git",
     "url": "https://github.com/beforesemicolon/cube.git"
   },
-  "customElements": "custom-elements.json",
-  "private": true
+  "customElements": "custom-elements.json"
 }
