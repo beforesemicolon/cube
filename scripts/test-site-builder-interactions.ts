@@ -2670,3 +2670,22 @@ export async function exerciseRichTextToolbar(page: Page): Promise<unknown> {
     await expect(bold).toBeDisabled()
     return { selected: await toolbar.getAttribute('data-selection') }
 }
+
+export async function exerciseRichTextEditor(page: Page): Promise<unknown> {
+    const host = page.locator('cb-rich-text-editor[data-cube-parity]')
+    const editor = host.getByRole('textbox', { name:'Content',exact:true })
+    await expect(editor).toHaveText('Hello world')
+    await editor.press('ControlOrMeta+a')
+    await host.getByRole('button', { name:'Bold',exact:true }).click()
+    await expect(host).toHaveJSProperty('value','<strong>Hello world</strong>')
+    await editor.press('ControlOrMeta+z')
+    await expect(host).toHaveJSProperty('value','Hello world')
+    await host.evaluate(node => {
+        const editable = node as HTMLElement & { value: string }
+        editable.value = '<u>Safe</u><img src="/unsafe"><svg><text>Disallowed</text></svg>'
+    })
+    await expect(host).toHaveJSProperty('value','<u>Safe</u>')
+    await expect(editor.locator('img,svg')).toHaveCount(0)
+    await expect(editor.locator('u')).toHaveText('Safe')
+    return { value:await host.evaluate(node=>(node as HTMLElement & { value:string }).value) }
+}

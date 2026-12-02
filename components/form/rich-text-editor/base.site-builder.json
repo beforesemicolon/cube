@@ -1,0 +1,97 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RichTextEditorBase",
+    "extends": "FieldControlBase",
+    "description": "Form-associated rich text with a portable safe editing runtime and canonical formatting.",
+    "props": {
+        "boldLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "italicLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "underlineLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "strikethroughLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "superscriptLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "subscriptLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "inline",
+                "box"
+            ],
+            "default": "inline"
+        },
+        "references": {
+            "type": "array",
+            "items": "object",
+            "default": []
+        },
+        "mentions": {
+            "oneOf": [
+                "object",
+                "null"
+            ],
+            "default": null
+        },
+        "toolbarLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-rich-text-editor-base",
+            "literalStringProps": [
+                "value"
+            ],
+            "computed": {
+                "rich": {
+                    "op": "rich-text-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "rich-text",
+            "valueProp": "value"
+        }
+    }
+}

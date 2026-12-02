@@ -38,6 +38,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'selection-overlay': { 'move-label': 'Move selection', 'resize-label': 'Resize {handle}', 'rotate-label': 'Rotate selection', 'size-label': '{width} × {height}', 'actions-label': 'Selection actions' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
+    'rich-text-editor': { value: 'Hello world', variant: 'box', 'accessible-label': 'Content', 'toolbar-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
     'rich-text-toolbar': { 'accessible-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
     accordion: { 'accessible-label': 'Settings sections', 'empty-label': 'No sections' },
     'editable-list': {

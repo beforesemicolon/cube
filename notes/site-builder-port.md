@@ -1,42 +1,60 @@
 # Cube's declarative Site Builder port
 
-## Goal
+## Goal for `next`
 
-Keep each existing Cube implementation and its adjacent Site Builder definition
-until the generated implementation passes behavioral parity. Build one set of
-definitions in two places:
+JSON is the only checked-in source for component implementations. Compare
+each port with the handwritten baseline before removing the old source from
+the `next` branch. Keep tests, stories, and reusable non-component tooling.
 
-- Cube builds its importable JavaScript components and types for BOS.
-- A Site Builder project installs Cube's JSON library and compiles only the
-  components, parents, themes, and assets it actually uses.
+- The Cube build compiles all 114 JSON definitions and shared bases with Site
+  Builder, then packages those generated modules as Cube's existing npm and
+  classic browser entry points.
+- A Site Builder consumer can still install the JSON library and compile only
+  the components, ancestors, themes, and assets its project uses.
 
-Do not implement a definition by wrapping, importing, or re-exporting the
-existing Cube class. The existing class is a test baseline, not a dependency of
-the generated component. Use shared CSS/theme resources and narrow reusable
-helpers only when they replace a capability that is impractical to express
-declaratively. A helper does not register an element or render a component.
+Do not implement a definition by wrapping, importing, or re-exporting an old
+component class. Reusable runtime helpers can operate on declared controls or
+DOM surfaces. They must not substitute a handwritten component view for JSON.
 
-## Gates
+## Cutover plan
 
-1. Enumerate every tag in the existing registration catalog, including
-   ModalRenderer and both legacy sliders. Fail the full-suite test for a missing
-   definition or missing used dependency. Do not expose a partial export under
-   the stable package entry.
-2. Validate the complete collection with Site Builder's component validator.
-   Preserve public tag names, class exports, properties, defaults, named
-   slots, CSS parts/tokens, and supported input/event contracts.
-3. Build separate fixtures in two paths: the current published Cube runtime
-   and an isolated Site Builder build with only the JSON library. Compare real
-   browser render and update behavior in light and dark themes. Exercise focus,
-   keyboard, cancelable events, form association/reset/submission, modal focus
-   return, data rendering, gestures and asynchronous lifecycle as appropriate.
-   Use the existing contract suite as the behavior checklist.
-4. Add checks for two variants sharing a parent, the native inheritance chain,
-   compiled CSS and JS shared between consumers, and absence of unused
-   components and assets in a minimal site output. Install the packed npm
-   library in a clean consumer.
-5. Only then publish the stable library entry. Switching BOS to generated npm
-   modules and removing the current source are later changes.
+1. Freeze the public Cube API at the handwritten baseline: package subpaths,
+   class/base exports, runtime utilities, types, custom element tags, CSS
+   exports, and names in the classic browser bundle. Generate compatibility
+   facades from the public inventory rather than keeping component classes.
+2. Compile the full library into a generated build directory before running
+   bundlers, type checks, unit tests, Vite, or Storybook. Resolve relative test
+   and story imports to these artifacts. Keep all original test assertions.
+   Do not leave a fallback to the handwritten module if generation fails.
+3. Preserve external dependencies in reusable browser runtimes. Build ESM/CJS
+   modules against the package Web Component runtime and classic scripts
+   against the caller-supplied BFS runtime. Keep public styling hooks and
+   subclass compatibility across both builds.
+4. Remove implementation sources once the tests and stories use the generated
+   build. Fail verification if a catalog component is missing or has a checked-in
+   handwritten implementation. Keep the comparison baseline in Git history.
+
+## Release gates
+
+1. Validate every actual tag, including Modal Renderer and both legacy
+   sliders. Verify shared inheritance and an isolated Site Builder build
+   without unused components or assets.
+2. Run all existing Cube tests on generated code. Test public types and
+   exported entry points against a clean consumer. Run real Chromium behavior
+   comparisons for every component: inputs, gestures, accessibility, focus,
+   cancelable actions, forms, and lifecycle as applicable.
+3. Build and run local Storybook. Enumerate each story in the production
+   Playground and compare the corresponding local story in light and dark,
+   desktop and mobile. Exercise interactive states where applicable. Record
+   and investigate any visual or behavioral mismatch rather than replacing
+   a baseline.
+4. Test a real packed Site Builder candidate in Cube and downstream builds.
+   Release Site Builder first through its normal checks, then pin that release
+   in Cube. Require exact-head green CI and validate the packed
+   `1.5.0-next` package before publishing to npm with the `next` tag only.
+5. Install the published prerelease in an isolated BOS checkout and validate
+   its downstream build before reporting results. Do not update Cube's stable
+   `latest` tag, do not target Cube `main`, and do not release from a partial port.
 
 ## First compiler gaps to verify
 
@@ -52,8 +70,8 @@ declaratively. A helper does not register an element or render a component.
 - Package acquisition and publication of external assets based on reachability
   without copying a second complete copy of Cube into every published site.
 
-The first release remains additive. The existing Cube TypeScript, styles, npm
-entry points, Storybook, and browser contracts are not removed.
+The experiments below retain the handwritten comparison build while work is in
+progress. The final prerelease cuts over to JSON-only component source.
 
 ## First experiments
 
