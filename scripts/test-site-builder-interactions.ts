@@ -2083,3 +2083,35 @@ export async function exerciseViewport(page: Page): Promise<object> {
     await expect(host.locator('[part=position]')).toHaveText('X 0, Y 0')
     return {zoom:await host.locator('[part=status]').innerText(),action:await host.getAttribute('data-action')}
 }
+
+export async function exerciseRulers(page: Page): Promise<unknown> {
+    const host = page.locator('cb-rulers[data-cube-parity]')
+    const surface = host.locator('[part~=surface]')
+    await host.evaluate(node => Object.assign(node, {
+        unit: 'rem', coordinateLabel: '{x}, {y} {unit}', zoom: 50, originX: -20, originY: 10, accessibleLabel: 'Measured surface',
+    }))
+    await expect(host.locator('[part~=tick-label]').first()).toHaveText(/rem$/)
+    await expect(surface).toHaveAttribute('aria-label','Measured surface')
+    const command = await host.evaluate(node => {
+        const ruler = node as HTMLElement & {setCursor(x:number,y:number,event?:Event,commit?:boolean):boolean}
+        const events: Array<{type:string,value:unknown,previousValue:unknown}> = []
+        for(const type of ['beforeinput','input','beforechange','change']) ruler.addEventListener(type, event => {
+            const {value,previousValue}=(event as CustomEvent).detail
+            events.push({type,value,previousValue})
+        })
+        ruler.addEventListener('beforechange',event=>event.preventDefault(),{once:true})
+        const rejected=ruler.setCursor(93,94,undefined,true)
+        const accepted=ruler.setCursor(31,37)
+        const surface=ruler.shadowRoot!.querySelector('[part~=surface]')!
+        surface.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',shiftKey:true,bubbles:true}))
+        return {rejected,accepted,events}
+    })
+    expect(command.rejected).toBe(false)
+    expect(command.accepted).toBe(true)
+    expect(command.events.map(e=>e.type)).toEqual(['beforechange','beforeinput','input','beforechange','change'])
+    await expect(host.locator('[part=cursor]')).toHaveText('21, 37 rem')
+    await expect.poll(()=>surface.evaluate(node=>(node as HTMLElement).style.getPropertyValue('--cb-cursor-x'))).toBe('20.5px')
+    await host.evaluate(node=>{(node as HTMLElement & {showCursor:boolean}).showCursor=false})
+    await expect(host.locator('[part=guide-x]')).toBeHidden()
+    return command
+}

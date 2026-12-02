@@ -1,0 +1,97 @@
+{
+    "schemaVersion": "1.0",
+    "name": "RulersBase",
+    "extends": "BaseComponent",
+    "description": "Measure coordinates on a zoomable surface.",
+    "props": {
+        "zoom": {
+            "type": "number",
+            "default": 100
+        },
+        "originX": {
+            "type": "number",
+            "default": 0
+        },
+        "originY": {
+            "type": "number",
+            "default": 0
+        },
+        "majorStep": {
+            "type": "number",
+            "default": 100
+        },
+        "minorDivisions": {
+            "type": "number",
+            "default": 10
+        },
+        "cursorX": {
+            "type": "number",
+            "default": 0
+        },
+        "cursorY": {
+            "type": "number",
+            "default": 0
+        },
+        "showCursor": {
+            "type": "boolean",
+            "default": true
+        },
+        "unit": {
+            "type": "string",
+            "default": "px"
+        },
+        "coordinateLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-rulers-base",
+            "rulersInteraction": true,
+            "computed": {
+                "view": {
+                    "op": "rulers-view",
+                    "value": {
+                        "get": "props.zoom"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}
