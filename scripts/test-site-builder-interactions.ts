@@ -2177,3 +2177,27 @@ export async function exerciseTimeline(page: Page): Promise<unknown> {
     await expect(host.locator('[part=ruler]')).toHaveAttribute('aria-valuenow','0')
     return {canceled,label:await host.locator('[part=time]').textContent()}
 }
+
+export async function exerciseResizablePanel(page: Page): Promise<unknown> {
+    const host=page.locator('cb-resizable-panel[data-cube-parity]')
+    await host.evaluate(node=>Object.assign(node,{value:'260px',defaultValue:300,min:150,max:420,collapsible:true,placement:'start'}))
+    const handle=host.getByRole('separator',{name:'Resize inspector'})
+    await expect(host).toHaveCSS('width','260px')
+    await handle.press('ArrowRight')
+    await expect(host).toHaveCSS('width','276px')
+    const grip=await handle.boundingBox()
+    assert(grip,'resize separator is available')
+    await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2)
+    await page.mouse.down()
+    await page.mouse.move(grip.x+grip.width/2+20,grip.y+grip.height/2,{steps:3})
+    await page.mouse.up()
+    await expect(host).toHaveCSS('width','296px')
+    const toggle=host.getByRole('button',{name:'Collapse Inspector'})
+    await toggle.click()
+    await expect(host).toHaveCSS('width','48px')
+    await expect(handle).toBeHidden()
+    await host.getByRole('button',{name:'Expand Inspector'}).click()
+    await handle.press('Home')
+    await expect(host).toHaveCSS('width','300px')
+    return {size:await handle.getAttribute('aria-valuenow')}
+}

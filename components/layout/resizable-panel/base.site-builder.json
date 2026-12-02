@@ -1,0 +1,124 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ResizablePanelBase",
+    "extends": "BaseComponent",
+    "description": "Resize and optionally collapse a bounded panel.",
+    "props": {
+        "value": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": 320
+        },
+        "defaultValue": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": 320
+        },
+        "min": {
+            "type": "number",
+            "default": 180
+        },
+        "max": {
+            "type": "number",
+            "default": 640
+        },
+        "maxRatio": {
+            "type": "number",
+            "default": 0
+        },
+        "step": {
+            "type": "number",
+            "default": 16
+        },
+        "placement": {
+            "type": "string",
+            "default": "end"
+        },
+        "resizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseAt": {
+            "type": "number",
+            "default": 0
+        },
+        "collapsible": {
+            "type": "boolean",
+            "default": false
+        },
+        "expanded": {
+            "type": "boolean",
+            "default": true
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "string",
+            "default": "panel"
+        }
+    },
+    "events": {
+        "beforetoggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "toggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "resize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "resizeend": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforereset": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "reset": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-resizable-panel-base",
+            "resizablePanel": true,
+            "computed": {
+                "view": {
+                    "op": "resizable-panel-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        }
+    }
+}
