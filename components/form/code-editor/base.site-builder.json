@@ -1,0 +1,49 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CodeEditorBase",
+    "extends": "SourceEditorBase",
+    "description": "Apply code editor controls.",
+    "props": {
+        "language": {
+            "type": "string",
+            "default": "plaintext"
+        },
+        "tabSize": {
+            "type": "number",
+            "default": 2
+        },
+        "minLines": {
+            "type": "number",
+            "default": 8
+        },
+        "maxLines": {
+            "type": "number",
+            "default": 32
+        },
+        "submitLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforesubmit": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "submit": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-code-editor-base"
+        },
+        "formControl": {
+            "sourceKind": "code"
+        }
+    }
+}

@@ -2349,3 +2349,48 @@ export async function exerciseCodePreview(page: Page): Promise<unknown> {
     await expect(code).toHaveClass('language-plaintext')
     return {value:await code.textContent()}
 }
+
+export async function exerciseCodeEditor(page: Page): Promise<unknown> {
+    const host=page.locator('cb-code-editor[data-cube-parity]')
+    const input=host.getByRole('textbox',{name:'Source editor'})
+    await expect(host.locator('.hljs-keyword')).toHaveText('const')
+    await host.evaluate(node=>{
+        const form=document.createElement('form');form.id='code-form';node.before(form);form.append(node)
+        node.addEventListener('submit',event=>{
+            node.setAttribute('data-submit-source',(event as CustomEvent<{value:string}>).detail.value)
+        })
+    })
+    await input.fill('const result = true;')
+    await input.press('End')
+    await input.press('Tab')
+    await expect(input).toHaveValue('const result = true;  ')
+    await input.press('Control+Enter')
+    await expect(host).toHaveAttribute('data-submit-source','const result = true;  ')
+    const value=await page.locator('#code-form').evaluate(form=>new FormData(form as HTMLFormElement).get('code'))
+    expect(value).toBe('const result = true;  ')
+    await page.locator('#code-form').evaluate(form=>(form as HTMLFormElement).reset())
+    await expect(input).toHaveValue('const result = true')
+    return {value}
+}
+
+export async function exerciseJsonEditor(page: Page): Promise<unknown> {
+    const host=page.locator('cb-json-editor[data-cube-parity]')
+    const input=host.getByRole('textbox',{name:'JSON configuration'})
+    const status=host.getByRole('status')
+    await expect(status).toHaveText('Valid JSON')
+    await input.fill('{"name":"cube"}')
+    await host.getByRole('button',{name:'Format JSON',exact:true}).click()
+    const formatted='{\n  "name": "cube"\n}'
+    await expect(input).toHaveValue(formatted)
+    await host.evaluate(node=>node.addEventListener('beforechange',event=>event.preventDefault(),{once:true}))
+    await input.fill('{"blocked":true}')
+    await expect(input).toHaveValue(formatted)
+    await input.fill('{"name":}')
+    await expect(status).toContainText('Invalid JSON:')
+    await host.evaluate(node=>Object.assign(node,{value:{name:'cube'},validationIssues:[{path:'/name',message:'Name is reserved.'}]}))
+    await expect(status).toContainText('Name is reserved.')
+    await host.evaluate(node=>Object.assign(node,{validationIssues:[]}))
+    await expect(status).toHaveText('Valid JSON')
+    await expect(input).toHaveValue(formatted)
+    return {value:await input.inputValue()}
+}

@@ -1,0 +1,77 @@
+{
+    "schemaVersion": "1.0",
+    "name": "JsonEditor",
+    "extends": "JsonEditorBase",
+    "description": "Edit json source with formatting and form submission.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-json-editor"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n\n/* Scoped field language: never apply this treatment to arbitrary control parts\n   (editor canvases and headless action targets use that part too). */\n:host {\n  --cb-field-font-size: max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)));\n  --cb-field-background: var(--component-field-background,var(--color-surface,#fff));\n  --cb-field-hover: var(--component-field-hover,var(--cb-field-background));\n  --cb-field-border: var(--component-field-border,var(--color-separator,#D6D6D6));\n  --cb-field-border-hover: var(--component-field-border-hover,#B5B5B5);\n  --cb-field-radius: var(--component-field-radius,4px);\n  --cb-field-padding-inline: var(--component-field-padding-inline,var(--spacing-md,14px));\n  --cb-field-padding-block: var(--component-field-padding-block,10px);\n  --cb-field-line-height: var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)));\n  --cb-field-height: var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)));\n}\n\n/* Studio shares these styles with display-only surfaces and action buttons. */\n:host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree)) {\n  font-size: var(--cb-field-font-size);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part] {\n  font-size: var(--cb-field-font-size);\n  min-block-size: var(--cb-field-height);\n  padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n  line-height: var(--cb-field-line-height);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part] {\n  appearance: none;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--cb-field-radius);\n  background: var(--cb-field-background);\n  box-shadow: none;\n  transition: background-color var(--motion-duration-fast,100ms) ease-out,\n              border-color var(--motion-duration-fast,100ms) ease-out;\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-border-hover);\n  background: var(--cb-field-hover);\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-focus,var(--color-primary,#2563EB));\n  background: var(--cb-field-background);\n}\n:where(input,textarea)[readonly] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  box-shadow: none;\n}\n:where(input,textarea,select):disabled,\n:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),\ncb-button[part~=trigger][part~=control][aria-disabled=true] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  color: var(--color-muted-foreground,#606B73);\n  box-shadow: none;\n}\n:where(input:not([type=checkbox],[type=radio]),textarea,select):disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:host([data-invalid]) {\n  --cb-field-border: var(--color-danger,#B4233C);\n  --cb-field-border-hover: var(--color-danger,#B4233C);\n  --cb-field-focus: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)[part][aria-invalid=true],\n[part~=shell][data-invalid] {\n  border-color: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)::placeholder {\n  color: var(--color-muted-foreground,#606B73);\n  opacity: 1;\n}\n@media (forced-colors: active) {\n  :where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control]) {\n    border-color: ButtonText;\n    background: Canvas;\n    box-shadow: none;\n  }\n}\n\n:host {\n  display: block;\n  inline-size: var(--component-json-editor-width,720px);\n  max-inline-size: 100%;\n  min-inline-size: min(100%, var(--component-json-editor-min-width,320px));\n}\n[part~=root] {\n  display: grid;\n  gap: var(--spacing-xs,4px);\n}\n[part~=toolbar] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--spacing-sm,8px);\n}\n[part~=status] {\n  margin-inline-end: auto;\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size,11px);\n}\n[part~=status][data-invalid] {\n  color: var(--color-danger);\n}\n[part~=editor] {\n  display: block;\n  inline-size: 100%;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "toolbar"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "status",
+                                "role": "status",
+                                "data-invalid": "{{computed.view.invalidData}}"
+                            },
+                            "children": [
+                                "{{computed.view.status}}"
+                            ]
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "format",
+                                "exportparts": "control:format-control,label:format-label,button-label:format-label,icon:format-icon,description:format-description",
+                                "variant": "ghost",
+                                "label": "{{props.formatLabel}}",
+                                "accessible-label": "{{props.formatLabel}}",
+                                "disabled": "{{computed.view.formatDisabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "CodeEditor",
+                    "attributes": {
+                        "part": "editor",
+                        "language": "json",
+                        "label": "{{props.label}}",
+                        "accessible-label": "{{props.accessibleLabel}}",
+                        "description": "{{props.description}}",
+                        "value": "{{computed.view.source}}",
+                        "placeholder": "{{props.placeholder}}",
+                        "line-numbers": "{{props.lineNumbers}}",
+                        "wrap": "{{props.wrap}}",
+                        "tab-size": "{{computed.view.tabSize}}",
+                        "position-label": "{{props.positionLabel}}",
+                        "disabled": "{{computed.view.unavailable}}",
+                        "read-only": "{{props.readOnly}}",
+                        "required": "{{props.required}}",
+                        "error-text": "{{computed.view.message}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

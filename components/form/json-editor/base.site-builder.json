@@ -1,0 +1,46 @@
+{
+    "schemaVersion": "1.0",
+    "name": "JsonEditorBase",
+    "extends": "SourceEditorBase",
+    "description": "Apply json editor controls.",
+    "props": {
+        "indent": {
+            "type": "number",
+            "default": 2
+        },
+        "validationIssues": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "formatLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "validLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "invalidLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "format": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-json-editor-base"
+        },
+        "formControl": {
+            "sourceKind": "json"
+        }
+    }
+}

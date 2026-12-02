@@ -35,6 +35,8 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     timeline: { 'play-label': 'Play timeline', 'pause-label': 'Pause timeline', 'rewind-label': 'Return to start', 'add-keyframe-label': 'Add keyframe', 'playhead-label': 'Animation playhead', 'keyframe-label': '{track} keyframe at {time}', 'time-label': '{current} / {duration}' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
+    'code-editor': { value: 'const result = true', language: 'javascript', name: 'code', 'accessible-label': 'Source editor', 'position-label': 'Line {line}, column {column}' },
+    'json-editor': { value: '{"release":true}', name: 'json', 'accessible-label': 'JSON configuration', 'format-label': 'Format JSON', 'invalid-label': 'Invalid JSON: {error}', 'valid-label': 'Valid JSON', 'position-label': 'Line {line}, column {column}' },
     'date-picker': { value: '2026-10-18', name: 'date', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Publish date' },
     'time-picker': { value: '09:30', name: 'time', min: '09:00', max: '10:30', 'accessible-label': 'Publish time' },
     'resizable-panel': { 'accessible-label': 'Inspector', 'resize-label': 'Resize inspector' },

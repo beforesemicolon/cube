@@ -1,0 +1,80 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SourceEditorBase",
+    "extends": "FieldControlBase",
+    "description": "Keep source text intact and participate in native forms.",
+    "props": {
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "lineNumbers": {
+            "type": "boolean",
+            "default": true
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "positionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                "number",
+                "boolean",
+                "object",
+                "null",
+                {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "object",
+                            "null",
+                            "array"
+                        ]
+                    }
+                }
+            ],
+            "default": ""
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-source-editor-base",
+            "literalStringProps": [
+                "value"
+            ],
+            "computed": {
+                "view": {
+                    "op": "source-editor-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "source-editor",
+            "valueProp": "value"
+        }
+    }
+}
