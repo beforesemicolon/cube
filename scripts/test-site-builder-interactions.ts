@@ -2235,3 +2235,33 @@ export async function exerciseWorkspace(page: Page): Promise<unknown> {
         })),
     }
 }
+
+export async function exerciseCalendar(page: Page): Promise<unknown> {
+    const host=page.locator('cb-calendar[data-cube-parity]')
+    await expect(host.locator('[part=month]')).toHaveText('October 2026')
+    await host.evaluate(node=>{
+        const form=document.createElement('form');form.id='calendar-form'
+        node.before(form);form.append(node)
+        Object.assign(node,{firstDayOfWeek:1,min:'2026-10-22',max:'2026-11-25',required:true})
+    })
+    await expect(host.locator('[part=weekday]').first()).toHaveText('Mon')
+    const first=host.getByRole('button',{name:'Thursday, October 22, 2026'})
+    await expect(host.getByRole('button',{name:'Wednesday, October 21, 2026'})).toHaveAttribute('aria-disabled','true')
+    await host.evaluate(node=>node.addEventListener('beforechange',event=>event.preventDefault(),{once:true}))
+    await first.click()
+    await expect(host).toHaveJSProperty('value','2026-10-21')
+    await first.focus()
+    await first.press('ArrowRight')
+    const next=host.getByRole('button',{name:'Friday, October 23, 2026'})
+    await expect(next).toBeFocused()
+    await next.press('Enter')
+    await expect(host).toHaveJSProperty('value','2026-10-23')
+    const submitted=await page.locator('#calendar-form').evaluate(form=>new FormData(form as HTMLFormElement).get('appointment'))
+    expect(submitted).toBe('2026-10-23')
+    await host.getByRole('button',{name:'Next month'}).click()
+    await expect(host.locator('[part=month]')).toHaveText('November 2026')
+    await page.locator('#calendar-form').evaluate(form=>(form as HTMLFormElement).reset())
+    await expect(host).toHaveJSProperty('value','2026-10-21')
+    await expect(host.locator('[part=month]')).toHaveText('October 2026')
+    return {submitted, value:await host.evaluate(node=>(node as HTMLElement & {value:string}).value)}
+}

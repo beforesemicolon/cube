@@ -1,0 +1,62 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CalendarBase",
+    "extends": "FieldControlBase",
+    "description": "Select and submit a localized calendar date.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "min": {
+            "type": "string",
+            "default": ""
+        },
+        "max": {
+            "type": "string",
+            "default": ""
+        },
+        "firstDayOfWeek": {
+            "type": "number",
+            "default": 0
+        },
+        "previousLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "nextLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-calendar-base",
+            "computed": {
+                "view": {
+                    "op": "calendar-view",
+                    "value": {
+                        "get": "props.value"
+                    }
+                }
+            }
+        },
+        "formControl": {
+            "kind": "calendar",
+            "valueProp": "value"
+        }
+    }
+}
