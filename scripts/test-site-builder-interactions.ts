@@ -2057,3 +2057,29 @@ export async function exerciseGuideOverlay(page: Page): Promise<object> {
     await expect(host.locator('[data-guide-label-id=outside]')).toBeVisible()
     return {labels:await host.locator('[part=label]').allTextContents()}
 }
+
+export async function exerciseViewport(page: Page): Promise<object> {
+    const host = page.locator('cb-viewport[data-cube-parity]')
+    await host.evaluate(node => {
+        Object.assign(node,{accessibleLabel:'Canvas', zoom:100,zoomStep:25,
+            zoomInLabel:'Zoom in',zoomOutLabel:'Zoom out',resetLabel:'Reset',
+            positionLabel:'X {x}, Y {y}',actions:[{id:'grid',position:'top-left',icon:'grid',label:'Grid',pressed:false}]})
+        node.addEventListener('action',e=>{
+            const d=(e as CustomEvent<{action:{id:string},pressed:boolean}>).detail
+            ;(node as HTMLElement).dataset.action = d.action.id+':'+String(d.pressed)
+        })
+    })
+    const surface=host.getByRole('region',{name:'Canvas'})
+    await expect(surface).toBeVisible()
+    await host.getByRole('button',{name:'Zoom in',exact:true}).click()
+    await expect(host.locator('[part=status]')).toHaveText('125%')
+    await host.getByRole('button',{name:'Grid',exact:true}).click()
+    await expect(host).toHaveAttribute('data-action','grid:true')
+    await surface.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(host.locator('[part=position]')).toHaveText('X 5, Y 0')
+    await host.getByRole('button',{name:'Reset',exact:true}).click()
+    await expect(host.locator('[part=status]')).toHaveText('100%')
+    await expect(host.locator('[part=position]')).toHaveText('X 0, Y 0')
+    return {zoom:await host.locator('[part=status]').innerText(),action:await host.getAttribute('data-action')}
+}

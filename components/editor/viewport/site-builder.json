@@ -1,0 +1,281 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Viewport",
+    "extends": "ViewportBase",
+    "description": "Editor viewport with pan, zoom, and contextual action controls.",
+    "category": "editor",
+    "config": {
+        "webComponent": {
+            "tag": "cb-viewport"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n:host {\n  display: block;\n  inline-size: 100%;\n  min-inline-size: 0;\n  container-type: inline-size;\n}\n[part~=viewport] {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  min-block-size: var(--component-viewport-height,420px);\n  border: 1px solid var(--color-border, #8A959F);\n  background: var(--color-surface-muted, #F5F6F5);\n  touch-action: none;\n  user-select: none;\n}\n[part~=viewport][data-grid] {\n  background-image:\n    linear-gradient(var(--color-separator, #DAE0E4) 1px, transparent 1px),\n    linear-gradient(\n      90deg,\n      var(--color-separator, #DAE0E4) 1px,\n      transparent 1px);\n  background-size: var(--component-viewport-grid-size,20px) var(--component-viewport-grid-size,20px);\n}\n[part~=world] {\n  position: absolute;\n  inset-block-start: 50%;\n  inset-inline-start: 50%;\n  transform: translate(-50%, -50%) translate(var(--cb-pan-x), var(--cb-pan-y)) scale(var(--cb-zoom));\n  transform-origin: center;\n  will-change: transform;\n}\n[part~=viewport][data-pan-tool] {\n  cursor: grab;\n}\n[part~=viewport][data-panning] {\n  cursor: grabbing;\n}\n/* Capture hand-tool input above arbitrary content, including iframes.\n   Native viewport controls remain above this surface and keep their cursors. */\n[part~=pan-surface] {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  cursor: inherit;\n  touch-action: none;\n}\n[part~=controls],\n[part~=actions],\n[part~=top-center] {\n  position: absolute;\n  z-index: 2;\n  inset-inline-end: var(--spacing-sm,8px);\n  inset-block-end: var(--spacing-sm,8px);\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--color-separator, #DAE0E4);\n  border-radius: var(--radius-md,10px);\n  background: color-mix(in srgb, var(--color-surface-raised, #FFFFFF) 92%, transparent);\n  box-shadow: none;\n  max-inline-size: calc(100% - 16px);\n  overflow: auto;\n  cursor: default;\n}\n[part~=actions] {\n  inset-block-start: var(--spacing-sm,8px);\n  inset-block-end: auto;\n}\n[part~=top-left] {\n  inset-inline-start: var(--spacing-sm,8px);\n  inset-inline-end: auto;\n}\n[part~=zoom-out],\n[part~=reset],\n[part~=zoom-in] {\n  --component-control-height-sm:30px;\n}\n[part~=status] {\n  min-inline-size: 58px;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n  color: var(--color-muted-foreground, #606B73);\n  pointer-events: none;\n}\n[part~=position] {\n  position: absolute;\n  z-index: 2;\n  inset-inline-start: var(--spacing-sm,8px);\n  inset-block-end: var(--spacing-sm,8px);\n  margin: 0;\n  padding: 3px 6px;\n  border-radius: var(--radius-sm,6px);\n  background: color-mix(in srgb, var(--color-surface-raised, #FFFFFF) 88%, transparent);\n  color: var(--color-muted-foreground, #606B73);\n  font: var(--component-code-font,11px/1.4 ui-monospace,monospace);\n  font-variant-numeric: tabular-nums;\n  pointer-events: none;\n}\n:host([data-disabled]) [part~=viewport] {\n  opacity: var(--component-disabled-opacity,.5);\n  cursor: not-allowed;\n}\n@container (max-width:420px) {\n  [part~=viewport] {\n    min-block-size: 300px;\n  }\n  [part~=position] {\n    display: none;\n  }\n}\n\n/* Consumer toolbar content stays in viewport coordinates, above the pan surface. */\n[part~=top-center] {\n  inset-block-start: var(--spacing-sm,8px);\n  inset-block-end: auto;\n  inset-inline-start: 50%;\n  inset-inline-end: auto;\n  transform: translateX(-50%);\n  flex-wrap: nowrap;\n  max-inline-size: max(100px, calc(100% - 224px));\n}\n[part~=top-center][hidden] { display: none; }\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "viewport canvas",
+                "role": "region",
+                "tabindex": "{{computed.view.tabIndex}}",
+                "aria-label": "{{computed.view.accessible}}",
+                "aria-disabled": "{{computed.view.disabledText}}",
+                "data-grid": "{{computed.view.grid}}",
+                "data-pan-tool": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.view.panTool"
+                        }
+                    },
+                    "then": "",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "world"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "content"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "when": {
+                        "truthy": {
+                            "get": "computed.view.panTool"
+                        }
+                    },
+                    "attributes": {
+                        "part": "pan-surface",
+                        "aria-hidden": "true"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "top-center",
+                        "hidden": "{{computed.view.topHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "top-center"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions top-left",
+                        "hidden": "{{computed.view.topLeftHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.topLeft}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions top-right",
+                        "hidden": "{{computed.view.topRightHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.topRight}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "controls",
+                        "hidden": "{{computed.view.bottomHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.bottomRight}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "zoom-out",
+                                "exportparts": "control:zoom-out-control,label:zoom-out-label,button-label:zoom-out-label,icon:zoom-out-icon,description:zoom-out-description",
+                                "data-viewport-command": "zoom-out",
+                                "icon-only": true,
+                                "icon": "minus",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.zoomOutLabel}}",
+                                "title": "{{computed.view.zoomOutHint}}",
+                                "disabled": "{{computed.view.zoomOutDisabled}}",
+                                "data-shortcut": "{{props.zoomOutShortcut}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "reset",
+                                "exportparts": "control:reset-control,label:reset-label,button-label:reset-label,icon:reset-icon,description:reset-description",
+                                "data-viewport-command": "reset",
+                                "icon-only": true,
+                                "icon": "reset",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.resetLabel}}",
+                                "title": "{{computed.view.resetHint}}",
+                                "disabled": "{{computed.view.disabled}}",
+                                "data-shortcut": "{{props.resetShortcut}}"
+                            }
+                        },
+                        {
+                            "name": "output",
+                            "attributes": {
+                                "part": "status"
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "children": [
+                                "{{computed.view.status}}"
+                            ]
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "zoom-in",
+                                "exportparts": "control:zoom-in-control,label:zoom-in-label,button-label:zoom-in-label,icon:zoom-in-icon,description:zoom-in-description",
+                                "data-viewport-command": "zoom-in",
+                                "icon-only": true,
+                                "icon": "plus",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.zoomInLabel}}",
+                                "title": "{{computed.view.zoomInHint}}",
+                                "disabled": "{{computed.view.zoomInDisabled}}",
+                                "data-shortcut": "{{props.zoomInShortcut}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "output",
+                    "attributes": {
+                        "part": "position",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.view.position"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{computed.view.position}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

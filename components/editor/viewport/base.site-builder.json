@@ -1,0 +1,146 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ViewportBase",
+    "extends": "BaseComponent",
+    "description": "Pan, zoom and controlled editor actions.",
+    "props": {
+        "zoom": {
+            "type": "number",
+            "default": 100
+        },
+        "minZoom": {
+            "type": "number",
+            "default": 25
+        },
+        "maxZoom": {
+            "type": "number",
+            "default": 400
+        },
+        "zoomStep": {
+            "type": "number",
+            "default": 10
+        },
+        "x": {
+            "type": "number",
+            "default": 0
+        },
+        "y": {
+            "type": "number",
+            "default": 0
+        },
+        "pannable": {
+            "type": "boolean",
+            "default": true
+        },
+        "panTool": {
+            "type": "boolean",
+            "default": false
+        },
+        "grid": {
+            "type": "boolean",
+            "default": true
+        },
+        "controls": {
+            "type": "boolean",
+            "default": true
+        },
+        "zoomInLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "zoomOutLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resetLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "zoomInShortcut": {
+            "type": "string",
+            "default": ""
+        },
+        "zoomOutShortcut": {
+            "type": "string",
+            "default": ""
+        },
+        "resetShortcut": {
+            "type": "string",
+            "default": ""
+        },
+        "positionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "actions": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "events": {
+        "beforeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-viewport-base",
+            "viewportInteraction": true,
+            "computed": {
+                "view": {
+                    "op": "viewport-view",
+                    "value": {
+                        "get": "props.actions"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    },
+    "state": {
+        "topContent": false
+    }
+}
