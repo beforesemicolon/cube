@@ -278,3 +278,10 @@ The separate legacy Slider keeps its scalar API, native step="any",
 vertical layout, and pointer interaction state. The original browser
 contracts passed for keyboard and touch, range taps and dragging, value
 normalization, ordered form values, fieldsets, restoration and reset.
+
+VerificationCode retains one native form value while rendering separate cells.
+All 33 original test runs passed across handwritten, generated light, and
+generated dark, including paste/selection, invalid and complete states,
+cancellable edits, masking with correct caret behavior, accessibility, and
+native submission, restoration, and reset. The generated control preserves
+literal string props so a code is never converted into a number by reflection.

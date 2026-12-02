@@ -1,0 +1,197 @@
+{
+    "schemaVersion": "1.0",
+    "name": "VerificationCodeBase",
+    "extends": "FieldControlBase",
+    "description": "Single native code value with guarded editing and validation.",
+    "props": {
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "length": {
+            "type": "number",
+            "default": 6
+        },
+        "mode": {
+            "type": "enum",
+            "options": [
+                "numeric",
+                "alphabetic",
+                "alphanumeric",
+                "mixed"
+            ],
+            "default": "numeric"
+        },
+        "pin": {
+            "type": "boolean",
+            "default": false
+        },
+        "autocomplete": {
+            "type": "string",
+            "default": "one-time-code"
+        }
+    },
+    "state": {
+        "focused": false,
+        "position": 0,
+        "reported": false
+    },
+    "config": {
+        "formControl": {
+            "kind": "code-entry"
+        },
+        "webComponent": {
+            "tag": "cb-cube-verification-code-base",
+            "controlPart": "input",
+            "computed": {
+                "pinFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.pin"
+                    }
+                },
+                "readOnlyFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.readOnly"
+                    }
+                },
+                "requiredFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.required"
+                    }
+                },
+                "disabledFlag": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.disabled"
+                    }
+                },
+                "length": {
+                    "op": "code-entry-length",
+                    "value": {
+                        "get": "props.length"
+                    }
+                },
+                "cells": {
+                    "op": "code-entry-cells",
+                    "value": {
+                        "get": "props.length"
+                    }
+                },
+                "value": {
+                    "op": "code-entry-value",
+                    "value": {
+                        "get": "props.length"
+                    }
+                },
+                "invalid": {
+                    "op": "code-entry-invalid",
+                    "value": {
+                        "get": "props.length"
+                    }
+                },
+                "mask": {
+                    "op": "code-entry-mask",
+                    "value": {
+                        "get": "props.length"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "mode": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.mode"
+                    },
+                    "entries": {
+                        "numeric": "numeric"
+                    },
+                    "fallback": "text"
+                }
+            },
+            "literalStringProps": [
+                "value"
+            ]
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "input": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "input"
+                }
+            }
+        ],
+        "paste": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "paste"
+                }
+            }
+        ],
+        "point": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "point"
+                }
+            }
+        ],
+        "focus": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "focus"
+                }
+            }
+        ],
+        "blur": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "blur"
+                }
+            }
+        ],
+        "selection": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "selection"
+                }
+            }
+        ],
+        "submit": [
+            {
+                "use": "component.code-entry",
+                "with": {
+                    "kind": "submit"
+                }
+            }
+        ]
+    }
+}

@@ -1280,3 +1280,35 @@ export async function exerciseLegacySlider(page: Page): Promise<object> {
     await expect(slider).toHaveValue('0.75')
     return userResult
 }
+
+export async function exerciseVerificationCode(page: Page): Promise<object> {
+    const host = page.locator('cb-verification-code[data-cube-parity]')
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { mode: 'mixed', length: 5, value: '', pin: true, required: true, name: 'test-code' })
+        const form = document.createElement('form')
+        form.id = 'code-parity-form'
+        node.parentElement!.append(form)
+        form.append(node)
+        node.addEventListener('change', (event: Event) => {
+            node.dataset.changes = String(Number(node.dataset.changes ?? 0) + 1)
+            node.dataset.value = (event as CustomEvent).detail.value
+        })
+    }][0])
+    const field = host.locator('input')
+    const cells = host.locator('[part=cell]')
+    await field.focus()
+    await field.pressSequentially('A!7?5')
+    await expect(field).toHaveValue('A!7?5')
+    await expect(host).toHaveAttribute('data-changes', '5')
+    await expect(cells).toHaveText(['•','•','•','•','5'])
+    await field.press('Tab')
+    await expect(cells).toHaveText(['•','•','•','•','•'])
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { pin: false, readOnly: true })
+    }][0])
+    await expect(field).toHaveJSProperty('readOnly', true)
+    await expect(cells).toHaveText(['A','!','7','?','5'])
+    const value = await page.locator('#code-parity-form').evaluate(node => new FormData(node as HTMLFormElement).get('test-code'))
+    assert.equal(value, 'A!7?5')
+    return { value, changes: await host.getAttribute('data-changes') }
+}
