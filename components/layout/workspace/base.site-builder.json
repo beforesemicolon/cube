@@ -1,0 +1,207 @@
+{
+    "schemaVersion": "1.0",
+    "name": "WorkspaceBase",
+    "extends": "BaseComponent",
+    "description": "Lay out and remember optional workspace panels.",
+    "props": {
+        "variant": {
+            "type": "string",
+            "default": "default"
+        },
+        "startItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "endItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "bottomItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "startValue": {
+            "type": "string",
+            "default": ""
+        },
+        "endValue": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomValue": {
+            "type": "string",
+            "default": ""
+        },
+        "startOpen": {
+            "type": "boolean",
+            "default": true
+        },
+        "endOpen": {
+            "type": "boolean",
+            "default": true
+        },
+        "bottomOpen": {
+            "type": "boolean",
+            "default": false
+        },
+        "startSize": {
+            "type": "number",
+            "default": 280
+        },
+        "endSize": {
+            "type": "number",
+            "default": 360
+        },
+        "bottomSize": {
+            "type": "number",
+            "default": 240
+        },
+        "minStartSize": {
+            "type": "number",
+            "default": 180
+        },
+        "maxStartSize": {
+            "type": "number",
+            "default": 560
+        },
+        "minEndSize": {
+            "type": "number",
+            "default": 220
+        },
+        "maxEndSize": {
+            "type": "number",
+            "default": 720
+        },
+        "minBottomSize": {
+            "type": "number",
+            "default": 140
+        },
+        "maxBottomSize": {
+            "type": "number",
+            "default": 640
+        },
+        "resizeStep": {
+            "type": "number",
+            "default": 16
+        },
+        "mobileBreakpoint": {
+            "type": "number",
+            "default": 860
+        },
+        "mobilePanel": {
+            "type": "string",
+            "default": ""
+        },
+        "persistKey": {
+            "type": "string",
+            "default": ""
+        },
+        "startLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "endLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "bottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openStartLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeStartLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openEndLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeEndLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openBottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeBottomLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "closeMobileLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforepaneltoggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "paneltoggle": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforepanelresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "panelresize": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "layoutchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "state": {
+        "mobile": false,
+        "ready": false
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-workspace-base",
+            "workspaceLayout": true,
+            "computed": {
+                "view": {
+                    "op": "workspace-view",
+                    "value": {
+                        "get": "props.variant"
+                    }
+                }
+            }
+        }
+    }
+}

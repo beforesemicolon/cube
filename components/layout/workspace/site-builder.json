@@ -1,0 +1,701 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Workspace",
+    "extends": "WorkspaceBase",
+    "description": "Display an editor workspace with responsive, tabbed panels.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-workspace"
+        }
+    },
+    "slots": {
+        "header": {
+            "description": "Header content.",
+            "multiple": true
+        },
+        "default": {
+            "description": "Default content.",
+            "multiple": true
+        },
+        "start": {
+            "description": "Start content.",
+            "multiple": true
+        },
+        "end": {
+            "description": "End content.",
+            "multiple": true
+        },
+        "bottom": {
+            "description": "Bottom content.",
+            "multiple": true
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n  display: grid;\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  min-inline-size: 0;\n  min-block-size: 360px;\n  block-size: var(--component-workspace-height,100%);\n  grid-template-columns: var(--workspace-start-track,40px) minmax(0, 1fr) var(--workspace-end-track,40px);\n  grid-template-rows: auto minmax(0, 1fr) var(--workspace-bottom-track,40px);\n  grid-template-areas: \"header header header\" \"start main end\" \"start bottom end\";\n  background: var(--color-background);\n  border: 1px solid var(--color-separator);\n}\n[part~=header] {\n  grid-area: header;\n  z-index: 4;\n  min-inline-size: 0;\n  border-block-end: 1px solid var(--color-separator);\n  background: var(--color-surface);\n}\n[part~=main] {\n  grid-area: main;\n  position: relative;\n  min-inline-size: 0;\n  min-block-size: 0;\n  overflow: auto;\n  background: var(--color-background);\n}\n[part~=panel],\n[part~=rail] {\n  position: relative;\n  min-inline-size: 0;\n  min-block-size: 0;\n  background: var(--color-surface);\n}\n[part~=start-panel],\n[part~=start-rail] {\n  grid-area: start;\n  border-inline-end: 1px solid var(--color-separator);\n}\n[part~=end-panel],\n[part~=end-rail] {\n  grid-area: end;\n  border-inline-start: 1px solid var(--color-separator);\n}\n[part~=bottom-panel],\n[part~=bottom-rail] {\n  grid-area: bottom;\n  border-block-start: 1px solid var(--color-separator);\n}\n[part~=panel] {\n  overflow: auto;\n}\n[part~=panel-actions] {\n  position: sticky;\n  z-index: 3;\n  inset-block-start: 0;\n  display: flex;\n  justify-content: flex-end;\n  padding: var(--spacing-xs,4px);\n  pointer-events: none;\n}\n[part~=panel-actions] > * {\n  pointer-events: auto;\n}\n[part~=rail] {\n  display: grid;\n  place-items: start center;\n  padding: var(--spacing-xs,4px);\n}\n[part~=bottom-rail] {\n  place-items: center end;\n}\n[part~=resize-handle] {\n  position: absolute;\n  z-index: 5;\n  touch-action: none;\n  outline-offset: -2px;\n}\n[part~=start-panel] [part~=resize-handle] {\n  inset-block: 0;\n  inset-inline-end: -5px;\n  inline-size: 10px;\n  cursor: col-resize;\n}\n[part~=end-panel] [part~=resize-handle] {\n  inset-block: 0;\n  inset-inline-start: -5px;\n  inline-size: 10px;\n  cursor: col-resize;\n}\n[part~=bottom-panel] [part~=resize-handle] {\n  inset-inline: 0;\n  inset-block-start: -5px;\n  block-size: 10px;\n  cursor: row-resize;\n}\n[part~=resize-handle]::after {\n  content: \"\";\n  position: absolute;\n  background: transparent;\n  transition: background var(--motion-duration-fast) ease-out;\n}\n[part~=start-panel] [part~=resize-handle]::after,\n[part~=end-panel] [part~=resize-handle]::after {\n  inset-block: 0;\n  inset-inline: 4px;\n  inline-size: 2px;\n}\n[part~=bottom-panel] [part~=resize-handle]::after {\n  inset-inline: 0;\n  inset-block: 4px;\n  block-size: 2px;\n}\n[part~=resize-handle]:hover::after,\n[part~=resize-handle]:focus-visible::after,\n[part~=resize-handle][data-resizing]::after {\n  background: var(--color-primary);\n}\n[part~=backdrop] {\n  display: none;\n}\n[part~=tabbed-region] {\n  position: relative;\n  display: grid;\n  grid-template-columns: 40px minmax(0,1fr);\n  min-inline-size: 0;\n  min-block-size: 0;\n  background: var(--color-surface);\n}\n[part~=start-tabs-region] {\n  grid-area: start;\n  border-inline-end: 1px solid var(--color-separator);\n}\n[part~=end-tabs-region] {\n  grid-area: end;\n  grid-template-columns: minmax(0,1fr) 40px;\n  border-inline-start: 1px solid var(--color-separator);\n}\n[part~=bottom-tabs-region] {\n  grid-area: bottom;\n  grid-template-columns: minmax(0,1fr);\n  grid-template-rows: auto minmax(0,1fr);\n  border-block-start: 1px solid var(--color-separator);\n}\n[part~=tabs] {\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 2px;\n  min-inline-size: 0;\n  min-block-size: 0;\n  overflow: auto;\n  padding: 3px;\n  border-inline-end: 1px solid var(--color-separator);\n}\n[part~=end-tabs] {\n  grid-column: 2;\n  grid-row: 1;\n  border-inline-start: 1px solid var(--color-separator);\n  border-inline-end: 0;\n}\n[part~=end-tabs-region] > [part~=tabbed-panel] {\n  grid-column: 1;\n  grid-row: 1;\n}\n[part~=bottom-tabs] {\n  flex-direction: row;\n  border-inline: 0;\n  border-block-end: 1px solid var(--color-separator);\n}\n[part~=tabbed-panel] {\n  display: flex;\n  flex-direction: column;\n  grid-area: auto;\n  border: 0;\n  overflow: hidden;\n}\n[part~=workspace-tab] {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-block-size: 32px;\n  gap: 6px;\n  padding: 8px;\n  border-radius: var(--radius-sm);\n  cursor: pointer;\n  white-space: nowrap;\n}\n[part~=workspace-tab]:hover {\n  background: var(--color-active);\n}\n[part~=workspace-tab][aria-selected=true] {\n  color: var(--color-primary);\n  background: var(--color-selection);\n}\n[part~=tabbed-region]:not([part~=bottom-tabs-region]) [part~=workspace-tab]::part(button-label) {\n  writing-mode: vertical-rl;\n}\n[part~=tabbed-region]:not([data-expanded]) {\n  grid-template-columns: minmax(0,1fr);\n}\n[part~=tabbed-region]:not([data-expanded]) [part~=tabs] {\n  grid-column: 1;\n  grid-row: 1;\n  border: 0;\n}\n[part~=tab-content] {\n  flex: 1;\n  min-inline-size: 0;\n  min-block-size: 0;\n  overflow: auto;\n}\n[part~=tab-heading] {\n  flex: none;\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 2;\n}\n[part~=tab-heading]::part(description) {\n  margin: 2px 0 0;\n  color: var(--color-muted-foreground);\n  font-size: var(--component-description-font-size,11px);\n}\n:host([data-mobile]) {\n  grid-template-columns: minmax(0, 1fr);\n  grid-template-rows: auto minmax(0, 1fr);\n  grid-template-areas: \"header\" \"main\";\n}\n:host([data-mobile]) [part~=rail],\n:host([data-mobile]) [part~=resize-handle] {\n  display: none;\n}\n:host([data-mobile]) [part~=panel] {\n  position: absolute;\n  z-index: 7;\n  display: none;\n  box-shadow: none;\n}\n:host([data-mobile][mobile-panel=start]) [part~=start-panel],\n:host([data-mobile][mobile-panel=end]) [part~=end-panel],\n:host([data-mobile][mobile-panel=bottom]) [part~=bottom-panel] {\n  display: block;\n}\n:host([data-mobile]) [part~=start-panel] {\n  inset-block: 0;\n  inset-inline-start: 0;\n  inline-size: min(88%, var(--workspace-start-size));\n  border-inline-end: 1px solid var(--color-separator);\n}\n:host([data-mobile]) [part~=end-panel] {\n  inset-block: 0;\n  inset-inline-end: 0;\n  inline-size: min(88%, var(--workspace-end-size));\n  border-inline-start: 1px solid var(--color-separator);\n}\n:host([data-mobile]) [part~=bottom-panel] {\n  inset-inline: 0;\n  inset-block-end: 0;\n  max-block-size: 80%;\n  block-size: var(--workspace-bottom-size);\n  border-block-start: 1px solid var(--color-separator);\n}\n:host([data-mobile][mobile-panel]:not([mobile-panel=\"\"])) [part~=backdrop] {\n  display: block;\n  position: absolute;\n  z-index: 6;\n  inset: 0;\n  border: 0;\n  border-radius: 0;\n  background: var(--component-overlay-backdrop,rgba(10,16,22,.48));\n  padding: 0;\n}\n:host([data-mobile][mobile-panel]:not([mobile-panel=\"\"])) [part~=backdrop]::part(control) {\n  inline-size: 100%;\n  block-size: 100%;\n}\n:host([data-mobile][data-variant=tabbed]) {\n  grid-template-columns: var(--workspace-start-rail,40px) minmax(0,1fr) var(--workspace-end-rail,40px);\n  grid-template-rows: auto minmax(0,1fr) var(--workspace-bottom-rail,40px);\n  grid-template-areas: \"header header header\" \"start main end\" \"start bottom end\";\n}\n:host([data-mobile]) [part~=tabbed-region] {\n  position: static;\n  display: block;\n}\n:host([data-mobile]) [part~=tabs] {\n  position: relative;\n  z-index: 8;\n  block-size: 100%;\n  border: 0;\n}\n:host([data-mobile]) [part~=tabbed-region]:not([part~=bottom-tabs-region]) [part~=workspace-tab]::part(button-label) {\n  writing-mode: vertical-rl;\n}\n:host([data-mobile]) [part~=tabbed-region] > [part~=start-panel] {\n  inset-inline-start: var(--workspace-start-rail,40px);\n  inline-size: min(calc(100% - 80px),var(--workspace-start-size));\n}\n:host([data-mobile]) [part~=tabbed-region] > [part~=end-panel] {\n  inset-inline-end: var(--workspace-end-rail,40px);\n  inline-size: min(calc(100% - 80px),var(--workspace-end-size));\n}\n:host([data-mobile]) [part~=tabbed-region] > [part~=bottom-panel] {\n  inset-block-end: var(--workspace-bottom-rail,40px);\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "header",
+            "attributes": {
+                "part": "header",
+                "hidden": true
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "header-content",
+                        "name": "header"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region start-tabs-region",
+                "hidden": "{{computed.view.panels.0.empty}}",
+                "data-expanded": "{{computed.view.panels.0.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs start-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.0.label}}",
+                        "aria-orientation": "{{computed.view.panels.0.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "start",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.0.disabled}}",
+                                "aria-controls": "{{computed.view.panels.0.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel start-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.0.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.0.labelledBy}}",
+                        "hidden": "{{computed.view.panels.0.closed}}",
+                        "inert": "{{computed.view.panels.0.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.0.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle start-resize-handle",
+                                "data-panel": "start",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.0.orientation}}",
+                                "tabindex": "{{computed.view.panels.0.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.0.label}}",
+                                "aria-valuenow": "{{computed.view.panels.0.value}}",
+                                "aria-valuemin": "{{computed.view.panels.0.min}}",
+                                "aria-valuemax": "{{computed.view.panels.0.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "aside",
+            "attributes": {
+                "part": "panel start-panel",
+                "hidden": "{{computed.view.panels.0.closed}}",
+                "inert": "{{computed.view.panels.0.closed}}",
+                "aria-label": "{{computed.view.panels.0.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "start",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "left",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.0.closeLabel}}",
+                                "disabled": "{{computed.view.panels.0.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "start-content",
+                        "name": "start"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle start-resize-handle",
+                        "data-panel": "start",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.0.orientation}}",
+                        "tabindex": "{{computed.view.panels.0.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.0.label}}",
+                        "aria-valuenow": "{{computed.view.panels.0.value}}",
+                        "aria-valuemin": "{{computed.view.panels.0.min}}",
+                        "aria-valuemax": "{{computed.view.panels.0.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail start-rail",
+                "hidden": "{{computed.view.panels.0.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "start",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "right",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.0.openLabel}}",
+                        "disabled": "{{computed.view.panels.0.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "main",
+            "attributes": {
+                "part": "main",
+                "aria-label": "{{computed.view.mainLabel}}"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "main-content"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region end-tabs-region",
+                "hidden": "{{computed.view.panels.1.empty}}",
+                "data-expanded": "{{computed.view.panels.1.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs end-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.1.label}}",
+                        "aria-orientation": "{{computed.view.panels.1.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "end",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.1.disabled}}",
+                                "aria-controls": "{{computed.view.panels.1.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel end-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.1.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.1.labelledBy}}",
+                        "hidden": "{{computed.view.panels.1.closed}}",
+                        "inert": "{{computed.view.panels.1.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.1.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle end-resize-handle",
+                                "data-panel": "end",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.1.orientation}}",
+                                "tabindex": "{{computed.view.panels.1.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.1.label}}",
+                                "aria-valuenow": "{{computed.view.panels.1.value}}",
+                                "aria-valuemin": "{{computed.view.panels.1.min}}",
+                                "aria-valuemax": "{{computed.view.panels.1.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "aside",
+            "attributes": {
+                "part": "panel end-panel",
+                "hidden": "{{computed.view.panels.1.closed}}",
+                "inert": "{{computed.view.panels.1.closed}}",
+                "aria-label": "{{computed.view.panels.1.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "end",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "right",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.1.closeLabel}}",
+                                "disabled": "{{computed.view.panels.1.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "end-content",
+                        "name": "end"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle end-resize-handle",
+                        "data-panel": "end",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.1.orientation}}",
+                        "tabindex": "{{computed.view.panels.1.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.1.label}}",
+                        "aria-valuenow": "{{computed.view.panels.1.value}}",
+                        "aria-valuemin": "{{computed.view.panels.1.min}}",
+                        "aria-valuemax": "{{computed.view.panels.1.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail end-rail",
+                "hidden": "{{computed.view.panels.1.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "end",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "left",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.1.openLabel}}",
+                        "disabled": "{{computed.view.panels.1.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "tabbed-region bottom-tabs-region",
+                "hidden": "{{computed.view.panels.2.empty}}",
+                "data-expanded": "{{computed.view.panels.2.expanded}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "tabs bottom-tabs",
+                        "role": "tablist",
+                        "aria-label": "{{computed.view.panels.2.label}}",
+                        "aria-orientation": "{{computed.view.panels.2.orientation}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "workspace-tab",
+                                "data-bare": "",
+                                "data-semantic-host": "",
+                                "data-workspace-command": "tab",
+                                "data-panel": "bottom",
+                                "data-workspace-id": "{{tab.itemId}}",
+                                "role": "tab",
+                                "data-label": "{{tab.name}}",
+                                "id": "{{tab.id}}",
+                                "label": "{{tab.label}}",
+                                "icon": "{{tab.iconName}}",
+                                "icon-src": "{{tab.iconSrc}}",
+                                "icon-only": "{{tab.iconOnly}}",
+                                "title": "{{tab.title}}",
+                                "aria-keyshortcuts": "{{tab.shortcut}}",
+                                "accessible-label": "{{tab.nameText}}",
+                                "disabled": "{{computed.view.panels.2.disabled}}",
+                                "aria-controls": "{{computed.view.panels.2.panelId}}",
+                                "aria-selected": "{{tab.selected}}",
+                                "aria-expanded": "{{tab.selected}}",
+                                "tabindex": "{{tab.tabIndex}}"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.tabItems}}",
+                                "item": "tab",
+                                "key": "{{tab.id}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "section",
+                    "attributes": {
+                        "part": "panel bottom-panel tabbed-panel",
+                        "role": "tabpanel",
+                        "id": "{{computed.view.panels.2.panelId}}",
+                        "aria-labelledby": "{{computed.view.panels.2.labelledBy}}",
+                        "hidden": "{{computed.view.panels.2.closed}}",
+                        "inert": "{{computed.view.panels.2.closed}}"
+                    },
+                    "children": [
+                        {
+                            "name": "PanelHeader",
+                            "attributes": {
+                                "part": "tab-heading",
+                                "label": "{{active.name}}",
+                                "description": "{{active.description}}",
+                                "exportparts": "header:tab-header,heading:tab-title,description:tab-description"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "tab-content"
+                            },
+                            "repeat": {
+                                "items": "{{computed.view.panels.2.content}}",
+                                "item": "active",
+                                "key": "{{active.id}}"
+                            },
+                            "valueRenderer": {
+                                "item": "active",
+                                "callback": "render"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "resize-handle bottom-resize-handle",
+                                "data-panel": "bottom",
+                                "role": "separator",
+                                "aria-orientation": "{{computed.view.panels.2.orientation}}",
+                                "tabindex": "{{computed.view.panels.2.tabIndex}}",
+                                "aria-label": "{{computed.view.panels.2.label}}",
+                                "aria-valuenow": "{{computed.view.panels.2.value}}",
+                                "aria-valuemin": "{{computed.view.panels.2.min}}",
+                                "aria-valuemax": "{{computed.view.panels.2.max}}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "truthy": {
+                    "get": "computed.view.tabbed"
+                }
+            }
+        },
+        {
+            "name": "section",
+            "attributes": {
+                "part": "panel bottom-panel",
+                "hidden": "{{computed.view.panels.2.closed}}",
+                "inert": "{{computed.view.panels.2.closed}}",
+                "aria-label": "{{computed.view.panels.2.label}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "panel-actions"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "panel-toggle close-panel",
+                                "data-workspace-command": "close",
+                                "data-panel": "bottom",
+                                "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:close-panel-control,label:close-panel-label,button-label:close-panel-label,icon:close-panel-icon,description:close-panel-description",
+                                "icon-only": true,
+                                "icon": "down",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.panels.2.closeLabel}}",
+                                "disabled": "{{computed.view.panels.2.disabled}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "bottom-content",
+                        "name": "bottom"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "resize-handle bottom-resize-handle",
+                        "data-panel": "bottom",
+                        "role": "separator",
+                        "aria-orientation": "{{computed.view.panels.2.orientation}}",
+                        "tabindex": "{{computed.view.panels.2.tabIndex}}",
+                        "aria-label": "{{computed.view.panels.2.label}}",
+                        "aria-valuenow": "{{computed.view.panels.2.value}}",
+                        "aria-valuemin": "{{computed.view.panels.2.min}}",
+                        "aria-valuemax": "{{computed.view.panels.2.max}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "part": "rail bottom-rail",
+                "hidden": "{{computed.view.panels.2.railHidden}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "panel-toggle open-panel",
+                        "data-workspace-command": "open",
+                        "data-panel": "bottom",
+                        "exportparts": "control:panel-toggle-control,label:panel-toggle-label,button-label:panel-toggle-label,icon:panel-toggle-icon,description:panel-toggle-description,control:open-panel-control,label:open-panel-label,button-label:open-panel-label,icon:open-panel-icon,description:open-panel-description",
+                        "icon-only": true,
+                        "icon": "up",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "accessible-label": "{{computed.view.panels.2.openLabel}}",
+                        "disabled": "{{computed.view.panels.2.disabled}}"
+                    }
+                }
+            ],
+            "when": {
+                "not": {
+                    "truthy": {
+                        "get": "computed.view.tabbed"
+                    }
+                }
+            }
+        },
+        {
+            "name": "Button",
+            "attributes": {
+                "part": "backdrop",
+                "exportparts": "control:backdrop-control,label:backdrop-label,button-label:backdrop-label,icon:backdrop-icon,description:backdrop-description",
+                "data-bare": "",
+                "data-semantic-host": "",
+                "data-workspace-command": "backdrop",
+                "accessible-label": "{{props.closeMobileLabel}}"
+            }
+        }
+    ]
+}

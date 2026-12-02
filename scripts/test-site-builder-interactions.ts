@@ -2201,3 +2201,37 @@ export async function exerciseResizablePanel(page: Page): Promise<unknown> {
     await expect(host).toHaveCSS('width','300px')
     return {size:await handle.getAttribute('aria-valuenow')}
 }
+
+export async function exerciseWorkspace(page: Page): Promise<unknown> {
+    const host=page.locator('cb-workspace[data-cube-parity]')
+    await host.evaluate(node=>{
+        Object.assign(node,{variant:'tabbed',startLabel:'Navigation',endLabel:'Inspector',persistKey:'parity-workspace',mobileBreakpoint:640,
+            startItems:[
+                {id:'pages',name:'Pages',renderContent(){const element=document.createElement('p');element.textContent='Browse pages';return element}},
+                {id:'layers',name:'Layers',renderContent(){const element=document.createElement('p');element.textContent='Browse layers';return element}},
+            ],
+            endItems:[{id:'details',name:'Details',renderContent(){const element=document.createElement('input');element.setAttribute('aria-label','Details value');return element}}],
+        })
+        ;(node as HTMLElement).style.width='1000px'
+    })
+    const inspector=host.getByRole('textbox',{name:'Details value'})
+    await inspector.fill('Keep this value')
+    await host.getByRole('tab',{name:'Layers',exact:true}).click()
+    await expect(host.getByText('Browse layers')).toBeVisible()
+    await expect(host.getByText('Browse pages')).toHaveCount(0)
+    await expect(inspector).toHaveValue('Keep this value')
+    await host.getByRole('separator',{name:'Navigation'}).press('ArrowRight')
+    await expect(host.getByRole('separator',{name:'Navigation'})).toHaveAttribute('aria-valuenow','296')
+    await host.getByRole('tab',{name:'Layers',exact:true}).click()
+    await expect(host.getByText('Browse layers')).toHaveCount(0)
+    await host.evaluate(node=>{(node as HTMLElement).style.width='500px'})
+    await expect(host).toHaveAttribute('data-mobile','')
+    await expect(inspector).toHaveCount(0)
+    await host.getByRole('tab',{name:'Pages',exact:true}).click()
+    await expect(host.getByText('Browse pages')).toBeVisible()
+    return {
+        state:await host.evaluate(node=>({
+            mobilePanel:node.getAttribute('mobile-panel'),stored:localStorage.getItem('parity-workspace'),
+        })),
+    }
+}

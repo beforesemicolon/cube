@@ -11,7 +11,7 @@ import {
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
 import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily, exerciseRowCol, exerciseImage, exerciseKeyValuePairs, exerciseEmptyState } from './test-site-builder-display.js'
-import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu, exerciseDropdown, exercisePresence, exerciseSplitButton, exerciseContextMenu, exerciseGrid, exerciseFilePicker, exerciseScrollList, exerciseFileQueue, exerciseSelectField, exerciseMediaPlayer, exercisePlainField, exerciseCommandPalette, exerciseNativeDialog, exerciseUnitInput, exerciseLinkedValues, exerciseMaskedInput, exerciseMarqueeSelection, exerciseGuideOverlay, exerciseViewport, exerciseRulers, exerciseBezier, exerciseTimeline, exerciseResizablePanel } from './test-site-builder-interactions.js'
+import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu, exerciseDropdown, exercisePresence, exerciseSplitButton, exerciseContextMenu, exerciseGrid, exerciseFilePicker, exerciseScrollList, exerciseFileQueue, exerciseSelectField, exerciseMediaPlayer, exercisePlainField, exerciseCommandPalette, exerciseNativeDialog, exerciseUnitInput, exerciseLinkedValues, exerciseMaskedInput, exerciseMarqueeSelection, exerciseGuideOverlay, exerciseViewport, exerciseRulers, exerciseBezier, exerciseTimeline, exerciseResizablePanel, exerciseWorkspace } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -70,6 +70,23 @@ async function compile(root: string, cases: Record<string, FixtureNode>, appeara
                 props: { variant: { type: 'string', default: 'ghost' } },
             }),
         ])
+    }
+    if (cases['configured-workspace']) {
+        await mkdir(join(root, 'components'), { recursive: true })
+        await json(join(root, 'components/configured-workspace.json'), {
+            schemaVersion: '1.0', name: 'ConfiguredWorkspace', extends: 'cube:Workspace',
+            config: { webComponent: { tag: 'parity-configured-workspace', valueTemplates: { item: {
+                item: 'item', content: [{ name: 'p', children: ['{{item.body}}'] }],
+            } } } },
+            props: {
+                variant: { type: 'string', default: 'tabbed' },
+                startLabel: { type: 'string', default: 'Navigation' },
+                startItems: { type: 'array', items: { type: 'object' }, default: [
+                    { id: 'pages', name: 'Pages', body: 'First declarative panel' },
+                    { id: 'layers', name: 'Layers', body: 'Second declarative panel' },
+                ] },
+            },
+        })
     }
     await Promise.all(Object.entries(cases).map(async ([id, fixture]) => {
         await Promise.all([
@@ -278,6 +295,7 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         bezier: exerciseBezier,
         timeline: exerciseTimeline,
         "resizable-panel": exerciseResizablePanel,
+        workspace: exerciseWorkspace,
         'text-input': (page) => exercisePlainField(page, 'text-input'),
         textarea: (page) => exercisePlainField(page, 'textarea'),
         'audio-player': (page) => exerciseMediaPlayer(page, 'audio'),
@@ -350,6 +368,10 @@ async function main(): Promise<void> {
         assert.equal(pair.length, 2, 'The shared foundation test needs both controls')
         entryPoints['shared-cube-foundation'] = wrapFixture(pair.map(componentFixture))
     }
+    const usesWorkspace = cases.some(entry => entry.slug === 'workspace')
+    if (usesWorkspace) {
+        entryPoints['configured-workspace'] = wrapFixture([{ name: 'ConfiguredWorkspace' }])
+    }
     if (!requested) {
         entryPoints.interactions = wrapFixture(interactionFixtures)
         entryPoints.inheritance = wrapFixture([
@@ -408,6 +430,18 @@ async function main(): Promise<void> {
                         failures.push(`${entry.tag} ${mode}: ${message}\nNative errors: ${nativeErrors.join(' | ')}\nBuilt errors: ${builtErrors.join(' | ')}`)
                     }
                 }
+            }
+            if (usesWorkspace) {
+                builtErrors.length = 0
+                await open(built, '/cases/configured-workspace', 'light')
+                await built.waitForFunction(() => Boolean(customElements.get('parity-configured-workspace')))
+                const workspace = built.locator('parity-configured-workspace')
+                await workspace.getByText('First declarative panel').waitFor()
+                await workspace.getByRole('tab', { name: 'Layers', exact: true }).click()
+                await workspace.getByText('Second declarative panel').waitFor()
+                assert.equal(await workspace.getByText('First declarative panel').count(), 0)
+                assert.deepEqual(builtErrors, [], 'declarative Workspace consumer browser errors')
+                console.log('PASS: a generated workspace descendant mounts its project-defined panel templates.')
             }
             if (!requested) {
                 nativeErrors.length = 0
