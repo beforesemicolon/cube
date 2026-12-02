@@ -38,6 +38,12 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'selection-overlay': { 'move-label': 'Move selection', 'resize-label': 'Resize {handle}', 'rotate-label': 'Rotate selection', 'size-label': '{width} × {height}', 'actions-label': 'Selection actions' },
     calendar: { value: '2026-10-21', name: 'appointment', 'previous-label': 'Previous month', 'next-label': 'Next month', 'accessible-label': 'Appointment calendar' },
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
+    'editable-list': {
+        'accessible-label': 'Redirect paths', 'input-label': 'New path',
+        'add-label': 'Add path', 'edit-label': 'Edit {item}',
+        'move-up-label': 'Move {item} up', 'move-down-label': 'Move {item} down',
+        'save-label': 'Save', 'cancel-label': 'Cancel', 'remove-label': 'Remove {item}',
+    },
     'css-value-input': {
         value: 'min(100%, 720px)',
         'accessible-label': 'Width',

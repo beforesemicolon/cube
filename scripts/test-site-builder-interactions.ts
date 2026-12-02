@@ -2562,3 +2562,35 @@ export async function exerciseCssValueInput(page: Page): Promise<unknown> {
     await expect(host).toHaveJSProperty('value', 'auto')
     return { value: await host.evaluate(node => (node as HTMLElement & { value: string }).value) }
 }
+
+export async function exerciseEditableList(page: Page): Promise<unknown> {
+    const host = page.locator('cb-editable-list[data-cube-parity]')
+    await host.evaluate(node => {
+        const list = node as HTMLElement & { items: object[]; renderItem: ((item: { label: string }) => Node) | null }
+        list.items = [{ id: 'first', label: 'One' }, { id: 'second', label: 'Two' }]
+        list.renderItem = item => {
+            const input = document.createElement('input')
+            input.setAttribute('aria-label', 'Content for ' + item.label)
+            input.value = item.label
+            return input
+        }
+    })
+    const embedded = host.getByRole('textbox', { name: 'Content for One' })
+    await embedded.fill('Unsaved draft')
+    await host.getByRole('button', { name: 'Move One down' }).click()
+    await expect(host.locator('[part=item]').first()).toHaveAttribute('data-id', 'second')
+    await expect(embedded).toHaveValue('Unsaved draft')
+    await host.getByRole('button', { name: 'Remove Two' }).click()
+    await expect(embedded).toHaveValue('Unsaved draft')
+    await host.evaluate(node => { (node as HTMLElement & { renderItem: null }).renderItem = null })
+    const draft = host.getByRole('textbox', { name: 'New path' })
+    await draft.fill('Added')
+    await draft.press('Enter')
+    await expect(host.locator('[part=item-label]')).toHaveText(['One','Added'])
+    await host.getByRole('button', { name: 'Edit One' }).click()
+    const edit = host.locator('[part=edit-input]').getByRole('textbox')
+    await edit.fill('Updated')
+    await edit.press('Enter')
+    await expect(host.locator('[part=item-label]')).toHaveText(['Updated','Added'])
+    return { labels: await host.locator('[part=item-label]').allTextContents() }
+}

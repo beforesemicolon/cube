@@ -1,0 +1,170 @@
+{
+    "schemaVersion": "1.0",
+    "name": "EditableListBase",
+    "extends": "FieldControlBase",
+    "description": "Manage editable or controlled collections with stable renderer rows and repeated form values.",
+    "props": {
+        "draftValue": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "autocomplete": {
+            "type": "string",
+            "default": ""
+        },
+        "addLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "editLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "moveUpLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "moveDownLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "inputLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "minimumItemsError": {
+            "type": "string",
+            "default": ""
+        },
+        "maximumItemsError": {
+            "type": "string",
+            "default": ""
+        },
+        "lockedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "helpText": {
+            "type": "string",
+            "default": ""
+        },
+        "controlled": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowReorder": {
+            "type": "boolean",
+            "default": true
+        },
+        "adding": {
+            "type": "boolean",
+            "default": false
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "items": {
+            "type": "array",
+            "default": [],
+            "items": "object"
+        },
+        "minItems": {
+            "type": "number",
+            "default": 0
+        },
+        "maxItems": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "rows",
+                "chips"
+            ],
+            "default": "rows"
+        },
+        "inputType": {
+            "type": "string",
+            "default": "text"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "add": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "remove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "editable-list",
+            "valueProp": "items"
+        },
+        "webComponent": {
+            "tag": "cb-cube-editable-list-base",
+            "computed": {
+                "rows": {
+                    "op": "editable-list-rows",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "list": {
+                    "op": "editable-list-view",
+                    "value": {
+                        "get": "props.items"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-variant": "props.variant"
+            }
+        }
+    }
+}
