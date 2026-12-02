@@ -2689,3 +2689,36 @@ export async function exerciseRichTextEditor(page: Page): Promise<unknown> {
     await expect(editor.locator('u')).toHaveText('Safe')
     return { value:await host.evaluate(node=>(node as HTMLElement & { value:string }).value) }
 }
+
+export async function exerciseLayerTree(page: Page): Promise<unknown> {
+    const host = page.locator('cb-layer-tree[data-cube-parity]')
+    await host.evaluate(node => { Object.assign(node, {
+        items: [
+            { id:'hero',label:'Hero',children:[{id:'title',label:'Title'}] },
+            { id:'footer',label:'Footer' },
+        ],
+    }) })
+    const hero = host.locator('[role=treeitem][data-id=hero]')
+    await hero.click()
+    await expect(host).toHaveJSProperty('selectedIds',['hero'])
+    await hero.getByRole('button',{name:'Expand Hero',exact:true}).click()
+    await expect(hero).toHaveAttribute('aria-expanded','true')
+    await hero.press('ArrowDown')
+    const title=host.locator('[role=treeitem][data-id=title]')
+    await expect(title).toBeFocused()
+    await title.press('Enter')
+    await expect(host).toHaveJSProperty('selectedIds',['title'])
+    await title.getByRole('button',{name:'Rename Title',exact:true}).click()
+    const edit=title.getByRole('textbox',{name:'Rename Title',exact:true})
+    await edit.fill('Heading')
+    await edit.press('Enter')
+    await expect(title.getByText('Heading',{exact:true})).toBeVisible()
+    await title.getByRole('button',{name:'Hide Heading',exact:true}).click()
+    await expect(title).toHaveAttribute('data-hidden','')
+    await title.getByRole('button',{name:'Lock Heading',exact:true}).click()
+    await expect(title).toHaveAttribute('data-locked','')
+    const moved=await host.evaluate(node=>(node as HTMLElement & {move(id:string,targetId:string,position:string):boolean}).move('footer','hero','inside'))
+    assert.equal(moved,true)
+    await expect(host.locator('[role=group] [role=treeitem][data-id=footer]')).toBeVisible()
+    return {rows:await host.getByRole('treeitem').count(),selected:await host.evaluate(node=>(node as HTMLElement & {selectedIds:string[]}).selectedIds)}
+}

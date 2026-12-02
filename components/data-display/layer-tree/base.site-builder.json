@@ -1,0 +1,153 @@
+{
+    "schemaVersion": "1.0",
+    "name": "LayerTreeBase",
+    "extends": "BaseComponent",
+    "description": "Share hierarchical selection, expansion, editing and reorder behavior.",
+    "props": {
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "collapseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "showLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "hideLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "lockLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "unlockLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "renameLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "moveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": true
+        },
+        "editable": {
+            "type": "boolean",
+            "default": true
+        },
+        "reorderable": {
+            "type": "boolean",
+            "default": true
+        },
+        "showVisibility": {
+            "type": "boolean",
+            "default": true
+        },
+        "showLock": {
+            "type": "boolean",
+            "default": true
+        },
+        "selectedIds": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "expandedIds": {
+            "type": "array",
+            "items": "string",
+            "default": []
+        },
+        "items": {
+            "type": "array",
+            "items": "object",
+            "default": []
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeexpansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "expansionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "selectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeitemschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "itemschange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-layer-tree-base",
+            "computed": {
+                "view": {
+                    "op": "layer-tree-view",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "rows": {
+                    "op": "layer-tree-rows",
+                    "value": {
+                        "get": "props.items"
+                    }
+                }
+            },
+            "layerTree": true
+        }
+    }
+}

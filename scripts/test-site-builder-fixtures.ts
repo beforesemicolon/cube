@@ -40,6 +40,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'code-preview': { code: 'const release = true', 'code-language': 'javascript', 'copy-label': 'Copy code', 'copied-label': 'Code copied', 'accessible-label': 'Source code sample' },
     'rich-text-editor': { value: 'Hello world', variant: 'box', 'accessible-label': 'Content', 'toolbar-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
     'rich-text-toolbar': { 'accessible-label': 'Formatting', 'bold-label': 'Bold', 'italic-label': 'Italic', 'underline-label': 'Underline', 'strikethrough-label': 'Strikethrough', 'superscript-label': 'Superscript', 'subscript-label': 'Subscript' },
+    'layer-tree': { 'accessible-label': 'Document layers', 'expand-label': 'Expand {item}', 'collapse-label': 'Collapse {item}', 'hide-label': 'Hide {item}', 'show-label': 'Show {item}', 'lock-label': 'Lock {item}', 'unlock-label': 'Unlock {item}', 'rename-label': 'Rename {item}', 'save-label': 'Save', 'cancel-label': 'Cancel' },
     accordion: { 'accessible-label': 'Settings sections', 'empty-label': 'No sections' },
     'editable-list': {
         'accessible-label': 'Redirect paths', 'input-label': 'New path',
