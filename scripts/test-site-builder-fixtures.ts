@@ -59,7 +59,9 @@ function cubeNode(slug: string, attributes: Record<string, string> = {}, childre
 }
 
 export function componentFixture(entry: CubeCase): FixtureNode {
-    const children = entry.slug === 'tooltip'
+    const children = ['popover','hover-card'].includes(entry.slug)
+        ? [{ name: 'button', attributes: { slot: 'trigger' }, children: ['Inspect details'] }, { name: 'input', attributes: { 'aria-label': 'Details' } }]
+        : entry.slug === 'tooltip'
         ? [{ name: 'button', attributes: { 'aria-describedby': 'existing-help' }, children: ['Open settings'] }]
         : entry.slug === 'tooltip-provider'
         ? [{ name: 'button', attributes: { title: 'Save changes (Ctrl+S)', 'aria-label': 'Save changes', 'data-shortcut': 'Ctrl+S', 'aria-description': 'Saves the document.' }, children: ['Save'] }]

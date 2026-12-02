@@ -1,0 +1,77 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PopoverBase",
+    "extends": "BaseComponent",
+    "description": "Anchored panel state and viewport constraints.",
+    "props": {
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "placement": {
+            "type": "enum",
+            "options": [
+                "bottom-start",
+                "bottom-end",
+                "top-start",
+                "top-end"
+            ],
+            "default": "bottom-start"
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "360px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "480px"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-popover-base",
+            "anchoredPanel": "dialog",
+            "computed": {
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

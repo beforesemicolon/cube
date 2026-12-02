@@ -1384,3 +1384,45 @@ export async function exerciseThemeProvider(page: Page): Promise<object> {
     assert.deepEqual(restored, ['#ff00ff','important',''])
     return { inline, remote, restored }
 }
+
+export async function exerciseAnchoredPanel(page: Page, mode: 'popover' | 'hover-card'): Promise<object> {
+    const host = page.locator(`cb-${mode}[data-cube-parity]`)
+    const trigger = host.getByRole('button', { name: 'Inspect details' })
+    const panel = host.locator('[part~=panel]')
+    await host.evaluate([(node: HTMLElement) => {
+        Object.assign(node, { delay: 0, popupMaxWidth: 120, popupMaxHeight: 125 })
+        node.style.cssText = 'position:fixed;right:4px;bottom:4px;transform:scale(.8)'
+        const outside = document.createElement('button')
+        outside.id = 'out-of-panel'
+        outside.textContent = 'Outside'
+        document.body.append(outside)
+    }][0])
+    if (mode === 'popover') {
+        await host.evaluate([(node: HTMLElement) => {
+            node.addEventListener('beforeopen', event => event.preventDefault(), { once: true })
+        }][0])
+        await trigger.click()
+        await expect(panel).toBeHidden()
+        await trigger.click()
+        await expect(trigger).toHaveAttribute('aria-expanded','true')
+    } else await trigger.hover()
+    await expect(panel).toBeVisible()
+    await expect.poll(async () => {
+        const box = await panel.boundingBox(), source = await trigger.boundingBox()
+        const viewport = page.viewportSize()!
+        return Boolean(box && source && box.x >= 7.9 && box.x + box.width <= viewport.width - 7.9 &&
+            box.y + box.height <= source.y - 5.9 && box.height <= 125.1 && box.width <= 120.1)
+    }).toBe(true)
+    if (mode === 'popover') {
+        const initial = (await panel.boundingBox())!.x
+        await host.evaluate([(node: HTMLElement) => { node.style.right = '200px' }][0])
+        await expect.poll(async () => (await panel.boundingBox())?.x ?? Infinity).toBeLessThan(initial - 50)
+    }
+    await host.getByRole('textbox', { name: 'Details' }).focus()
+    await expect(panel).toBeVisible()
+    await page.locator('#out-of-panel').click()
+    await expect(panel).toBeHidden()
+    const open = await host.evaluate(node => (node as HTMLElement & { open: boolean }).open === true)
+    assert.equal(open,false)
+    return { open, trigger: await trigger.getAttribute('aria-expanded') }
+}

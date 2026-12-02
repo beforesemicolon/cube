@@ -1,0 +1,49 @@
+{
+    "schemaVersion": "1.0",
+    "name": "HoverCard",
+    "extends": "HoverCardBase",
+    "description": "Display content in an anchored popup.",
+    "category": "overlay",
+    "config": {
+        "webComponent": {
+            "tag": "cb-hover-card"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n  display: inline-flex;\n  position: relative;\n}\n[part~=anchor] {\n  display: inline-flex;\n}\n[part~=card] {\n  z-index: var(--z-index-popover,var(--z-index-popup,100));\n  inline-size: var(--component-hover-card-width,300px);\n  box-sizing: border-box;\n  overflow: auto;\n  padding: var(--spacing-md,14px);\n  border: 1px solid var(--color-separator);\n  border-radius: var(--radius-md);\n  background: var(--color-surface-raised,var(--color-surface));\n  color: var(--color-foreground);\n  box-shadow: none;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "span",
+            "attributes": {
+                "part": "anchor"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "trigger",
+                        "name": "trigger"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "article",
+            "attributes": {
+                "part": "card panel",
+                "hidden": true
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "part": "content"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "schemaVersion": "1.0",
+    "name": "HoverCardBase",
+    "extends": "BaseComponent",
+    "description": "Anchored panel state and viewport constraints.",
+    "props": {
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "placement": {
+            "type": "enum",
+            "options": [
+                "bottom-start",
+                "bottom-end",
+                "top-start",
+                "top-end"
+            ],
+            "default": "bottom-start"
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "360px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "480px"
+        },
+        "delay": {
+            "type": "number",
+            "default": 250
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-hover-card-base",
+            "anchoredPanel": "hover",
+            "computed": {
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

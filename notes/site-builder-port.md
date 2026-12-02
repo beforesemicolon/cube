@@ -291,3 +291,9 @@ from inline and fetched definitions, and restores prior CSS values and
 priorities. It rejects unsupported token values without replacing the last
 working theme and aborts stale fetches. The original component contract and
 focused Chromium runs passed in both appearances.
+
+Popover and HoverCard share anchored panel positioning and cleanup without
+using handwritten overlay classes. Fifteen original runs passed across
+handwritten and generated light/dark builds. Focused tests cover cancelable
+opening, keyboard and inside/outside focus, an iframe inside the panel,
+viewport flip and clamping, and live tracking of transformed anchors.
