@@ -1,0 +1,187 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TimelineBase",
+    "extends": "BaseComponent",
+    "description": "Control an animation playhead and edit keyframes.",
+    "props": {
+        "tracks": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "duration": {
+            "type": "number",
+            "default": 4
+        },
+        "currentTime": {
+            "type": "number",
+            "default": 0
+        },
+        "playing": {
+            "type": "boolean",
+            "default": false
+        },
+        "loop": {
+            "type": "boolean",
+            "default": false
+        },
+        "snap": {
+            "type": "number",
+            "default": 0.1
+        },
+        "selectedKeyframeId": {
+            "type": "string",
+            "default": ""
+        },
+        "playLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "pauseLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rewindLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addKeyframeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "playheadLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "keyframeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "timeLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeplaybackchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "play": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "pause": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "end": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "select": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforekeyframechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "keyframechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforekeyframeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "keyframeinput": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforekeyframeadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "keyframeadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-timeline-base",
+            "timelineInteraction": true,
+            "computed": {
+                "view": {
+                    "op": "timeline-view",
+                    "value": {
+                        "get": "props.currentTime"
+                    }
+                },
+                "rows": {
+                    "op": "timeline-rows",
+                    "value": {
+                        "get": "props.tracks"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

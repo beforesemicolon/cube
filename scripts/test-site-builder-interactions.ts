@@ -2149,3 +2149,31 @@ export async function exerciseBezier(page: Page): Promise<unknown> {
     await expect(host.locator('[part=value]')).toHaveText('cubic-bezier(0.25, 0.1, 0.25, 1)')
     return {rejected,path:await host.locator('path[part=curve]').getAttribute('d')}
 }
+
+export async function exerciseTimeline(page: Page): Promise<unknown> {
+    const host=page.locator('cb-timeline[data-cube-parity]')
+    await host.evaluate(node=>Object.assign(node,{currentTime:1,tracks:[
+        {id:'opacity',label:'Opacity',keyframes:[{id:'start',time:0},{id:'middle',time:1},{id:'end',time:4}]},
+        {id:'scale',label:'Scale',keyframes:[{id:'scale-initial',time:.25}]},
+    ]}))
+    const keyframe=host.getByRole('button',{name:'Opacity keyframe at 1s',exact:true})
+    await expect(keyframe).toBeVisible()
+    await keyframe.click()
+    await expect(keyframe).toHaveAttribute('aria-pressed','true')
+    await keyframe.press('ArrowRight')
+    await expect(host.locator('[part=ruler]')).toHaveAttribute('aria-valuenow','1.1')
+    const canceled = await host.evaluate(node=>{
+        node.addEventListener('beforekeyframechange',event=>event.preventDefault(),{once:true})
+        return (node as HTMLElement & {moveKeyframe(track:string,keyframe:string,time:number):boolean}).moveKeyframe('opacity','middle',2)
+    })
+    expect(canceled).toBe(false)
+    await host.getByRole('button',{name:'Add keyframe'}).click()
+    await expect(host.getByRole('button',{name:'Opacity keyframe at 1.1s',exact:true})).toHaveCount(2)
+    await host.getByRole('button',{name:'Play timeline'}).click()
+    await expect(host.getByRole('button',{name:'Pause timeline'})).toBeVisible()
+    await expect.poll(async()=>Number(await host.locator('[part=ruler]').getAttribute('aria-valuenow'))).toBeGreaterThan(1.1)
+    await host.getByRole('button',{name:'Pause timeline'}).click()
+    await host.getByRole('button',{name:'Return to start'}).click()
+    await expect(host.locator('[part=ruler]')).toHaveAttribute('aria-valuenow','0')
+    return {canceled,label:await host.locator('[part=time]').textContent()}
+}
