@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AudioPlayer",
+    "extends": "AudioPlayerBase",
+    "description": "Audio playback with independently themed native controls.",
+    "category": "media",
+    "config": {
+        "webComponent": {
+            "tag": "cb-audio-player"
+        }
+    }
+}

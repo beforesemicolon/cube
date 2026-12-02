@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { access, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
@@ -11,7 +11,7 @@ import {
     type Appearance, type CubeCase, type FixtureNode,
 } from './test-site-builder-fixtures.js'
 import { exerciseDisplay, exerciseDividerAndShortcut, exerciseSkeleton, exerciseIcon, exerciseActionBar, exerciseMessage, exerciseAlert, exerciseBoxFamily, exerciseRowCol, exerciseImage, exerciseKeyValuePairs, exerciseEmptyState } from './test-site-builder-display.js'
-import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu } from './test-site-builder-interactions.js'
+import { exerciseInteractions, exerciseToolbar, exerciseButton, exerciseLink, exerciseDisclosure, exerciseButtonGroup, exercisePagination, exerciseBreadcrumb, exerciseSidebar, exerciseDeviceFrame, exerciseChoice, exerciseRadio, exerciseNumberInput, exerciseStepper, exerciseProgressSteps, exerciseExpandableSection, exercisePropertyGroup, exerciseField, exerciseCanvasMarker, exerciseCollection, exerciseTokenInput, exerciseRadioGroup, exerciseAvatar, exerciseActivityFeed, exerciseEditableLabel, exerciseColorSwatch, exerciseTooltip, exerciseTooltipProvider, exerciseSegmentedControl, exerciseTabs, exerciseRangeInput, exerciseLegacySlider, exerciseVerificationCode, exerciseThemeProvider, exerciseAnchoredPanel, exerciseMenu, exerciseDropdown, exercisePresence, exerciseSplitButton, exerciseContextMenu, exerciseGrid, exerciseFilePicker, exerciseScrollList, exerciseFileQueue, exerciseSelectField, exerciseMediaPlayer, exercisePlainField } from './test-site-builder-interactions.js'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -25,6 +25,8 @@ const buildProject: typeof releasedBuildProject = candidate
 const require = createRequire(import.meta.url)
 const originFor = (mode: Appearance | 'minimum'): string => `https://cube-${mode}-parity.test`
 const publicFiles: Readonly<Record<string, string>> = {
+    '/__fixtures/studio.webm': join(repo, 'design/fixtures/studio.webm'),
+    '/__fixtures/captions.vtt': join(repo, 'design/captions.vtt'),
     '/__native/web-component.js': join(repo, 'node_modules/@beforesemicolon/web-component/dist/client.js'),
     '/__native/echarts.js': require.resolve('echarts/dist/echarts.min.js'),
     '/__native/cube.js': join(repo, 'dist/client.js'),
@@ -32,6 +34,7 @@ const publicFiles: Readonly<Record<string, string>> = {
     '/__native/theme-dark.css': join(repo, 'dist/themes/dark.css'),
 }
 const mime: Readonly<Record<string, string>> = {
+    '.webm': 'video/webm', '.vtt': 'text/vtt',
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.json': 'application/json',
     '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
@@ -112,6 +115,17 @@ async function serve(context: BrowserContext, outputs: ReadonlyMap<string, strin
         if (!publicFiles[pathname] && !file.startsWith(root + sep)) return route.fulfill({ status: 404 })
         try { await access(file) }
         catch { return route.fulfill({ status: pathname === '/favicon.ico' ? 204 : 404 }) }
+        if (pathname === '/__fixtures/studio.webm') {
+            const bytes = await readFile(file)
+            const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range ?? '')
+            if (range) {
+                const first = Number(range[1]), last = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1
+                if (first > last) return route.fulfill({ status: 416, headers: { 'content-range': `bytes */${bytes.length}` } })
+                return route.fulfill({ status: 206, body: bytes.subarray(first,last+1), contentType: 'video/webm', headers: {
+                    'accept-ranges': 'bytes', 'content-range': `bytes ${first}-${last}/${bytes.length}`,
+                } })
+            }
+        }
         await route.fulfill({ path: file, contentType: mime[extname(file)] ?? 'application/octet-stream' })
     })
 }
@@ -242,6 +256,19 @@ async function compareOne(native: Page, built: Page, entry: CubeCase, mode: Appe
         popover: (page) => exerciseAnchoredPanel(page, 'popover'),
         'hover-card': (page) => exerciseAnchoredPanel(page, 'hover-card'),
         menu: exerciseMenu,
+        dropdown: exerciseDropdown,
+        'context-menu': exerciseContextMenu,
+        grid: exerciseGrid,
+        list: exerciseScrollList,
+        'file-picker': exerciseFilePicker,
+        'file-queue': exerciseFileQueue,
+        select: exerciseSelectField,
+        'text-input': (page) => exercisePlainField(page, 'text-input'),
+        textarea: (page) => exercisePlainField(page, 'textarea'),
+        'audio-player': (page) => exerciseMediaPlayer(page, 'audio'),
+        'video-player': (page) => exerciseMediaPlayer(page, 'video'),
+        'split-button': exerciseSplitButton,
+        presence: exercisePresence,
         'action-bar': exerciseActionBar,
         'panel-header': (page) => exerciseDisclosure(page, 'panel-header'),
         'docked-panel': (page) => exerciseDisclosure(page, 'docked-panel'),

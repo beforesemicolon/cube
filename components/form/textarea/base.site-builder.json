@@ -1,0 +1,30 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TextareaBase",
+    "extends": "PlainTextFieldBase",
+    "description": "Native textarea field properties.",
+    "props": {
+        "rows": {
+            "type": "number",
+            "default": 3
+        },
+        "maxRows": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-textarea-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "textarea"
+                }
+            }
+        }
+    }
+}

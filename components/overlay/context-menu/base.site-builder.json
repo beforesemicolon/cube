@@ -1,0 +1,33 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ContextMenuBase",
+    "extends": "Menu",
+    "description": "Point anchoring for an accessible menu.",
+    "props": {
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "x": {
+            "type": "number",
+            "default": 0
+        },
+        "y": {
+            "type": "number",
+            "default": 0
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-context-menu-base",
+            "anchoredPanel": "context"
+        }
+    },
+    "events": {
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

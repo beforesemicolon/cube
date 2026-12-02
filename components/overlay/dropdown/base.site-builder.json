@@ -1,0 +1,164 @@
+{
+    "schemaVersion": "1.0",
+    "name": "DropdownBase",
+    "extends": "BaseComponent",
+    "description": "Anchored menu trigger, selection state and viewport constraints.",
+    "props": {
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "placement": {
+            "type": "enum",
+            "options": [
+                "bottom-start",
+                "bottom-end",
+                "top-start",
+                "top-end"
+            ],
+            "default": "bottom-start"
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "320px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "360px"
+        },
+        "items": {
+            "oneOf": [
+                {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            "object",
+                            "string"
+                        ]
+                    }
+                },
+                "null"
+            ],
+            "default": null
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        },
+        "iconSrc": {
+            "type": "string",
+            "default": ""
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        },
+        "iconOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "iconOnlyAt": {
+            "type": "enum",
+            "options": [
+                "",
+                "sm",
+                "md",
+                "lg"
+            ],
+            "default": ""
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "matchTriggerWidth": {
+            "type": "boolean",
+            "default": false
+        },
+        "caretPosition": {
+            "type": "enum",
+            "options": [
+                "",
+                "start",
+                "end"
+            ],
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-dropdown-base",
+            "anchoredPanel": "dropdown",
+            "computed": {
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "hasItems": {
+                    "op": "list-present",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "menuVariant": {
+                    "op": "menu-icon-variant",
+                    "value": {
+                        "get": "props.items"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforeopenchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

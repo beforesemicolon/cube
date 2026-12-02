@@ -1,0 +1,122 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FilePickerBase",
+    "extends": "FieldControlBase",
+    "description": "Native file selection and form value handling.",
+    "props": {
+        "fileLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "fileRequirements": {
+            "type": "string",
+            "default": ""
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        },
+        "accept": {
+            "type": "string",
+            "default": "*/*"
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": false
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "capture": {
+            "type": "enum",
+            "options": [
+                "",
+                "user",
+                "environment"
+            ],
+            "default": ""
+        },
+        "presentation": {
+            "type": "enum",
+            "options": [
+                "dropzone",
+                "button"
+            ],
+            "default": "dropzone"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "default": ""
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "file-picker"
+        },
+        "webComponent": {
+            "tag": "cb-cube-file-picker-base",
+            "controlPart": "control",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "file"
+                }
+            },
+            "computed": {
+                "accessible": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "fileButtonLabel": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.fileLabel"
+                    },
+                    "fallback": {
+                        "get": "computed.accessible"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

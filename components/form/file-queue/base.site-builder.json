@@ -1,0 +1,108 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileQueueBase",
+    "extends": "BaseComponent",
+    "description": "Controlled queued file rows and Blob preview ownership.",
+    "props": {
+        "accept": {
+            "type": "string",
+            "default": "*/*"
+        },
+        "fileLabel": {
+            "type": "string",
+            "default": "Choose files"
+        },
+        "fileRequirements": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": "No files in the queue"
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": "Remove {file}"
+        },
+        "progressLabel": {
+            "type": "string",
+            "default": "Uploading {file}"
+        },
+        "pendingLabel": {
+            "type": "string",
+            "default": "Pending"
+        },
+        "completeLabel": {
+            "type": "string",
+            "default": "Complete"
+        },
+        "failureLabel": {
+            "type": "string",
+            "default": "Upload failed"
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": true
+        },
+        "pickerEnabled": {
+            "type": "boolean",
+            "default": true
+        },
+        "pickerPresentation": {
+            "type": "enum",
+            "options": [
+                "button",
+                "dropzone"
+            ],
+            "default": "button"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-file-queue-base",
+            "fileQueue": true,
+            "computed": {
+                "queue": {
+                    "op": "file-queue-rows",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "label": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                },
+                "picker": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.pickerEnabled"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "filesrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "removerequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

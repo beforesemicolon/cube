@@ -1,0 +1,318 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Presence",
+    "extends": "PresenceBase",
+    "description": "Display or pick collaborators with accessible selection controls.",
+    "category": "collaboration",
+    "config": {
+        "webComponent": {
+            "tag": "cb-presence",
+            "valueTemplates": {
+                "choice": {
+                    "item": "item",
+                    "content": [
+                        {
+                            "name": "PresenceChoiceView",
+                            "attributes": {
+                                "label": "{{item.label}}",
+                                "description": "{{item.description}}",
+                                "src": "{{item.src}}",
+                                "initials": "{{item.initials}}",
+                                "color": "{{item.color}}",
+                                "status": "{{item.status}}",
+                                "status-label": "{{item.statusLabel}}"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n}\n[part~=presence] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-block-size: var(--component-avatar-size-sm,32px);\n  min-inline-size: 0;\n}\n[part~=list] {\n  display: flex;\n  align-items: center;\n  min-inline-size: 0;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n[part~=member] {\n  position: relative;\n  display: block;\n  margin-inline-start: calc(0px - var(--component-presence-overlap,4px));\n}\n[part~=member]:first-child {\n  margin-inline-start: 0;\n}\n[part~=participant] {\n  display: block;\n  inline-size: var(--component-avatar-size-sm,32px);\n  block-size: var(--component-avatar-size-sm,32px);\n  --component-button-min-width:var(--component-avatar-size-sm,32px);\n}\n[part~=participant]::part(control) {\n  inline-size: 100%;\n  block-size: 100%;\n  min-inline-size: 100%;\n  min-block-size: 100%;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n}\n[part~=participant]::part(control):hover:not(:disabled),\n[part~=participant]::part(control):active:not(:disabled) {\n  background: transparent;\n}\n[part~=participant]:hover {\n  position: relative;\n  z-index: 2;\n}\n[part~=participant]:focus-within {\n  position: relative;\n  z-index: 3;\n}\n[part~=participant] cb-avatar {\n  display: block;\n  border-radius: 50%;\n  box-shadow: 0 0 0 2px var(--color-surface);\n  transition: box-shadow var(--motion-duration-fast) ease-out, transform var(--motion-duration-fast) ease-out;\n}\n[part~=participant] cb-avatar::part(surface) {\n  transition: filter var(--motion-duration-fast) ease-out;\n}\n[part~=participant]:hover cb-avatar {\n  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-active);\n}\n[part~=participant]:hover cb-avatar::part(surface) {\n  filter: brightness(.94);\n}\n[part~=participant]:active cb-avatar {\n  transform: scale(.96);\n}\n[part~=overflow-avatar] {\n  --component-avatar-color:var(--color-selection);\n  --component-avatar-foreground:var(--color-signal-text);\n}\n[part~=summary] {\n  min-inline-size: 0;\n  overflow: hidden;\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size,11px);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n[part~=empty] {\n  color: var(--color-muted-foreground);\n  font-size: var(--component-caption-font-size,11px);\n}\n@media (forced-colors: active) {\n  [part~=participant] cb-avatar {\n    box-shadow: 0 0 0 1px Canvas;\n  }\n  [part~=participant]:hover cb-avatar {\n    box-shadow: 0 0 0 2px Highlight;\n  }\n}\n\n[part~=selections] {\n  flex-wrap: wrap;\n  gap: var(--spacing-sm,8px);\n  padding-block: var(--spacing-2xs,4px);\n}\n[part~=selected-member],\n[part~=add-member] {\n  display: block;\n  flex: 0 0 auto;\n}\n"
+        }
+    ],
+    "handlers": {
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ],
+        "remove": [
+            {
+                "use": "component.presence.request",
+                "with": {
+                    "action": "remove",
+                    "id": "{{item.id}}"
+                }
+            }
+        ],
+        "add": [
+            {
+                "use": "component.presence.request",
+                "with": {
+                    "action": "add"
+                }
+            }
+        ],
+        "participant": [
+            {
+                "use": "component.presence.request",
+                "with": {
+                    "action": "participant",
+                    "id": "{{item.id}}"
+                }
+            }
+        ],
+        "overflow": [
+            {
+                "use": "component.presence.request",
+                "with": {
+                    "action": "overflow"
+                }
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "presence root",
+                "role": "group",
+                "aria-label": "{{computed.presence.label}}"
+            },
+            "children": [
+                {
+                    "name": "ul",
+                    "attributes": {
+                        "part": "list participants",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.presence.size"
+                                    }
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "li",
+                            "attributes": {
+                                "part": "member"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "participant",
+                                        "exportparts": "control:participant-control,label:participant-label,button-label:participant-label,icon:participant-icon,description:participant-description",
+                                        "value": "{{item.id}}",
+                                        "accessible-label": "{{item.labelText}}",
+                                        "disabled": "{{item.disabled}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Avatar",
+                                            "attributes": {
+                                                "part": "avatar",
+                                                "name": "{{item.label}}",
+                                                "size": "sm",
+                                                "src": "{{item.src}}",
+                                                "initials": "{{item.initials}}",
+                                                "color": "{{item.color}}",
+                                                "status": "{{item.status}}",
+                                                "status-label": "{{item.statusLabel}}",
+                                                "decorative": true
+                                            }
+                                        }
+                                    ],
+                                    "events": {
+                                        "beforeaction": "stop",
+                                        "action": "participant"
+                                    }
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.presence.visible}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            }
+                        },
+                        {
+                            "name": "li",
+                            "attributes": {
+                                "part": "member overflow-member"
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "participant overflow",
+                                        "exportparts": "control:participant-control,label:participant-label,button-label:participant-label,icon:participant-icon,description:participant-description,control:overflow-control,label:overflow-label,button-label:overflow-label,icon:overflow-icon,description:overflow-description",
+                                        "accessible-label": "{{computed.presence.overflowText}}",
+                                        "disabled": "{{props.disabled}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Avatar",
+                                            "attributes": {
+                                                "part": "avatar overflow-avatar",
+                                                "initials": "{{computed.presence.initials}}",
+                                                "size": "sm",
+                                                "decorative": true
+                                            }
+                                        }
+                                    ],
+                                    "events": {
+                                        "beforeaction": "stop",
+                                        "action": "overflow"
+                                    }
+                                }
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.presence.hidden"
+                                }
+                            }
+                        }
+                    ],
+                    "when": {
+                        "not": {
+                            "truthy": {
+                                "get": "computed.selected"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ul",
+                    "attributes": {
+                        "part": "list selections"
+                    },
+                    "children": [
+                        {
+                            "name": "li",
+                            "attributes": {
+                                "part": "selected-member"
+                            },
+                            "children": [
+                                {
+                                    "name": "Avatar",
+                                    "attributes": {
+                                        "part": "avatar selected-avatar",
+                                        "name": "{{item.label}}",
+                                        "size": "sm",
+                                        "src": "{{item.src}}",
+                                        "initials": "{{item.initials}}",
+                                        "color": "{{item.color}}",
+                                        "status": "{{item.status}}",
+                                        "status-label": "{{item.statusLabel}}",
+                                        "accessible-label": "{{item.accessibleLabel}}",
+                                        "removable": "{{item.removable}}",
+                                        "remove-label": "{{item.removeText}}",
+                                        "disabled": "{{item.disabled}}"
+                                    },
+                                    "events": {
+                                        "beforeremove": "stop",
+                                        "remove": "remove"
+                                    }
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.presence.all}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            }
+                        },
+                        {
+                            "name": "li",
+                            "attributes": {
+                                "part": "add-member"
+                            },
+                            "children": [
+                                {
+                                    "name": "Dropdown",
+                                    "attributes": {
+                                        "part": "add-picker",
+                                        "icon": "plus",
+                                        "icon-only": true,
+                                        "size": "sm",
+                                        "variant": "ghost",
+                                        "accessible-label": "{{computed.presence.addText}}",
+                                        "items": "{{computed.presence.choices}}",
+                                        "disabled": "{{computed.presence.pickerDisabled}}"
+                                    },
+                                    "events": {
+                                        "change": "add"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "computed.selected"
+                        }
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "summary",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.presence.summary"
+                                    }
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        }
+                    },
+                    "children": [
+                        "{{computed.presence.summary}}"
+                    ]
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "empty",
+                        "role": "status",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "not": {
+                                                "truthy": {
+                                                    "get": "computed.presence.size"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "truthy": {
+                                                "get": "computed.presence.empty"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        }
+                    },
+                    "children": [
+                        "{{computed.presence.empty}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

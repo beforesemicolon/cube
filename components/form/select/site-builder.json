@@ -1,0 +1,515 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Select",
+    "extends": "SelectBase",
+    "description": "Native or custom select with choice search and keyboard navigation.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-select"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n/* Clickable semantics, not generic focusability: text fields and editor drag\n   surfaces keep their own cursors. Component-specific gesture rules win. */\n:where(\n  button, a[href], area[href], summary, select, label,\n  input[type=button], input[type=submit], input[type=reset], input[type=image],\n  input[type=checkbox], input[type=radio], input[type=range], input[type=color], input[type=file],\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: pointer;\n}\n:host(:is(\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n)) {\n  cursor: pointer;\n}\n:disabled, [aria-disabled=true], label:has(:disabled) {\n  cursor: not-allowed;\n}\n:host(:is([data-disabled], [aria-disabled=true])) {\n  cursor: not-allowed;\n}\n:host([data-disabled]) :where(\n  button, a[href], summary, select, label, input,\n  [role=button], [role=link], [role=checkbox], [role=radio], [role=switch],\n  [role=tab], [role=option], [role=menuitem], [role=menuitemcheckbox],\n  [role=menuitemradio], [role=treeitem]\n) {\n  cursor: not-allowed;\n}\n:host {\n  display: inline-block;\n  max-inline-size: 100%;\n  color: var(--color-foreground, #20262B);\n  font: 400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif);\n  --cb-height:var(--component-control-height,28px);\n  vertical-align: middle;\n}\n:host([hidden]) {\n  display: none !important;\n}\n:host([data-size=xs]) {\n  --cb-height:var(--component-control-height-xs,24px);\n}\n:host([data-size=sm]) {\n  --cb-height:var(--component-control-height-sm,28px);\n}\n:host([data-size=md]) {\n  --cb-height:var(--component-control-height-md,36px);\n}\n:host([data-size=lg]) {\n  --cb-height:var(--component-control-height-lg,44px);\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\ninput,\nselect,\ntextarea {\n  font: inherit;\n  color: inherit;\n}\nbutton,\na,\ninput,\nselect,\ntextarea,\n[tabindex] {\n  -webkit-tap-highlight-color: transparent;\n}\nbutton,\n[part~=control] {\n  min-block-size: var(--toolbar-control-height, var(--cb-height));\n  border: 1px solid var(--color-border, #8A959F);\n  border-radius: var(--toolbar-control-radius, var(--radius-sm, 6px));\n  background: var(--color-surface-muted, #F5F6F5);\n  padding: var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px));\n  font-size: var(--toolbar-control-font-size, inherit);\n  margin: 0;\n}\nbutton,\na {\n  touch-action: manipulation;\n}\nbutton {\n  cursor: pointer;\n  white-space: nowrap;\n}\nbutton:hover:not(:disabled) {\n  background: var(--color-active, #E8ECEE);\n}\nbutton:active:not(:disabled) {\n  background: var(--color-track, #D8DCDE);\n}\nbutton:disabled,\n[aria-disabled=true] {\n  cursor: not-allowed;\n  color: var(--color-muted-foreground, #606B73);\n}\nbutton:disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:focus-visible {\n  outline: var(--component-focus-width,2px) solid var(--color-focus, #2563EB);\n  outline-offset: var(--component-focus-offset,2px);\n}\nbutton,\n[part~=control] {\n  transition: background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out;\n}\n[part~=row] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm,8px);\n  min-inline-size: 0;\n}\n[part~=label] {\n  font-weight: 500;\n}\n[part~=description],\n[part~=hint] {\n  font-size: var(--component-caption-font-size,11px);\n  color: var(--color-muted-foreground, #606B73);\n  margin: 0;\n}\n[part~=error] {\n  color: var(--color-danger, #B4233C);\n  margin: 0;\n}\n[part~=icon] {\n  inline-size: var(--component-icon-size,16px);\n  block-size: var(--component-icon-size,16px);\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n[part~=sr-only] {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (pointer: coarse) {\n  :host,\n  :host([data-size]) {\n    --cb-height: var(--component-control-touch-height, 44px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    transition: none !important;\n    animation: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n@media (forced-colors: active) {\n  button,\n  [part~=control] {\n    border-color: ButtonText;\n  }\n  button:disabled {\n    color: GrayText;\n  }\n  [aria-selected=true],\n  [aria-checked=true],\n  [aria-pressed=true] {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n}\n\n/* Scoped field language: never apply this treatment to arbitrary control parts\n   (editor canvases and headless action targets use that part too). */\n:host {\n  --cb-field-font-size: max(14px,var(--component-field-font-size,var(--typography-form-font-size,14px)));\n  --cb-field-background: var(--component-field-background,var(--color-surface,#fff));\n  --cb-field-hover: var(--component-field-hover,var(--cb-field-background));\n  --cb-field-border: var(--component-field-border,var(--color-separator,#D6D6D6));\n  --cb-field-border-hover: var(--component-field-border-hover,#B5B5B5);\n  --cb-field-radius: var(--component-field-radius,4px);\n  --cb-field-padding-inline: var(--component-field-padding-inline,var(--spacing-md,14px));\n  --cb-field-padding-block: var(--component-field-padding-block,10px);\n  --cb-field-line-height: var(--component-field-line-height,calc(var(--cb-field-font-size) * var(--component-line-height,1.4)));\n  --cb-field-height: var(--component-field-height,max(var(--component-field-min-height,38px),var(--cb-height),calc(var(--cb-field-line-height) + 2 * var(--cb-field-padding-block) + 2px)));\n}\n\n/* Studio shares these styles with display-only surfaces and action buttons. */\n:host(:not(cb-button,cb-link,cb-calendar,cb-comment-pin,cb-comment-thread,cb-editable-label,cb-editable-list,cb-remote-cursor,cb-tree)) {\n  font-size: var(--cb-field-font-size);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select)[part] {\n  font-size: var(--cb-field-font-size);\n  min-block-size: var(--cb-field-height);\n  padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n  line-height: var(--cb-field-line-height);\n}\n\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part] {\n  appearance: none;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--cb-field-radius);\n  background: var(--cb-field-background);\n  box-shadow: none;\n  transition: background-color var(--motion-duration-fast,100ms) ease-out,\n              border-color var(--motion-duration-fast,100ms) ease-out;\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:hover:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-border-hover);\n  background: var(--cb-field-hover);\n}\n:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,\n       [part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])[part]:focus-within:not(:disabled,[disabled],[readonly],[aria-disabled=true]) {\n  border-color: var(--cb-field-focus,var(--color-primary,#2563EB));\n  background: var(--cb-field-background);\n}\n:where(input,textarea)[readonly] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  box-shadow: none;\n}\n:where(input,textarea,select):disabled,\n:host([data-disabled]) :where([part~=input-shell],[part~=shell],[part~=token-list]),\ncb-button[part~=trigger][part~=control][aria-disabled=true] {\n  border-color: color-mix(in srgb,var(--cb-field-border) 45%,transparent);\n  background: var(--cb-field-background);\n  color: var(--color-muted-foreground,#606B73);\n  box-shadow: none;\n}\n:where(input:not([type=checkbox],[type=radio]),textarea,select):disabled {\n  opacity: var(--component-disabled-opacity,.5);\n}\n:host([data-invalid]) {\n  --cb-field-border: var(--color-danger,#B4233C);\n  --cb-field-border-hover: var(--color-danger,#B4233C);\n  --cb-field-focus: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)[part][aria-invalid=true],\n[part~=shell][data-invalid] {\n  border-color: var(--color-danger,#B4233C);\n}\n:where(input,textarea,select)::placeholder {\n  color: var(--color-muted-foreground,#606B73);\n  opacity: 1;\n}\n@media (forced-colors: active) {\n  :where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control]) {\n    border-color: ButtonText;\n    background: Canvas;\n    box-shadow: none;\n  }\n}\n:host {\n  display: inline-block;\n  inline-size: var(--component-select-width,240px);\n}\n:host([data-field-control]) {\n  inline-size: 100%;\n}\n[part~=root] {\n  position: relative;\n  display: grid;\n}\n[part~=trigger] {\n  display: block;\n  inline-size: 100%;\n  padding: 0;\n  text-align: start;\n  block-size: var(--cb-field-height);\n  min-block-size: var(--cb-field-height);\n  font: inherit;\n}\n[part~=trigger]::part(control),\n[part~=trigger]::part(button-label) {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  inline-size: 100%;\n  text-align: inherit;\n}\n[part~=trigger]::part(control) {\n  padding: var(--cb-field-padding-block) var(--cb-field-padding-inline);\n  block-size: 100%;\n  min-block-size: 0;\n  line-height: var(--cb-field-line-height);\n}\n[part~=root]:not([data-variant=secondary]) [part~=trigger] {\n  border: 0;\n  background: transparent;\n}\n[part~=root][data-caret-position=start] [part~=indicator] { order: -1; }\n[part~=indicator], [part~=selected-icon] { flex: none; }\n[part~=value-content] { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; }\n[part~=value][data-placeholder] {\n  color: var(--color-muted-foreground);\n}\n[part~=value] {\n  min-inline-size: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n[part~=trigger][data-multi] {\n  align-items: flex-start;\n  block-size: auto;\n}\n[part~=trigger][data-multi]::part(control) {\n  block-size: auto;\n  min-block-size: calc(var(--cb-field-height) - 2px);\n}\n[part~=trigger][data-multi] [part~=value] {\n  display: flex;\n  flex: 1;\n  flex-wrap: wrap;\n  gap: 2px 4px;\n  overflow: visible;\n  text-overflow: clip;\n  white-space: normal;\n}\n[part~=value-item] {\n  white-space: nowrap;\n}\n[part~=trigger][data-multi] [part~=indicator] {\n  margin-block-start: 2px;\n}\n[part~=popup] {\n  text-align: start;\n  z-index: var(--z-index-dropdown,var(--z-index-popup,100));\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr) auto;\n  gap: 4px;\n  inline-size: max-content;\n  box-sizing: border-box;\n  overflow: hidden;\n  padding: 4px;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--radius-md);\n  background: var(--color-surface);\n  color: var(--color-foreground);\n  box-shadow: none;\n}\n[part~=search-wrap] {\n  display: flex;\n  padding: 2px;\n}\n[part~=search] {\n  inline-size: 100%;\n  min-block-size: var(--cb-height);\n  padding-inline: 10px;\n  border: 1px solid var(--cb-field-border);\n  border-radius: var(--cb-field-radius);\n  background: var(--cb-field-background);\n  color: var(--color-foreground);\n  font: inherit;\n}\n[part~=search]:focus-visible {\n  outline: var(--focus-ring);\n  outline-offset: var(--focus-ring-offset);\n}\n[part~=listbox] {\n  display: grid;\n  gap: 2px;\n  min-block-size: 0;\n  max-block-size: 220px;\n  overflow: auto;\n  overscroll-behavior: contain;\n}\n[part~=option] {\n  display: block;\n  inline-size: 100%;\n  min-block-size: var(--cb-height);\n  border-color: transparent;\n  background: transparent;\n  text-align: start;\n}\n[part~=option]::part(control),\n[part~=option]::part(button-label) {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  inline-size: 100%;\n  text-align: inherit;\n}\n[part~=option]::part(control) {\n  padding: var(--spacing-xs,4px) var(--spacing-md,14px);\n}\n[part~=option][aria-selected=true] {\n  background: var(--color-selection);\n  color: var(--color-signal-text);\n  box-shadow: inset 2px 0 0 var(--color-primary);\n}\n[part~=empty] {\n  padding: 10px;\n  color: var(--color-muted-foreground);\n  text-align: center;\n}\n[part~=native] {\n  inline-size: 100%;\n  appearance: auto;\n  color-scheme: inherit;\n}\n"
+        }
+    ],
+    "handlers": {
+        "keyboard": [
+            {
+                "use": "component.select-field.keyboard"
+            }
+        ],
+        "toggle": [
+            {
+                "use": "component.select-field.toggle"
+            }
+        ],
+        "search": [
+            {
+                "use": "component.select-field.input"
+            }
+        ],
+        "native": [
+            {
+                "use": "component.select-field.choose"
+            }
+        ],
+        "report": [
+            {
+                "use": "component.select-field.report"
+            }
+        ],
+        "stop": [
+            {
+                "use": "component.event.stop"
+            }
+        ],
+        "choose": [
+            {
+                "use": "component.select-field.choose",
+                "with": {
+                    "value": "{{item.value}}"
+                }
+            }
+        ]
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-variant": "{{props.variant}}",
+                "data-caret-position": "{{props.caretPosition}}"
+            },
+            "children": [
+                {
+                    "name": "Button",
+                    "attributes": {
+                        "part": "trigger control",
+                        "exportparts": "control:trigger-control,button-label:trigger-label",
+                        "data-bare": {
+                            "$when": {
+                                "eq": [
+                                    {
+                                        "get": "props.variant"
+                                    },
+                                    "secondary"
+                                ],
+                                "then": "",
+                                "else": null
+                            }
+                        },
+                        "data-semantic-host": true,
+                        "size": "{{props.size}}",
+                        "variant": "{{props.variant}}",
+                        "hidden": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.native"
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        },
+                        "disabled": "{{computed.view.disabled}}",
+                        "data-multi": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.multi"
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        },
+                        "accessible-label": "{{computed.view.triggerName}}",
+                        "aria-haspopup": "listbox",
+                        "aria-controls": "{{computed.listId}}",
+                        "aria-expanded": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "props.open"
+                                },
+                                "then": "true",
+                                "else": null
+                            }
+                        },
+                        "aria-invalid": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.view.invalid"
+                                },
+                                "then": "true",
+                                "else": null
+                            }
+                        },
+                        "aria-description": "{{computed.view.description}}"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "value-content"
+                            },
+                            "children": [
+                                {
+                                    "name": "Icon",
+                                    "attributes": {
+                                        "part": "selected-icon",
+                                        "name": "{{computed.view.selectedIcon}}",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.view.selectedIcon"
+                                                    }
+                                                },
+                                                "then": "",
+                                                "else": null
+                                            }
+                                        },
+                                        "decorative": true
+                                    }
+                                },
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "value",
+                                        "data-placeholder": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.view.selectedCount"
+                                                    }
+                                                },
+                                                "then": "",
+                                                "else": null
+                                            }
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "value-item"
+                                            },
+                                            "children": [
+                                                "{{item.text}}"
+                                            ],
+                                            "repeat": {
+                                                "items": "{{computed.view.labels}}",
+                                                "item": "item",
+                                                "key": "{{item.key}}"
+                                            }
+                                        }
+                                    ],
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "truthy": {
+                                                    "get": "props.multi"
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "computed.view.selectedCount"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "fallback": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "value",
+                                                "data-placeholder": {
+                                                    "$when": {
+                                                        "not": {
+                                                            "truthy": {
+                                                                "get": "computed.view.selectedCount"
+                                                            }
+                                                        },
+                                                        "then": "",
+                                                        "else": null
+                                                    }
+                                                }
+                                            },
+                                            "children": [
+                                                "{{computed.view.text}}"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Icon",
+                            "attributes": {
+                                "part": "icon indicator",
+                                "name": "down",
+                                "decorative": true
+                            }
+                        }
+                    ],
+                    "events": {
+                        "keydown": "keyboard",
+                        "beforeaction": "stop",
+                        "action": "toggle"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "popup",
+                        "hidden": true
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "search-wrap",
+                                "hidden": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "computed.view.searchable"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "truthy": {
+                                                    "get": "props.native"
+                                                }
+                                            }
+                                        ],
+                                        "then": "",
+                                        "else": null
+                                    }
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "search",
+                                        "type": "search",
+                                        "id": "{{computed.searchId}}",
+                                        "value": "{{state.selectQuery}}",
+                                        "placeholder": "{{props.searchPlaceholder}}",
+                                        "aria-label": "{{computed.view.searchName}}",
+                                        "role": "combobox",
+                                        "aria-autocomplete": "list",
+                                        "aria-controls": "{{computed.listId}}",
+                                        "aria-expanded": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.open"
+                                                },
+                                                "then": "true",
+                                                "else": null
+                                            }
+                                        }
+                                    },
+                                    "events": {
+                                        "input": "search"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "listbox",
+                                "id": "{{computed.listId}}",
+                                "role": "listbox",
+                                "aria-label": "{{computed.view.accessible}}",
+                                "aria-multiselectable": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "props.multi"
+                                        },
+                                        "then": "true",
+                                        "else": null
+                                    }
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "Button",
+                                    "attributes": {
+                                        "part": "option",
+                                        "exportparts": "control:option-control,button-label:option-label",
+                                        "data-bare": true,
+                                        "data-semantic-host": true,
+                                        "icon": "{{item.icon}}",
+                                        "data-value": "{{item.value}}",
+                                        "role": "option",
+                                        "accessible-label": "{{item.label}}",
+                                        "disabled": "{{item.disabled}}",
+                                        "aria-selected": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "item.selected"
+                                                },
+                                                "then": "true",
+                                                "else": "false"
+                                            }
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "span",
+                                            "attributes": {
+                                                "part": "option-label"
+                                            },
+                                            "children": [
+                                                "{{item.label}}"
+                                            ]
+                                        },
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "part": "icon check",
+                                                "name": "check",
+                                                "decorative": true
+                                            },
+                                            "when": {
+                                                "truthy": {
+                                                    "get": "item.selected"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "repeat": {
+                                        "items": "{{computed.view.visible}}",
+                                        "item": "item",
+                                        "key": "{{item.value}}"
+                                    },
+                                    "events": {
+                                        "beforeaction": "stop",
+                                        "action": "choose"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "empty",
+                                "role": "status",
+                                "hidden": {
+                                    "$when": {
+                                        "any": [
+                                            {
+                                                "truthy": {
+                                                    "get": "computed.view.visible.length"
+                                                }
+                                            },
+                                            {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "props.emptyLabel"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "then": "",
+                                        "else": null
+                                    }
+                                }
+                            },
+                            "children": [
+                                "{{props.emptyLabel}}"
+                            ]
+                        }
+                    ],
+                    "events": {
+                        "keydown": "keyboard"
+                    }
+                },
+                {
+                    "name": "select",
+                    "attributes": {
+                        "part": "native control",
+                        "id": "{{computed.nativeId}}",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "props.native"
+                                    }
+                                },
+                                "then": "",
+                                "else": null
+                            }
+                        },
+                        "multiple": "{{props.multi}}",
+                        "disabled": "{{computed.view.disabled}}",
+                        "required": {
+                            "$when": {
+                                "all": [
+                                    {
+                                        "truthy": {
+                                            "get": "props.required"
+                                        }
+                                    },
+                                    {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "props.readOnly"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "then": "",
+                                "else": null
+                            }
+                        },
+                        "aria-label": "{{computed.view.accessible}}",
+                        "aria-invalid": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "computed.view.invalid"
+                                },
+                                "then": "true",
+                                "else": null
+                            }
+                        },
+                        "aria-description": "{{computed.view.description}}"
+                    },
+                    "children": [
+                        {
+                            "name": "option",
+                            "attributes": {
+                                "part": "option",
+                                "value": "",
+                                "selected": {
+                                    "$when": {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "computed.view.selectedCount"
+                                            }
+                                        },
+                                        "then": "",
+                                        "else": null
+                                    }
+                                }
+                            },
+                            "children": [
+                                "{{props.placeholder}}"
+                            ],
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.placeholderOption"
+                                }
+                            }
+                        },
+                        {
+                            "name": "option",
+                            "attributes": {
+                                "part": "option",
+                                "value": "{{item.value}}",
+                                "disabled": "{{item.disabled}}",
+                                "selected": "{{item.selected}}"
+                            },
+                            "children": [
+                                "{{item.label}}"
+                            ],
+                            "repeat": {
+                                "items": "{{computed.view.rows}}",
+                                "item": "item",
+                                "key": "{{item.value}}"
+                            }
+                        }
+                    ],
+                    "events": {
+                        "change": "native",
+                        "blur": "report"
+                    }
+                }
+            ]
+        }
+    ]
+}

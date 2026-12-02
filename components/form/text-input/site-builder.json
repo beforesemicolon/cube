@@ -1,0 +1,120 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TextInput",
+    "extends": "TextInputBase",
+    "description": "Editable text with optional named references and suggestions.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-text-input"
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "text-input"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "field-shell text-input-shell",
+                                "data-prefix": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "props.icon"
+                                        },
+                                        "then": "true",
+                                        "else": null
+                                    }
+                                }
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "field-affix input-icon",
+                                        "data-side": "start",
+                                        "aria-hidden": "true",
+                                        "hidden": {
+                                            "$when": {
+                                                "not": {
+                                                    "truthy": {
+                                                        "get": "props.icon"
+                                                    }
+                                                },
+                                                "then": "",
+                                                "else": null
+                                            }
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Icon",
+                                            "attributes": {
+                                                "part": "input-icon-glyph icon",
+                                                "name": "{{props.icon}}",
+                                                "decorative": true
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "input",
+                                    "attributes": {
+                                        "part": "control input",
+                                        "aria-invalid": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "computed.view.invalid"
+                                                },
+                                                "then": "true",
+                                                "else": null
+                                            }
+                                        },
+                                        "aria-readonly": {
+                                            "$when": {
+                                                "truthy": {
+                                                    "get": "props.readOnly"
+                                                },
+                                                "then": "true",
+                                                "else": null
+                                            }
+                                        },
+                                        "aria-description": "{{computed.view.description}}",
+                                        "placeholder": "{{props.placeholder}}",
+                                        "disabled": "{{computed.view.disabled}}",
+                                        "readonly": "{{props.readOnly}}",
+                                        "required": "{{props.required}}",
+                                        "aria-label": "{{computed.view.accessible}}",
+                                        "autocomplete": "{{computed.view.optional.autocomplete}}",
+                                        "minlength": "{{computed.view.optional.minLength}}",
+                                        "maxlength": "{{computed.view.optional.maxLength}}",
+                                        "type": "{{props.type}}",
+                                        "inputmode": "{{computed.view.optional.inputMode}}",
+                                        "pattern": "{{computed.view.optional.pattern}}",
+                                        "min": "{{computed.view.optional.min}}",
+                                        "max": "{{computed.view.optional.max}}",
+                                        "step": "{{computed.view.optional.step}}"
+                                    },
+                                    "events": {
+                                        "input": "input",
+                                        "change": "stop"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

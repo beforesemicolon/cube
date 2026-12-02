@@ -1,0 +1,97 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PresenceChoiceView",
+    "extends": "BaseComponent",
+    "description": "Encapsulated label and avatar in a Presence picker choice.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-presence-choice-view"
+        }
+    },
+    "props": {
+        "name": {
+            "type": "string",
+            "default": ""
+        },
+        "src": {
+            "type": "string",
+            "default": ""
+        },
+        "initials": {
+            "type": "string",
+            "default": ""
+        },
+        "color": {
+            "type": "string",
+            "default": ""
+        },
+        "status": {
+            "type": "string",
+            "default": ""
+        },
+        "statusLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "styles": [
+        {
+            "content": "[part=choice] {display:flex;align-items:center;min-inline-size:0;gap:var(--spacing-sm,8px);padding:var(--spacing-xs,4px) var(--spacing-sm,8px)}\n[part=choice-copy]{display:grid;min-inline-size:0;text-align:start;overflow-wrap:anywhere}\n[part=choice-description]{color:var(--color-muted-foreground);font-size:var(--component-caption-font-size,11px)}"
+        }
+    ],
+    "content": [
+        {
+            "name": "span",
+            "attributes": {
+                "part": "choice"
+            },
+            "children": [
+                {
+                    "name": "Avatar",
+                    "attributes": {
+                        "part": "choice-avatar",
+                        "name": "{{props.label}}",
+                        "size": "xs",
+                        "src": "{{props.src}}",
+                        "initials": "{{props.initials}}",
+                        "color": "{{props.color}}",
+                        "status": "{{props.status}}",
+                        "status-label": "{{props.statusLabel}}",
+                        "decorative": true
+                    }
+                },
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "choice-copy"
+                    },
+                    "children": [
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "choice-label"
+                            },
+                            "children": [
+                                "{{props.label}}"
+                            ]
+                        },
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "choice-description"
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "props.description"
+                                }
+                            },
+                            "children": [
+                                "{{props.description}}"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

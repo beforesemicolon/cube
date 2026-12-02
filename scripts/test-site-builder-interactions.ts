@@ -1461,3 +1461,371 @@ export async function exerciseMenu(page: Page): Promise<object> {
     await expect(open).toBeFocused()
     return { action }
 }
+
+export async function exerciseDropdown(page: Page): Promise<object> {
+    const host = page.locator('cb-dropdown[data-cube-parity]')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            label: 'Actions',
+            caretPosition: 'end',
+            items: [
+                { id: 'open', label: 'Open' },
+                { id: 'disabled', label: 'Disabled', disabled: true },
+                { id: 'save', label: 'Save' },
+            ],
+        })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+        node.addEventListener('change', event => {
+            const { value, previousValue, source } = (event as CustomEvent).detail
+            ;(node as HTMLElement).dataset.result = JSON.stringify({ value, previousValue, source })
+        })
+    })
+    const trigger = host.getByRole('button', { name: 'Actions' })
+    const menu = host.getByRole('menu', { name: 'Actions' })
+    const defaultTrigger = host.locator('cb-button[part=default-trigger]')
+    assert.notEqual(await defaultTrigger.getAttribute('aria-expanded'), 'true')
+    await trigger.click()
+    await expect(menu).toBeVisible()
+    const open = menu.getByRole('menuitem', { name: 'Open' })
+    await open.click()
+    await expect(menu).toBeVisible()
+    const save = menu.getByRole('menuitem', { name: 'Save' })
+    await open.press('ArrowDown')
+    await expect(save).toBeFocused()
+    await save.press('Enter')
+    await expect(menu).toBeHidden()
+    const result = await host.getAttribute('data-result')
+    assert.equal(result, JSON.stringify({ value: 'save', previousValue: '', source: 'menu' }))
+    return { result, expanded: (await defaultTrigger.getAttribute('aria-expanded')) === 'true' }
+}
+
+export async function exercisePresence(page: Page): Promise<object> {
+    const host = page.locator('cb-presence[data-cube-parity]')
+    await host.evaluate(node => {
+        Object.assign(node, {
+            accessibleLabel: 'Project team',
+            overflowLabel: '{count} more participants',
+            items: [{ id: 'maya', label: 'Maya Chen' }, { id: 'admin', label: 'Admin', removable: false }],
+            choices: [{ id: 'maya', label: 'Maya Chen' }, { id: 'noah', label: 'Noah Williams', description: 'Designer' }],
+            maxVisible: 1,
+        })
+        for (const kind of ['add', 'remove', 'overflow'] as const) {
+            node.addEventListener(kind, event => {
+                const { value, count } = (event as CustomEvent).detail
+                ;(node as HTMLElement).dataset[kind] = value ?? String(count)
+            })
+        }
+        node.addEventListener('beforeremove', event => event.preventDefault(), { once: true })
+    })
+    await host.getByRole('button', { name: '1 more participants' }).click()
+    await expect(host).toHaveAttribute('data-overflow', '1')
+    await host.evaluate(node => { Object.assign(node, { selection: true }) })
+    await expect(host.getByRole('group', { name: 'Project team' })).toBeVisible()
+    await expect(host.locator('[part~=selected-avatar]')).toHaveCount(2)
+    await host.getByRole('button', { name: 'Add participant' }).press('Enter')
+    const choice = host.getByRole('menuitem', { name: 'Noah Williams, Designer' })
+    await expect(choice).toBeFocused()
+    await expect(choice.getByText('Designer')).toBeVisible()
+    await choice.press('Enter')
+    await expect(host).toHaveAttribute('data-add', 'noah')
+    const remove = host.getByRole('button', { name: 'Remove Maya Chen' })
+    await remove.press('Enter')
+    await expect(host).not.toHaveAttribute('data-remove', 'maya')
+    await remove.press('Enter')
+    await expect(host).toHaveAttribute('data-remove', 'maya')
+    return { selections: await host.locator('[part~=selected-avatar]').count() }
+}
+
+export async function exerciseSplitButton(page: Page): Promise<object> {
+    const host = page.locator('cb-split-button[data-cube-parity]')
+    await host.evaluate(node => {
+        Object.assign(node, { label: 'Send', value: 'send', items: [{ id: 'save', label: 'Save draft' }] })
+        node.addEventListener('change', event => {
+            const { value, previousValue, source } = (event as CustomEvent).detail
+            ;(node as HTMLElement).dataset[source] = JSON.stringify({ value, previousValue, source })
+        })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+    })
+    const primary = host.locator('cb-button[part=primary]').getByRole('button', { name: 'Send' })
+    const trigger = host.locator('cb-button[part=trigger]').getByRole('button', { name: 'Send' })
+    await primary.click()
+    await expect(host).not.toHaveAttribute('data-primary')
+    await primary.press('Enter')
+    await expect(host).toHaveAttribute('data-primary', JSON.stringify({ value: 'send', previousValue: 'send', source: 'primary' }))
+    await trigger.click()
+    const alternative = host.getByRole('menuitem', { name: 'Save draft' })
+    await expect(alternative).toBeVisible()
+    await alternative.click()
+    await expect(host.getByRole('menu')).toBeHidden()
+    await expect(host).toHaveAttribute('data-menu', JSON.stringify({ value: 'save', previousValue: 'send', source: 'menu' }))
+    await host.evaluate(node => Object.assign(node, { loading: true }))
+    await expect(primary).toBeDisabled()
+    return { primary: await host.getAttribute('data-primary'), menu: await host.getAttribute('data-menu') }
+}
+
+export async function exerciseContextMenu(page: Page): Promise<object> {
+    const host = page.locator('cb-context-menu[data-cube-parity]')
+    const menu = host.getByRole('menu', { name: 'Editing actions' })
+    await host.evaluate(node => {
+        const context = node as HTMLElement & { showAt(x: number, y: number): void }
+        Object.assign(context, {
+            accessibleLabel: 'Editing actions',
+            items: Array.from({ length: 32 }, (_, i) => ({ id: String(i), label: 'Action ' + i })),
+        })
+        context.addEventListener('action', event => {
+            context.dataset.chosen = (event as CustomEvent).detail.id
+        })
+        context.showAt(window.innerWidth - 2, window.innerHeight - 2)
+    })
+    await expect(menu).toBeVisible()
+    const viewport = page.viewportSize()!
+    await expect.poll(async () => {
+        const b = await menu.boundingBox()
+        return !!b && b.x >= 7.9 && b.y >= 7.9 && b.x + b.width <= viewport.width - 7.9 &&
+            b.y + b.height <= viewport.height - 7.9
+    }).toBe(true)
+    const last = menu.getByRole('menuitem', { name: 'Action 31', exact: true })
+    await last.scrollIntoViewIfNeeded()
+    await last.click()
+    await expect(menu).toBeHidden()
+    await expect(host).toHaveAttribute('data-chosen', '31')
+    return { picked: await host.getAttribute('data-chosen') }
+}
+
+export async function exerciseGrid(page: Page): Promise<object> {
+    const grid = page.locator('cb-grid[data-cube-parity]')
+    await grid.evaluate(node => {
+        Object.assign(node, { variant: 'cards', width: '550px', gap: '16px', dividers: 'both' })
+        for (const label of ['First','Second','Third']) {
+            const cell = document.createElement('div')
+            cell.textContent = label
+            cell.style.height = '40px'
+            node.append(cell)
+        }
+    })
+    const lines = (axis: string) => grid.locator(`[part=divider][data-axis=${axis}]`)
+    await expect(lines('vertical')).toHaveCount(1)
+    await expect(lines('horizontal')).toHaveCount(1)
+    await expect.poll(async () => Math.round((await lines('vertical').first().boundingBox())?.height || 0)).toBe(34)
+    await grid.evaluate(node => Object.assign(node, { width: '245px' }))
+    await expect(lines('vertical')).toHaveCount(0)
+    await expect(lines('horizontal')).toHaveCount(2)
+    await grid.evaluate(node => Object.assign(node, { empty: true }))
+    await expect(grid).toHaveCSS('align-items', 'center')
+    await expect(lines('horizontal')).toHaveCount(0)
+    await grid.evaluate(node => Object.assign(node, { empty: false, templateColumns: '100px 100px', rowGap: '20px' }))
+    await expect(grid).toHaveCSS('row-gap','20px')
+    await expect(grid).toHaveCSS('grid-template-columns','100px 100px')
+    await expect(lines('horizontal')).toHaveCount(1)
+    return { rows: await lines('horizontal').count() }
+}
+
+export async function exerciseFilePicker(page: Page): Promise<object> {
+    const host = page.locator('cb-file-picker[data-cube-parity]')
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        node.before(form)
+        form.append(node)
+        Object.assign(node, { name: 'attachments', presentation: 'button', fileLabel: 'Choose images', multiple: true, accept: 'image/*' })
+        node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
+    })
+    const choose = host.getByRole('button', { name: 'Choose images' })
+    const payload = [{ name:'one.png', mimeType:'image/png', buffer:Buffer.from('first') }, { name:'two.png', mimeType:'image/png', buffer:Buffer.from('second') }]
+    const open = async () => {
+        const chooser = page.waitForEvent('filechooser')
+        await choose.click()
+        await (await chooser).setFiles(payload)
+    }
+    const names = () => host.evaluate(node => Array.from(new FormData(node.closest('form')!), ([key,value]) => [key, value instanceof File ? value.name : value]))
+    await open()
+    assert.deepEqual(await names(), [])
+    await open()
+    const accepted = await names()
+    assert.deepEqual(accepted, [['attachments','one.png'],['attachments','two.png']])
+    await host.evaluate(node => { node.closest('form')!.reset() })
+    assert.deepEqual(await names(), [])
+    await host.evaluate(node => Object.assign(node, { disabled: true }))
+    await expect(choose).toBeDisabled()
+    return { accepted }
+}
+
+export async function exerciseScrollList(page: Page): Promise<object> {
+    const host = page.locator('cb-list[data-cube-parity]')
+    await host.evaluate(node => {
+        const list = node as HTMLElement
+        list.style.height = '80px'
+        Object.assign(list, {
+            offset: 0,
+            gap: 4,
+            items: new Map([['one','First'],['two','Second'],['three','Third']]),
+            renderItem(item: string, key: string) {
+                const row = document.createElement('input')
+                row.setAttribute('aria-label', key)
+                row.style.height = '40px'
+                row.value = item
+                return row
+            }
+        })
+        list.addEventListener('loadmoreitems', event => {
+            list.dataset.currentLength = String((event as CustomEvent).detail.itemCount)
+        })
+    })
+    await expect(host.getByRole('listitem')).toHaveCount(3)
+    await expect(host.locator('[part=items]')).toHaveCSS('gap','4px')
+    const first = host.getByRole('textbox', { name: 'one' })
+    await first.fill('User entry')
+    await host.evaluate(node => Object.assign(node, { items: new Map([['one','First'],['two','Second'],['three','Third'],['four','Fourth']]) }))
+    await expect(host.getByRole('listitem')).toHaveCount(4)
+    await expect(first).toBeFocused()
+    await expect(first).toHaveValue('User entry')
+    await host.evaluate(node => { node.scrollTop = node.scrollHeight })
+    await expect(host).toHaveAttribute('data-current-length','4')
+    return { appended: await host.getByRole('listitem').count() }
+}
+
+export async function exerciseFileQueue(page: Page): Promise<object> {
+    const host = page.locator('cb-file-queue[data-cube-parity]')
+    await host.evaluate(node => {
+        const queue = node as HTMLElement & { items: Array<{id:string;name:string;file:File;status?:string;progress?:number}> }
+        const release = URL.revokeObjectURL.bind(URL)
+        URL.revokeObjectURL = url => { queue.dataset.revoked = url; release(url) }
+        queue.addEventListener('filesrequest', event => {
+            queue.items = (event as CustomEvent<{files:File[]}>).detail.files.map(file => ({id:file.name,name:file.name,file}))
+        })
+        queue.addEventListener('removerequest', event => {
+            queue.items = queue.items.filter(item => item.id !== (event as CustomEvent<{id:string}>).detail.id)
+        })
+    })
+    const promise = page.waitForEvent('filechooser')
+    await host.getByRole('button', { name: 'Choose files' }).click()
+    const chooser = await promise
+    await chooser.setFiles([
+        { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>') },
+        { name: 'files.zip', mimeType: 'application/zip', buffer: Buffer.from('zip') },
+    ])
+    const logo = host.getByRole('listitem').filter({ hasText: 'logo.svg' })
+    const archive = host.getByRole('listitem').filter({ hasText: 'files.zip' })
+    const image = logo.locator('img')
+    await expect(image).toHaveAttribute('src', /^blob:/)
+    await expect(image).toHaveJSProperty('naturalWidth',8)
+    await expect(archive.locator('[part=fallback-icon]')).toHaveAttribute('name','archive')
+    const src = await image.getAttribute('src')
+    await host.evaluate(node => {
+        const host = node as HTMLElement & { items: Array<Record<string, unknown>> }
+        host.items = host.items.map(item => item.id === 'logo.svg' ? {...item,status:'uploading',progress:42} : item)
+    })
+    await expect(logo.getByRole('progressbar', {name:'Uploading logo.svg'})).toHaveAttribute('value','42')
+    await logo.getByRole('button', { name: 'Remove logo.svg' }).click()
+    await expect(logo).toHaveCount(0)
+    await expect(host).toHaveAttribute('data-revoked',src!)
+    return { remaining: await host.getByRole('listitem').count() }
+}
+
+export async function exerciseSelectField(page: Page): Promise<object> {
+    const host = page.locator('cb-select[data-cube-parity]')
+    await host.evaluate(node => {
+        const form = document.createElement('form')
+        node.before(form)
+        form.append(node)
+        Object.assign(node, { name:'device', accessibleLabel:'Device', searchLabel:'Find device', searchable:true, value:'desktop', options:[
+            { value:'desktop', label:'Desktop', icon:'layers' },
+            { value:'mobile', label:'Mobile' },
+            { value:'locked', label:'Locked', disabled:true }
+        ] })
+    })
+    await host.getByRole('button',{name:/Device.*Desktop/}).press('Enter')
+    const search = host.getByRole('combobox',{name:'Find device'})
+    await expect(search).toBeFocused()
+    await search.fill('mobile')
+    await expect(host.getByRole('listbox').getByRole('option')).toHaveCount(1)
+    await search.press('ArrowDown')
+    const option = host.getByRole('option',{name:'Mobile',exact:true})
+    await expect(option).toBeFocused()
+    await option.press('Enter')
+    await expect(host.getByRole('listbox')).toBeHidden()
+    await expect(host).toHaveJSProperty('value','mobile')
+    const values = () => host.evaluate(node => new FormData(node.closest('form')!).getAll('device'))
+    assert.deepEqual(await values(), ['mobile'])
+    await host.evaluate(node => {
+        Object.assign(node,{native:true,multi:true})
+        node.setAttribute('value',JSON.stringify(['desktop','mobile']))
+    })
+    await expect(host.locator('select')).toHaveValues(['desktop','mobile'])
+    const multi = await values()
+    assert.deepEqual(multi, ['desktop','mobile'])
+    return { multi }
+}
+
+function shortSilentAudio(): string {
+    const rate = 8_000, samples = rate * 2, bytes = Buffer.alloc(44 + samples * 2)
+    bytes.write('RIFF',0); bytes.writeUInt32LE(bytes.length - 8,4); bytes.write('WAVEfmt ',8)
+    bytes.writeUInt32LE(16,16); bytes.writeUInt16LE(1,20); bytes.writeUInt16LE(1,22); bytes.writeUInt32LE(rate,24)
+    bytes.writeUInt32LE(rate * 2,28); bytes.writeUInt16LE(2,32); bytes.writeUInt16LE(16,34)
+    bytes.write('data',36); bytes.writeUInt32LE(samples * 2,40)
+    return 'data:audio/wav;base64,' + bytes.toString('base64')
+}
+
+export async function exerciseMediaPlayer(page: Page, kind: 'audio' | 'video'): Promise<object> {
+    const host = page.locator(`cb-${kind}-player[data-cube-parity]`)
+    const video = kind === 'video'
+    await host.evaluate((node, { src, video }) => Object.assign(node, {
+        src, mediaTitle:'Study clip', playLabel:'Play', pauseLabel:'Pause', stopLabel:'Stop', backwardLabel:'Seek backward',
+        forwardLabel:'Seek forward', seekLabel:'Seek', volumeLabel:'Volume', muteLabel:'Mute', unmuteLabel:'Unmute', rateLabel:'Playback speed',
+        captionsLabel:'Captions', captionsOffLabel:'Captions off', fullscreenLabel:'Enter fullscreen',
+        ...(video ? {tracks:[{src:'/__fixtures/captions.vtt',language:'en',label:'English'}]} : {}),
+    }), {src:video ? '/__fixtures/studio.webm' : shortSilentAudio(), video})
+    const media = host.locator(kind)
+    await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.readyState)).toBeGreaterThan(0)
+    await expect(host.getByRole('button',{name:'Play',exact:true})).toBeEnabled()
+    await host.getByRole('button',{name:'Play',exact:true}).click()
+    await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.paused)).toBe(false)
+    await host.getByRole('button',{name:'Stop',exact:true}).click()
+    await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.paused)).toBe(true)
+    await host.evaluate(node => {
+        const player = node as HTMLElement & { seek(position:number):boolean; setMuted(value:boolean):void; setRate(value:number):void }
+        if (!player.seek(0.5)) throw new Error('Expected seek to succeed')
+        player.setMuted(true)
+        player.setRate(1.5)
+    })
+    await expect(host.locator('[part=mute]')).toHaveAttribute('title','Unmute')
+    await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.currentTime)).toBeCloseTo(0.5,1)
+    await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.playbackRate)).toBe(1.5)
+    if (video) {
+        await host.getByRole('button',{name:/Captions/}).click()
+        await host.getByRole('option',{name:'English',exact:true}).click()
+        await expect.poll(() => media.evaluate((node: HTMLMediaElement) => node.textTracks[0]?.mode)).toBe('showing')
+    }
+    return media.evaluate((node: HTMLMediaElement) => ({
+        duration: node.duration, paused:node.paused, muted:node.muted, rate:node.playbackRate,
+    }))
+}
+
+export async function exercisePlainField(page: Page, kind: 'text-input' | 'textarea'): Promise<object> {
+    const host = page.locator(`cb-${kind}[data-cube-parity]`)
+    const token = '{{data.version}}'
+    await host.evaluate((node, token) => {
+        const form = document.createElement('form')
+        node.before(form); form.append(node)
+        Object.assign(node,{accessibleLabel:'Copy',name:'copy',value:'Version ',
+            references:[{value:token,text:'1.3.6'}],
+            mentions:{options:[{id:'version',label:'Version',insertText:token}]},
+        })
+    },token)
+    const field = host.getByRole('textbox',{name:'Copy'})
+    await expect(field).toHaveValue('Version ')
+    await field.focus()
+    await field.press('End')
+    await field.pressSequentially('@ver')
+    await expect(page.getByRole('listbox',{name:'Suggestions'})).toBeVisible()
+    await page.getByRole('option',{name:'Version',exact:true}).click()
+    await expect(field).toHaveValue('Version 1.3.6')
+    await expect(host).toHaveJSProperty('value','Version '+token)
+    await field.pressSequentially(' works')
+    await field.press('ControlOrMeta+z')
+    await expect(field).toHaveValue('Version 1.3.6 work')
+    await field.press('ControlOrMeta+Shift+z')
+    await expect(field).toHaveValue('Version 1.3.6 works')
+    const value = await host.evaluate(node=>new FormData(node.closest('form')!).get('copy'))
+    assert.equal(value,'Version '+token+' works')
+    return { value }
+}

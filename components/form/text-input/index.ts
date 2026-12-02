@@ -1,3 +1,4 @@
+import '../../icons/icon/index.js'
 import { register } from '../../core/Component.js'
 import componentStylesheet from '../../studio/view.css?inline'
 import { type Template } from '../../core/runtime.js'

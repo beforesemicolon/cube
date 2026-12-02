@@ -1,0 +1,116 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PresenceBase",
+    "extends": "BaseComponent",
+    "description": "Participant visibility, labels and controlled actions.",
+    "props": {
+        "summary": {
+            "type": "string",
+            "default": ""
+        },
+        "overflowLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "addLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selection": {
+            "type": "boolean",
+            "default": false
+        },
+        "maxVisible": {
+            "type": "number",
+            "default": 2
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "choices": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-presence-base",
+            "presenceView": true,
+            "computed": {
+                "presence": {
+                    "op": "presence-view",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "selected": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.selection"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "overflow": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeoverflow": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "add": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeadd": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "remove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        }
+    }
+}

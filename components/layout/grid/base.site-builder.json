@@ -1,0 +1,376 @@
+{
+    "schemaVersion": "1.0",
+    "name": "GridBase",
+    "extends": "BoxBase",
+    "description": "Track sizing, flow and responsive grid variants.",
+    "props": {
+        "template": {
+            "type": "string",
+            "default": ""
+        },
+        "columns": {
+            "type": "string",
+            "default": ""
+        },
+        "rows": {
+            "type": "string",
+            "default": ""
+        },
+        "templateColumns": {
+            "type": "string",
+            "default": ""
+        },
+        "templateCols": {
+            "type": "string",
+            "default": ""
+        },
+        "templateRows": {
+            "type": "string",
+            "default": ""
+        },
+        "templateAreas": {
+            "type": "string",
+            "default": ""
+        },
+        "autoColumns": {
+            "type": "string",
+            "default": ""
+        },
+        "autoCols": {
+            "type": "string",
+            "default": ""
+        },
+        "autoRows": {
+            "type": "string",
+            "default": ""
+        },
+        "area": {
+            "type": "string",
+            "default": ""
+        },
+        "alignContent": {
+            "type": "string",
+            "default": ""
+        },
+        "justifyContent": {
+            "type": "string",
+            "default": ""
+        },
+        "columnGap": {
+            "type": "string",
+            "default": ""
+        },
+        "rowGap": {
+            "type": "string",
+            "default": ""
+        },
+        "align": {
+            "type": "string",
+            "default": "stretch"
+        },
+        "justify": {
+            "type": "string",
+            "default": "stretch"
+        },
+        "empty": {
+            "type": "boolean",
+            "default": false
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "",
+                "cards",
+                "masonry",
+                "holy-grail",
+                "sidebar",
+                "header-main-footer"
+            ],
+            "default": ""
+        },
+        "dividers": {
+            "type": "enum",
+            "options": [
+                "none",
+                "vertical",
+                "horizontal",
+                "both"
+            ],
+            "default": "none"
+        },
+        "autoFlow": {
+            "type": "enum",
+            "options": [
+                "row",
+                "column",
+                "dense",
+                "row dense",
+                "column dense"
+            ],
+            "default": "row"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-grid-base",
+            "computed": {
+                "gridVariantCols": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "cards": "repeat(auto-fit,minmax(min(240px,100%),1fr))",
+                        "masonry": "repeat(auto-fit,minmax(min(240px,100%),1fr))",
+                        "holy-grail": "minmax(180px,auto) minmax(0,1fr) minmax(180px,auto)",
+                        "sidebar": "minmax(220px,auto) minmax(0,1fr)",
+                        "header-main-footer": "minmax(0,1fr)"
+                    },
+                    "fallback": "minmax(0, 1fr)"
+                },
+                "gridVariantRows": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.variant"
+                    },
+                    "entries": {
+                        "holy-grail": "auto minmax(0,1fr) auto",
+                        "sidebar": "minmax(0,1fr)",
+                        "header-main-footer": "auto minmax(0,1fr) auto"
+                    },
+                    "fallback": ""
+                },
+                "gridCols2": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.columns"
+                    },
+                    "fallback": {
+                        "get": "computed.gridVariantCols"
+                    }
+                },
+                "gridCols1": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.templateCols"
+                    },
+                    "fallback": {
+                        "get": "computed.gridCols2"
+                    }
+                },
+                "gridCols": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.templateColumns"
+                    },
+                    "fallback": {
+                        "get": "computed.gridCols1"
+                    }
+                },
+                "gridRows1": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.rows"
+                    },
+                    "fallback": {
+                        "get": "computed.gridVariantRows"
+                    }
+                },
+                "gridRows": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.templateRows"
+                    },
+                    "fallback": {
+                        "get": "computed.gridRows1"
+                    }
+                },
+                "gridAutoCols": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.autoColumns"
+                    },
+                    "fallback": {
+                        "get": "props.autoCols"
+                    }
+                },
+                "gridEmpty": {
+                    "op": "boolean-attribute",
+                    "value": {
+                        "get": "props.empty"
+                    }
+                },
+                "gridAlign": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.gridEmpty"
+                    },
+                    "then": "center",
+                    "else": {
+                        "get": "props.align"
+                    }
+                },
+                "gridJustify": {
+                    "op": "select",
+                    "value": {
+                        "get": "computed.gridEmpty"
+                    },
+                    "then": "center",
+                    "else": {
+                        "get": "props.justify"
+                    }
+                },
+                "gridColumnGap": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.gridColumnGapRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.gap"
+                    }
+                },
+                "gridRowGap": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "computed.gridRowGapRaw"
+                    },
+                    "fallback": {
+                        "get": "computed.gap"
+                    }
+                },
+                "gridColumnGapRaw": {
+                    "op": "tokens",
+                    "value": {
+                        "get": "props.columnGap"
+                    },
+                    "entries": {
+                        "0": "0",
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "limit": 4
+                },
+                "gridRowGapRaw": {
+                    "op": "tokens",
+                    "value": {
+                        "get": "props.rowGap"
+                    },
+                    "entries": {
+                        "0": "0",
+                        "none": "0",
+                        "xs": "var(--spacing-xs,4px)",
+                        "s": "var(--spacing-sm,8px)",
+                        "sm": "var(--spacing-sm,8px)",
+                        "m": "var(--spacing-md,14px)",
+                        "md": "var(--spacing-md,14px)",
+                        "l": "var(--spacing-lg,16px)",
+                        "lg": "var(--spacing-lg,16px)",
+                        "xl": "var(--spacing-xl,24px)",
+                        "2xl": "var(--spacing-2xl,32px)",
+                        "3xl": "var(--spacing-3xl,48px)"
+                    },
+                    "limit": 4
+                }
+            },
+            "hostStyles": {
+                "grid-template": "props.template",
+                "grid-template-columns": "computed.gridCols",
+                "grid-template-rows": "computed.gridRows",
+                "grid-template-areas": "props.templateAreas",
+                "grid-auto-columns": "computed.gridAutoCols",
+                "grid-auto-rows": "props.autoRows",
+                "grid-auto-flow": "props.autoFlow",
+                "grid-area": "props.area",
+                "align-items": "computed.gridAlign",
+                "justify-items": "computed.gridJustify",
+                "align-content": "props.alignContent",
+                "justify-content": "props.justifyContent",
+                "row-gap": "computed.gridRowGap",
+                "column-gap": "computed.gridColumnGap"
+            },
+            "hostAttributes": {
+                "data-variant": "props.variant",
+                "data-empty": "computed.gridEmpty",
+                "data-dividers": {
+                    "when": {
+                        "all": [
+                            {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.gridEmpty"
+                                    }
+                                }
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "not": {
+                                            "truthy": {
+                                                "get": "props.variant"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "eq": [
+                                            {
+                                                "get": "props.variant"
+                                            },
+                                            "cards"
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.autoFlow"
+                                    },
+                                    "row"
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "eq": [
+                                            {
+                                                "get": "props.dividers"
+                                            },
+                                            "horizontal"
+                                        ]
+                                    },
+                                    {
+                                        "eq": [
+                                            {
+                                                "get": "props.dividers"
+                                            },
+                                            "vertical"
+                                        ]
+                                    },
+                                    {
+                                        "eq": [
+                                            {
+                                                "get": "props.dividers"
+                                            },
+                                            "both"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

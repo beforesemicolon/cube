@@ -28,7 +28,7 @@ export class FilePicker extends FilePickerBase {
                     ><cb-icon part="dropzone-icon icon" name="upload" aria-hidden="true"></cb-icon>
                     <strong part="dropzone-title">${this.props.fileLabel}</strong
                     ><span part="description">${this.props.fileRequirements}</span>
-                    ><input
+                    <input
                         ref="control"
                         part="control file"
                         type="file"

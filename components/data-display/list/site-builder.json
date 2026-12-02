@@ -1,0 +1,49 @@
+{
+    "schemaVersion": "1.0",
+    "name": "List",
+    "extends": "ScrollListBase",
+    "description": "A scrollable list with custom rendering and infinite-load notifications.",
+    "category": "data-display",
+    "config": {
+        "webComponent": {
+            "tag": "cb-list"
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n:host {\n  display: block;\n  overflow: auto;\n  min-inline-size: 0;\n  min-block-size: 0;\n  box-sizing: border-box;\n}\n[part=items] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--cb-list-gap, 0px);\n}\n[part=items][data-orientation=horizontal] {\n  flex-direction: row;\n  inline-size: max-content;\n  min-inline-size: 100%;\n}\n[part=item],\n::slotted(*) {\n  flex: none;\n}\nslot {\n  display: contents;\n}\n"
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "items",
+                "role": "list",
+                "aria-label": "{{computed.listLabel}}",
+                "data-orientation": "{{computed.listOrientation}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "item",
+                        "role": "listitem"
+                    },
+                    "repeat": {
+                        "items": "{{computed.listEntries}}",
+                        "item": "entry",
+                        "key": "{{entry.renderKey}}"
+                    },
+                    "valueRenderer": {
+                        "item": "entry",
+                        "callback": "render"
+                    }
+                },
+                {
+                    "name": "slot"
+                }
+            ]
+        }
+    ]
+}

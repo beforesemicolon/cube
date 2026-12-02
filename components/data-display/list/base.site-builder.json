@@ -1,0 +1,80 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ScrollListBase",
+    "extends": "BaseComponent",
+    "description": "Scrollable collection with retained iterable item identity and threshold events.",
+    "props": {
+        "gap": {
+            "oneOf": [
+                "string",
+                "number"
+            ],
+            "default": 0
+        },
+        "orientation": {
+            "type": "enum",
+            "options": [
+                "vertical",
+                "horizontal"
+            ],
+            "default": "vertical"
+        },
+        "offset": {
+            "type": "number",
+            "default": 100
+        },
+        "items": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "oneOf": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "object",
+                    "null"
+                ]
+            }
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-scroll-list-base",
+            "scrollList": true,
+            "computed": {
+                "listEntries": {
+                    "op": "scroll-list-items",
+                    "value": {
+                        "get": "props.items"
+                    }
+                },
+                "listOrientation": {
+                    "op": "lookup",
+                    "value": {
+                        "get": "props.orientation"
+                    },
+                    "entries": {
+                        "horizontal": "horizontal"
+                    },
+                    "fallback": "vertical"
+                },
+                "listLabel": {
+                    "op": "coalesce",
+                    "value": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "fallback": {
+                        "get": "props.label"
+                    }
+                }
+            }
+        }
+    },
+    "events": {
+        "loadmoreitems": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

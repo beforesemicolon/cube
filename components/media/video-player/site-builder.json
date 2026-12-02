@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "VideoPlayer",
+    "extends": "VideoPlayerBase",
+    "description": "Video playback with independently themed native controls.",
+    "category": "media",
+    "config": {
+        "webComponent": {
+            "tag": "cb-video-player"
+        }
+    }
+}

@@ -1,0 +1,66 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Grid",
+    "extends": "GridBase",
+    "description": "Responsive layout with track-relative optional divider lines.",
+    "category": "layout",
+    "config": {
+        "webComponent": {
+            "tag": "cb-grid",
+            "gridLines": true
+        }
+    },
+    "styles": [
+        {
+            "content": ":host,\n:host::before,\n:host::after,\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\n:host {\n    display: grid;\n    box-sizing: border-box;\n    min-inline-size: 0;\n}\n[part='items'],\nslot {\n    display: contents;\n}\n:host([hidden]) {\n    display: none;\n}\n:host([data-variant='masonry']) {\n    grid-template-rows: masonry;\n}\n:host([data-variant='holy-grail']) {\n    min-block-size: 100%;\n}\n:host([data-variant='header-main-footer']) {\n    min-block-size: 100%;\n}\n:host([data-empty]) ::slotted(*) {\n    grid-column: 1 / -1;\n}\n\n[part='dividers'] {\n    display: none;\n}\n\n:host([data-dividers]) {\n    position: relative;\n}\n\n:host([data-dividers]) [part='dividers'] {\n    display: block;\n    position: absolute;\n    inset: 0;\n    inline-size: 100%;\n    block-size: 100%;\n    pointer-events: none;\n}\n\n[part='divider'] {\n    position: absolute;\n    background-color: var(--component-grid-divider-color, var(--color-separator, #dae0e4));\n}\n\n[part='divider'][data-axis='horizontal'] {\n    width: var(--cb-grid-divider-length);\n    height: var(--component-grid-divider-width, 1px);\n    transform: translateY(-50%);\n}\n\n[part='divider'][data-axis='vertical'] {\n    width: var(--component-grid-divider-width, 1px);\n    height: var(--cb-grid-divider-length);\n    transform: translateX(-50%);\n}\n"
+        }
+    ],
+    "state": {
+        "gridLines": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "items"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "name": "",
+                        "part": "content"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "div",
+            "attributes": {
+                "aria-hidden": "true",
+                "part": "dividers"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "divider",
+                        "data-axis": "{{line.axis}}",
+                        "data-grid-line": "{{line.id}}"
+                    },
+                    "repeat": {
+                        "items": "{{state.gridLines}}",
+                        "item": "line",
+                        "key": "{{line.id}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

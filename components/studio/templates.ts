@@ -307,10 +307,7 @@ export function studioTemplates(source: StudioViewSource): Template {
                     data-side="start"
                     aria-hidden="true"
                     hidden="${() => !scalarText(source.icon)}"
-                    >${glyph(
-                        scalarText(source.icon),
-                        'input-icon-glyph icon'
-                    )}</span
+                    ><cb-icon part="input-icon-glyph icon" name="${() => scalarText(source.icon)}" decorative="true"></cb-icon></span
                 >${input()}
             </div>`
         return input()

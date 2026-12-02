@@ -1,0 +1,54 @@
+{
+    "schemaVersion": "1.0",
+    "name": "TextInputBase",
+    "extends": "PlainTextFieldBase",
+    "description": "Native text field properties.",
+    "props": {
+        "pattern": {
+            "type": "string",
+            "default": ""
+        },
+        "inputMode": {
+            "type": "string",
+            "default": ""
+        },
+        "min": {
+            "type": "string",
+            "default": ""
+        },
+        "max": {
+            "type": "string",
+            "default": ""
+        },
+        "step": {
+            "type": "string",
+            "default": ""
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "type": {
+            "type": "string",
+            "default": "text"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-text-input-base",
+            "hostAttributes": {
+                "data-kind": {
+                    "when": true,
+                    "then": "text"
+                }
+            },
+            "hostStyles": {
+                "--component-studio-control-width": "props.width"
+            }
+        }
+    }
+}

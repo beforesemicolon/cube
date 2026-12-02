@@ -1,0 +1,197 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SelectBase",
+    "extends": "FieldControlBase",
+    "description": "Shared native/custom selection, search and field state.",
+    "props": {
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "searchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchPlaceholder": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "multi": {
+            "type": "boolean",
+            "default": false
+        },
+        "native": {
+            "type": "boolean",
+            "default": false
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "object",
+                    "string"
+                ]
+            },
+            "default": []
+        },
+        "value": {
+            "oneOf": [
+                "string",
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "default": ""
+        },
+        "searchable": {
+            "oneOf": [
+                "boolean",
+                {
+                    "type": "enum",
+                    "options": [
+                        "auto"
+                    ]
+                }
+            ],
+            "default": "auto"
+        },
+        "searchThreshold": {
+            "type": "number",
+            "default": 10
+        },
+        "popupMaxWidth": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "320px"
+        },
+        "popupMaxHeight": {
+            "oneOf": [
+                "number",
+                "string"
+            ],
+            "default": "280px"
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        },
+        "caretPosition": {
+            "type": "enum",
+            "options": [
+                "start",
+                "end"
+            ],
+            "default": "end"
+        }
+    },
+    "state": {
+        "selectQuery": {
+            "type": "string",
+            "default": ""
+        },
+        "selectError": {
+            "type": "string",
+            "default": ""
+        },
+        "selectReported": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "config": {
+        "formControl": {
+            "kind": "select-field"
+        },
+        "webComponent": {
+            "tag": "cb-cube-select-base",
+            "anchoredPanel": "select",
+            "controlPart": "native",
+            "literalStringProps": [
+                "value"
+            ],
+            "computed": {
+                "selectOptions": {
+                    "op": "select-options",
+                    "value": {
+                        "get": "props.options"
+                    }
+                },
+                "view": {
+                    "op": "select-field-view",
+                    "value": {
+                        "get": "props.options"
+                    }
+                },
+                "listId": {
+                    "op": "id",
+                    "value": "cb-select-listbox"
+                },
+                "searchId": {
+                    "op": "id",
+                    "value": "cb-select-search"
+                },
+                "nativeId": {
+                    "op": "id",
+                    "value": "cb-select-native"
+                }
+            }
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "open": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeclose": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "close": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

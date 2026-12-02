@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "AudioPlayerBase",
+    "extends": "MediaBase",
+    "description": "Shared native audio player.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-audio-player-base"
+        }
+    }
+}

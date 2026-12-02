@@ -1,0 +1,69 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Textarea",
+    "extends": "TextareaBase",
+    "description": "Editable text with optional named references and suggestions.",
+    "category": "form",
+    "config": {
+        "webComponent": {
+            "tag": "cb-textarea"
+        }
+    },
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "root",
+                "data-component": "textarea"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "textarea",
+                            "attributes": {
+                                "part": "control textarea",
+                                "aria-invalid": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "computed.view.invalid"
+                                        },
+                                        "then": "true",
+                                        "else": null
+                                    }
+                                },
+                                "aria-readonly": {
+                                    "$when": {
+                                        "truthy": {
+                                            "get": "props.readOnly"
+                                        },
+                                        "then": "true",
+                                        "else": null
+                                    }
+                                },
+                                "aria-description": "{{computed.view.description}}",
+                                "placeholder": "{{props.placeholder}}",
+                                "disabled": "{{computed.view.disabled}}",
+                                "readonly": "{{props.readOnly}}",
+                                "required": "{{props.required}}",
+                                "aria-label": "{{computed.view.accessible}}",
+                                "autocomplete": "{{computed.view.optional.autocomplete}}",
+                                "minlength": "{{computed.view.optional.minLength}}",
+                                "maxlength": "{{computed.view.optional.maxLength}}",
+                                "rows": "{{computed.view.rows}}"
+                            },
+                            "events": {
+                                "input": "input",
+                                "change": "stop"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

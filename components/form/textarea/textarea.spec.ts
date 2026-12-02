@@ -13,7 +13,8 @@ componentContract('cb-textarea', 'form--textarea', async ({ host }) => {
     await expect(textarea).toHaveAttribute('minlength', '4')
     await expect(textarea).toHaveAttribute('maxlength', '500')
     await expect(textarea).toHaveAttribute('autocomplete', 'off')
-    await expect(textarea).toHaveAttribute('style', /--cb-textarea-max-rows:8/)
+    // Check the applied row limit, not how inline styles were serialized.
+    await expect(textarea).toHaveCSS('--cb-textarea-max-rows', '8')
 
     const fiveRowHeight = (await textarea.boundingBox())?.height ?? 0
     await host.evaluate(node => {

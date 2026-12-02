@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SplitButtonBase",
+    "extends": "DropdownBase",
+    "description": "Primary action with menu selection.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-split-button-base"
+        }
+    }
+}

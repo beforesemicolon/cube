@@ -1,0 +1,17 @@
+{
+    "schemaVersion": "1.0",
+    "name": "VideoPlayerBase",
+    "extends": "MediaBase",
+    "description": "Shared native video player.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-video-player-base",
+            "computed": {
+                "isVideo": {
+                    "op": "boolean-attribute",
+                    "value": true
+                }
+            }
+        }
+    }
+}
