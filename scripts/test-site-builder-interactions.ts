@@ -2394,3 +2394,38 @@ export async function exerciseJsonEditor(page: Page): Promise<unknown> {
     await expect(input).toHaveValue(formatted)
     return {value:await input.inputValue()}
 }
+
+export async function exerciseSelectionOverlay(page: Page): Promise<unknown> {
+    const host=page.locator('cb-selection-overlay[data-cube-parity]')
+    const outline=host.getByRole('group',{name:'Move selection'})
+    await host.evaluate(node=>Object.assign(node,{rect:{x:160,y:140,width:180,height:100},rotatable:true,
+        handleLabels:{e:'right'},actions:[{id:'duplicate',label:'Duplicate',icon:'copy'}]}))
+    await expect(host.locator('[part=size]')).toHaveText('180 × 100')
+    await outline.press('Shift+ArrowRight')
+    await host.getByRole('button',{name:'Resize right'}).press('ArrowRight')
+    await host.getByRole('button',{name:'Rotate selection'}).press('Shift+ArrowLeft')
+    await expect(host).toHaveJSProperty('rect',{x:170,y:140,width:181,height:100})
+    await expect(host).toHaveJSProperty('rotation',350)
+    const canceled=await host.evaluate(node=>{
+        node.addEventListener('beforerectchange',event=>event.preventDefault(),{once:true})
+        return (node as HTMLElement & {moveBy(x:number,y:number):boolean}).moveBy(200,200)
+    })
+    expect(canceled).toBe(false)
+    const toolbar=host.getByRole('toolbar',{name:'Selection actions'})
+    await expect(toolbar).toBeVisible()
+    await expect.poll(()=>host.locator('cb-toolbar[part=controls]').evaluate(node=>node.matches(':popover-open'))).toBe(true)
+    await host.evaluate(node=>node.addEventListener('action',event=>{
+        const detail=(event as CustomEvent<{action:{id:string}}>).detail
+        node.setAttribute('data-received-action',detail.action.id)
+    }))
+    await host.getByRole('button',{name:'Duplicate'}).click()
+    await expect(host).toHaveAttribute('data-received-action','duplicate')
+    await host.evaluate(node=>Object.assign(node,{rotation:0,actions:[]}))
+    await expect(toolbar).toBeHidden()
+    const box=await outline.boundingBox()
+    assert(box,'selection outline has a pointer location')
+    const x=box.x+box.width/2,y=box.y+box.height/2
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+16,y+8,{steps:3});await page.mouse.up()
+    await expect(host).toHaveJSProperty('rect',{x:186,y:148,width:181,height:100})
+    return {canceled,rect:await host.evaluate(node=>(node as HTMLElement & {rect:object}).rect)}
+}

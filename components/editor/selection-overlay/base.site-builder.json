@@ -1,0 +1,144 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SelectionOverlayBase",
+    "extends": "EditorSurfaceBase",
+    "description": "Move, resize, rotate and act on the selected object.",
+    "props": {
+        "rect": {
+            "type": "object",
+            "default": {
+                "x": 0,
+                "y": 0,
+                "width": 120,
+                "height": 80
+            }
+        },
+        "rotation": {
+            "type": "number",
+            "default": 0
+        },
+        "movable": {
+            "type": "boolean",
+            "default": true
+        },
+        "resizable": {
+            "type": "boolean",
+            "default": true
+        },
+        "rotatable": {
+            "type": "boolean",
+            "default": false
+        },
+        "moveStep": {
+            "type": "number",
+            "default": 1
+        },
+        "minWidth": {
+            "type": "number",
+            "default": 1
+        },
+        "minHeight": {
+            "type": "number",
+            "default": 1
+        },
+        "showSize": {
+            "type": "boolean",
+            "default": true
+        },
+        "moveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rotateLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "handleLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "actions": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "actionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "actionsAlign": {
+            "type": "string",
+            "default": "center"
+        }
+    },
+    "events": {
+        "beforerectchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "rectchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforerotationchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "rotationchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-selection-overlay-base",
+            "selectionOverlay": true,
+            "computed": {
+                "view": {
+                    "op": "selection-overlay-view",
+                    "value": {
+                        "get": "props.rect"
+                    }
+                }
+            },
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            }
+        }
+    }
+}

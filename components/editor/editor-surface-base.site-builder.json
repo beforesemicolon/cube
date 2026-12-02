@@ -1,0 +1,12 @@
+{
+    "schemaVersion": "1.0",
+    "name": "EditorSurfaceBase",
+    "extends": "BaseComponent",
+    "description": "Share a top-layer toolbar for editor surfaces.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-editor-surface-base",
+            "editorChrome": true
+        }
+    }
+}
