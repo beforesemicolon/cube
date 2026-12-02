@@ -1,0 +1,81 @@
+{
+  "modules": {
+    "text/heading/HeadingBase.ts": {
+      "classes": [
+        [
+          "HeadingBase",
+          "cube-heading-base.js"
+        ]
+      ],
+      "values": {
+        "HeadingBase": [
+          "text/heading/HeadingBase.ts",
+          "HeadingBase"
+        ]
+      },
+      "css": false
+    },
+    "text/heading/index.ts": {
+      "classes": [
+        [
+          "Heading",
+          "cube-heading.js"
+        ]
+      ],
+      "values": {
+        "Heading": [
+          "text/heading/index.ts",
+          "Heading"
+        ],
+        "HeadingBase": [
+          "text/heading/HeadingBase.ts",
+          "HeadingBase"
+        ]
+      },
+      "css": true
+    },
+    "text/shortcut/ShortcutBase.ts": {
+      "classes": [
+        [
+          "ShortcutBase",
+          "cube-shortcut-base.js"
+        ]
+      ],
+      "values": {
+        "ShortcutBase": [
+          "text/shortcut/ShortcutBase.ts",
+          "ShortcutBase"
+        ]
+      },
+      "css": false
+    },
+    "text/shortcut/index.ts": {
+      "classes": [
+        [
+          "Shortcut",
+          "cube-shortcut.js"
+        ]
+      ],
+      "values": {
+        "Shortcut": [
+          "text/shortcut/index.ts",
+          "Shortcut"
+        ],
+        "ShortcutBase": [
+          "text/shortcut/ShortcutBase.ts",
+          "ShortcutBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "text/index.d.ts": "export * from './heading/index.js';\nexport * from './shortcut/index.js';\n",
+    "text/heading/HeadingBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type HeadingVariant = 'h2' | 'h3' | 'h4' | 'h5' | 'h6';\nexport interface HeadingProps extends ComponentProps {\n    variant?: HeadingVariant;\n}\n/** Semantic heading behavior shared by heading renderers. */\nexport declare abstract class HeadingBase<P extends HeadingProps = HeadingProps> extends Component<P> {\n    static observedAttributes: string[];\n    variant: HeadingVariant;\n}\n",
+    "text/heading/base.d.ts": "export { HeadingBase } from './HeadingBase.js';\nexport type { HeadingProps, HeadingVariant } from './HeadingBase.js';\n",
+    "text/heading/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { HeadingBase } from './HeadingBase.js';\nexport declare class Heading extends HeadingBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { HeadingBase };\nexport type { HeadingProps, HeadingVariant } from './HeadingBase.js';\n",
+    "text/shortcut/ShortcutBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport interface ShortcutProps extends CommonProps {\n    keys?: string;\n    accessibleLabel?: string;\n}\n/** Keyboard-shortcut parsing without prescribing keycap rendering. */\nexport declare abstract class ShortcutBase<P extends ShortcutProps = ShortcutProps> extends Component<P> {\n    static observedAttributes: string[];\n    keys: string;\n    accessibleLabel: string;\n    protected keyList: () => string[];\n}\n",
+    "text/shortcut/base.d.ts": "export { ShortcutBase } from './ShortcutBase.js';\nexport type { ShortcutProps } from './ShortcutBase.js';\n",
+    "text/shortcut/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ShortcutBase } from './ShortcutBase.js';\nexport declare class Shortcut extends ShortcutBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ShortcutBase };\nexport type { ShortcutProps } from './ShortcutBase.js';\n"
+  }
+}

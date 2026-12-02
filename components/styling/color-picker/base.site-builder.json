@@ -191,38 +191,407 @@
         }
     },
     "config": {
-        "formControl": {
-            "kind": "color-field",
-            "valueProp": "value"
-        },
         "webComponent": {
             "tag": "cb-cube-color-picker-base",
-            "anchoredPanel": "color-field",
-            "computed": {
-                "view": {
-                    "op": "color-field-view",
-                    "value": {
-                        "get": "props.value"
+            "client": {
+                "members": [
+                    {
+                        "name": "_colorField",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_colorFieldId",
+                        "kind": "field",
+                        "value": "'cb-color-picker-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_colorFieldState",
+                        "kind": "field",
+                        "value": "state({draft:null,selected:null,reported:false})"
+                    },
+                    {
+                        "name": "_colorState",
+                        "parameters": [
+                            "next"
+                        ],
+                        "body": "const old=this._colorFieldState[0]();if(Object.keys(next).some(key=>next[key]!==old[key]))this._colorFieldState[1]({...old,...next})"
+                    },
+                    {
+                        "name": "_colorFlag",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return this._choiceFlag(this.props[key]())"
+                    },
+                    {
+                        "name": "_colorClamp",
+                        "parameters": [
+                            "num",
+                            "min",
+                            "max"
+                        ],
+                        "body": "return Math.min(max,Math.max(min,Number.isFinite(num)?num:min))"
+                    },
+                    {
+                        "name": "_colorByte",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return Math.round(this._colorClamp(value,0,255))"
+                    },
+                    {
+                        "name": "_colorFromRgba",
+                        "parameters": [
+                            "{red,green,blue,alpha}"
+                        ],
+                        "body": "\n        const r=this._colorByte(red)/255,g=this._colorByte(green)/255,b=this._colorByte(blue)/255,\n            max=Math.max(r,g,b),min=Math.min(r,g,b),diff=max-min\n        let hue=0\n        if(diff)hue=60*(max===r?(g-b)/diff%6:max===g?(b-r)/diff+2:(r-g)/diff+4)\n        return {hue:hue<0?hue+360:hue,saturation:max?diff/max*100:0,value:max*100,alpha:this._colorClamp(alpha,0,1)}\n    "
+                    },
+                    {
+                        "name": "_colorToRgba",
+                        "parameters": [
+                            "color"
+                        ],
+                        "body": "\n        const hue=((color.hue%360)+360)%360,saturation=this._colorClamp(color.saturation,0,100)/100,value=this._colorClamp(color.value,0,100)/100,\n            chroma=value*saturation,sector=hue/60,x=chroma*(1-Math.abs(sector%2-1)),match=value-chroma,\n            rgb=sector<1?[chroma,x,0]:sector<2?[x,chroma,0]:sector<3?[0,chroma,x]:sector<4?[0,x,chroma]:sector<5?[x,0,chroma]:[chroma,0,x]\n        return {red:this._colorByte((rgb[0]+match)*255),green:this._colorByte((rgb[1]+match)*255),blue:this._colorByte((rgb[2]+match)*255),alpha:this._colorClamp(color.alpha,0,1)}\n    "
+                    },
+                    {
+                        "name": "_colorParse",
+                        "parameters": [
+                            "source"
+                        ],
+                        "body": "\n        const text=typeof source==='string'?source.trim().replace(/^#/,''):''\n        if(!/^(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i.test(text))return null\n        const value=text.length<=4?[...text].map(c=>c.repeat(2)).join(''):text,read=i=>Number.parseInt(value.slice(i,i+2),16)\n        return this._colorFromRgba({red:read(0),green:read(2),blue:read(4),alpha:value.length===8?read(6)/255:1})\n    "
+                    },
+                    {
+                        "name": "_colorHex",
+                        "parameters": [
+                            "color",
+                            "includeAlpha=color.alpha<1"
+                        ],
+                        "body": "\n        const rgb=this._colorToRgba(color),byte=value=>this._colorByte(value).toString(16).padStart(2,'0')\n        return '#'+byte(rgb.red)+byte(rgb.green)+byte(rgb.blue)+(includeAlpha?byte(rgb.alpha*255):'')\n    "
+                    },
+                    {
+                        "name": "color",
+                        "parameters": [],
+                        "body": "return this._colorParse(this.props.value())||{hue:0,saturation:0,value:0,alpha:1}"
+                    },
+                    {
+                        "name": "normalizedValue",
+                        "parameters": [],
+                        "body": "return this._colorHex(this.color())"
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": "return this._colorFlag('disabled')||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_colorBlocked",
+                        "parameters": [],
+                        "body": "return this.controlUnavailable()||this._colorFlag('readOnly')"
+                    },
+                    {
+                        "name": "_colorNative",
+                        "parameters": [],
+                        "body": "return this._colorFlag('native')"
+                    },
+                    {
+                        "name": "_colorEditing",
+                        "parameters": [],
+                        "body": "const value=this.color();return value.alpha===0?{...value,alpha:1}:value"
+                    },
+                    {
+                        "name": "_colorEvents",
+                        "parameters": [
+                            "before",
+                            "after",
+                            "detail",
+                            "update"
+                        ],
+                        "body": "\n        if(!this._emit(before,detail,true))return false\n        update?.();this._syncColorField();this._emit(after,detail);return true\n    "
+                    },
+                    {
+                        "name": "changeColor",
+                        "parameters": [
+                            "color",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!color||typeof color!=='object'||this._colorBlocked())return false\n        const previousValue=this.normalizedValue(),value=this._colorHex({...color,alpha:this._colorFlag('allowAlpha')?color.alpha:1})\n        if(previousValue===value)return false\n        return this._colorEvents('beforechange','change',{value,previousValue,color:this._colorParse(value)||color,originalEvent},()=>{this.value=value})\n    "
+                    },
+                    {
+                        "name": "inputColor",
+                        "parameters": [
+                            "color",
+                            "originalEvent"
+                        ],
+                        "body": "return this.changeColor(color,originalEvent)"
+                    },
+                    {
+                        "name": "choose",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "const parsed=this._colorParse(value);return parsed?this.changeColor(parsed,originalEvent):false"
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "return this.choose(value,originalEvent)"
+                    },
+                    {
+                        "name": "setOpen",
+                        "parameters": [
+                            "open",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._colorBlocked()||this._colorNative())return false\n        if(this._colorFlag('open')===Boolean(open))return true\n        const detail={open:Boolean(open),originalEvent}\n        if(!this._emit(open?'beforeopen':'beforeclose',detail,true))return false\n        this.open=Boolean(open)\n        if(!open)this._colorState({selected:null})\n        this._syncAnchoredPanel?.();this._emit(open?'open':'close',detail);this._emit('openchange',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_colorNormalizedColors",
+                        "parameters": [
+                            "source"
+                        ],
+                        "body": "\n        const out=new Set()\n        for(const value of Array.isArray(source)?source:[]){const parsed=this._colorParse(value);if(parsed)out.add(this._colorHex(parsed))}\n        return [...out]\n    "
+                    },
+                    {
+                        "name": "_colorSaved",
+                        "parameters": [],
+                        "body": "return this._colorNormalizedColors(this.props.swatches())"
+                    },
+                    {
+                        "name": "palette",
+                        "parameters": [],
+                        "body": "\n        const raw=Number(this.props.maxRecent()),max=Number.isFinite(raw)?Math.max(0,Math.round(raw)):8\n        return this._colorNormalizedColors([...this._colorSaved(),...(this.props.recentColors()||[]).slice(0,max)])\n    "
+                    },
+                    {
+                        "name": "_colorPaletteValue",
+                        "parameters": [],
+                        "body": "return [...new Set([...(this._colorFlag('allowAlpha')?['#00000000']:[]),...this.palette()])]"
+                    },
+                    {
+                        "name": "addSwatch",
+                        "parameters": [
+                            "value=this.normalizedValue()",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const parsed=this._colorParse(value)\n        if(this._colorBlocked()||!parsed)return false\n        const normalized=this._colorHex(parsed),saved=this._colorSaved()\n        if(saved.includes(normalized))return true\n        const swatches=[...saved,normalized],recentColors=this._colorNormalizedColors(this.props.recentColors())\n        return this._colorEvents('beforeswatchadd','swatchadd',{value:normalized,swatches,recentColors,originalEvent},()=>{this.swatches=swatches})\n    "
+                    },
+                    {
+                        "name": "updateSwatch",
+                        "parameters": [
+                            "previousValue",
+                            "value=this.normalizedValue()",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const previous=this._colorParse(previousValue),parsed=this._colorParse(value)\n        if(this._colorBlocked()||!previous||!parsed)return false\n        const saved=this._colorSaved(),before=this._colorHex(previous),next=this._colorHex(parsed)\n        if(before===next||!saved.includes(before))return false\n        const swatches=this._colorNormalizedColors(saved.map(color=>color===before?next:color)),recentColors=this._colorNormalizedColors(this.props.recentColors())\n        return this._colorEvents('beforeswatchupdate','swatchupdate',{value:next,previousValue:before,swatches,recentColors,originalEvent},()=>{this.swatches=swatches})\n    "
+                    },
+                    {
+                        "name": "removeSwatch",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const parsed=this._colorParse(value)\n        if(this._colorBlocked()||!parsed)return false\n        const normalized=this._colorHex(parsed),saved=this._colorSaved(),recent=this._colorNormalizedColors(this.props.recentColors()),\n            swatches=saved.filter(color=>color!==normalized),recentColors=recent.filter(color=>color!==normalized)\n        if(swatches.length===saved.length&&recentColors.length===recent.length)return false\n        return this._colorEvents('beforeswatchremove','swatchremove',{value:normalized,swatches,recentColors,originalEvent},()=>{this.swatches=swatches;this.recentColors=recentColors})\n    "
+                    },
+                    {
+                        "name": "_colorNode",
+                        "parameters": [
+                            "part"
+                        ],
+                        "body": "return this.shadowRoot?.querySelector('[part~=\"'+part+'\"]')"
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this._colorNode(this._colorNative()?'native':'trigger')?.focus(options)"
+                    },
+                    {
+                        "name": "focusEditor",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this._colorNode(this._colorNative()?'native':'hex-input')?.focus(options)"
+                    },
+                    {
+                        "name": "_colorInvalid",
+                        "parameters": [],
+                        "body": "return !!(this.props.errorText()&&(this._colorFieldState[0]().reported||this.props.errorText()))"
+                    },
+                    {
+                        "name": "_colorView",
+                        "parameters": [],
+                        "body": "\n        const color=this.color(),hex=this._colorHex(color),state=this._colorFieldState[0](),label=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',\n            native=this._colorNative(),blocked=this._colorBlocked(),allowAlpha=this._colorFlag('allowAlpha'),swatches=this.props.swatchesLabel(),\n            selected=state.selected,palette=this._colorPaletteValue(),invalid=this._colorInvalid()\n        return {label,planeLabel:this.props.planeLabel()||label,expanded:String(!native&&this._colorFlag('open')),native,blocked,disabled:this.controlUnavailable(),\n            ariaInvalid:invalid?'true':null,description:[this.props.description(),invalid?this.props.errorText():''].filter(Boolean).join(' ')||null,\n            triggerId:this._colorFieldId,nativeId:this._colorFieldId+'-native',popupId:this._colorFieldId+'-popup',\n            invalid,hideNative:!native,hideAlpha:!allowAlpha,nativeRequired:!this._colorFlag('readOnly')&&this._colorFlag('required'),\n            hue:Math.round(color.hue),alpha:Math.round(color.alpha*100),solid:this._colorHex(color,false),hex:state.draft??hex,\n            hideSampler:!this._colorFlag('allowSampler')||!this.props.samplerLabel()||typeof this.ownerDocument.defaultView?.EyeDropper!=='function',\n            hideClose:!this.props.closeLabel(),hidePalette:!palette.length&&!this.props.addSwatchLabel(),hideSwatches:!swatches,\n            hideAdd:!this.props.addSwatchLabel(),hideUpdate:!this.props.updateSwatchLabel()||!selected||!this._colorSaved().includes(selected),updateDisabled:blocked||selected===hex}\n    "
+                    },
+                    {
+                        "name": "_colorRows",
+                        "parameters": [
+                            "rgb"
+                        ],
+                        "body": "\n        const color=this.color(),rgba=this._colorToRgba(color),alpha=this._colorFlag('allowAlpha')\n        return [...(rgb?['red','green','blue']:['hue','saturation','value']),'alpha'].map(name=>({name,label:this.props[name+'Label'](),\n            part:'channel-field '+name+'-field',inputPart:'channel-input '+name+'-input control',max:rgb&&name!=='alpha'?255:name==='hue'?360:100,\n            value:Math.round(name==='alpha'?color.alpha*100:rgb?rgba[name]:color[name]),hidden:name==='alpha'&&!alpha}))\n    "
+                    },
+                    {
+                        "name": "_colorSwatches",
+                        "parameters": [],
+                        "body": "\n        const label=this.props.swatchesLabel(),remove=this.props.removeSwatchLabel(),stored=this.palette(),blocked=this._colorBlocked(),current=this.normalizedValue()\n        return this._colorPaletteValue().map(value=>{\n            const title=value==='#00000000'?this.props.transparentLabel()||value:value,removable=value!=='#00000000'&&stored.includes(value)\n            return {value,title,blocked,selected:current===value,removable:removable?'':null,keys:removable?'Delete Backspace':null,\n                description:removable&&remove?remove.replaceAll('{color}',value):null,label:label?label+': '+title:title}\n        })\n    "
+                    },
+                    {
+                        "name": "_syncColorField",
+                        "parameters": [],
+                        "body": "\n        const value=this.normalizedValue(),color=this.color(),native=this._colorNode('native')\n        if(this.props.value()!==value)this.value=value\n        const root=this._colorNode('root'),swatch=this._colorNode('trigger-swatch')\n        for(const [name,text] of Object.entries({'--cb-hue-color':'hsl('+color.hue+',100%,50%)','--cb-solid-color':this._colorHex(color,false),\n            '--cb-saturation-position':color.saturation+'%','--cb-value-position':(100-color.value)+'%'}))root?.style.setProperty(name,text)\n        swatch?.style.setProperty('--cb-selected-color',value)\n        this.toggleAttribute('data-native',this._colorNative())\n        this.toggleAttribute('data-invalid',this._colorInvalid())\n        if(this._colorNative()&&this._colorFlag('open'))this.open=false\n        this.internals?.setFormValue(this.controlUnavailable()?null:value,value)\n        const error=this._colorBlocked()?'':this.props.errorText()\n        if(native)this.internals?.setValidity(error?{customError:true}:{},error,this._colorNative()?native:this._colorNode('trigger'))\n    "
+                    },
+                    {
+                        "name": "_restoreColorField",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.value=this._colorHex(this._colorParse(value instanceof FormData?value.get(this.name):value)||{hue:0,saturation:0,value:0,alpha:1})\n        this._colorState({draft:null,reported:false,selected:null});this._syncColorField()\n    "
+                    },
+                    {
+                        "name": "_mountColorField",
+                        "parameters": [],
+                        "body": "\n        const report=()=>{this._colorState({reported:true});this._syncColorField()}\n        this.addEventListener('invalid',report)\n        const stop=effect(()=>{this._propsSnapshot();this._formDisabledState[0]();this._syncColorField()})\n        return ()=>{stop();this.removeEventListener('invalid',report)}\n    "
+                    },
+                    {
+                        "name": "_colorFocusSwatch",
+                        "parameters": [
+                            "color"
+                        ],
+                        "body": "Array.from(this.shadowRoot?.querySelectorAll('[part~=\"swatch\"]')??[]).find(button=>button.dataset.color===color)?.focus()"
+                    },
+                    {
+                        "name": "_colorFocusAfterRender",
+                        "parameters": [
+                            "color"
+                        ],
+                        "body": "\n        this.ownerDocument.defaultView?.requestAnimationFrame(()=>{\n            if(this.isConnected&&this._colorFlag('open')&&this._colorFieldState[0]().selected===color)this._colorFocusSwatch(color)\n        })\n    "
+                    },
+                    {
+                        "name": "_colorAction",
+                        "parameters": [
+                            "action",
+                            "payload",
+                            "event"
+                        ],
+                        "body": "\n        const target=event?.currentTarget\n        if(action==='toggle'||action==='close'){\n            event?.stopPropagation()\n            if(this.setOpen(action==='toggle'&&!this._colorFlag('open'),event)&&action==='close')this.focus()\n            return\n        }\n        if(action==='blur'){this._colorState({draft:null,reported:true});return}\n        if(action==='sampler'){\n            event?.stopPropagation()\n            const Sampler=this.ownerDocument.defaultView?.EyeDropper\n            if(this._colorFlag('allowSampler')&&typeof Sampler==='function'&&!this._colorBlocked())\n                void Promise.resolve().then(()=>new Sampler().open()).then(result=>this.choose(result.sRGBHex,event)).catch(()=>{})\n            return\n        }\n        if(this._colorBlocked())return\n        const state=this._colorFieldState[0](),color=this._colorEditing()\n        if(action==='swatch'||action==='add'||action==='update'||action==='remove'){\n            const value=this.normalizedValue()\n            if(action==='remove'){\n                if(!['Delete','Backspace'].includes(event?.key)||payload.value==='#00000000')return\n                const index=this._colorPaletteValue().indexOf(payload.value)\n                if(this.removeSwatch(payload.value,event)){\n                    event.preventDefault();this._colorState({selected:state.selected===payload.value?null:state.selected})\n                    queueMicrotask(()=>{\n                        const colors=this._colorPaletteValue(),next=colors[Math.min(Math.max(0,index),colors.length-1)]\n                        if(next)this._colorFocusSwatch(next)\n                        else if(!this._colorNode('add-swatch')?.hidden)this._colorNode('add-swatch')?.focus()\n                    })\n                }\n                return\n            }\n            event?.stopPropagation()\n            if(action==='swatch'){this._colorState({selected:payload.value});this.choose(payload.value,event);this._colorFocusSwatch(payload.value);this._colorFocusAfterRender(payload.value)}\n            else if(action==='add'?this.addSwatch(value,event):state.selected&&this.updateSwatch(state.selected,value,event)){\n                this._colorState({selected:value});this._colorFocusAfterRender(value)\n            }\n        }else if(action==='hex'||action==='native'){\n            if(action==='hex')this._colorState({draft:target?.value??''})\n            event?.stopPropagation();this.choose(target?.value,event)\n        }else if(action==='plane-key'){\n            const channel=['ArrowLeft','ArrowRight'].includes(event?.key)?'saturation':['ArrowUp','ArrowDown'].includes(event?.key)?'value':null\n            if(!channel)return\n            event.preventDefault()\n            const step=(['ArrowRight','ArrowUp'].includes(event.key)?1:-1)*(event.shiftKey?10:1)\n            this.changeColor({...color,[channel]:this._colorClamp(color[channel]+step,0,100)},event)\n        }else if(['plane-start','plane-move','plane-end'].includes(action)){\n            const id=event?.pointerId\n            if(!target||id===undefined)return\n            if(action==='plane-start'){try{target.setPointerCapture(id)}catch{};this._colorPointer=id}\n            if(this._colorPointer!==id)return\n            if(action==='plane-end'){if(target.hasPointerCapture(id))target.releasePointerCapture(id);this._colorPointer=undefined}\n            const box=target.getBoundingClientRect(),sat=this._colorClamp((event.clientX-box.left)/Math.max(1,box.width)*100,0,100),\n                val=100-this._colorClamp((event.clientY-box.top)/Math.max(1,box.height)*100,0,100)\n            this.changeColor({...color,saturation:sat,value:val},event)\n        }else if(action==='channel'){\n            const name=payload?.name,amount=target?.valueAsNumber\n            if(!Number.isFinite(amount)||!['hue','alpha','saturation','value','red','green','blue'].includes(name))return\n            event.stopPropagation()\n            if(name==='alpha')this.changeColor({...this.color(),alpha:this._colorClamp(amount,0,100)/100},event)\n            else if(['red','green','blue'].includes(name))this.changeColor(this._colorFromRgba({...this._colorToRgba(color),[name]:amount}),event)\n            else this.changeColor({...color,[name]:this._colorClamp(amount,0,name==='hue'?360:100)},event)\n        }\n    "
+                    },
+                    {
+                        "name": "_panelMode",
+                        "kind": "field",
+                        "value": "'color-field'"
+                    },
+                    {
+                        "name": "_panelIsOpen",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.open()) "
+                    },
+                    {
+                        "name": "_requestPanel",
+                        "parameters": [
+                            "open",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const hover = this._panelMode === 'hover', dropdown = this._panelMode === 'dropdown', context = this._panelMode === 'context'\n        if (this._panelMode === 'combobox') return this.setOpen(open,originalEvent)\n        if (this._panelMode === 'color-field') return this.setOpen(open,originalEvent)\n        if (this._panelMode === 'css-value') return this._cssRequestOpen(open,originalEvent)\n        if (this._panelMode === 'picker' && (this.controlUnavailable() || this._pickerReadOnly() || this._choiceFlag(this.props.native()))) return false\n        if (this._panelMode === 'select' && (this.controlUnavailable() || this._selectReadOnly() || this._choiceFlag(this.props.native()))) return false\n        if (!hover && !context && (!dropdown || open) && this._choiceFlag(this.props.disabled?.())) return false\n        if (this._panelIsOpen() === open) return true\n        const detail = hover || dropdown || context ? {open} : {open,originalEvent}\n        if (!hover && !context && !this._emit(dropdown ? 'beforeopenchange' : open ? 'beforeopen' : 'beforeclose', detail, true)) return false\n        this.open = open\n        this._syncAnchoredPanel?.()\n        this._emit(hover || dropdown || context ? 'openchange' : open ? 'open' : 'close', detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"color-field-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"hsv\": {\n        \"op\": \"color-field-hsv\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"rgb\": {\n        \"op\": \"color-field-rgb\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"swatches\": {\n        \"op\": \"color-field-swatches\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
                     }
-                },
-                "hsv": {
-                    "op": "color-field-hsv",
-                    "value": {
-                        "get": "props.value"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n        const overlayRoot = this.shadowRoot\n        const context = this._panelMode === 'context', select = this._panelMode === 'select', picker = this._panelMode === 'picker', cssValue = this._panelMode === 'css-value', colorField = this._panelMode === 'color-field', combo = this._panelMode === 'combobox'\n        const anchor = context ? this : combo ? overlayRoot?.querySelector('[part~=\"input-shell\"]') : cssValue ? overlayRoot?.querySelector('[part=control]') : overlayRoot?.querySelector('[part~=\"anchor\"], [part~=\"trigger-anchor\"], cb-button[part~=\"trigger\"]')\n        const triggerSlot = anchor?.querySelector('slot')\n        const panel = overlayRoot?.querySelector(context ? '[part~=\"menu\"]' : '[part~=\"panel\"], [part~=\"popup\"]')\n        const doc = this.ownerDocument, view = doc.defaultView\n        let stopPanel = () => {}\n        if (anchor && panel && view) {\n            const dialog = this._panelMode === 'dialog', dropdown = this._panelMode === 'dropdown'\n            let openEvents, resize, timer, frame, last, shown = false, baselineWidth, baselineHeight\n            const measure = () => {\n                const rect = anchor.getBoundingClientRect()\n                const visual = view.visualViewport\n                const left = visual?.offsetLeft ?? 0, top = visual?.offsetTop ?? 0\n                return {left, top, width:visual?.width ?? view.innerWidth,height:visual?.height ?? view.innerHeight,\n                    anchorLeft:context ? Number(this.props.x()) || 0 : rect.left,anchorRight:rect.right,\n                    anchorTop:context ? Number(this.props.y()) || 0 : rect.top,anchorBottom:rect.bottom,\n                    panelWidth:panel.offsetWidth,panelHeight:panel.offsetHeight}\n            }\n            const cssLength = (raw, fallback, property) => {\n                if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw + 'px' : fallback\n                if (typeof raw !== 'string' || !raw.trim() || raw === 'none') return fallback\n                return view.CSS?.supports(property,'min(' + raw + ',1px)') ? raw.trim() : fallback\n            }\n            const place = metrics => {\n                if (!shown) return\n                const {left,top,width,height,anchorLeft,anchorRight,anchorTop,anchorBottom} = metrics\n                const dw = Math.max(0,width-16), dh = Math.max(0,height-16)\n                const maxWidth = cssLength(this.props.popupMaxWidth?.(), baselineWidth !== 'none' ? baselineWidth : dw+'px','max-width')\n                const maxHeight = cssLength(cssValue ? '240px' : this.props.popupMaxHeight?.(), baselineHeight !== 'none' ? baselineHeight : dh+'px','max-height')\n                panel.style.maxWidth = 'min(' + maxWidth + ',' + dw + 'px)'\n                panel.style.maxHeight = 'min(' + maxHeight + ',' + dh + 'px)'\n                panel.style.minWidth = (combo || select || cssValue || picker && this._pickerKind === 'time' || dropdown && this._choiceFlag(this.props.matchTriggerWidth())) ? 'min(' + (anchorRight-anchorLeft) +'px,' + panel.style.maxWidth + ')' : ''\n                const {width:w,height:h} = panel.getBoundingClientRect()\n                const placement = this.props.placement?.() || 'bottom-start'\n                let x = placement.endsWith('-end') ? anchorRight - w : anchorLeft\n                let y = placement.startsWith('top') ? anchorTop - h - 6 : anchorBottom + 6\n                if (context) {\n                    x = anchorLeft\n                    y = anchorTop\n                }\n                if (y + h > top + height - 8) y = anchorTop - h - (context ? 0 : 6)\n                y = Math.max(top + 8,Math.min(y,top + height - h - 8))\n                x = Math.max(left + 8,Math.min(x,left + width - w - 8))\n                panel.style.left = x + 'px'\n                panel.style.top = y + 'px'\n                last = measure()\n            }\n            const refresh = () => {\n                const now = measure()\n                if (!last || Object.keys(now).some(key => now[key] !== last[key])) place(now)\n            }\n            const keepTracking = () => {\n                if (!shown) return\n                refresh()\n                frame = view.requestAnimationFrame(keepTracking)\n            }\n            const inside = event => {\n                const path = event.composedPath()\n                return path.includes(anchor) || path.includes(panel)\n            }\n            const ownsFocus = () => {\n                let node = doc.activeElement\n                while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement\n                while (node) {\n                    if (node === panel || node === anchor) return true\n                    node = node.assignedSlot || node.parentNode || (node instanceof ShadowRoot ? node.host : null)\n                }\n                return false\n            }\n            const closePanel = () => {\n                if (!shown) { panel.hidden = true; return }\n                shown = false\n                openEvents?.abort()\n                resize?.disconnect()\n                if (frame !== undefined) view.cancelAnimationFrame(frame)\n                frame = undefined; last = undefined\n                if (panel.matches(':popover-open')) panel.hidePopover()\n                panel.hidden = true\n            }\n            const openPanel = () => {\n                if (shown) { place(measure()); return }\n                shown = true\n                panel.hidden = false\n                panel.setAttribute('popover','manual')\n                if (typeof panel.showPopover === 'function' && !panel.matches(':popover-open')) panel.showPopover()\n                const authored = view.getComputedStyle(panel)\n                baselineWidth = authored.maxWidth; baselineHeight = authored.maxHeight\n                Object.assign(panel.style,{position:'fixed',inset:'auto',margin:'0'})\n                place(measure())\n                openEvents = new AbortController()\n                const options = {capture:true,signal:openEvents.signal}\n                const dismiss = event => this._requestPanel(false,event)\n                doc.addEventListener('pointerdown',event => { if (!inside(event)) dismiss(event) },options)\n                if (dialog || dropdown) doc.addEventListener('focusin',event => { if (!inside(event)) dismiss(event) },options)\n                view.addEventListener('blur',event => { if (!ownsFocus()) dismiss(event) },{signal:openEvents.signal})\n                doc.addEventListener('keydown',event => {\n                    if (event.key !== 'Escape' || event.defaultPrevented || event.composedPath().some(node => node instanceof Element && node.hasAttribute('data-bfs-mention-open'))) return\n                    event.preventDefault()\n                    if (dismiss(event)) {\n                        if (combo) this._comboInput()?.focus()\n                        else if (cssValue) this._cssField()?.focus()\n                        else if (select || picker || colorField) anchor.focus()\n                        else if (dialog || dropdown) triggerSlot?.assignedElements({flatten:true})[0]?.focus()\n                    }\n                },{signal:openEvents.signal})\n                view.addEventListener('resize',refresh,options)\n                doc.addEventListener('scroll',refresh,options)\n                resize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null\n                resize?.observe(panel); resize?.observe(anchor)\n                frame = view.requestAnimationFrame(keepTracking)\n                if (context) queueMicrotask(() => { if (shown && this.isConnected) this.focus() })\n                else if (dropdown) queueMicrotask(() => { if (shown && this.isConnected) panel.querySelector('[part~=\"menu\"]')?.focus() })\n            }\n            const sync = () => {\n                if (!this.isConnected) return\n                const open = this._panelIsOpen() && (!(select || picker || colorField) || !this._choiceFlag(this.props.native())) && (!cssValue || this._cssSuggestions().length > 0)\n                if (!cssValue && this.hasAttribute('open') !== open) {\n                    const reflecting = this._reflectingHostAttrs ??= new Set()\n                    reflecting.add('open')\n                    try { this.toggleAttribute('open',open) } finally { reflecting.delete('open') }\n                }\n                if (dialog || dropdown) {\n                    const assigned = triggerSlot?.assignedElements({ flatten: true }) ?? []\n                    const fallback = dropdown ? anchor.querySelector('[part~=\"default-trigger\"]') : null\n                    const triggers = assigned.length ? assigned : fallback ? [fallback] : []\n                    for (const trigger of triggers) {\n                        trigger.setAttribute('aria-expanded',String(open))\n                        trigger.setAttribute('aria-haspopup',dropdown ? 'menu' : 'dialog')\n                    }\n                }\n                if (context) this.hidden = !open\n                if (open) openPanel()\n                else {\n                    closePanel()\n                    if (select && this.state.selectQuery()) this.setState({selectQuery:''})\n                }\n            }\n            this._syncAnchoredPanel = sync\n            const listeners = new AbortController()\n            const options = {signal:listeners.signal}\n            const schedule = open => {\n                view.clearTimeout(timer)\n                const raw = Number(this.props.delay?.() ?? 250)\n                timer = view.setTimeout(() => this._requestPanel(open),open ? Math.max(0,Number.isFinite(raw) ? raw : 250) : 80)\n            }\n            if (dialog || dropdown) {\n                anchor.addEventListener('click',event => this._requestPanel(!this._panelIsOpen(),event),options)\n                if (dropdown) for (const type of ['beforeaction','action']) anchor.addEventListener(type,event => event.stopPropagation(),options)\n                anchor.addEventListener('slotchange',sync,options)\n            } else if (!context && !select && !picker && !cssValue && !colorField && !combo) {\n                for (const target of [anchor,panel]) {\n                    target.addEventListener('pointerenter',() => schedule(true),options)\n                    target.addEventListener('pointerleave',() => schedule(false),options)\n                }\n                anchor.addEventListener('focus',() => schedule(true),{...options,capture:true})\n                anchor.addEventListener('blur',() => schedule(false),{...options,capture:true})\n            }\n            const effectStop = effect(() => {\n                this.props.open()\n                this.props.placement?.()\n                this.props.popupMaxWidth?.()\n                this.props.popupMaxHeight?.()\n                this.props.matchTriggerWidth?.()\n                if (context) { this.props.x(); this.props.y() }\n                if (select || picker || colorField) this.props.native()\n                queueMicrotask(sync)\n            })\n            sync()\n            stopPanel = () => {\n                effectStop()\n                listeners.abort()\n                view.clearTimeout(timer)\n                closePanel()\n                this._syncAnchoredPanel = undefined\n            }\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n        const disposeColorField = this._mountColorField()\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n            stopPanel()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n            disposeColorField()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"#000000\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
                     }
-                },
-                "rgb": {
-                    "op": "color-field-rgb",
-                    "value": {
-                        "get": "props.value"
-                    }
-                },
-                "swatches": {
-                    "op": "color-field-swatches",
-                    "value": {
-                        "get": "props.value"
-                    }
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
         }
     }

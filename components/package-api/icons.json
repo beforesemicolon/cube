@@ -1,0 +1,49 @@
+{
+  "modules": {
+    "icons/icon/IconBase.ts": {
+      "classes": [
+        [
+          "IconBase",
+          "cube-icon-base.js"
+        ]
+      ],
+      "values": {
+        "IconBase": [
+          "icons/icon/IconBase.ts",
+          "IconBase"
+        ]
+      },
+      "css": false
+    },
+    "icons/icon/index.ts": {
+      "classes": [
+        [
+          "Icon",
+          "cube-icon.js"
+        ]
+      ],
+      "values": {
+        "Icon": [
+          "icons/icon/index.ts",
+          "Icon"
+        ],
+        "IconBase": [
+          "icons/icon/IconBase.ts",
+          "IconBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "icons/bootstrap.d.ts": "/*!\n * Selected Bootstrap Icons 1.13.2 glyphs.\n * Source: https://github.com/twbs/icons/tree/v1.13.2/icons\n * The MIT License (MIT)\n *\n * Copyright (c) 2019-2024 The Bootstrap Authors\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n *\n */\nexport declare const bootstrapIconPaths: Readonly<Record<string, string>>;\nexport declare const evenOddBootstrapIcons: Set<string>;\n",
+    "icons/index.d.ts": "export * from './icon/index.js';\nexport * from './registry.js';\n",
+    "icons/paths.d.ts": "export declare const iconPaths: Record<string, string>;\n",
+    "icons/registry.d.ts": "export declare const iconPaths: Record<string, string>;\nexport declare const filledIconNames: Set<string>;\nexport declare const iconViewBoxes: Record<string, string>;\nexport declare const iconFillRules: Record<string, 'evenodd' | 'nonzero'>;\nexport declare const iconAliases: Readonly<Record<string, string>>;\nexport declare function canonicalIconName(name: string): string;\n",
+    "icons/source.d.ts": "/** Load external icons as inert images, never as injected SVG markup. */\nexport declare function iconSource(value: string | undefined, base: string): string;\n",
+    "icons/tabler.d.ts": "/*!\n * Exclamation Mark, Tabler Icons: https://github.com/tabler/tabler-icons\n * MIT License\n * Copyright (c) 2020-2026 Paweł Kuna\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in all\n * copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n * SOFTWARE.\n */\nexport declare const tablerIconPaths: {\n    exclamation: string;\n};\n",
+    "icons/icon/IconBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface IconProps extends ComponentProps {\n    name?: string;\n    src?: string;\n}\nexport declare abstract class IconBase extends Component<IconProps> {\n    static observedAttributes: string[];\n    name: string;\n    src: string;\n}\n",
+    "icons/icon/base.d.ts": "export { IconBase } from './IconBase.js';\n",
+    "icons/icon/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { IconBase } from './IconBase.js';\nexport declare class Icon extends IconBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { IconBase };\nexport type { IconProps } from './IconBase.js';\n"
+  }
+}

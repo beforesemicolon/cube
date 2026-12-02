@@ -23,15 +23,18 @@ const buildProject: typeof releasedBuildProject = candidate
     ? (await import(pathToFileURL(resolve(candidate, 'dist/esm/index.js')).href)).buildProject
     : releasedBuildProject
 const require = createRequire(import.meta.url)
+// Test against the pinned, handwritten distribution. Comparing a generated
+// next build with itself would hide compiler regressions.
+const native = join(repo, 'node_modules/@beforesemicolon/cube-native-oracle/dist')
 const originFor = (mode: Appearance | 'minimum'): string => `https://cube-${mode}-parity.test`
 const publicFiles: Readonly<Record<string, string>> = {
     '/__fixtures/studio.webm': join(repo, 'design/fixtures/studio.webm'),
     '/__fixtures/captions.vtt': join(repo, 'design/captions.vtt'),
     '/__native/web-component.js': join(repo, 'node_modules/@beforesemicolon/web-component/dist/client.js'),
     '/__native/echarts.js': require.resolve('echarts/dist/echarts.min.js'),
-    '/__native/cube.js': join(repo, 'dist/client.js'),
-    '/__native/theme-light.css': join(repo, 'dist/themes/light.css'),
-    '/__native/theme-dark.css': join(repo, 'dist/themes/dark.css'),
+    '/__native/cube.js': join(native, 'client.js'),
+    '/__native/theme-light.css': join(native, 'themes/light.css'),
+    '/__native/theme-dark.css': join(native, 'themes/dark.css'),
 }
 const mime: Readonly<Record<string, string>> = {
     '.webm': 'video/webm', '.vtt': 'text/vtt',
@@ -191,8 +194,24 @@ async function snapshot(page: Page, entry: CubeCase): Promise<ComponentSnapshot>
             upgraded: Boolean(Constructor && node instanceof Constructor),
             parts: publicParts.map(el => {
                 const css = getComputedStyle(el)
+                const part = el.getAttribute('part')
+                if (node.localName === 'cb-text-input' && part?.split(' ').includes('input-icon-glyph') &&
+                    ['svg', 'cb-icon'].includes(el.localName)) {
+                    // The native package draws this mark directly. The JSON
+                    // library uses its shared Icon. Compare the graphic itself,
+                    // not typography inherited by the two decorative wrappers.
+                    const mark = el.localName === 'svg' ? el : el.shadowRoot?.querySelector('svg')
+                    const rect = el.getBoundingClientRect()
+                    if (!mark) throw new Error('Text input icon has no rendered SVG')
+                    return {
+                        tag: 'svg', role: el.getAttribute('role'), part,
+                        styles: [css.color, String(rect.width), String(rect.height),
+                            mark.getAttribute('viewBox') ?? '',
+                            ...[...mark.querySelectorAll('path')].map(path => path.getAttribute('d') ?? '')],
+                    }
+                }
                 return {
-                    tag: el.localName, role: el.getAttribute('role'), part: el.getAttribute('part'),
+                    tag: el.localName, role: el.getAttribute('role'), part,
                     styles: [
                         css.display, css.color, css.backgroundColor,
                         css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight,
@@ -466,7 +485,15 @@ async function main(): Promise<void> {
                 await workspace.getByRole('tab', { name: 'Layers', exact: true }).click()
                 await workspace.getByText('Second declarative panel').waitFor()
                 assert.equal(await workspace.getByText('First declarative panel').count(), 0)
-                assert.deepEqual(builtErrors, [], 'declarative Workspace consumer browser errors')
+                await workspace.evaluate(node => {
+                    const parent = node.parentElement!
+                    node.remove()
+                    parent.append(node)
+                })
+                const firstVisible = await workspace.getByText('First declarative panel').isVisible()
+                await workspace.getByRole('tab', { name: firstVisible ? 'Layers' : 'Pages', exact: true }).click()
+                await workspace.getByText(firstVisible ? 'Second declarative panel' : 'First declarative panel').waitFor()
+                assert.deepEqual(builtErrors, [], 'declarative Workspace consumer browser errors, including reconnection')
                 console.log('PASS: a generated workspace descendant mounts its project-defined panel templates.')
             }
             if (!requested) {

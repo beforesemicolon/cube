@@ -118,15 +118,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-viewport-base",
-            "viewportInteraction": true,
-            "computed": {
-                "view": {
-                    "op": "viewport-view",
-                    "value": {
-                        "get": "props.actions"
-                    }
-                }
-            },
             "hostAttributes": {
                 "data-disabled": {
                     "when": {
@@ -137,6 +128,130 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_viewportPan",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_viewNumber",
+                        "parameters": [
+                            "value",
+                            "fallback = 0"
+                        ],
+                        "body": " return typeof value==='number'&&Number.isFinite(value)?value:fallback "
+                    },
+                    {
+                        "name": "_viewText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": " return typeof value==='string'||typeof value==='number'||typeof value==='boolean'?String(value):'' "
+                    },
+                    {
+                        "name": "_viewUnavailable",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "_viewCanPan",
+                        "parameters": [],
+                        "body": "return !this._viewUnavailable()&&this._choiceFlag(this.props.pannable())"
+                    },
+                    {
+                        "name": "_viewZoom",
+                        "parameters": [
+                            "value=this.props.zoom()"
+                        ],
+                        "body": "\n        const low=Math.max(1,this._viewNumber(this.props.minZoom(),25))\n        const high=Math.max(low,this._viewNumber(this.props.maxZoom(),400))\n        return Math.round(Math.min(high,Math.max(low,this._viewNumber(value,100)))*100)/100\n    "
+                    },
+                    {
+                        "name": "_viewState",
+                        "parameters": [],
+                        "body": "return {zoom:this._viewZoom(),x:this._viewNumber(this.props.x()),y:this._viewNumber(this.props.y())}"
+                    },
+                    {
+                        "name": "setViewport",
+                        "parameters": [
+                            "zoom",
+                            "x",
+                            "y",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        if(this._viewUnavailable())return false\n        const value={zoom:this._viewZoom(zoom),x:this._viewNumber(x),y:this._viewNumber(y)}\n        const detail={...value,value,previousValue:this._viewState(),originalEvent}\n        if(!this._emit(commit?'beforechange':'beforeinput',detail,true))return false\n        this.zoom=detail.zoom;this.x=detail.x;this.y=detail.y\n        this._emit(commit?'change':'input',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "zoomBy",
+                        "parameters": [
+                            "delta",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        const current=this._viewState()\n        return this.setViewport(current.zoom+this._viewNumber(delta),current.x,current.y,originalEvent,commit)\n    "
+                    },
+                    {
+                        "name": "panBy",
+                        "parameters": [
+                            "dx",
+                            "dy",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        if(!this._viewCanPan())return false\n        const current=this._viewState()\n        return this.setViewport(current.zoom,current.x+this._viewNumber(dx),current.y+this._viewNumber(dy),originalEvent,commit)\n    "
+                    },
+                    {
+                        "name": "reset",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "return this.setViewport(100,0,0,originalEvent)"
+                    },
+                    {
+                        "name": "_viewActions",
+                        "parameters": [
+                            "position"
+                        ],
+                        "body": "\n        const data=this.props.actions(), ids=new Set()\n        return (!Array.isArray(data)?[]:data).flatMap(action=>{\n            if(!action||action.position!==position||!this._viewText(action.label).trim())return []\n            const id=this._viewText(action.id).trim()\n            if(!id||ids.has(id))return []\n            ids.add(id)\n            const shortcut=this._viewText(action.shortcut), label=this._viewText(action.label), suffix=' ('+shortcut+')'\n            return [{...action, action, id, label, iconOnly:Boolean(action.icon||action.iconSrc),\n                unavailable:this._viewUnavailable()||this._choiceFlag(action.disabled),\n                title:shortcut&&!label.endsWith(suffix)?label+suffix:label}]\n        })\n    "
+                    },
+                    {
+                        "name": "activateAction",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=['top-left','top-right','bottom-right'].flatMap(position=>this._viewActions(position)).find(row=>row.id===id)\n        if(!item||item.unavailable)return false\n        const detail={action:item.action,originalEvent,...(item.pressed===undefined?{}:{pressed:!this._choiceFlag(item.pressed)})}\n        if(!this._emit('beforeaction',detail,true))return false\n        this._emit('action',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_viewportView",
+                        "parameters": [],
+                        "body": "\n        const value=this._viewState(), disabled=this._viewUnavailable(), controls=this._choiceFlag(this.props.controls())\n        const topLeft=this._viewActions('top-left'), topRight=this._viewActions('top-right'), bottomRight=this._viewActions('bottom-right')\n        const hint=(name,key)=>this._viewText(this.props[name]())+(this.props[key]()?' ('+this.props[key]()+')':'')\n        const position=this._viewText(this.props.positionLabel()).replace('{x}',String(Math.round(value.x))).replace('{y}',String(Math.round(value.y)))\n        return {value,disabled,controls,position,topLeft,topRight,bottomRight,topHidden:!this.state.topContent(),\n            topLeftHidden:!topLeft.length,topRightHidden:!topRight.length,bottomHidden:!controls&&!bottomRight.length,\n            grid:this._choiceFlag(this.props.grid())?'':null,panTool:this._viewCanPan()&&this._choiceFlag(this.props.panTool()),\n            disabledText:disabled?'true':null,tabIndex:disabled?-1:0,\n            accessible:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label'),\n            zoomInDisabled:disabled||value.zoom>=this._viewZoom(this.props.maxZoom()), zoomOutDisabled:disabled||value.zoom<=this._viewZoom(this.props.minZoom()),\n            zoomInHint:hint('zoomInLabel','zoomInShortcut'),zoomOutHint:hint('zoomOutLabel','zoomOutShortcut'),resetHint:hint('resetLabel','resetShortcut'),\n            status:Math.round(value.zoom)+'%'}\n    "
+                    },
+                    {
+                        "name": "_mountViewport",
+                        "parameters": [],
+                        "body": "\n        const surface=this.shadowRoot?.querySelector('[part~=viewport]')\n        if(!surface)return ()=>{}\n        const world=surface.querySelector('[part=world]'), top=surface.querySelector('slot[name=top-center]')\n        const lifetime=new AbortController(), signal=lifetime.signal\n        const updateTop=()=>this.setState({topContent:top?.assignedNodes({flatten:true}).some(node=>node.nodeType===Node.ELEMENT_NODE||Boolean(node.textContent?.trim()))??false})\n        top?.addEventListener('slotchange',updateTop,{signal});updateTop()\n        const stop=effect(()=>{\n            const {x,y,zoom}=this._viewState()\n            world?.style.setProperty('--cb-zoom',String(zoom/100))\n            world?.style.setProperty('--cb-pan-x',x+'px')\n            world?.style.setProperty('--cb-pan-y',y+'px')\n        })\n        const beforeSurface=e=>e.composedPath().slice(0,e.composedPath().indexOf(surface))\n        const inToolbar=e=>beforeSurface(e).some(node=>node instanceof HTMLElement&&node.matches('[part~=top-center],[part~=controls],[part~=actions]'))\n        const step=()=>Math.abs(this._viewNumber(this.props.zoomStep(),10))\n        const handleAction=(e,change)=>{\n            const button=beforeSurface(e).find(node=>node instanceof HTMLElement&&node.localName==='cb-button'&&node.hasAttribute('data-viewport-command'))\n            if(!button)return\n            if(change)e.preventDefault()\n            e.stopPropagation()\n            const command=button.dataset.viewportCommand, origin=e.detail?.originalEvent??e\n            if(command==='zoom-in')this.zoomBy(step(),origin)\n            else if(command==='zoom-out')this.zoomBy(-step(),origin)\n            else if(command==='reset')this.reset(origin)\n            else if(command==='action')this.activateAction(button.dataset.actionId,origin)\n        }\n        surface.addEventListener('beforeaction',e=>{if(inToolbar(e))e.stopPropagation()},{signal})\n        surface.addEventListener('beforechange',e=>handleAction(e,true),{signal})\n        surface.addEventListener('action',e=>handleAction(e,false),{signal})\n        surface.addEventListener('wheel',e=>{\n            if(this._viewUnavailable()||inToolbar(e))return\n            if(beforeSurface(e).some(node=>node instanceof HTMLElement&&node.matches('[popover],dialog[open],[role=\"dialog\"],[role=\"listbox\"],[role=\"menu\"]')))return\n            e.preventDefault()\n            if(!e.ctrlKey&&!e.metaKey){this.panBy(-e.deltaX,-e.deltaY,e,false);return}\n            if(!e.deltaY)return\n            const bounds=surface.getBoundingClientRect(),sx=bounds.width/surface.offsetWidth||1,sy=bounds.height/surface.offsetHeight||1\n            const x=(e.clientX-bounds.left-bounds.width/2)/sx,y=(e.clientY-bounds.top-bounds.height/2)/sy\n            const current=this._viewState(),zoom=this._viewZoom(current.zoom+(e.deltaY<0?1:-1)*step())\n            if(zoom===current.zoom)return\n            const ratio=zoom/current.zoom\n            this.setViewport(zoom,x-(x-current.x)*ratio,y-(y-current.y)*ratio,e,false)\n        },{signal,passive:false})\n        surface.addEventListener('pointerdown',e=>{\n            if(!this._viewCanPan()||e.button!==0||inToolbar(e))return\n            if(beforeSurface(e).some(node=>node instanceof HTMLElement&&(node.matches('button,input,select,textarea,a')||node.localName.startsWith('cb-'))))return\n            const current=this._viewState()\n            try{surface.setPointerCapture(e.pointerId)}catch{return}\n            this._viewportPan={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:current.x,y:current.y,moved:false}\n            surface.toggleAttribute('data-panning',true)\n        },{signal})\n        surface.addEventListener('pointermove',e=>{\n            const pan=this._viewportPan\n            if(!pan||e.pointerId!==pan.id)return\n            const dx=e.clientX-pan.startX, dy=e.clientY-pan.startY\n            pan.moved=pan.moved||Math.abs(dx)>1||Math.abs(dy)>1\n            this.setViewport(this._viewZoom(),pan.x+dx,pan.y+dy,e,false)\n        },{signal})\n        const finish=e=>{\n            const pan=this._viewportPan\n            if(!pan||e.pointerId!==pan.id)return\n            this._viewportPan=null;surface.toggleAttribute('data-panning',false)\n            if(pan.moved){const v=this._viewState();this.setViewport(v.zoom,v.x,v.y,e)}\n        }\n        for(const name of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(name,finish,{signal})\n        surface.addEventListener('keydown',e=>{\n            if(inToolbar(e))return\n            const d=e.shiftKey?20:5, offsets={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}, move=offsets[e.key]\n            if(Array.isArray(move)&&this._viewCanPan()){e.preventDefault();this.panBy(...move,e)}\n            else if(!this._viewUnavailable()&&['+','=','-','0'].includes(e.key)){\n                e.preventDefault()\n                if(e.key==='0')this.reset(e);else this.zoomBy((e.key==='-'?-1:1)*step(),e)\n            }\n        },{signal})\n        this.addEventListener('center',e=>{\n            const path=e.composedPath(),board=path[0]\n            if(!(board instanceof HTMLElement)||board.localName!=='cb-artboard'||path.find(node=>node instanceof HTMLElement&&node.localName==='cb-viewport')!==this)return\n            const bounds=board.getBoundingClientRect(),viewport=surface.getBoundingClientRect(),current=this._viewState(),scale=current.zoom/100\n            const x=(current.x+viewport.left+viewport.width/2-bounds.left-bounds.width/2)/scale\n            const height=bounds.height/scale,inset=Math.min(96,viewport.height/4),focus=height>viewport.height?viewport.height-2*inset:height\n            const y=(current.y+viewport.top+viewport.height/2-bounds.top)/scale-focus/2\n            this.setViewport(100,x,y,e.detail?.originalEvent)\n        },{signal})\n        return ()=>{lifetime.abort();stop();this._viewportPan=null}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"viewport-view\",\n        \"value\": {\n            \"get\": \"props.actions\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeViewport = this._mountViewport()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeViewport()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     },

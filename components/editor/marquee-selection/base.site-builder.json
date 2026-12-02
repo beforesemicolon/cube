@@ -19,7 +19,105 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-marquee-selection-base",
-            "marqueeSelection": true
+            "client": {
+                "members": [
+                    {
+                        "name": "_marqueeStart",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_marqueeCurrent",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_marqueeAdditive",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_marqueePointer",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_marqueeDrag",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_marqueeFinite",
+                        "parameters": [
+                            "value",
+                            "fallback = 0"
+                        ],
+                        "body": "\n        return typeof value === 'number' && Number.isFinite(value) ? value : fallback\n    "
+                    },
+                    {
+                        "name": "_marqueeRect",
+                        "parameters": [],
+                        "body": "\n        if (!this._marqueeStart || !this._marqueeCurrent) return null\n        const a = this._marqueeStart, b = this._marqueeCurrent\n        return { x:Math.min(a.x,b.x), y:Math.min(a.y,b.y), width:Math.abs(a.x-b.x), height:Math.abs(a.y-b.y) }\n    "
+                    },
+                    {
+                        "name": "_renderMarquee",
+                        "parameters": [],
+                        "body": "\n        const rectangle = this.shadowRoot?.querySelector('[part~=\"marquee\"]')\n        if (!rectangle) return\n        const rect = this._marqueeRect()\n        rectangle.hidden = !rect\n        if (rect) {\n            rectangle.style.left = rect.x+'px'\n            rectangle.style.top = rect.y+'px'\n            rectangle.style.width = rect.width+'px'\n            rectangle.style.height = rect.height+'px'\n        }\n    "
+                    },
+                    {
+                        "name": "begin",
+                        "parameters": [
+                            "point",
+                            "additive = false",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if (this._choiceFlag(this.props.disabled())) return false\n        const detail = { point, additive, originalEvent }\n        if (!this._emit('beforemarqueestart',detail,true)) return false\n        this._marqueeStart = {x:this._marqueeFinite(point.x), y:this._marqueeFinite(point.y)}\n        this._marqueeCurrent = {...this._marqueeStart}\n        this._marqueeAdditive = additive\n        this._renderMarquee()\n        this._emit('marqueestart',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "updateSelection",
+                        "parameters": [
+                            "point",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if (!this._marqueeStart) return\n        this._marqueeCurrent = {x:this._marqueeFinite(point.x), y:this._marqueeFinite(point.y)}\n        this._renderMarquee()\n        this._emit('marqueechange',{rect:this._marqueeRect(),originalEvent})\n    "
+                    },
+                    {
+                        "name": "finish",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        const rect = this._marqueeRect()\n        if (!rect) return []\n        const threshold = Math.max(0,this._marqueeFinite(this.props.threshold(),3)), targets = this.props.targets()\n        const selectedIds = Math.max(rect.width,rect.height)>=threshold && Array.isArray(targets) ? targets\n            .filter(target => target?.rect && !this._choiceFlag(target.disabled) &&\n                rect.x<=target.rect.x+target.rect.width && rect.x+rect.width>=target.rect.x &&\n                rect.y<=target.rect.y+target.rect.height && rect.y+rect.height>=target.rect.y)\n            .map(target => target.id) : []\n        const detail={rect,selectedIds,additive:this._marqueeAdditive,originalEvent}\n        this._resetMarquee()\n        this._emit('marqueeend',detail)\n        return selectedIds\n    "
+                    },
+                    {
+                        "name": "cancel",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        if (!this._marqueeStart) return\n        this._resetMarquee()\n        this._emit('marqueecancel',{originalEvent})\n    "
+                    },
+                    {
+                        "name": "_resetMarquee",
+                        "parameters": [],
+                        "body": "\n        this._marqueeDrag?.abort()\n        this._marqueeDrag=null\n        if (this._marqueePointer!==null && this.hasPointerCapture(this._marqueePointer)) this.releasePointerCapture(this._marqueePointer)\n        this._marqueePointer=null\n        this._marqueeStart=null\n        this._marqueeCurrent=null\n        this._renderMarquee()\n    "
+                    },
+                    {
+                        "name": "_mountMarquee",
+                        "parameters": [],
+                        "body": "\n        const mounted = new AbortController()\n        this._renderMarquee()\n        this.addEventListener('keydown', e => { if(e.key==='Escape') this.cancel(e) }, {signal:mounted.signal})\n        this.addEventListener('pointerdown', e => {\n            if (e.button!==0 || e.target!==this || this._marqueePointer!==null) return\n            const frame = this.getBoundingClientRect()\n            const point = event => ({x:event.clientX-frame.left,y:event.clientY-frame.top})\n            if (!this.begin(point(e),e.metaKey||e.ctrlKey,e)) return\n            this._marqueePointer=e.pointerId\n            try { this.setPointerCapture(e.pointerId) }\n            catch { this.cancel(e); return }\n            const drag = this._marqueeDrag=new AbortController()\n            this.addEventListener('pointermove', next => {\n                if(next.pointerId===e.pointerId) this.updateSelection(point(next),next)\n            },{signal:drag.signal})\n            this.addEventListener('pointerup', next => {\n                if(next.pointerId===e.pointerId) this.finish(next)\n            },{signal:drag.signal})\n            const interrupt = next => {if(next.pointerId===e.pointerId) this.cancel(next)}\n            this.addEventListener('pointercancel',interrupt,{signal:drag.signal})\n            this.addEventListener('lostpointercapture',interrupt,{signal:drag.signal})\n        },{signal:mounted.signal})\n        return () => {mounted.abort();this._resetMarquee()}\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeMarquee = this._mountMarquee()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeMarquee()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
         }
     },
     "events": {

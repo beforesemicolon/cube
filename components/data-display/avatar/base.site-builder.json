@@ -65,11 +65,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-avatar-base",
-            "contrastFallback": {
-                "surface": "surface",
-                "target": "avatar",
-                "variable": "--cb-avatar-auto-foreground"
-            },
             "hostStyles": {
                 "--cb-avatar-authored-color": "computed.authoredColor"
             },
@@ -95,202 +90,30 @@
                     "else": null
                 }
             },
-            "computed": {
-                "initials": {
-                    "op": "initials",
-                    "value": {
-                        "get": "props.name"
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"initials\": {\n        \"op\": \"initials\",\n        \"value\": {\n            \"get\": \"props.name\"\n        },\n        \"explicit\": {\n            \"get\": \"props.initials\"\n        }\n    },\n    \"sourceInput\": {\n        \"op\": \"trim\",\n        \"value\": {\n            \"get\": \"props.src\"\n        }\n    },\n    \"source\": {\n        \"op\": \"image-source\",\n        \"value\": {\n            \"get\": \"computed.sourceInput\"\n        }\n    },\n    \"name\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.name\"\n        }\n    },\n    \"identityFallback\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.name\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.initials\"\n        }\n    },\n    \"displayName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.label\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.identityFallback\"\n        }\n    },\n    \"identity\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.displayName\"\n        }\n    },\n    \"hashedInput\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.name\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.initials\"\n        }\n    },\n    \"colorIndex\": {\n        \"op\": \"hash-bucket\",\n        \"value\": {\n            \"get\": \"computed.hashedInput\"\n        },\n        \"buckets\": 6\n    },\n    \"authoredColor\": {\n        \"op\": \"trim\",\n        \"value\": {\n            \"get\": \"props.color\"\n        }\n    },\n    \"status\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.status\"\n        },\n        \"entries\": {\n            \"none\": \"none\",\n            \"online\": \"online\",\n            \"idle\": \"idle\",\n            \"busy\": \"busy\",\n            \"offline\": \"offline\"\n        },\n        \"fallback\": \"none\"\n    },\n    \"statusChoice\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.status\"\n        },\n        \"entries\": {\n            \"none\": false\n        },\n        \"fallback\": true\n    },\n    \"statusSuffix\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.statusChoice\"\n        },\n        \"then\": {\n            \"get\": \"props.statusLabel\"\n        },\n        \"else\": \"\"\n    },\n    \"label\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"computed.identity\"\n            },\n            {\n                \"get\": \"computed.statusSuffix\"\n            }\n        ],\n        \"separator\": \", \",\n        \"unique\": false\n    },\n    \"variant\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"round\": \"round\",\n            \"boxy\": \"boxy\"\n        },\n        \"fallback\": \"round\"\n    },\n    \"removeWho\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.identity\"\n        },\n        \"fallback\": \"avatar\"\n    },\n    \"removeText\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            \"Remove\",\n            {\n                \"get\": \"computed.removeWho\"\n            }\n        ],\n        \"separator\": \" \",\n        \"unique\": false\n    },\n    \"removeInput\": {\n        \"op\": \"trim\",\n        \"value\": {\n            \"get\": \"props.removeLabel\"\n        }\n    },\n    \"removal\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.removeInput\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.removeText\"\n        }\n    }\n} }"
                     },
-                    "explicit": {
-                        "get": "props.initials"
+                    {
+                        "name": "_declaredCommands",
+                        "kind": "field",
+                        "value": "{ ...this._declaredCommands, ...{\n    \"removeAvatar\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.removable\"\n                    }\n                },\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"props.disabled\"\n                        }\n                    }\n                }\n            ]\n        },\n        \"eventOnly\": true,\n        \"before\": \"beforeremove\",\n        \"after\": \"remove\",\n        \"detail\": {\n            \"name\": \"{{computed.name}}\"\n        }\n    }\n} }"
                     }
-                },
-                "sourceInput": {
-                    "op": "trim",
-                    "value": {
-                        "get": "props.src"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"aria-hidden\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.decorative\"\n                    }\n                },\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"props.removable\"\n                        }\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"--cb-avatar-authored-color\": \"computed.authoredColor\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n        const contrastSupport = this.ownerDocument.defaultView.CSS?.supports('color', 'contrast-color(red)')\n        const contrast = () => {\n            const surface = this.shadowRoot?.querySelector(\"[part~=\\\"surface\\\"]\")\n            const target = this.shadowRoot?.querySelector(\"[part~=\\\"avatar\\\"]\")\n            if (!surface || !target) return\n            const view = this.ownerDocument.defaultView\n            const styles = view.getComputedStyle(surface)\n            const canvas = this.ownerDocument.createElement('canvas')\n            canvas.width = canvas.height = 1\n            const context = canvas.getContext('2d', { willReadFrequently: true })\n            if (!context) return\n            for (const color of ['#fff', styles.getPropertyValue('--color-surface').trim() || '#fff', styles.backgroundColor]) {\n                context.fillStyle = color\n                context.fillRect(0,0,1,1)\n            }\n            const linear = byte => { const n = byte / 255; return n <= 0.04045 ? n / 12.92 : ((n+0.055)/1.055) ** 2.4 }\n            const [r,g,b] = context.getImageData(0,0,1,1).data\n            const ratio = 0.2126*linear(r) + 0.7152*linear(g) + 0.0722*linear(b) + 0.05\n            const foreground = ratio / 0.05 >= 1.05 / ratio ? '#000000' : '#ffffff'\n            const variable = \"--cb-avatar-auto-foreground\"\n            if (target.style.getPropertyValue(variable) !== foreground) target.style.setProperty(variable, foreground)\n        }\n        const recalculateContrast = () => queueMicrotask(() => { if (this.isConnected) contrast() })\n        const contrastObserver = contrastSupport ? null : new MutationObserver(recalculateContrast)\n        if (contrastObserver) {\n            contrastObserver.observe(this, { attributes: true, attributeFilter: ['class','style','name','initials'] })\n            this.ownerDocument.addEventListener('themechange', recalculateContrast)\n            recalculateContrast()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            contrastObserver?.disconnect()\n            this.ownerDocument.removeEventListener('themechange', recalculateContrast)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
                     }
-                },
-                "source": {
-                    "op": "image-source",
-                    "value": {
-                        "get": "computed.sourceInput"
-                    }
-                },
-                "name": {
-                    "op": "scalar",
-                    "value": {
-                        "get": "props.name"
-                    }
-                },
-                "identityFallback": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.name"
-                    },
-                    "fallback": {
-                        "get": "computed.initials"
-                    }
-                },
-                "displayName": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.label"
-                    },
-                    "fallback": {
-                        "get": "computed.identityFallback"
-                    }
-                },
-                "identity": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.accessibleLabel"
-                    },
-                    "fallback": {
-                        "get": "computed.displayName"
-                    }
-                },
-                "hashedInput": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.name"
-                    },
-                    "fallback": {
-                        "get": "computed.initials"
-                    }
-                },
-                "colorIndex": {
-                    "op": "hash-bucket",
-                    "value": {
-                        "get": "computed.hashedInput"
-                    },
-                    "buckets": 6
-                },
-                "authoredColor": {
-                    "op": "trim",
-                    "value": {
-                        "get": "props.color"
-                    }
-                },
-                "status": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.status"
-                    },
-                    "entries": {
-                        "none": "none",
-                        "online": "online",
-                        "idle": "idle",
-                        "busy": "busy",
-                        "offline": "offline"
-                    },
-                    "fallback": "none"
-                },
-                "statusChoice": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.status"
-                    },
-                    "entries": {
-                        "none": false
-                    },
-                    "fallback": true
-                },
-                "statusSuffix": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.statusChoice"
-                    },
-                    "then": {
-                        "get": "props.statusLabel"
-                    },
-                    "else": ""
-                },
-                "label": {
-                    "op": "distinct-text",
-                    "value": null,
-                    "items": [
-                        {
-                            "get": "computed.identity"
-                        },
-                        {
-                            "get": "computed.statusSuffix"
-                        }
-                    ],
-                    "separator": ", ",
-                    "unique": false
-                },
-                "variant": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.variant"
-                    },
-                    "entries": {
-                        "round": "round",
-                        "boxy": "boxy"
-                    },
-                    "fallback": "round"
-                },
-                "removeWho": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.identity"
-                    },
-                    "fallback": "avatar"
-                },
-                "removeText": {
-                    "op": "distinct-text",
-                    "value": null,
-                    "items": [
-                        "Remove",
-                        {
-                            "get": "computed.removeWho"
-                        }
-                    ],
-                    "separator": " ",
-                    "unique": false
-                },
-                "removeInput": {
-                    "op": "trim",
-                    "value": {
-                        "get": "props.removeLabel"
-                    }
-                },
-                "removal": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.removeInput"
-                    },
-                    "fallback": {
-                        "get": "computed.removeText"
-                    }
-                }
-            },
-            "commands": {
-                "removeAvatar": {
-                    "when": {
-                        "all": [
-                            {
-                                "truthy": {
-                                    "get": "props.removable"
-                                }
-                            },
-                            {
-                                "not": {
-                                    "truthy": {
-                                        "get": "props.disabled"
-                                    }
-                                }
-                            }
-                        ]
-                    },
-                    "eventOnly": true,
-                    "before": "beforeremove",
-                    "after": "remove",
-                    "detail": {
-                        "name": "{{computed.name}}"
-                    }
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     },

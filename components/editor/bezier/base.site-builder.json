@@ -2,7 +2,7 @@
     "schemaVersion": "1.0",
     "name": "BezierBase",
     "extends": "BaseComponent",
-    "description": "Edit a cubic B\u00e9zier timing curve.",
+    "description": "Edit a cubic Bézier timing curve.",
     "props": {
         "value": {
             "type": "string",
@@ -112,15 +112,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-bezier-base",
-            "bezierInteraction": true,
-            "computed": {
-                "view": {
-                    "op": "bezier-view",
-                    "value": {
-                        "get": "props.value"
-                    }
-                }
-            },
             "hostAttributes": {
                 "data-disabled": {
                     "when": {
@@ -131,6 +122,104 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_bezierDefaults",
+                        "kind": "field",
+                        "value": "{x1:.25,y1:.1,x2:.25,y2:1}"
+                    },
+                    {
+                        "name": "_bezierBound",
+                        "parameters": [
+                            "key",
+                            "value",
+                            "fallback=this._bezierDefaults[key]"
+                        ],
+                        "body": "\n        const n=typeof value==='number'&&Number.isFinite(value)?value:fallback\n        return key.startsWith('x')?Math.min(1,Math.max(0,n)):Math.min(2,Math.max(-1,n))\n    "
+                    },
+                    {
+                        "name": "_bezierCurve",
+                        "parameters": [],
+                        "body": "return Object.fromEntries(Object.keys(this._bezierDefaults).map(key=>[key,this._bezierBound(key,this.props[key]())]))"
+                    },
+                    {
+                        "name": "_bezierText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return typeof value==='string'||typeof value==='number'||typeof value==='boolean'?String(value):''"
+                    },
+                    {
+                        "name": "_bezierCss",
+                        "parameters": [
+                            "curve=this._bezierCurve()"
+                        ],
+                        "body": "return 'cubic-bezier('+Object.values(curve).map(n=>Math.round(n*1000)/1000).join(', ')+')'"
+                    },
+                    {
+                        "name": "_bezierApply",
+                        "parameters": [
+                            "curve",
+                            "originalEvent",
+                            "commit"
+                        ],
+                        "body": "\n        const detail={...curve,value:this._bezierCss(curve),previousValue:this._bezierCss(),originalEvent}\n        if(!this._emit(commit?'beforechange':'beforeinput',detail,true))return false\n        for(const key of Object.keys(curve))this[key]=curve[key]\n        this.value=detail.value\n        this._emit(commit?'change':'input',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "setPoint",
+                        "parameters": [
+                            "point",
+                            "x",
+                            "y",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        if(this._choiceFlag(this.props.disabled()))return false\n        const curve=this._bezierCurve(),p=point===1?1:2\n        curve['x'+p]=this._bezierBound('x'+p,x,curve['x'+p]);curve['y'+p]=this._bezierBound('y'+p,y,curve['y'+p])\n        return this._bezierApply(curve,originalEvent,commit)\n    "
+                    },
+                    {
+                        "name": "reset",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "return this._bezierApply(this._bezierDefaults,originalEvent,true)"
+                    },
+                    {
+                        "name": "setPlaying",
+                        "parameters": [
+                            "playing",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._choiceFlag(this.props.disabled()))return false\n        const next=this._choiceFlag(playing),detail={playing:next,originalEvent}\n        if(!this._emit('beforeplaybackchange',detail,true))return false\n        this.playing=next\n        this.value=this._bezierCss()\n        this._emit(next?'play':'pause',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_bezierView",
+                        "parameters": [],
+                        "body": "\n        const curve=this._bezierCurve(),playing=this._choiceFlag(this.props.playing()), disabled=this._choiceFlag(this.props.disabled())\n        const point=p=>({x:28+curve['x'+p]*264,y:166-curve['y'+p]*138,value:curve['y'+p],\n            valueText:[curve['x'+p],curve['y'+p]].map(x=>Math.round(x*100)/100).join(', '),\n            label:[this.props['x'+p+'Label'](),this.props['y'+p+'Label']()].map(x=>this._bezierText(x)).join(', ')})\n        const a=point(1),b=point(2), label=this._bezierText(this.props.label())\n        const fields=Object.keys(curve).map(key=>({key,value:curve[key],part:'field point-'+key[1]+'-'+key[0],\n            control:'field-control point-'+key[1]+'-'+key[0]+'-control',min:key[0]==='x'?0:-1,max:key[0]==='x'?1:2,\n            label:this._bezierText(this.props[key+'Label']()),hidden:!this._bezierText(this.props[key+'Label']())}))\n        return {a,b,label,hideLabel:!label,disabled,disabledText:disabled?'true':null,tabIndex:disabled?-1:0,\n            graphLabel:this.props.curveLabel()||this.props.accessibleLabel()||label||this.getAttribute('aria-label'),\n            path:'M28 166 C'+a.x+' '+a.y+' '+b.x+' '+b.y+' 292 28',fields,css:this._bezierCss(curve),\n            playing,playingData:playing?'':null,playIcon:playing?'pause':'play',\n            playLabel:playing?this.props.pauseLabel():this.props.playLabel()}\n    "
+                    },
+                    {
+                        "name": "_mountBezier",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,graph=root?.querySelector('[part~=graph]'),preview=root?.querySelector('[part=preview]')\n        if(!graph||!preview)return ()=>{}\n        const scope=new AbortController(),{signal}=scope\n        let adopted\n        const stopAdoption=effect(()=>{\n            const authored=this._bezierText(this.props.value())\n            if(adopted===authored)return\n            adopted=authored\n            const match=/^\\s*cubic-bezier\\(\\s*(-?\\d*\\.?\\d+)\\s*,\\s*(-?\\d*\\.?\\d+)\\s*,\\s*(-?\\d*\\.?\\d+)\\s*,\\s*(-?\\d*\\.?\\d+)\\s*\\)\\s*$/i.exec(authored)\n            if(!match)return\n            Object.keys(this._bezierDefaults).forEach((key,index)=>{this[key]=this._bezierBound(key,Number(match[index+1]))})\n        })\n        const stopPreview=effect(()=>{\n            const duration=this.props.duration()\n            preview.style.setProperty('--cb-duration',Math.max(50,typeof duration==='number'&&Number.isFinite(duration)?duration:1000)+'ms')\n            preview.style.setProperty('--cb-easing',this._bezierCss())\n        })\n        let drag=null\n        const handle=event=>event.target instanceof SVGCircleElement && event.target.getAttribute('part')?.includes('handle-')\n            ? event.target.getAttribute('part').includes('handle-1')?1:2 : null\n        graph.addEventListener('pointerdown',event=>{\n            const point=handle(event);if(!point||this._choiceFlag(this.props.disabled()))return\n            drag={point,pointerId:event.pointerId};event.target.setPointerCapture(event.pointerId)\n        },{signal})\n        graph.addEventListener('pointermove',event=>{\n            if(!drag||event.pointerId!==drag.pointerId)return\n            const rect=graph.getBoundingClientRect()\n            this.setPoint(drag.point,((event.clientX-rect.left)*320/rect.width-28)/264,(166-(event.clientY-rect.top)*240/rect.height)/138,event,false)\n        },{signal})\n        const end=event=>{\n            if(!drag||event.pointerId!==drag.pointerId)return\n            const point=drag.point, curve=this._bezierCurve();drag=null\n            this.setPoint(point,curve['x'+point],curve['y'+point],event,true)\n        }\n        graph.addEventListener('pointerup',end,{signal});graph.addEventListener('pointercancel',end,{signal})\n        graph.addEventListener('keydown',event=>{\n            const point=handle(event),delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key]\n            if(!point||!Array.isArray(delta))return\n            event.preventDefault();const amount=event.shiftKey?.1:.01,curve=this._bezierCurve()\n            this.setPoint(point,curve['x'+point]+delta[0]*amount,curve['y'+point]+delta[1]*amount,event)\n        },{signal})\n        root.addEventListener('action',event=>{\n            const button=event.target\n            if(!(button instanceof HTMLElement)||!button.matches('cb-button[part=play],cb-button[part=reset]'))return\n            event.stopPropagation()\n            if(button.matches('[part=play]'))this.setPlaying(!this._choiceFlag(this.props.playing()),event)\n            else this.reset(event)\n        },{signal})\n        root.addEventListener('change',event=>{\n            const field=event.target\n            if(!(field instanceof HTMLElement)||!field.matches('cb-number-input[data-coordinate]'))return\n            event.stopPropagation()\n            const key=field.getAttribute('data-coordinate'),point=Number(key[1]),curve=this._bezierCurve(),value=Number(event.detail?.value)\n            this.setPoint(point,key[0]==='x'?value:curve['x'+point],key[0]==='y'?value:curve['y'+point],event)\n        },{signal})\n        return ()=>{scope.abort();stopAdoption();stopPreview()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"bezier-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeBezier = this._mountBezier()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeBezier()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

@@ -1,0 +1,160 @@
+{
+  "modules": {
+    "styling/color-picker/ColorPickerBase.ts": {
+      "classes": [
+        [
+          "ColorPickerBase",
+          "cube-color-picker-base.js"
+        ]
+      ],
+      "values": {
+        "ColorPickerBase": [
+          "styling/color-picker/ColorPickerBase.ts",
+          "ColorPickerBase"
+        ]
+      },
+      "css": false
+    },
+    "styling/color-picker/index.ts": {
+      "classes": [
+        [
+          "ColorPicker",
+          "cube-color-picker.js"
+        ]
+      ],
+      "values": {
+        "ColorPicker": [
+          "styling/color-picker/index.ts",
+          "ColorPicker"
+        ],
+        "ColorPickerBase": [
+          "styling/color-picker/ColorPickerBase.ts",
+          "ColorPickerBase"
+        ],
+        "colorToHex": [
+          "styling/color-picker/color.ts",
+          "colorToHex"
+        ],
+        "hsvaToRgba": [
+          "styling/color-picker/color.ts",
+          "hsvaToRgba"
+        ],
+        "normalizeColor": [
+          "styling/color-picker/color.ts",
+          "normalizeColor"
+        ],
+        "parseHexColor": [
+          "styling/color-picker/color.ts",
+          "parseHexColor"
+        ],
+        "rgbaToHsva": [
+          "styling/color-picker/color.ts",
+          "rgbaToHsva"
+        ]
+      },
+      "css": true
+    },
+    "styling/color-swatch/ColorSwatchBase.ts": {
+      "classes": [
+        [
+          "ColorSwatchBase",
+          "cube-color-swatch-base.js"
+        ]
+      ],
+      "values": {
+        "ColorSwatchBase": [
+          "styling/color-swatch/ColorSwatchBase.ts",
+          "ColorSwatchBase"
+        ]
+      },
+      "css": false
+    },
+    "styling/color-swatch/index.ts": {
+      "classes": [
+        [
+          "ColorSwatch",
+          "cube-color-swatch.js"
+        ]
+      ],
+      "values": {
+        "ColorSwatch": [
+          "styling/color-swatch/index.ts",
+          "ColorSwatch"
+        ],
+        "ColorSwatchBase": [
+          "styling/color-swatch/ColorSwatchBase.ts",
+          "ColorSwatchBase"
+        ]
+      },
+      "css": true
+    },
+    "styling/gradient-editor/GradientEditorBase.ts": {
+      "classes": [
+        [
+          "GradientEditorBase",
+          "cube-gradient-editor-base.js"
+        ]
+      ],
+      "values": {
+        "GradientEditorBase": [
+          "styling/gradient-editor/GradientEditorBase.ts",
+          "GradientEditorBase"
+        ]
+      },
+      "css": false
+    },
+    "styling/gradient-editor/index.ts": {
+      "classes": [
+        [
+          "GradientEditor",
+          "cube-gradient-editor.js"
+        ]
+      ],
+      "values": {
+        "GradientEditor": [
+          "styling/gradient-editor/index.ts",
+          "GradientEditor"
+        ],
+        "GradientEditorBase": [
+          "styling/gradient-editor/GradientEditorBase.ts",
+          "GradientEditorBase"
+        ],
+        "defaultGradientStops": [
+          "styling/gradient-editor/gradient.ts",
+          "defaultGradientStops"
+        ],
+        "normalizeGradientModel": [
+          "styling/gradient-editor/gradient.ts",
+          "normalizeGradientModel"
+        ],
+        "normalizeGradientStops": [
+          "styling/gradient-editor/gradient.ts",
+          "normalizeGradientStops"
+        ],
+        "parseGradient": [
+          "styling/gradient-editor/gradient.ts",
+          "parseGradient"
+        ],
+        "serializeGradient": [
+          "styling/gradient-editor/gradient.ts",
+          "serializeGradient"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "styling/index.d.ts": "export * from './color-picker/index.js';\nexport * from './color-swatch/index.js';\nexport * from './gradient-editor/index.js';\n",
+    "styling/color-picker/ColorPickerBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../../form/FormControlBase.js';\nimport { type HSVAColor } from './color.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nexport interface ColorPickerProps extends FieldControlProps, PopupConstraintProps {\n    value?: string;\n    native?: boolean;\n    open?: boolean;\n    allowAlpha?: boolean;\n    allowSampler?: boolean;\n    swatches?: readonly string[];\n    recentColors?: readonly string[];\n    maxRecent?: number;\n    hueLabel?: string;\n    saturationLabel?: string;\n    valueLabel?: string;\n    alphaLabel?: string;\n    redLabel?: string;\n    greenLabel?: string;\n    blueLabel?: string;\n    hexLabel?: string;\n    planeLabel?: string;\n    samplerLabel?: string;\n    closeLabel?: string;\n    swatchesLabel?: string;\n    addSwatchLabel?: string;\n    updateSwatchLabel?: string;\n    removeSwatchLabel?: string;\n    transparentLabel?: string;\n}\nexport interface ColorPickerChangeDetail {\n    readonly value: string;\n    readonly previousValue: string;\n    readonly color: HSVAColor;\n    readonly originalEvent?: Event;\n}\nexport interface ColorPickerSwatchDetail {\n    readonly value: string;\n    readonly swatches: readonly string[];\n    readonly recentColors: readonly string[];\n    readonly originalEvent?: Event;\n}\nexport interface ColorPickerSwatchUpdateDetail extends ColorPickerSwatchDetail {\n    readonly previousValue: string;\n}\n/** Renderer-independent color state, form behavior and cancelable interactions. */\nexport declare abstract class ColorPickerBase extends FieldControlBase<ColorPickerProps> {\n    static observedAttributes: string[];\n    value: string;\n    native: boolean;\n    open: boolean;\n    allowAlpha: boolean;\n    allowSampler: boolean;\n    swatches: readonly string[];\n    recentColors: readonly string[];\n    maxRecent: number;\n    hueLabel: string;\n    saturationLabel: string;\n    valueLabel: string;\n    alphaLabel: string;\n    redLabel: string;\n    greenLabel: string;\n    blueLabel: string;\n    hexLabel: string;\n    planeLabel: string;\n    samplerLabel: string;\n    closeLabel: string;\n    swatchesLabel: string;\n    addSwatchLabel: string;\n    updateSwatchLabel: string;\n    removeSwatchLabel: string;\n    transparentLabel: string;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    protected captureValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    protected serializedValue(): string;\n    normalizedValue(): string;\n    color(): HSVAColor;\n    setOpen(open: boolean, originalEvent?: Event): boolean;\n    inputColor(color: HSVAColor, originalEvent?: Event): boolean;\n    changeColor(color: HSVAColor, originalEvent?: Event): boolean;\n    choose(value: string, originalEvent?: Event): boolean;\n    addSwatch(value?: string, originalEvent?: Event): boolean;\n    updateSwatch(previousValue: string, value?: string, originalEvent?: Event): boolean;\n    removeSwatch(value: string, originalEvent?: Event): boolean;\n    protected savedSwatches: () => readonly string[];\n    palette(): readonly string[];\n    private normalizedColors;\n}\n",
+    "styling/color-picker/base.d.ts": "export { ColorPickerBase } from './ColorPickerBase.js';\nexport type { ColorPickerChangeDetail, ColorPickerProps, ColorPickerSwatchDetail, ColorPickerSwatchUpdateDetail } from './ColorPickerBase.js';\nexport type { HSVAColor, RGBAColor } from './color.js';\n",
+    "styling/color-picker/color.d.ts": "export interface RGBAColor {\n    readonly red: number;\n    readonly green: number;\n    readonly blue: number;\n    readonly alpha: number;\n}\nexport interface HSVAColor {\n    readonly hue: number;\n    readonly saturation: number;\n    readonly value: number;\n    readonly alpha: number;\n}\nexport declare function rgbaToHsva(color: RGBAColor): HSVAColor;\nexport declare function hsvaToRgba(color: HSVAColor): RGBAColor;\nexport declare function parseHexColor(source: string): HSVAColor | null;\nexport declare function colorToHex(color: HSVAColor, includeAlpha?: boolean): string;\nexport declare function normalizeColor(source: string, fallback?: string): string;\n",
+    "styling/color-picker/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ColorPickerBase } from './ColorPickerBase.js';\nexport declare class ColorPicker extends ColorPickerBase {\n    stylesheet: string;\n    private readonly pickerId;\n    private readonly hexDraft;\n    private readonly selectedSwatch;\n    setOpen(open: boolean, originalEvent?: Event): boolean;\n    private node;\n    private get trigger();\n    private get popup();\n    private get plane();\n    private get nativeControl();\n    private get hueSlider();\n    private get alphaSlider();\n    private get hexInput();\n    private get paletteNode();\n    private get addSwatchButton();\n    private popupController?;\n    private validationError;\n    private descriptionText;\n    private readonly channelLabel;\n    private channelValue;\n    private paletteColors;\n    private removable;\n    render(): Template;\n    protected mount(): void;\n    protected unmount(): void;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n    focus(options?: FocusOptions): void;\n    focusEditor(options?: FocusOptions): void;\n    private editingColor;\n    private updateFromPlane;\n    private handlePlaneKey;\n    private updateHue;\n    private updateAlpha;\n    private updateFromHex;\n    private updateFromChannel;\n    private focusSwatch;\n    private focusPaletteItem;\n    private samplerAvailable;\n    private sample;\n}\nexport { ColorPickerBase };\nexport type { ColorPickerChangeDetail, ColorPickerProps, ColorPickerSwatchDetail, ColorPickerSwatchUpdateDetail } from './ColorPickerBase.js';\nexport { colorToHex, hsvaToRgba, normalizeColor, parseHexColor, rgbaToHsva } from './color.js';\nexport type { HSVAColor, RGBAColor } from './color.js';\n",
+    "styling/color-swatch/ColorSwatchBase.d.ts": "import { FormControlBase, type FormControlProps, type FormRestoreValue } from '../../form/FormControlBase.js';\nexport type ColorSwatchVariant = 'round' | 'boxy';\nexport interface ColorSwatchOption {\n    value: string;\n    label?: string;\n    disabled?: boolean;\n}\nexport interface ColorSwatchProps extends FormControlProps {\n    value?: string;\n    selected?: boolean;\n    variant?: ColorSwatchVariant;\n    options?: readonly (string | ColorSwatchOption)[];\n}\n/** Single-color previews and form-associated palette selection. */\nexport declare abstract class ColorSwatchBase extends FormControlBase<ColorSwatchProps> {\n    static observedAttributes: string[];\n    value: string;\n    selected: boolean;\n    variant: ColorSwatchVariant;\n    options: readonly (string | ColorSwatchOption)[];\n    protected hasOptions: () => boolean;\n    get normalizedOptions(): readonly ColorSwatchOption[];\n    choose(value: string, originalEvent?: Event): boolean;\n    protected fieldElement(): undefined;\n    protected captureValue(): string;\n    protected restoreValue(value: FormRestoreValue): void;\n    protected displayColor: () => string;\n    protected swatchLabel: () => string;\n    protected activate(originalEvent: Event): void;\n    protected isSelected: () => boolean;\n}\n",
+    "styling/color-swatch/base.d.ts": "export { ColorSwatchBase } from './ColorSwatchBase.js';\nexport type { ColorSwatchProps, ColorSwatchVariant, ColorSwatchOption } from './ColorSwatchBase.js';\n",
+    "styling/color-swatch/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ColorSwatchBase } from './ColorSwatchBase.js';\nexport declare class ColorSwatch extends ColorSwatchBase {\n    stylesheet: string;\n    private controls;\n    private tabStop;\n    private swatch;\n    private navigate;\n    render(): Template;\n    protected syncView(): void;\n    focus(options?: FocusOptions): void;\n}\nexport { ColorSwatchBase };\nexport type { ColorSwatchProps, ColorSwatchVariant, ColorSwatchOption } from './ColorSwatchBase.js';\n",
+    "styling/gradient-editor/GradientEditorBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../../form/FormControlBase.js';\nimport { type GradientExtent, type GradientModel, type GradientPosition, type GradientShape, type GradientStop, type GradientStopInput, type GradientType } from './gradient.js';\nexport interface GradientEditorProps extends FieldControlProps {\n    value?: string;\n    type?: GradientType;\n    angle?: number;\n    shape?: GradientShape;\n    extent?: GradientExtent;\n    position?: GradientPosition;\n    stops?: readonly GradientStopInput[];\n    allowAlpha?: boolean;\n    allowSampler?: boolean;\n    swatches?: readonly string[];\n    typeLabel?: string;\n    linearLabel?: string;\n    radialLabel?: string;\n    angleLabel?: string;\n    shapeLabel?: string;\n    circleLabel?: string;\n    ellipseLabel?: string;\n    extentLabel?: string;\n    closestSideLabel?: string;\n    closestCornerLabel?: string;\n    farthestSideLabel?: string;\n    farthestCornerLabel?: string;\n    positionLabel?: string;\n    topLeftLabel?: string;\n    topLabel?: string;\n    topRightLabel?: string;\n    leftLabel?: string;\n    centerLabel?: string;\n    rightLabel?: string;\n    bottomLeftLabel?: string;\n    bottomLabel?: string;\n    bottomRightLabel?: string;\n    stopsLabel?: string;\n    stopLabel?: string;\n    addStopLabel?: string;\n    removeStopLabel?: string;\n    helpText?: string;\n    hueLabel?: string;\n    saturationLabel?: string;\n    brightnessLabel?: string;\n    alphaLabel?: string;\n    redLabel?: string;\n    greenLabel?: string;\n    blueLabel?: string;\n    hexLabel?: string;\n    planeLabel?: string;\n    samplerLabel?: string;\n    closeLabel?: string;\n    swatchesLabel?: string;\n    addSwatchLabel?: string;\n    updateSwatchLabel?: string;\n    removeSwatchLabel?: string;\n    transparentLabel?: string;\n}\nexport interface GradientChangeDetail extends GradientModel {\n    readonly value: string;\n    readonly previousValue: string;\n    readonly selectedStopId: string;\n    readonly originalEvent?: Event;\n}\n/** Renderer-independent CSS gradient model and stop editing behavior. */\nexport declare abstract class GradientEditorBase extends FieldControlBase<GradientEditorProps> {\n    static observedAttributes: string[];\n    value: string;\n    type: GradientType;\n    angle: number;\n    shape: GradientShape;\n    extent: GradientExtent;\n    position: GradientPosition;\n    stops: readonly GradientStopInput[];\n    allowAlpha: boolean;\n    allowSampler: boolean;\n    swatches: readonly string[];\n    typeLabel: string;\n    linearLabel: string;\n    radialLabel: string;\n    angleLabel: string;\n    shapeLabel: string;\n    circleLabel: string;\n    ellipseLabel: string;\n    extentLabel: string;\n    closestSideLabel: string;\n    closestCornerLabel: string;\n    farthestSideLabel: string;\n    farthestCornerLabel: string;\n    positionLabel: string;\n    topLeftLabel: string;\n    topLabel: string;\n    topRightLabel: string;\n    leftLabel: string;\n    centerLabel: string;\n    rightLabel: string;\n    bottomLeftLabel: string;\n    bottomLabel: string;\n    bottomRightLabel: string;\n    stopsLabel: string;\n    stopLabel: string;\n    addStopLabel: string;\n    removeStopLabel: string;\n    helpText: string;\n    hueLabel: string;\n    saturationLabel: string;\n    brightnessLabel: string;\n    alphaLabel: string;\n    redLabel: string;\n    greenLabel: string;\n    blueLabel: string;\n    hexLabel: string;\n    planeLabel: string;\n    samplerLabel: string;\n    closeLabel: string;\n    swatchesLabel: string;\n    addSwatchLabel: string;\n    updateSwatchLabel: string;\n    removeSwatchLabel: string;\n    transparentLabel: string;\n    private selectedId;\n    private stopSequence;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected captureValue(): string;\n    protected serializedValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    protected model: () => GradientModel;\n    protected cssValue: () => string;\n    protected selectedStop: () => GradientStop;\n    protected selectedStopId(): string;\n    protected selectStop(id: string, originalEvent?: Event): boolean;\n    protected addStop(position: number, originalEvent?: Event): boolean;\n    protected removeStop(id: string, originalEvent?: Event): boolean;\n    protected moveStop(id: string, position: number, originalEvent?: Event, _commit?: boolean): boolean;\n    protected changeStopColor(id: string, color: string, originalEvent?: Event, _commit?: boolean): boolean;\n    protected changeType(type: GradientType, originalEvent?: Event): boolean;\n    protected changeAngle(angle: number, originalEvent?: Event, _commit?: boolean): boolean;\n    protected changeShape(shape: GradientShape, originalEvent?: Event): boolean;\n    protected changeExtent(extent: GradientExtent, originalEvent?: Event): boolean;\n    protected changePosition(position: GradientPosition, originalEvent?: Event): boolean;\n    protected stopName(index: number, position: number): string;\n    private change;\n    private apply;\n    private adoptValue;\n    private ensureSelectedStop;\n    private nextStopId;\n}\n",
+    "styling/gradient-editor/base.d.ts": "export { GradientEditorBase } from './GradientEditorBase.js';\nexport type { GradientChangeDetail, GradientEditorProps } from './GradientEditorBase.js';\nexport { defaultGradientStops, normalizeGradientModel, normalizeGradientStops, parseGradient, serializeGradient, } from './gradient.js';\nexport type { GradientExtent, GradientModel, GradientModelInput, GradientPosition, GradientShape, GradientStop, GradientStopInput, GradientType, } from './gradient.js';\n",
+    "styling/gradient-editor/gradient.d.ts": "export type GradientType = 'linear' | 'radial';\nexport type GradientShape = 'circle' | 'ellipse';\nexport type GradientExtent = 'closest-side' | 'closest-corner' | 'farthest-side' | 'farthest-corner';\nexport type GradientPosition = 'left top' | 'center top' | 'right top' | 'left center' | 'center' | 'right center' | 'left bottom' | 'center bottom' | 'right bottom';\nexport interface GradientStopInput {\n    readonly id?: string;\n    readonly color?: string;\n    readonly position?: number;\n}\nexport interface GradientStop {\n    readonly id: string;\n    readonly color: string;\n    readonly position: number;\n}\nexport interface GradientModel {\n    readonly type: GradientType;\n    readonly angle: number;\n    readonly shape: GradientShape;\n    readonly extent: GradientExtent;\n    readonly position: GradientPosition;\n    readonly stops: readonly GradientStop[];\n}\nexport declare const defaultGradientStops: readonly GradientStop[];\nexport declare function normalizeGradientStops(source: readonly GradientStopInput[] | undefined): GradientStop[];\nexport declare function parseGradient(value: string): GradientModel | null;\nexport declare function serializeGradient(model: GradientModel): string;\nexport type GradientModelInput = Omit<Partial<GradientModel>, 'stops'> & {\n    readonly stops?: readonly GradientStopInput[];\n};\nexport declare function normalizeGradientModel(source: GradientModelInput): GradientModel;\n",
+    "styling/gradient-editor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { GradientEditorBase } from './GradientEditorBase.js';\nexport declare class GradientEditor extends GradientEditorBase {\n    stylesheet: string;\n    private node;\n    private get track();\n    private get angleInput();\n    private get colorPicker();\n    private get formControl();\n    private get handles();\n    private drag?;\n    private blocked;\n    private stop;\n    private validationError;\n    render(): Template;\n    private selectField;\n    protected fieldElement(): HTMLInputElement | undefined;\n    focus(options?: FocusOptions): void;\n    protected syncView(): void;\n    private openStopColorEditor;\n    private startDrag;\n    private dragStop;\n    private finishDrag;\n    private handleStopKey;\n    private largestGapPosition;\n    private trackGradient;\n    private isPosition;\n}\nexport { GradientEditorBase };\nexport type { GradientEditorProps, GradientChangeDetail } from './GradientEditorBase.js';\nexport { defaultGradientStops, normalizeGradientModel, normalizeGradientStops, parseGradient, serializeGradient, } from './gradient.js';\nexport type { GradientExtent, GradientModel, GradientModelInput, GradientPosition, GradientShape, GradientStop, GradientStopInput, GradientType, } from './gradient.js';\n"
+  }
+}

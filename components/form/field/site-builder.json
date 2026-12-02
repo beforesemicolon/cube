@@ -7,200 +7,35 @@
     "config": {
         "webComponent": {
             "tag": "cb-field",
-            "observeSlots": [
-                "actions",
-                "details"
-            ],
             "hostAttributes": {
                 "data-invalid": "computed.invalid",
                 "data-success": "computed.success"
             },
-            "computed": {
-                "labelId": {
-                    "op": "id",
-                    "value": "cb-field-label"
-                },
-                "descId": {
-                    "op": "id",
-                    "value": "cb-field-description"
-                },
-                "helpId": {
-                    "op": "id",
-                    "value": "cb-field-help"
-                },
-                "errorId": {
-                    "op": "id",
-                    "value": "cb-field-error"
-                },
-                "successId": {
-                    "op": "id",
-                    "value": "cb-field-success"
-                },
-                "descRef": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.description"
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"labelId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-field-label\"\n    },\n    \"descId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-field-description\"\n    },\n    \"helpId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-field-help\"\n    },\n    \"errorId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-field-error\"\n    },\n    \"successId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-field-success\"\n    },\n    \"descRef\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.description\"\n        },\n        \"then\": {\n            \"get\": \"computed.descId\"\n        },\n        \"else\": \"\"\n    },\n    \"helpRef\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.helpText\"\n        },\n        \"then\": {\n            \"get\": \"computed.helpId\"\n        },\n        \"else\": \"\"\n    },\n    \"errRef\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.errorText\"\n        },\n        \"then\": {\n            \"get\": \"computed.errorId\"\n        },\n        \"else\": \"\"\n    },\n    \"requestedSuccessRef\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.successText\"\n        },\n        \"then\": {\n            \"get\": \"computed.successId\"\n        },\n        \"else\": \"\"\n    },\n    \"successRef\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.success\"\n        },\n        \"then\": {\n            \"get\": \"computed.requestedSuccessRef\"\n        },\n        \"else\": \"\"\n    },\n    \"describedBy\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"computed.descRef\"\n            },\n            {\n                \"get\": \"computed.helpRef\"\n            },\n            {\n                \"get\": \"computed.errRef\"\n            },\n            {\n                \"get\": \"computed.successRef\"\n            }\n        ],\n        \"unique\": false,\n        \"separator\": \" \"\n    },\n    \"safeSuccess\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.success\"\n        },\n        \"then\": {\n            \"get\": \"props.successText\"\n        },\n        \"else\": \"\"\n    },\n    \"name\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    },\n    \"description\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"props.description\"\n            },\n            {\n                \"get\": \"props.helpText\"\n            },\n            {\n                \"get\": \"computed.safeSuccess\"\n            }\n        ],\n        \"unique\": false,\n        \"separator\": \" \"\n    },\n    \"nativeDescription\": {\n        \"op\": \"distinct-text\",\n        \"value\": null,\n        \"items\": [\n            {\n                \"get\": \"computed.description\"\n            },\n            {\n                \"get\": \"props.errorText\"\n            }\n        ],\n        \"unique\": false,\n        \"separator\": \" \"\n    },\n    \"hasOptionalLabel\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.optionalLabel\"\n        },\n        \"then\": true,\n        \"else\": false\n    },\n    \"optional\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"props.required\"\n        },\n        \"then\": false,\n        \"else\": {\n            \"get\": \"computed.hasOptionalLabel\"\n        }\n    }\n} }"
                     },
-                    "then": {
-                        "get": "computed.descId"
-                    },
-                    "else": ""
-                },
-                "helpRef": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.helpText"
-                    },
-                    "then": {
-                        "get": "computed.helpId"
-                    },
-                    "else": ""
-                },
-                "errRef": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.errorText"
-                    },
-                    "then": {
-                        "get": "computed.errorId"
-                    },
-                    "else": ""
-                },
-                "requestedSuccessRef": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.successText"
-                    },
-                    "then": {
-                        "get": "computed.successId"
-                    },
-                    "else": ""
-                },
-                "successRef": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.success"
-                    },
-                    "then": {
-                        "get": "computed.requestedSuccessRef"
-                    },
-                    "else": ""
-                },
-                "describedBy": {
-                    "op": "distinct-text",
-                    "value": null,
-                    "items": [
-                        {
-                            "get": "computed.descRef"
-                        },
-                        {
-                            "get": "computed.helpRef"
-                        },
-                        {
-                            "get": "computed.errRef"
-                        },
-                        {
-                            "get": "computed.successRef"
-                        }
-                    ],
-                    "unique": false,
-                    "separator": " "
-                },
-                "safeSuccess": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.success"
-                    },
-                    "then": {
-                        "get": "props.successText"
-                    },
-                    "else": ""
-                },
-                "name": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.accessibleLabel"
-                    },
-                    "fallback": {
-                        "get": "props.label"
+                    {
+                        "name": "_slotContentState",
+                        "kind": "field",
+                        "value": "state({})"
                     }
-                },
-                "description": {
-                    "op": "distinct-text",
-                    "value": null,
-                    "items": [
-                        {
-                            "get": "props.description"
-                        },
-                        {
-                            "get": "props.helpText"
-                        },
-                        {
-                            "get": "computed.safeSuccess"
-                        }
-                    ],
-                    "unique": false,
-                    "separator": " "
-                },
-                "nativeDescription": {
-                    "op": "distinct-text",
-                    "value": null,
-                    "items": [
-                        {
-                            "get": "computed.description"
-                        },
-                        {
-                            "get": "props.errorText"
-                        }
-                    ],
-                    "unique": false,
-                    "separator": " "
-                },
-                "hasOptionalLabel": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.optionalLabel"
-                    },
-                    "then": true,
-                    "else": false
-                },
-                "optional": {
-                    "op": "select",
-                    "value": {
-                        "get": "props.required"
-                    },
-                    "then": false,
-                    "else": {
-                        "get": "computed.hasOptionalLabel"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-invalid\": \"computed.invalid\",\n    \"data-success\": \"computed.success\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n        const observedSlots = new Set([\n    \"actions\",\n    \"details\"\n])\n        const elementOnlySlots = new Set([])\n        const syncSlot = (slot) => {\n            if (!(slot instanceof HTMLSlotElement)) return\n            const name = slot.getAttribute('data-bfs-observe-slot')\n            if (!observedSlots.has(name)) return\n            const present = elementOnlySlots.has(name) ? slot.assignedElements().length > 0 :\n                slot.assignedNodes().some(node => node.nodeType === 1 || Boolean(node.textContent?.trim()))\n            if (this._slotContentState[0]()[name] !== present)\n                this._slotContentState[1]({ ...this._slotContentState[0](), [name]: present })\n        }\n        const slotChange = (event) => syncSlot(event.target)\n        this.shadowRoot?.addEventListener('slotchange', slotChange)\n        this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(syncSlot)\n        const syncSlottedBindings = () => {\n            const bySlot = {\n    \"control\": {\n        \"attributes\": {\n            \"aria-label\": \"computed.name\",\n            \"aria-description\": \"computed.description\",\n            \"aria-invalid\": \"computed.invalid\",\n            \"data-field-control\": true,\n            \"data-field-invalid\": \"computed.invalid\",\n            \"data-field-success\": \"computed.success\",\n            \"data-field-disabled\": \"props.disabled\"\n        },\n        \"nativeAttributes\": {\n            \"aria-description\": \"computed.nativeDescription\"\n        },\n        \"properties\": {\n            \"disabled\": \"props.disabled\",\n            \"required\": \"props.required\"\n        },\n        \"customProperties\": {\n            \"accessibleLabel\": \"computed.name\",\n            \"description\": \"computed.description\",\n            \"invalid\": \"computed.invalid\",\n            \"error\": \"props.errorText\",\n            \"errorText\": \"props.errorText\"\n        }\n    }\n}\n            const safeAttribute = /^(?:aria|data)-[a-z][a-z0-9-]*$/\n            const safeProperty = new Set(['disabled', 'required', 'invalid', 'accessibleLabel', 'description', 'error', 'errorText'])\n            const readBindings = (bindings) => Object.entries(bindings || {}).map(([name, path]) =>\n                [name, typeof path === 'string' ? this._read(path) : path])\n            this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(slot => {\n                const name = slot.getAttribute('data-bfs-observe-slot')\n                if (!Object.hasOwn(bySlot, name)) return\n                const rules = bySlot[name] || {}\n                const attributes = readBindings(rules.attributes)\n                const nativeAttributes = readBindings(rules.nativeAttributes)\n                const properties = readBindings(rules.properties)\n                const customProperties = readBindings(rules.customProperties)\n                const control = slot.assignedElements({ flatten: true })[0]\n                if (!(control instanceof HTMLElement)) return\n                const native = control.matches('input, select, textarea')\n                for (const [key, value] of native ? [...attributes, ...nativeAttributes] : attributes) {\n                    if (!safeAttribute.test(key)) continue\n                    const isAria = key.startsWith('aria-')\n                    if (value == null || value === false || (isAria && value === '')) control.removeAttribute(key)\n                    else if (['string', 'number', 'boolean'].includes(typeof value)) {\n                        const next = value === true && !isAria ? '' : String(value)\n                        if (control.getAttribute(key) !== next) control.setAttribute(key, next)\n                    }\n                }\n                for (const [key, value] of native ? properties : [...properties, ...customProperties]) {\n                    const next = value == null && ['disabled','required','invalid'].includes(key) ? false : value\n                    if (safeProperty.has(key) && key in control &&\n                        ['string', 'boolean'].includes(typeof next) && control[key] !== next) control[key] = next\n                }\n            })\n        }\n        const stopSlottedBindings = effect(syncSlottedBindings)\n        this.shadowRoot?.addEventListener('slotchange', syncSlottedBindings)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.shadowRoot?.removeEventListener('slotchange', slotChange)\n            stopSlottedBindings()\n            this.shadowRoot?.removeEventListener('slotchange', syncSlottedBindings)\n            stopHostAttributes()\n\n\n        }\n    "
                     }
-                }
-            },
-            "slottedBindings": {
-                "control": {
-                    "attributes": {
-                        "aria-label": "computed.name",
-                        "aria-description": "computed.description",
-                        "aria-invalid": "computed.invalid",
-                        "data-field-control": true,
-                        "data-field-invalid": "computed.invalid",
-                        "data-field-success": "computed.success",
-                        "data-field-disabled": "props.disabled"
-                    },
-                    "nativeAttributes": {
-                        "aria-description": "computed.nativeDescription"
-                    },
-                    "properties": {
-                        "disabled": "props.disabled",
-                        "required": "props.required"
-                    },
-                    "customProperties": {
-                        "accessibleLabel": "computed.name",
-                        "description": "computed.description",
-                        "invalid": "computed.invalid",
-                        "error": "props.errorText",
-                        "errorText": "props.errorText"
-                    }
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
         }
     },

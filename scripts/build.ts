@@ -1,9 +1,8 @@
 import { componentGroups } from './component-entries.js'
 import { iconPaths, iconViewBoxes, filledIconNames, iconFillRules } from '../components/icons/registry.js'
 import { buildBrowser } from '@beforesemicolon/builder'
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { execFileSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import { build, type Plugin } from 'esbuild'
 import { cubeTheme, flattenTheme } from '../components/theme/tokens.js'
@@ -12,7 +11,8 @@ import { clientFactory } from './client-factory.js'
 import { publishBuild } from './publish-build.js'
 const outputRoot = await mkdtemp(resolve(tmpdir(), 'cube-build-'))
 try {
-    execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc'), '-p', 'tsconfig.build.json', '--emitDeclarationOnly', '--outDir', resolve(outputRoot, 'types')], { stdio: 'inherit' })
+    await cp(resolve('components/.cube-api'), resolve(outputRoot, 'types'), { recursive: true })
+    await cp(resolve('dist/site-builder'), resolve(outputRoot, 'site-builder'), { recursive: true })
     const sourceRoot = resolve('components')
     const entryPoints = (await readdir(sourceRoot, { recursive: true }))
         .filter(path => path.endsWith('.ts') && !path.endsWith('.d.ts') && !path.endsWith('.spec.ts') && !path.endsWith('-client.ts') && path !== 'client.ts' && path !== 'core/browser.ts')

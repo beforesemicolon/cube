@@ -110,14 +110,116 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-resizable-panel-base",
-            "resizablePanel": true,
-            "computed": {
-                "view": {
-                    "op": "resizable-panel-view",
-                    "value": {
-                        "get": "props.value"
+            "client": {
+                "members": [
+                    {
+                        "name": "_panelFinite",
+                        "parameters": [
+                            "value",
+                            "fallback"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_panelExpanded",
+                        "parameters": [],
+                        "body": "return !this._choiceFlag(this.props.collapsible())||this._choiceFlag(this.props.expanded())"
+                    },
+                    {
+                        "name": "_panelMin",
+                        "parameters": [],
+                        "body": "return this._panelFinite(this.props.min(),180)"
+                    },
+                    {
+                        "name": "_panelMax",
+                        "parameters": [],
+                        "body": "\n        const max=this._panelFinite(this.props.max(),640),ratio=this._panelFinite(this.props.maxRatio(),0)\n        const available=this.parentElement?.getBoundingClientRect().width??0\n        return ratio<=0||available<=0?max:Math.max(this._panelMin(),Math.min(max,available*ratio))\n    "
+                    },
+                    {
+                        "name": "_panelClamp",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return Math.min(this._panelMax(),Math.max(this._panelMin(),value))"
+                    },
+                    {
+                        "name": "_panelSizeValue",
+                        "parameters": [],
+                        "body": "\n        const value=this.props.value()\n        if(typeof value==='number')return this._panelFinite(value,320)\n        return /^\\d+(?:\\.\\d+)?(?:px)?$/.test(String(value).trim())?Number.parseFloat(value):null\n    "
+                    },
+                    {
+                        "name": "_panelSize",
+                        "parameters": [],
+                        "body": "return this._panelClamp(this._panelSizeValue()??(this.getBoundingClientRect().width||320))"
+                    },
+                    {
+                        "name": "_panelCssSize",
+                        "parameters": [],
+                        "body": "\n        if(this._panelSizeValue()!==null)return this._panelSize()+'px'\n        const value=String(this.props.value()).trim()\n        return /^\\d+(?:\\.\\d+)?(?:%|rem|em|vw|vh)$/.test(value)?value:'320px'\n    "
+                    },
+                    {
+                        "name": "_panelView",
+                        "parameters": [],
+                        "body": "\n        const expanded=this._panelExpanded(),disabled=this._choiceFlag(this.props.disabled()),\n            accessible=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||''\n        return {expanded:String(expanded),disabled,tabIndex:disabled?-1:0,accessible,\n            toggleText:(expanded?this.props.collapseLabel():this.props.expandLabel())||(expanded?'Collapse ':'Expand ')+(accessible||'panel')}\n    "
+                    },
+                    {
+                        "name": "toggle",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!this._choiceFlag(this.props.collapsible())||this._choiceFlag(this.props.disabled()))return false\n        const expanded=!this._panelExpanded(),detail={expanded,originalEvent}\n        if(!this._emit('beforetoggle',detail,true))return false\n        this.expanded=expanded;this._emit('toggle',detail);return true\n    "
+                    },
+                    {
+                        "name": "reset",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n        const value=this.props.defaultValue(),detail={value,previousValue:this.props.value(),originalEvent}\n        if(!this._emit('beforereset',detail,true))return false\n        this.value=value;this._emit('reset',detail);return true\n    "
+                    },
+                    {
+                        "name": "_panelResize",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const next=this._panelClamp(value),detail={value:next,originalEvent}\n        if(this._choiceFlag(this.props.disabled())||!this._panelExpanded()||next===this._panelSize()||!this._emit('beforeresize',detail,true))return false\n        this.value=next;this._emit('resize',detail);return true\n    "
+                    },
+                    {
+                        "name": "_panelFinish",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "this._emit('resizeend',{value:this._panelSize(),originalEvent})"
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this.shadowRoot?.querySelector('[part=toggle]')?.focus(options)"
+                    },
+                    {
+                        "name": "_mountResizablePanel",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,handle=root?.querySelector('[part=resize-handle]'),view=this.ownerDocument.defaultView\n        if(!handle||!view)return ()=>{}\n        const lifetime=new AbortController(),{signal}=lifetime\n        const sync=()=>{\n            const collapsed=!this._panelExpanded()\n            if(collapsed&&!this.hasAttribute('data-panel-collapsed')){\n                const active=root.activeElement??this.ownerDocument.activeElement\n                if(active===handle||active&&active!==this&&this.contains(active))this.focus()\n            }\n            this.style.setProperty('--component-resizable-panel-size',this._panelCssSize())\n            this.dataset.placement=this.props.placement()==='start'?'start':'end'\n            this.dataset.variant=this.props.variant()==='plain'?'plain':'panel'\n            this.toggleAttribute('data-collapsible',this._choiceFlag(this.props.collapsible()))\n            this.toggleAttribute('data-panel-collapsed',collapsed)\n            const breakpoint=this._panelFinite(this.props.collapseAt(),0)\n            this.toggleAttribute('data-resize-collapsed',breakpoint>0&&view.innerWidth<=breakpoint)\n            handle.setAttribute('aria-valuemax',String(this._panelMax()))\n            handle.setAttribute('aria-valuenow',String(this._panelSize()))\n        }\n        const stop=effect(sync)\n        const resize=new ResizeObserver(sync)\n        if(this.parentElement)resize.observe(this.parentElement)\n        view.addEventListener('resize',sync,{signal})\n        for(const type of ['action','beforeaction'])root.addEventListener(type,event=>{\n            if(!(event.target instanceof HTMLElement)||!event.target.matches('cb-button[part=toggle]'))return\n            event.stopPropagation()\n            if(type==='action')this.toggle(event)\n        },{signal})\n        let drag=null\n        const direction=()=>this.props.placement()==='start'?1:-1\n        handle.addEventListener('pointerdown',event=>{\n            if(this._choiceFlag(this.props.disabled())||!this._panelExpanded())return\n            drag={pointerId:event.pointerId,start:event.clientX,size:this._panelSize()}\n            handle.dataset.resizing='';handle.setPointerCapture(event.pointerId)\n        },{signal})\n        handle.addEventListener('pointermove',event=>{\n            if(drag&&drag.pointerId===event.pointerId)this._panelResize(drag.size+(event.clientX-drag.start)*direction(),event)\n        },{signal})\n        const end=event=>{\n            if(!drag||drag.pointerId!==event.pointerId)return\n            drag=null;handle.removeAttribute('data-resizing')\n            if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId)\n            this._panelFinish(event)\n        }\n        handle.addEventListener('pointerup',end,{signal});handle.addEventListener('pointercancel',end,{signal})\n        handle.addEventListener('dblclick',event=>this.reset(event),{signal})\n        handle.addEventListener('keydown',event=>{\n            const amount=this._panelFinite(this.props.step(),16)*(event.shiftKey?4:1),dir=direction(),key=event.key\n            if(!['ArrowLeft','ArrowRight','Home','End'].includes(key))return\n            event.preventDefault()\n            if(key==='Home'){this.reset(event);return}\n            const next=key==='End'?this._panelFinite(this.props.max(),640):this._panelSize()+(key==='ArrowLeft'?-1:1)*amount*dir\n            if(this._panelResize(next,event))this._panelFinish(event)\n        },{signal})\n        return ()=>{lifetime.abort();resize.disconnect();stop()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"resizable-panel-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
                     }
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeResizablePanel = this._mountResizablePanel()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeResizablePanel()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

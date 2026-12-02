@@ -271,36 +271,464 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-table-base",
-            "dataTable": true,
-            "computed": {
-                "view": {
-                    "op": "data-table-view",
-                    "value": {
-                        "get": "props.items"
+            "client": {
+                "members": [
+                    {
+                        "name": "_dataTable",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_tableDisabled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "_table_scalarText",
+                        "parameters": [
+                            "value",
+                            "fallback=''"
+                        ],
+                        "body": "return ['string','number','boolean'].includes(typeof value)?String(value):fallback"
+                    },
+                    {
+                        "name": "_table_bool",
+                        "parameters": [
+                            "value",
+                            "fallback=false"
+                        ],
+                        "body": "return value===null||value===undefined?fallback:this._choiceFlag(value)"
+                    },
+                    {
+                        "name": "_tableRequest",
+                        "parameters": [
+                            "name",
+                            "detail"
+                        ],
+                        "body": "return this._emit(name,detail,true)"
+                    },
+                    {
+                        "name": "_table_dataRecord",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n  return value !== null && typeof value === \"object\" && !Array.isArray(value) ? value : null;\n"
+                    },
+                    {
+                        "name": "_table_pathValue",
+                        "parameters": [
+                            "item",
+                            "path"
+                        ],
+                        "body": "\n  if (!path.trim()) return void 0;\n  let current = item;\n  for (const segment of path.split(\".\").filter(Boolean)) {\n    const record = this._table_dataRecord(current);\n    if (!record) return void 0;\n    if (['__proto__','prototype','constructor'].includes(segment) || !Object.hasOwn(record, segment)) return undefined;\n        current = record[segment];\n  }\n  return current;\n"
+                    },
+                    {
+                        "name": "_table_valueText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n  return typeof value === \"string\" || typeof value === \"number\" || typeof value === \"boolean\" ? String(value) : \"\";\n"
+                    },
+                    {
+                        "name": "_table_defaultCompare",
+                        "parameters": [
+                            "left",
+                            "right"
+                        ],
+                        "body": "\n  if (left == null && right == null) return 0;\n  if (left == null) return 1;\n  if (right == null) return -1;\n  if (typeof left === \"number\" && typeof right === \"number\")\n    return left - right;\n  if (typeof left === \"boolean\" && typeof right === \"boolean\")\n    return Number(left) - Number(right);\n  return this._table_valueText(left).localeCompare(this._table_valueText(right), void 0, {\n    numeric: true,\n    sensitivity: \"base\"\n  });\n"
+                    },
+                    {
+                        "name": "_table_template",
+                        "parameters": [
+                            "text",
+                            "values"
+                        ],
+                        "body": "\n  return Object.entries(values).reduce(\n    (result, [name, value]) => result.replaceAll(`{${name}}`, String(value)),\n    text\n  );\n"
+                    },
+                    {
+                        "name": "announcement",
+                        "kind": "field",
+                        "value": "\"\""
+                    },
+                    {
+                        "name": "itemList",
+                        "kind": "field",
+                        "value": "() => {\n    return Array.isArray(this.items) ? this.items.filter((item) => this._table_dataRecord(item) !== null) : [];\n  }"
+                    },
+                    {
+                        "name": "columnList",
+                        "kind": "field",
+                        "value": "() => {\n    if (!Array.isArray(this.columns)) return [];\n    const seen = /* @__PURE__ */ new Set();\n    return this.columns.filter((column) => {\n      if (!column || typeof column !== \"object\" || Array.isArray(column))\n        return false;\n      const id = this._table_scalarText(column.id).trim();\n      if (!id || seen.has(id) || this._table_bool(column.hidden)) return false;\n      seen.add(id);\n      return true;\n    });\n  }"
+                    },
+                    {
+                        "name": "read",
+                        "parameters": [
+                            "item",
+                            "path"
+                        ],
+                        "body": "\n    return this._table_pathValue(item, path);\n  "
+                    },
+                    {
+                        "name": "keyFor",
+                        "parameters": [
+                            "item",
+                            "index"
+                        ],
+                        "body": "\n    return this._table_valueText(this._table_pathValue(item, this._table_scalarText(this.itemKey))) || String(index);\n  "
+                    },
+                    {
+                        "name": "isSelectable",
+                        "parameters": [
+                            "item"
+                        ],
+                        "body": "\n    const field = this._table_scalarText(this.selectableField).trim();\n    return !field || this._table_bool(this._table_pathValue(item, field), true);\n  "
+                    },
+                    {
+                        "name": "selectedKeySet",
+                        "parameters": [],
+                        "body": "\n    return new Set(\n      Array.isArray(this.selectedKeys) ? this.selectedKeys.map(String) : []\n    );\n  "
+                    },
+                    {
+                        "name": "expandedKeySet",
+                        "parameters": [],
+                        "body": "\n    return new Set(\n      Array.isArray(this.expandedKeys) ? this.expandedKeys.map(String) : []\n    );\n  "
+                    },
+                    {
+                        "name": "collapsedGroupKeySet",
+                        "parameters": [],
+                        "body": "\n    return new Set(\n      Array.isArray(this.collapsedGroupKeys) ? this.collapsedGroupKeys.map(String) : []\n    );\n  "
+                    },
+                    {
+                        "name": "normalizedSelectionMode",
+                        "kind": "field",
+                        "value": "() => {\n    return this.selectionMode === \"single\" || this.selectionMode === \"multiple\" ? this.selectionMode : \"none\";\n  }"
+                    },
+                    {
+                        "name": "normalizedSortDirection",
+                        "parameters": [],
+                        "body": "\n    return this.sortDirection === \"desc\" ? \"desc\" : \"asc\";\n  "
+                    },
+                    {
+                        "name": "normalizedDensity",
+                        "parameters": [],
+                        "body": "\n    return this.density === \"compact\" ? \"compact\" : \"comfortable\";\n  "
+                    },
+                    {
+                        "name": "isSortable",
+                        "parameters": [
+                            "column"
+                        ],
+                        "body": "\n    return this._table_bool(column.sortable) || Boolean(this._table_scalarText(column.sortKey).trim()) || typeof column.compare === \"function\";\n  "
+                    },
+                    {
+                        "name": "sortLabel",
+                        "parameters": [
+                            "column"
+                        ],
+                        "body": "\n    const nextDirection = this.sortBy === column.id && this.normalizedSortDirection() === \"asc\" ? \"desc\" : \"asc\";\n    const source = nextDirection === \"asc\" ? this.message(\"sortAscendingLabel\") : this.message(\"sortDescendingLabel\");\n    const columnLabel = this._table_scalarText(column.ariaLabel) || this._table_scalarText(column.header);\n    return this._table_template(this._table_scalarText(source), { column: columnLabel }) || columnLabel;\n  "
+                    },
+                    {
+                        "name": "rowLabel",
+                        "parameters": [
+                            "source",
+                            "row"
+                        ],
+                        "body": "\n    const first = this.columnList()[0];\n    const name = first ? this._table_valueText(this.cellValue(first, row.item)) : row.key;\n    const rowName = name || row.key;\n    return this._table_template(this._table_scalarText(source), { row: rowName }) || rowName;\n  "
+                    },
+                    {
+                        "name": "message",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "\n    return this._table_scalarText(this[key]) || this._table_scalarText(this.messages?.[key]);\n  "
+                    },
+                    {
+                        "name": "cellValue",
+                        "parameters": [
+                            "column",
+                            "item"
+                        ],
+                        "body": "\n    return this._table_pathValue(item, this._table_scalarText(column.field).trim() || column.id);\n  "
+                    },
+                    {
+                        "name": "cellContent",
+                        "parameters": [
+                            "column",
+                            "row",
+                            "rowIndex"
+                        ],
+                        "body": "\n    const context = {\n      item: row.item,\n      rowIndex,\n      column,\n      value: this.cellValue(column, row.item),\n      depth: row.depth\n    };\n    if (typeof column.itemCell === \"function\") {\n      try {\n        return column.itemCell(row.item, rowIndex);\n      } catch (error) {\n        this.onError(error);\n        return null;\n      }\n    }\n    if (typeof column.cell === \"function\") {\n      try {\n        return column.cell(context);\n      } catch (error) {\n        this.onError(error);\n        return null;\n      }\n    }\n    return this._table_valueText(context.value);\n  "
+                    },
+                    {
+                        "name": "cellVariant",
+                        "parameters": [
+                            "column",
+                            "row",
+                            "rowIndex"
+                        ],
+                        "body": "\n    const context = {\n      item: row.item,\n      rowIndex,\n      column,\n      value: this.cellValue(column, row.item),\n      depth: row.depth\n    };\n    const variant = column.itemCellVariant ? column.itemCellVariant(row.item, rowIndex) : typeof column.cellVariant === \"function\" ? column.cellVariant(context) : column.cellVariant;\n    return [\"success\", \"warning\", \"danger\", \"muted\"].includes(variant ?? \"\") ? variant ?? \"\" : \"\";\n  "
+                    },
+                    {
+                        "name": "groupedRows",
+                        "kind": "field",
+                        "value": "() => {\n    const rows = this.visibleRows();\n    const groupPath = this._table_scalarText(this.groupBy).trim();\n    if (!groupPath) return [{ key: \"\", label: \"\", rows }];\n    const groups = /* @__PURE__ */ new Map();\n    const ungrouped = [];\n    for (const row of rows) {\n      const key = this._table_valueText(this._table_pathValue(row.item, groupPath)).trim();\n      if (!key) {\n        ungrouped.push(row);\n        continue;\n      }\n      const labelPath = this._table_scalarText(this.groupLabelBy).trim();\n      const label = labelPath ? this._table_valueText(this._table_pathValue(row.item, labelPath)) || key : key;\n      const current = groups.get(key) ?? { label, rows: [] };\n      current.rows.push(row);\n      groups.set(key, current);\n    }\n    return [\n      ...ungrouped.length ? [{ key: \"\", label: \"\", rows: ungrouped }] : [],\n      ...[...groups].sort(\n        (left, right) => left[1].label.localeCompare(right[1].label)\n      ).map(([key, group]) => ({ key, ...group }))\n    ];\n  }"
+                    },
+                    {
+                        "name": "comparator",
+                        "parameters": [],
+                        "body": "\n    const column = this.columnList().find(\n      (candidate) => candidate.id === this._table_scalarText(this.sortBy)\n    );\n    if (!column || !this.isSortable(column)) return null;\n    const direction = this.normalizedSortDirection() === \"asc\" ? 1 : -1;\n    return (left, right) => direction * (typeof column.compare === \"function\" ? column.compare(left, right) : this._table_defaultCompare(\n      this._table_pathValue(\n        left,\n        this._table_scalarText(column.sortKey).trim() || this._table_scalarText(column.field).trim() || column.id\n      ),\n      this._table_pathValue(\n        right,\n        this._table_scalarText(column.sortKey).trim() || this._table_scalarText(column.field).trim() || column.id\n      )\n    ));\n  "
+                    },
+                    {
+                        "name": "sorted",
+                        "parameters": [
+                            "nodes"
+                        ],
+                        "body": "\n    const compare = this.comparator();\n    const result = nodes.map((node) => ({\n      ...node,\n      children: this.sorted(node.children)\n    }));\n    return compare ? result.sort((left, right) => compare(left.item, right.item)) : result;\n  "
+                    },
+                    {
+                        "name": "tree",
+                        "parameters": [],
+                        "body": "\n    const items = this.itemList();\n    const itemIndex = new Map(\n      items.map((item, index) => [item, index])\n    );\n    const byKey = /* @__PURE__ */ new Map();\n    const keyCounts = /* @__PURE__ */ new Map();\n    items.forEach((item, index) => {\n      const baseKey = this.keyFor(item, index);\n      const count = keyCounts.get(baseKey) ?? 0;\n      keyCounts.set(baseKey, count + 1);\n      const key = count === 0 ? baseKey : `${baseKey}-${count}`;\n      byKey.set(key, { item, key, children: [] });\n    });\n    const roots = [];\n    const parentPath = this._table_scalarText(this.parentBy).trim();\n    const createsCycle = (key, parentKey) => {\n      const visited = /* @__PURE__ */ new Set([key]);\n      let current = parentKey;\n      while (current) {\n        if (visited.has(current)) return true;\n        visited.add(current);\n        const parent = byKey.get(current);\n        current = parent ? this._table_valueText(this._table_pathValue(parent.item, parentPath)).trim() : \"\";\n      }\n      return false;\n    };\n    for (const node of byKey.values()) {\n      const parentKey = parentPath ? this._table_valueText(this._table_pathValue(node.item, parentPath)).trim() : \"\";\n      const parent = parentKey && !createsCycle(node.key, parentKey) ? byKey.get(parentKey) : void 0;\n      if (parent) parent.children.push(node);\n      else roots.push(node);\n    }\n    const childrenPath = this._table_scalarText(this.childrenBy).trim();\n    if (childrenPath) {\n      const seen = new Set(items);\n      const nested = (item, fallbackIndex) => {\n        const key = this.keyFor(\n          item,\n          itemIndex.get(item) ?? fallbackIndex\n        );\n        const rawChildren = this._table_pathValue(item, childrenPath);\n        const children = Array.isArray(rawChildren) ? rawChildren.flatMap((value, index) => {\n          const record = this._table_dataRecord(value);\n          if (!record || seen.has(record)) return [];\n          seen.add(record);\n          return [nested(record, index)];\n        }) : [];\n        return { item, key, children };\n      };\n      return this.sorted(\n        roots.map((node, index) => {\n          const own = nested(node.item, index);\n          return {\n            ...own,\n            children: [...node.children, ...own.children]\n          };\n        })\n      );\n    }\n    return this.sorted(roots);\n  "
+                    },
+                    {
+                        "name": "visibleRows",
+                        "parameters": [],
+                        "body": "\n    const expanded = this.expandedKeySet();\n    const rows = [];\n    const append = (node, depth, parentKey) => {\n      rows.push({\n        item: node.item,\n        key: node.key,\n        depth,\n        parentKey,\n        hasChildren: node.children.length > 0\n      });\n      if (node.children.length && expanded.has(node.key))\n        node.children.forEach(\n          (child) => append(child, depth + 1, node.key)\n        );\n    };\n    this.tree().forEach((root) => append(root, 0, \"\"));\n    return rows;\n  "
+                    },
+                    {
+                        "name": "selectableRows",
+                        "kind": "field",
+                        "value": "() => {\n    return this.visibleRows().filter((row) => this.isSelectable(row.item));\n  }"
+                    },
+                    {
+                        "name": "allVisibleSelected",
+                        "kind": "field",
+                        "value": "() => {\n    const rows = this.selectableRows();\n    const selected = this.selectedKeySet();\n    return rows.length > 0 && rows.every((row) => selected.has(row.key));\n  }"
+                    },
+                    {
+                        "name": "someVisibleSelected",
+                        "kind": "field",
+                        "value": "() => {\n    const rows = this.selectableRows();\n    const selected = this.selectedKeySet();\n    return rows.some((row) => selected.has(row.key)) && !rows.every((row) => selected.has(row.key));\n  }"
+                    },
+                    {
+                        "name": "changeSort",
+                        "parameters": [
+                            "column",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (!this.isSortable(column) || this._tableDisabled()) return false;\n    const next = this.sortBy === column.id && this.normalizedSortDirection() === \"asc\" ? \"desc\" : \"asc\";\n    const detail = {\n      column,\n      sortBy: column.id,\n      sortDirection: next,\n      originalEvent\n    };\n    if (!this._tableRequest(\"beforesortchange\", detail)) return false;\n    this.sortBy = column.id;\n    this.sortDirection = next;\n    this.announcement = this._table_template(this.message(\"sortAnnouncement\"), {\n      column: column.header,\n      direction: next === \"asc\" ? this.message(\"ascendingLabel\") : this.message(\"descendingLabel\")\n    });\n    this._tableSync();\n    this._emit(\"sortchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "changeSelection",
+                        "parameters": [
+                            "keys",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this._tableDisabled()) return false;\n    const unique = [...new Set(keys)];\n    const selectedItems = this.itemList().filter(\n      (item, index) => unique.includes(this.keyFor(item, index))\n    );\n    const detail = { selectedKeys: unique, selectedItems, originalEvent };\n    if (!this._tableRequest(\"beforeselectionchange\", detail)) return false;\n    this.selectedKeys = unique;\n    this.announcement = this._table_template(this.message(\"selectionAnnouncement\"), {\n      count: unique.length\n    });\n    this._tableSync();\n    this._emit(\"selectionchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "toggleRowSelection",
+                        "parameters": [
+                            "row",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.normalizedSelectionMode() === \"none\" || !this.isSelectable(row.item))\n      return false;\n    const selected = this.selectedKeySet();\n    if (this.normalizedSelectionMode() === \"single\")\n      return this.changeSelection(\n        selected.has(row.key) ? [] : [row.key],\n        originalEvent\n      );\n    if (selected.has(row.key)) selected.delete(row.key);\n    else selected.add(row.key);\n    return this.changeSelection([...selected], originalEvent);\n  "
+                    },
+                    {
+                        "name": "toggleAllRows",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.normalizedSelectionMode() !== \"multiple\") return false;\n    const selected = this.selectedKeySet();\n    const rows = this.selectableRows();\n    if (this.allVisibleSelected())\n      rows.forEach((row) => selected.delete(row.key));\n    else rows.forEach((row) => selected.add(row.key));\n    return this.changeSelection([...selected], originalEvent);\n  "
+                    },
+                    {
+                        "name": "toggleExpanded",
+                        "parameters": [
+                            "row",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (!row.hasChildren || this._tableDisabled()) return false;\n    const expanded = this.expandedKeySet();\n    const nextExpanded = !expanded.has(row.key);\n    if (nextExpanded) expanded.add(row.key);\n    else expanded.delete(row.key);\n    const detail = {\n      item: row.item,\n      key: row.key,\n      expanded: nextExpanded,\n      expandedKeys: [...expanded],\n      originalEvent\n    };\n    if (!this._tableRequest(\"beforeexpansionchange\", detail)) return false;\n    this.expandedKeys = [...expanded];\n    this.announcement = this._table_template(this.message(\"expansionAnnouncement\"), {\n      row: this.rowLabel(\"{row}\", row),\n      state: nextExpanded ? this.message(\"expandedLabel\") : this.message(\"collapsedLabel\")\n    });\n    this._tableSync();\n    this._emit(\"expansionchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "toggleGroup",
+                        "parameters": [
+                            "key",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (!key || this._tableDisabled()) return false;\n    const collapsed = this.collapsedGroupKeySet();\n    const nextExpanded = collapsed.has(key);\n    if (nextExpanded) collapsed.delete(key);\n    else collapsed.add(key);\n    const detail = {\n      key,\n      expanded: nextExpanded,\n      collapsedGroupKeys: [...collapsed],\n      originalEvent\n    };\n    if (!this._tableRequest(\"beforegroupchange\", detail)) return false;\n    this.collapsedGroupKeys = [...collapsed];\n    this._tableSync();\n    this._emit(\"groupchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "activateRow",
+                        "parameters": [
+                            "row",
+                            "rowIndex",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (!this._table_bool(this.rowActivation) || this._tableDisabled()) return false;\n    const detail = {\n      item: row.item,\n      key: row.key,\n      index: rowIndex,\n      originalEvent\n    };\n    if (!this._tableRequest(\"beforerowactivate\", detail)) return false;\n    this.activeKey = row.key;\n    this._tableSync();\n    this._emit(\"rowactivate\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "_tableWidths",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_tableContent",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_tableAnnouncement",
+                        "kind": "field",
+                        "value": "state('')"
+                    },
+                    {
+                        "name": "_tableRadioName",
+                        "kind": "field",
+                        "value": "'cb-table-selection-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_tableLabel",
+                        "parameters": [],
+                        "body": "return this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||''"
+                    },
+                    {
+                        "name": "_tableSelected",
+                        "parameters": [],
+                        "body": "return this.normalizedSelectionMode()!=='none'"
+                    },
+                    {
+                        "name": "_tableGrouped",
+                        "parameters": [],
+                        "body": "return this.columnList().some(column=>this._table_scalarText(column.group))"
+                    },
+                    {
+                        "name": "_tableSticky",
+                        "parameters": [
+                            "index"
+                        ],
+                        "body": "return index<Math.max(0,Math.round(Number(this.props.stickyColumns())||0))"
+                    },
+                    {
+                        "name": "_tableStickyIndex",
+                        "parameters": [
+                            "index"
+                        ],
+                        "body": "return index+(this._tableSelected()?1:0)"
+                    },
+                    {
+                        "name": "_tablePixels",
+                        "parameters": [
+                            "value",
+                            "fallback"
+                        ],
+                        "body": "const number=Number.parseFloat(this._table_scalarText(value));return Number.isFinite(number)?number:fallback"
+                    },
+                    {
+                        "name": "_tableLength",
+                        "parameters": [
+                            "value",
+                            "fallback='160px'"
+                        ],
+                        "body": "\n        if(typeof value==='number'&&Number.isFinite(value))return Math.max(0,value)+'px'\n        return typeof value==='string'&&CSS.supports('width',value)?value:fallback\n    "
+                    },
+                    {
+                        "name": "_tableView",
+                        "parameters": [],
+                        "body": "\n        const columns=this.columnList(),selected=this._tableSelected(),grouped=this._tableGrouped(),disabled=this._tableDisabled()\n        const loading=this._choiceFlag(this.props.loading()),empty=!this.itemList().length||!columns.length\n        return {label:this._tableLabel(),selected,grouped,multiple:this.normalizedSelectionMode()==='multiple',\n            loading,empty:!loading&&empty,hasTable:!loading&&!empty,noSelection:disabled||!this.selectableRows().length,\n            selectAllText:this.message('selectAllLabel')||this._tableLabel(),\n            loadingRows:Math.max(1,Math.round(Number(this.props.loadingRows())||5)),loadingColumns:Math.max(1,columns.length),\n            loadingLabel:this.message('loadingLabel'),emptyLabel:this.message('emptyLabel')}\n    "
+                    },
+                    {
+                        "name": "_tableColumns",
+                        "parameters": [],
+                        "body": "\n        return this.columnList().map((column,index)=>{\n            const header=this._table_scalarText(column.header),label=this._table_scalarText(column.ariaLabel)||header,\n                sortable=this.isSortable(column),sorted=this.props.sortBy()===column.id,direction=this.normalizedSortDirection(),sticky=this._tableSticky(index)\n            return {id:column.id,header,align:column.align??'start',part:'header-cell'+(sticky?' sticky':''),hide:this._tableGrouped()&&!column.group,\n                sticky:sticky?this._tableStickyIndex(index):null,sortable,sorted,ariaSort:sortable?sorted?direction+'ending':'none':null,\n                sortIcon:sorted&&direction==='asc'?'up':'down',sortLabel:this.sortLabel(column),\n                resizeLabel:this.message('resizeColumnLabel').replaceAll('{column}',label)||header,\n                min:this._tablePixels(column.minWidth,72),max:this._tablePixels(column.maxWidth,2000),width:this._tablePixels(column.width??column.minWidth,160)}\n        })\n    "
+                    },
+                    {
+                        "name": "_tableColumnGroups",
+                        "parameters": [],
+                        "body": "\n        const cols=this.columnList(),groups=[]\n        for(let index=0;index<cols.length;){\n            const label=this._table_scalarText(cols[index].group),sticky=this._tableSticky(index)\n            let span=1\n            while(index+span<cols.length&&this._table_scalarText(cols[index+span].group)===label)span++\n            groups.push({index,label,scope:label?'colgroup':'col',span:label?span:null,rows:label?null:2,\n                part:'group-header-cell'+(sticky?' sticky':''),sticky:sticky?this._tableStickyIndex(index):null})\n            index+=span\n        }\n        return groups\n    "
+                    },
+                    {
+                        "name": "_tableBody",
+                        "parameters": [],
+                        "body": "\n        const columns=this.columnList(),expanded=this.expandedKeySet(),collapsed=this.collapsedGroupKeySet(),\n            mode=this.normalizedSelectionMode(),selected=mode!=='none',disabled=this._tableDisabled(),activation=this._choiceFlag(this.props.rowActivation())&&!disabled\n        return this.groupedRows().map(group=>{\n            const closed=collapsed.has(group.key),groupLabel=this.message(closed?'expandGroupLabel':'collapseGroupLabel').replaceAll('{group}',group.label)||group.label\n            const rows=closed?[]:group.rows.map((row,index)=>{\n                const key=row.key,active=this.props.activeKey()===key,open=expanded.has(key)\n                return {id:key,key,row,index,depth:row.depth,parent:row.parentKey,hasChildren:row.hasChildren,childData:row.depth>0?'':null,\n                    parentData:row.hasChildren?'':null,openData:row.hasChildren&&open?'':null,activeData:active?'':null,\n                    current:active?'true':null,tabindex:activation?0:null,checkboxType:mode==='single'?'radio':'checkbox',name:mode==='single'?this._tableRadioName:null,\n                    disabled:disabled||!this.isSelectable(row.item),\n                    selectionLabel:this.rowLabel(this.message('selectRowLabel'),row),\n                    expandLabel:this.rowLabel(this.message(open?'collapseRowLabel':'expandRowLabel'),row),expandIcon:open?'down':'right',\n                    cells:columns.map((column,columnIndex)=>{\n                        const custom=typeof column.cell==='function'||typeof column.itemCell==='function',sticky=this._tableSticky(columnIndex)\n                        return {id:column.id,part:'cell'+(columnIndex===0?' primary-cell':'')+(sticky?' sticky':''),\n                            sticky:sticky?this._tableStickyIndex(columnIndex):null,align:column.align??'start',variant:this.cellVariant(column,row,index),\n                            wrap:this._table_bool(column.wrap)?'':null,tree:columnIndex===0&&(row.hasChildren||row.depth>0),depth:row.depth,custom,\n                            value:custom?'':this.cellContent(column,row,index)}\n                    })}\n            })\n            return {id:group.key,key:group.key,label:group.label,show:!!group.key,count:group.rows.length,\n                colspan:columns.length+(selected?1:0),icon:closed?'right':'down',accessible:groupLabel,rows}\n        })\n    "
+                    },
+                    {
+                        "name": "_tableClear",
+                        "parameters": [
+                            "node"
+                        ],
+                        "body": "\n        const old=this._tableContent.get(node)\n        this._tableContent.delete(node)\n        try{old?.value?.unmount?.()}catch(error){this.onError?.(error)}\n        node.replaceChildren()\n    "
+                    },
+                    {
+                        "name": "_tableRenderCustom",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot\n        if(!root)return\n        const nodes=new Set(root.querySelectorAll('[part~=\"cell-content\"][data-custom=\"true\"]'))\n        for(const key of this._tableContent.keys())if(!nodes.has(key))this._tableClear(key)\n        const rows=new Map(),columns=new Map(this.columnList().map(column=>[column.id,column]))\n        for(const group of this.groupedRows())group.rows.forEach((row,index)=>rows.set(row.key,{row,index}))\n        for(const node of nodes){\n            const entry=rows.get(node.dataset.rowKey),column=columns.get(node.dataset.columnId)\n            if(!entry||!column)continue\n            const value=this.cellContent(column,entry.row,entry.index),previous=this._tableContent.get(node)\n            if(previous?.value===value)continue\n            this._tableClear(node)\n            if(value==null)continue\n            try{\n                if(value instanceof Node)node.replaceChildren(value)\n                else if(typeof value==='object'&&typeof value.render==='function')value.render(node)\n                else node.textContent=String(value)\n                this._tableContent.set(node,{value})\n            }catch(error){this.onError?.(error);node.replaceChildren()}\n        }\n    "
+                    },
+                    {
+                        "name": "_tableApplyDimensions",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,table=root?.querySelector('table[part~=\"table\"]')\n        if(!table)return\n        const columns=this.columnList(),selection=this._tableSelected()?44:0\n        const min=Math.max(320,selection+columns.reduce((sum,column)=>sum+this._tablePixels(column.minWidth??column.width,160),0))\n        table.style.setProperty('--table-resolved-min-width',min+'px')\n        table.style.inlineSize=columns.every(column=>this._tableWidths.has(column.id))?'max(100%, '+Math.ceil(columns.reduce((sum,column)=>sum+this._tableWidths.get(column.id),selection))+'px)':''\n        for(const col of root.querySelectorAll('col[data-column-id]')){\n            const column=columns.find(column=>column.id===col.dataset.columnId)\n            if(column)col.style.width=this._tableWidths.has(column.id)?this._tableWidths.get(column.id)+'px':this._tableLength(column.width??column.minWidth)\n        }\n        for(const resize of root.querySelectorAll('[part~=\"resizer\"]')){\n            const column=columns.find(column=>column.id===resize.dataset.columnId)\n            if(column)resize.setAttribute('aria-valuenow',String(Math.round(this._tableWidths.get(column.id)??this._tablePixels(column.width??column.minWidth,160))))\n        }\n        for(const index of root.querySelectorAll('[part~=\"tree-indent\"]'))index.style.setProperty('--table-depth',index.closest('tr')?.dataset.depth??0)\n        const widths=new Map(),sticky=Array.from(root.querySelectorAll('[data-sticky-index]'))\n        for(const node of sticky)if(!widths.has(Number(node.dataset.stickyIndex)))widths.set(Number(node.dataset.stickyIndex),node.getBoundingClientRect().width)\n        for(const node of sticky){\n            let offset=0\n            for(let i=0;i<Number(node.dataset.stickyIndex);i++)offset+=widths.get(i)??0\n            node.style.setProperty('--table-sticky-offset',offset+'px')\n        }\n        const header=root.querySelector('th[part~=\"selection-cell\"] input')\n        if(header){\n            const all=this.allVisibleSelected()\n            header.checked=all\n            header.indeterminate=this.someVisibleSelected()\n            header.setAttribute('aria-label',this.message(all?'deselectAllLabel':'selectAllLabel')||this._tableLabel())\n        }\n        const selected=this.selectedKeySet()\n        const rows=new Map(this.groupedRows().flatMap(group=>group.rows.map(row=>[row.key,row])))\n        for(const element of root.querySelectorAll('tr[data-row-key]')){\n            const key=element.dataset.rowKey,row=rows.get(key)\n            const input=element.querySelector('input[part~=\"selection-control\"]')\n            if(!input||!row)continue\n            const checked=selected.has(key)\n            element.toggleAttribute('data-selected',checked)\n            input.checked=checked\n            input.setAttribute('aria-label',this.rowLabel(this.message(checked?'deselectRowLabel':'selectRowLabel'),row))\n        }\n    "
+                    },
+                    {
+                        "name": "_tableSync",
+                        "parameters": [],
+                        "body": "\n        this.dataset.density=this.normalizedDensity()\n        this.toggleAttribute('data-striped',this._choiceFlag(this.props.striped()))\n        this.toggleAttribute('data-wrap',this._choiceFlag(this.props.wrap()))\n        this.toggleAttribute('data-sticky-header',this._choiceFlag(this.props.stickyHeader()))\n        this._tableAnnouncement[1](this.announcement)\n        this._tableSchedule?.()\n    "
+                    },
+                    {
+                        "name": "_mountDataTable",
+                        "parameters": [],
+                        "body": "\n        const scope=this.ownerDocument.defaultView\n        let frame,alive=true\n        const queue=()=>{\n            if(frame!==undefined||!alive)return\n            frame=scope?.requestAnimationFrame(()=>{frame=undefined;if(alive){this._tableApplyDimensions();this._tableRenderCustom()}})\n        }\n        this._tableSchedule=queue\n        const stop=effect(()=>{this._propsSnapshot();this._tableSync()})\n        const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>this._tableApplyDimensions()):null\n        resize?.observe(this)\n        return ()=>{\n            alive=false;stop();resize?.disconnect();this._tableResizeCleanup?.()\n            if(frame!==undefined)scope?.cancelAnimationFrame(frame)\n            for(const node of this._tableContent.keys())this._tableClear(node)\n            this._tableSchedule=undefined\n        }\n    "
+                    },
+                    {
+                        "name": "_tableFreeze",
+                        "parameters": [],
+                        "body": "\n        const headers=Array.from(this.shadowRoot?.querySelectorAll('th[data-column-id]:not([hidden])')??[])\n        for(const column of this.columnList()){\n            const width=headers.find(node=>node.dataset.columnId===column.id)?.getBoundingClientRect().width\n            if(width>0)this._tableWidths.set(column.id,width)\n        }\n    "
+                    },
+                    {
+                        "name": "_tableResize",
+                        "parameters": [
+                            "column",
+                            "width",
+                            "originalEvent",
+                            "announce=true"
+                        ],
+                        "body": "\n        const limit=Math.min(this._tablePixels(column.maxWidth,Infinity),Math.max(this._tablePixels(column.minWidth,72),width))\n        this._tableWidths.set(column.id,limit);this._tableApplyDimensions();this._tableSchedule?.()\n        if(announce)this._emit('columnresize',{column,width:limit,originalEvent})\n    "
+                    },
+                    {
+                        "name": "_tableResizeStart",
+                        "parameters": [
+                            "column",
+                            "handle",
+                            "event"
+                        ],
+                        "body": "\n        if(event?.button!==0||!handle)return\n        event.preventDefault();event.stopPropagation();this._tableResizeCleanup?.();this._tableFreeze()\n        const x=event.clientX,width=this._tableWidths.get(column.id)??handle.closest('th')?.getBoundingClientRect().width??160,\n            viewport=this.shadowRoot?.querySelector('[part~=\"viewport\"]'),scroll=viewport?.scrollLeft??0\n        const controller=new AbortController(),opts={signal:controller.signal}\n        const hold=()=>{if(viewport)viewport.scrollLeft=scroll}\n        const clear=()=>{\n            controller.abort()\n            if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId)\n            handle.removeAttribute('data-resizing');this.removeAttribute('data-resizing');hold();this._tableResizeCleanup=undefined\n        }\n        const finish=end=>{\n            clear();this._emit('columnresize',{column,width:this._tableWidths.get(column.id),originalEvent:end})\n        }\n        this._tableResizeCleanup=clear\n        try{handle.setPointerCapture(event.pointerId)}catch{}\n        handle.setAttribute('data-resizing','');this.setAttribute('data-resizing','')\n        handle.addEventListener('pointermove',move=>{\n            move.preventDefault();this._tableResize(column,width+move.clientX-x,move,false);hold();queueMicrotask(hold)\n        },opts)\n        for(const kind of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(kind,finish,opts)\n    "
+                    },
+                    {
+                        "name": "_tableAction",
+                        "parameters": [
+                            "action",
+                            "payload",
+                            "event"
+                        ],
+                        "body": "\n        const column=this.columnList().find(column=>column.id===payload?.column),\n            group=this.groupedRows().find(group=>group.rows.some(row=>row.key===payload?.row)),index=group?.rows.findIndex(row=>row.key===payload?.row)??-1,\n            row=group?.rows[index]\n        if(action==='activate'){\n            const interactive=event?.composedPath().some(node=>node!==event.currentTarget&&node instanceof Element&&\n                node.matches('button,a,input,select,textarea,[role=button],[role=checkbox],[role=radio],cb-button,cb-link,cb-select,cb-checkbox,cb-radio-group'))\n            if(row&&!interactive)this.activateRow(row,index,event)\n        }else if(action==='row-key'){\n            if(row&&this._choiceFlag(this.props.rowActivation())&&!this._tableDisabled()&&event?.target===event?.currentTarget&&['Enter',' '].includes(event?.key)){\n                event.preventDefault();this.activateRow(row,index,event)\n            }\n        }else if(action==='resize'&&column)this._tableResizeStart(column,event?.currentTarget,event)\n        else if(action==='resize-key'&&column&&['ArrowLeft','ArrowRight','Home','End'].includes(event?.key)){\n            event.preventDefault();this._tableFreeze()\n            const width=this._tableWidths.get(column.id)??this._tablePixels(column.width??column.minWidth,160)\n            this._tableResize(column,event.key==='Home'?this._tablePixels(column.minWidth,72):event.key==='End'?this._tablePixels(column.maxWidth,2000):\n                width+(event.key==='ArrowRight'?16:-16),event)\n        }else{\n            event?.stopPropagation()\n            if(action==='sort'&&column)this.changeSort(column,event)\n            else if(action==='expand'&&row)this.toggleExpanded(row,event)\n            else if(action==='group')this.toggleGroup(payload.group,event)\n            else if(action==='row-selection'&&row&&!this.toggleRowSelection(row,event)&&event?.currentTarget instanceof HTMLInputElement)\n                event.currentTarget.checked=this.selectedKeySet().has(row.key)\n            else if(action==='all'&&!this.toggleAllRows(event)&&event?.currentTarget instanceof HTMLInputElement){\n                event.currentTarget.checked=this.allVisibleSelected();event.currentTarget.indeterminate=this.someVisibleSelected()\n            }\n        }\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"data-table-view\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"columns\": {\n        \"op\": \"data-table-columns\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"groups\": {\n        \"op\": \"data-table-groups\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"body\": {\n        \"op\": \"data-table-body\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"announcement\": {\n        \"op\": \"data-table-announcement\",\n        \"value\": null\n    }\n} }"
                     }
-                },
-                "columns": {
-                    "op": "data-table-columns",
-                    "value": {
-                        "get": "props.items"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeDataTable = this._mountDataTable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeDataTable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
                     }
-                },
-                "groups": {
-                    "op": "data-table-groups",
-                    "value": {
-                        "get": "props.items"
-                    }
-                },
-                "body": {
-                    "op": "data-table-body",
-                    "value": {
-                        "get": "props.items"
-                    }
-                },
-                "announcement": {
-                    "op": "data-table-announcement",
-                    "value": null
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
         }
     }

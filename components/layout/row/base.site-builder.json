@@ -69,270 +69,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-row-base",
-            "observeHostSize": true,
-            "computed": {
-                "alignment": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.align"
-                    },
-                    "fallback": "stretch"
-                },
-                "legacyAlignment": {
-                    "op": "trim",
-                    "value": {
-                        "get": "props.alignItems"
-                    }
-                },
-                "spacing": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.spacing"
-                    },
-                    "entries": {
-                        "none": "start",
-                        "apart": "space-between",
-                        "around": "space-around",
-                        "even": "space-evenly",
-                        "stretch": "space-between"
-                    },
-                    "fallback": ""
-                },
-                "justifyBase": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.justify"
-                    },
-                    "fallback": "start"
-                },
-                "justify": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.spacing"
-                    },
-                    "fallback": {
-                        "get": "computed.justifyBase"
-                    }
-                },
-                "justifyOverridden": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.spacing"
-                    },
-                    "fallback": {
-                        "get": "attributes.justify"
-                    }
-                },
-                "horizontal": {
-                    "op": "token-at",
-                    "value": {
-                        "get": "props.alignItems"
-                    },
-                    "index": 0,
-                    "fallback": ""
-                },
-                "vertical": {
-                    "op": "token-at",
-                    "value": {
-                        "get": "props.alignItems"
-                    },
-                    "index": 1,
-                    "fallback": {
-                        "get": "computed.horizontal"
-                    }
-                },
-                "selfX": {
-                    "op": "token-at",
-                    "value": {
-                        "get": "props.alignSelf"
-                    },
-                    "index": 0,
-                    "fallback": ""
-                },
-                "selfY": {
-                    "op": "token-at",
-                    "value": {
-                        "get": "props.alignSelf"
-                    },
-                    "index": 1,
-                    "fallback": {
-                        "get": "computed.selfX"
-                    }
-                },
-                "hStretch": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.horizontal"
-                    },
-                    "entries": {
-                        "stretch": "stretch"
-                    },
-                    "fallback": "auto"
-                },
-                "legacyCross": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.vertical"
-                    },
-                    "entries": {
-                        "top": "flex-start",
-                        "bottom": "flex-end",
-                        "center": "center",
-                        "stretch": "stretch"
-                    },
-                    "fallback": {
-                        "get": "computed.hStretch"
-                    }
-                },
-                "legacyMain": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.horizontal"
-                    },
-                    "entries": {
-                        "left": "flex-start",
-                        "right": "flex-end",
-                        "center": "center"
-                    },
-                    "fallback": "auto"
-                },
-                "alignItems": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.legacyAlignment"
-                    },
-                    "then": {
-                        "get": "computed.legacyCross"
-                    },
-                    "else": ""
-                },
-                "justifyLegacy": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.justifyOverridden"
-                    },
-                    "then": "",
-                    "else": {
-                        "get": "computed.legacyMain"
-                    }
-                },
-                "justifyContent": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.legacyAlignment"
-                    },
-                    "then": {
-                        "get": "computed.justifyLegacy"
-                    },
-                    "else": ""
-                },
-                "selfVerticalStretch": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfY"
-                    },
-                    "entries": {
-                        "stretch": "stretch"
-                    },
-                    "fallback": "auto"
-                },
-                "selfAlign": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfX"
-                    },
-                    "entries": {
-                        "stretch": "stretch"
-                    },
-                    "fallback": {
-                        "get": "computed.selfVerticalStretch"
-                    }
-                },
-                "start": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfX"
-                    },
-                    "entries": {
-                        "right": "auto",
-                        "center": "auto"
-                    },
-                    "fallback": ""
-                },
-                "end": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfX"
-                    },
-                    "entries": {
-                        "left": "auto",
-                        "center": "auto"
-                    },
-                    "fallback": ""
-                },
-                "top": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfY"
-                    },
-                    "entries": {
-                        "bottom": "auto",
-                        "center": "auto"
-                    },
-                    "fallback": ""
-                },
-                "bottom": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.selfY"
-                    },
-                    "entries": {
-                        "top": "auto",
-                        "center": "auto"
-                    },
-                    "fallback": ""
-                },
-                "gapRaw": {
-                    "op": "scalar",
-                    "value": {
-                        "get": "props.gap"
-                    }
-                },
-                "gap": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.gapRaw"
-                    },
-                    "entries": {
-                        "none": "0",
-                        "xs": "var(--spacing-xs,4px)",
-                        "s": "var(--spacing-sm,8px)",
-                        "sm": "var(--spacing-sm,8px)",
-                        "m": "var(--spacing-md,14px)",
-                        "md": "var(--spacing-md,14px)",
-                        "l": "var(--spacing-lg,16px)",
-                        "lg": "var(--spacing-lg,16px)",
-                        "xl": "var(--spacing-xl,24px)",
-                        "2xl": "var(--spacing-2xl,32px)",
-                        "3xl": "var(--spacing-3xl,48px)"
-                    },
-                    "fallback": {
-                        "get": "computed.gapRaw"
-                    }
-                },
-                "collapseWidth": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.collapseAt"
-                    },
-                    "entries": {
-                        "sm": 480,
-                        "md": 720,
-                        "lg": 960
-                    },
-                    "fallback": null
-                }
-            },
             "hostStyles": {
                 "align-items": "computed.alignItems",
                 "justify-content": "computed.justifyContent",
@@ -371,6 +107,32 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"alignment\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.align\"\n        },\n        \"fallback\": \"stretch\"\n    },\n    \"legacyAlignment\": {\n        \"op\": \"trim\",\n        \"value\": {\n            \"get\": \"props.alignItems\"\n        }\n    },\n    \"spacing\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.spacing\"\n        },\n        \"entries\": {\n            \"none\": \"start\",\n            \"apart\": \"space-between\",\n            \"around\": \"space-around\",\n            \"even\": \"space-evenly\",\n            \"stretch\": \"space-between\"\n        },\n        \"fallback\": \"\"\n    },\n    \"justifyBase\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.justify\"\n        },\n        \"fallback\": \"start\"\n    },\n    \"justify\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.spacing\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.justifyBase\"\n        }\n    },\n    \"justifyOverridden\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.spacing\"\n        },\n        \"fallback\": {\n            \"get\": \"attributes.justify\"\n        }\n    },\n    \"horizontal\": {\n        \"op\": \"token-at\",\n        \"value\": {\n            \"get\": \"props.alignItems\"\n        },\n        \"index\": 0,\n        \"fallback\": \"\"\n    },\n    \"vertical\": {\n        \"op\": \"token-at\",\n        \"value\": {\n            \"get\": \"props.alignItems\"\n        },\n        \"index\": 1,\n        \"fallback\": {\n            \"get\": \"computed.horizontal\"\n        }\n    },\n    \"selfX\": {\n        \"op\": \"token-at\",\n        \"value\": {\n            \"get\": \"props.alignSelf\"\n        },\n        \"index\": 0,\n        \"fallback\": \"\"\n    },\n    \"selfY\": {\n        \"op\": \"token-at\",\n        \"value\": {\n            \"get\": \"props.alignSelf\"\n        },\n        \"index\": 1,\n        \"fallback\": {\n            \"get\": \"computed.selfX\"\n        }\n    },\n    \"hStretch\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.horizontal\"\n        },\n        \"entries\": {\n            \"stretch\": \"stretch\"\n        },\n        \"fallback\": \"auto\"\n    },\n    \"legacyCross\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.vertical\"\n        },\n        \"entries\": {\n            \"top\": \"flex-start\",\n            \"bottom\": \"flex-end\",\n            \"center\": \"center\",\n            \"stretch\": \"stretch\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.hStretch\"\n        }\n    },\n    \"legacyMain\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.horizontal\"\n        },\n        \"entries\": {\n            \"left\": \"flex-start\",\n            \"right\": \"flex-end\",\n            \"center\": \"center\"\n        },\n        \"fallback\": \"auto\"\n    },\n    \"alignItems\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.legacyAlignment\"\n        },\n        \"then\": {\n            \"get\": \"computed.legacyCross\"\n        },\n        \"else\": \"\"\n    },\n    \"justifyLegacy\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.justifyOverridden\"\n        },\n        \"then\": \"\",\n        \"else\": {\n            \"get\": \"computed.legacyMain\"\n        }\n    },\n    \"justifyContent\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.legacyAlignment\"\n        },\n        \"then\": {\n            \"get\": \"computed.justifyLegacy\"\n        },\n        \"else\": \"\"\n    },\n    \"selfVerticalStretch\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfY\"\n        },\n        \"entries\": {\n            \"stretch\": \"stretch\"\n        },\n        \"fallback\": \"auto\"\n    },\n    \"selfAlign\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfX\"\n        },\n        \"entries\": {\n            \"stretch\": \"stretch\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.selfVerticalStretch\"\n        }\n    },\n    \"start\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfX\"\n        },\n        \"entries\": {\n            \"right\": \"auto\",\n            \"center\": \"auto\"\n        },\n        \"fallback\": \"\"\n    },\n    \"end\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfX\"\n        },\n        \"entries\": {\n            \"left\": \"auto\",\n            \"center\": \"auto\"\n        },\n        \"fallback\": \"\"\n    },\n    \"top\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfY\"\n        },\n        \"entries\": {\n            \"bottom\": \"auto\",\n            \"center\": \"auto\"\n        },\n        \"fallback\": \"\"\n    },\n    \"bottom\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.selfY\"\n        },\n        \"entries\": {\n            \"top\": \"auto\",\n            \"center\": \"auto\"\n        },\n        \"fallback\": \"\"\n    },\n    \"gapRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.gap\"\n        }\n    },\n    \"gap\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.gapRaw\"\n        },\n        \"entries\": {\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gapRaw\"\n        }\n    },\n    \"collapseWidth\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.collapseAt\"\n        },\n        \"entries\": {\n            \"sm\": 480,\n            \"md\": 720,\n            \"lg\": 960\n        },\n        \"fallback\": null\n    }\n} }"
+                    },
+                    {
+                        "name": "_hostWidth",
+                        "kind": "field",
+                        "value": "state(undefined)"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n        const measure = () => this._hostWidth[1](this.getBoundingClientRect().width)\n        const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null\n        sizeObserver?.observe(this)\n        measure()\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-inline\": \"props.inline\",\n    \"data-align\": \"computed.alignment\",\n    \"data-justify\": \"computed.justify\",\n    \"data-wrap\": \"props.wrap\",\n    \"data-reverse\": \"props.reverse\",\n    \"data-collapsed\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"computed.collapseWidth\"\n                    }\n                },\n                {\n                    \"lte\": [\n                        {\n                            \"get\": \"host.width\"\n                        },\n                        {\n                            \"get\": \"computed.collapseWidth\"\n                        }\n                    ]\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"inline-size\": \"computed.inlineSize\",\n    \"block-size\": \"computed.blockSize\",\n    \"min-inline-size\": \"computed.minInlineSize\",\n    \"max-inline-size\": \"computed.maxInlineSize\",\n    \"min-block-size\": \"computed.minBlockSize\",\n    \"max-block-size\": \"computed.maxBlockSize\",\n    \"padding\": \"computed.padding\",\n    \"margin\": \"computed.margin\",\n    \"gap\": \"computed.gap\",\n    \"background\": \"computed.background\",\n    \"border\": \"computed.border\",\n    \"border-radius\": \"computed.radius\",\n    \"box-shadow\": \"computed.shadow\",\n    \"overflow\": \"computed.overflow\",\n    \"align-items\": \"computed.alignItems\",\n    \"justify-content\": \"computed.justifyContent\",\n    \"align-self\": \"computed.selfAlign\",\n    \"margin-inline-start\": \"computed.start\",\n    \"margin-inline-end\": \"computed.end\",\n    \"margin-block-start\": \"computed.top\",\n    \"margin-block-end\": \"computed.bottom\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n            sizeObserver?.disconnect()\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
         }
     }

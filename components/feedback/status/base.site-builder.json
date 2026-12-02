@@ -6,28 +6,25 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-status-base",
-            "computed": {
-                "title": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.value"
-                    },
-                    "fallback": {
-                        "get": "props.label"
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"title\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.value\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    },\n    \"copy\": {\n        \"op\": \"distinct-text\",\n        \"value\": {\n            \"get\": \"computed.title\"\n        },\n        \"items\": [\n            {\n                \"get\": \"props.status\"\n            }\n        ],\n        \"separator\": \" · \"\n    }\n} }"
                     }
-                },
-                "copy": {
-                    "op": "distinct-text",
-                    "value": {
-                        "get": "computed.title"
-                    },
-                    "items": [
-                        {
-                            "get": "props.status"
-                        }
-                    ],
-                    "separator": " · "
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n        const observedSlots = new Set([\n    \"content\",\n    \"actions\"\n])\n        const elementOnlySlots = new Set([])\n        const syncSlot = (slot) => {\n            if (!(slot instanceof HTMLSlotElement)) return\n            const name = slot.getAttribute('data-bfs-observe-slot')\n            if (!observedSlots.has(name)) return\n            const present = elementOnlySlots.has(name) ? slot.assignedElements().length > 0 :\n                slot.assignedNodes().some(node => node.nodeType === 1 || Boolean(node.textContent?.trim()))\n            if (this._slotContentState[0]()[name] !== present)\n                this._slotContentState[1]({ ...this._slotContentState[0](), [name]: present })\n        }\n        const slotChange = (event) => syncSlot(event.target)\n        this.shadowRoot?.addEventListener('slotchange', slotChange)\n        this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(syncSlot)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.shadowRoot?.removeEventListener('slotchange', slotChange)\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

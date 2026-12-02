@@ -80,18 +80,202 @@
             "literalStringProps": [
                 "value"
             ],
-            "computed": {
-                "rich": {
-                    "op": "rich-text-view",
-                    "value": {
-                        "get": "props.value"
+            "client": {
+                "members": [
+                    {
+                        "name": "_richText",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_richState",
+                        "kind": "field",
+                        "value": "state({formats:[],reported:false})"
+                    },
+                    {
+                        "name": "_richSet",
+                        "parameters": [
+                            "next"
+                        ],
+                        "body": "const old=this._richState[0]();if(Object.keys(next).some(key=>old[key]!==next[key]))this._richState[1]({...old,...next})"
+                    },
+                    {
+                        "name": "_richInline",
+                        "parameters": [],
+                        "body": "return this.props.variant()!=='box'"
+                    },
+                    {
+                        "name": "_richTextValue",
+                        "parameters": [],
+                        "body": "return typeof this.props.value()==='string'?this.props.value():''"
+                    },
+                    {
+                        "name": "_richClean",
+                        "parameters": [
+                            "source"
+                        ],
+                        "body": "return serializeRuns(parseRichText(source,this._richInline()))"
+                    },
+                    {
+                        "name": "_richBlocked",
+                        "parameters": [],
+                        "body": "return this.controlUnavailable()||this._choiceFlag(this.props.readOnly())"
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_richTextView",
+                        "parameters": [],
+                        "body": "\n        const inline=this._richInline(),blocked=this._richBlocked(),view=this._richState[0](),\n            accessible=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',\n            error=this.props.errorText(),invalid=!!(error||view.reported&&this.internals?.validationMessage)\n        return {variant:inline?'inline':'box',multi:String(!inline),editable:String(!blocked),tabIndex:this.controlUnavailable()?-1:0,\n            blocked,disabled:this.controlUnavailable(),accessible,invalid:invalid?'':null,ariaInvalid:invalid?'true':null,formats:view.formats}\n    "
+                    },
+                    {
+                        "name": "_richField",
+                        "parameters": [],
+                        "body": "return this.shadowRoot?.querySelector('div[part~=\"control\"][contenteditable]')"
+                    },
+                    {
+                        "name": "_syncRichText",
+                        "parameters": [],
+                        "body": "\n        const value=this._richTextValue(),cleaned=this._richClean(value)\n        if(cleaned!==value)this.value=cleaned\n        const editor=this._richField(),textarea=this.shadowRoot?.querySelector('textarea')\n        this.internals?.setFormValue(this.controlUnavailable()?null:cleaned,cleaned)\n        if(!editor||!textarea)return\n        this._editorController?.sync()\n        const plain=plainText(parseRichText(cleaned,this._richInline()))\n        textarea.value=plain\n        editor.toggleAttribute('data-empty',!plain)\n        const flags={},error=this.props.errorText()\n        if(!this._richBlocked()){\n            if(!plain&&this._choiceFlag(this.props.required()))flags.valueMissing=true\n            if(error)flags.customError=true\n        }\n        const message=flags.customError?error:flags.valueMissing?textarea.validationMessage:''\n        this.internals?.setValidity(flags,Object.keys(flags).length?(message||'Please fill out this field.'):'',editor)\n        const invalid=!!(Object.keys(flags).length&&(this._richState[0]().reported||error))\n        editor.toggleAttribute('aria-invalid',invalid)\n        if(invalid)editor.setAttribute('aria-invalid','true')\n        editor.parentElement?.toggleAttribute('data-invalid',invalid)\n    "
+                    },
+                    {
+                        "name": "_restoreRichText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const source=value instanceof FormData?value.get(this.name):value instanceof File?value.name:value\n        this.value=this._richClean(typeof source==='string'?source:'')\n        this._richSet({reported:false,formats:[]});this._syncRichText()\n    "
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const previousValue=this._richTextValue(),next=this._richClean(typeof value==='string'?value:'')\n        if(this._richBlocked()||next===previousValue)return false\n        const detail={value:next,previousValue,originalEvent}\n        if(!this._emit('beforechange',detail,true))return false\n        this.value=next;this._syncRichText();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "this._editorController?.focus(options)"
+                    },
+                    {
+                        "name": "_mountRichText",
+                        "parameters": [],
+                        "body": "\n        const editor=this._richField(),toolbar=this.shadowRoot?.querySelector('cb-rich-text-toolbar[part~=\"toolbar\"]')\n        if(!editor||!toolbar)return ()=>{}\n        const local=new AbortController(),{signal}=local\n        const listen=(target,type,callback)=>target?.addEventListener(type,callback,{signal})\n        this._editorController=new EditableTextController(editor,{\n            references:()=>this.props.references(),mentions:()=>this.props.mentions(),\n            value:()=>this._richTextValue(),commit:(value,event)=>this.setValue(value,event),\n            blocked:()=>this._richBlocked(),inline:()=>this._richInline(),\n            formatsChanged:formats=>{\n                const previous=this._richState[0]().formats\n                if(previous.length!==formats.length||previous.some((item,index)=>item!==formats[index]))this._richSet({formats})\n            },submit:()=>this.internals?.form?.requestSubmit()\n        })\n        let popup\n        popup=new EditablePopupController(toolbar,editor,()=>popup.hide(),{placement:()=> 'top-start'})\n        const toolbarState=()=>{\n            if(signal.aborted||!this.isConnected)return\n            if(this.matches(':focus-within')||toolbar.matches(':focus-within'))popup.show();else popup.hide()\n        }\n        const sync=effect(()=>{\n            this._propsSnapshot();this._formDisabledState[0]();this._richState[0]().reported;\n            this._syncRichText()\n        })\n        for(const type of ['beforeinput','input','change','action'])listen(this.shadowRoot,type,event=>{\n            if(event.target!==this)event.stopPropagation()\n        })\n        listen(this,'invalid',()=>{this._richSet({reported:true});this._syncRichText()})\n        listen(this,'focusin',toolbarState)\n        listen(this,'focusout',()=>this.ownerDocument.defaultView?.requestAnimationFrame(toolbarState))\n        listen(editor,'keydown',event=>{\n            if(event.key!=='Tab'||!event.shiftKey||!toolbar.matches(':popover-open'))return\n            const last=Array.from(toolbar.shadowRoot?.querySelectorAll('cb-button[part~=\"format\"]:not([disabled])')??[]).at(-1)\n            if(last){event.preventDefault();last.focus()}\n        })\n        listen(this.ownerDocument,'input',toolbarState)\n        listen(this.ownerDocument,'change',toolbarState)\n        return ()=>{\n            local.abort();sync();popup.dispose()\n            this._editorController?.dispose(false);this._editorController=undefined\n        }\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"rich\": {\n        \"op\": \"rich-text-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
                     }
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n        for (const name of this.constructor.literalStringAttributes ?? []) {\n            const value = this.getAttribute(name)\n            if (value !== null) this.attributeChangedCallback(name, null, value)\n        }\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n        const disposeRichText = this._mountRichText()\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n            disposeRichText()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ],
+                "imports": [
+                    {
+                        "src": "library-asset:dist/site-builder/assets/rich-text-runtime.js",
+                        "names": {
+                            "EditableTextController": "EditableTextController",
+                            "EditablePopupController": "EditablePopupController",
+                            "parseRichText": "parseRichText",
+                            "plainText": "plainText",
+                            "serializeRuns": "serializeRuns"
+                        }
+                    }
+                ]
             }
-        },
-        "formControl": {
-            "kind": "rich-text",
-            "valueProp": "value"
         }
     }
 }

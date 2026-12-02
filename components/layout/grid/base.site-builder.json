@@ -113,174 +113,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-grid-base",
-            "computed": {
-                "gridVariantCols": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.variant"
-                    },
-                    "entries": {
-                        "cards": "repeat(auto-fit,minmax(min(240px,100%),1fr))",
-                        "masonry": "repeat(auto-fit,minmax(min(240px,100%),1fr))",
-                        "holy-grail": "minmax(180px,auto) minmax(0,1fr) minmax(180px,auto)",
-                        "sidebar": "minmax(220px,auto) minmax(0,1fr)",
-                        "header-main-footer": "minmax(0,1fr)"
-                    },
-                    "fallback": "minmax(0, 1fr)"
-                },
-                "gridVariantRows": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.variant"
-                    },
-                    "entries": {
-                        "holy-grail": "auto minmax(0,1fr) auto",
-                        "sidebar": "minmax(0,1fr)",
-                        "header-main-footer": "auto minmax(0,1fr) auto"
-                    },
-                    "fallback": ""
-                },
-                "gridCols2": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.columns"
-                    },
-                    "fallback": {
-                        "get": "computed.gridVariantCols"
-                    }
-                },
-                "gridCols1": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.templateCols"
-                    },
-                    "fallback": {
-                        "get": "computed.gridCols2"
-                    }
-                },
-                "gridCols": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.templateColumns"
-                    },
-                    "fallback": {
-                        "get": "computed.gridCols1"
-                    }
-                },
-                "gridRows1": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.rows"
-                    },
-                    "fallback": {
-                        "get": "computed.gridVariantRows"
-                    }
-                },
-                "gridRows": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.templateRows"
-                    },
-                    "fallback": {
-                        "get": "computed.gridRows1"
-                    }
-                },
-                "gridAutoCols": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.autoColumns"
-                    },
-                    "fallback": {
-                        "get": "props.autoCols"
-                    }
-                },
-                "gridEmpty": {
-                    "op": "boolean-attribute",
-                    "value": {
-                        "get": "props.empty"
-                    }
-                },
-                "gridAlign": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.gridEmpty"
-                    },
-                    "then": "center",
-                    "else": {
-                        "get": "props.align"
-                    }
-                },
-                "gridJustify": {
-                    "op": "select",
-                    "value": {
-                        "get": "computed.gridEmpty"
-                    },
-                    "then": "center",
-                    "else": {
-                        "get": "props.justify"
-                    }
-                },
-                "gridColumnGap": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.gridColumnGapRaw"
-                    },
-                    "fallback": {
-                        "get": "computed.gap"
-                    }
-                },
-                "gridRowGap": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "computed.gridRowGapRaw"
-                    },
-                    "fallback": {
-                        "get": "computed.gap"
-                    }
-                },
-                "gridColumnGapRaw": {
-                    "op": "tokens",
-                    "value": {
-                        "get": "props.columnGap"
-                    },
-                    "entries": {
-                        "0": "0",
-                        "none": "0",
-                        "xs": "var(--spacing-xs,4px)",
-                        "s": "var(--spacing-sm,8px)",
-                        "sm": "var(--spacing-sm,8px)",
-                        "m": "var(--spacing-md,14px)",
-                        "md": "var(--spacing-md,14px)",
-                        "l": "var(--spacing-lg,16px)",
-                        "lg": "var(--spacing-lg,16px)",
-                        "xl": "var(--spacing-xl,24px)",
-                        "2xl": "var(--spacing-2xl,32px)",
-                        "3xl": "var(--spacing-3xl,48px)"
-                    },
-                    "limit": 4
-                },
-                "gridRowGapRaw": {
-                    "op": "tokens",
-                    "value": {
-                        "get": "props.rowGap"
-                    },
-                    "entries": {
-                        "0": "0",
-                        "none": "0",
-                        "xs": "var(--spacing-xs,4px)",
-                        "s": "var(--spacing-sm,8px)",
-                        "sm": "var(--spacing-sm,8px)",
-                        "m": "var(--spacing-md,14px)",
-                        "md": "var(--spacing-md,14px)",
-                        "l": "var(--spacing-lg,16px)",
-                        "lg": "var(--spacing-lg,16px)",
-                        "xl": "var(--spacing-xl,24px)",
-                        "2xl": "var(--spacing-2xl,32px)",
-                        "3xl": "var(--spacing-3xl,48px)"
-                    },
-                    "limit": 4
-                }
-            },
             "hostStyles": {
                 "grid-template": "props.template",
                 "grid-template-columns": "computed.gridCols",
@@ -370,6 +202,26 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"gridVariantCols\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"cards\": \"repeat(auto-fit,minmax(min(240px,100%),1fr))\",\n            \"masonry\": \"repeat(auto-fit,minmax(min(240px,100%),1fr))\",\n            \"holy-grail\": \"minmax(180px,auto) minmax(0,1fr) minmax(180px,auto)\",\n            \"sidebar\": \"minmax(220px,auto) minmax(0,1fr)\",\n            \"header-main-footer\": \"minmax(0,1fr)\"\n        },\n        \"fallback\": \"minmax(0, 1fr)\"\n    },\n    \"gridVariantRows\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"holy-grail\": \"auto minmax(0,1fr) auto\",\n            \"sidebar\": \"minmax(0,1fr)\",\n            \"header-main-footer\": \"auto minmax(0,1fr) auto\"\n        },\n        \"fallback\": \"\"\n    },\n    \"gridCols2\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.columns\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gridVariantCols\"\n        }\n    },\n    \"gridCols1\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.templateCols\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gridCols2\"\n        }\n    },\n    \"gridCols\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.templateColumns\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gridCols1\"\n        }\n    },\n    \"gridRows1\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.rows\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gridVariantRows\"\n        }\n    },\n    \"gridRows\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.templateRows\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gridRows1\"\n        }\n    },\n    \"gridAutoCols\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.autoColumns\"\n        },\n        \"fallback\": {\n            \"get\": \"props.autoCols\"\n        }\n    },\n    \"gridEmpty\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.empty\"\n        }\n    },\n    \"gridAlign\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.gridEmpty\"\n        },\n        \"then\": \"center\",\n        \"else\": {\n            \"get\": \"props.align\"\n        }\n    },\n    \"gridJustify\": {\n        \"op\": \"select\",\n        \"value\": {\n            \"get\": \"computed.gridEmpty\"\n        },\n        \"then\": \"center\",\n        \"else\": {\n            \"get\": \"props.justify\"\n        }\n    },\n    \"gridColumnGap\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.gridColumnGapRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gap\"\n        }\n    },\n    \"gridRowGap\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.gridRowGapRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.gap\"\n        }\n    },\n    \"gridColumnGapRaw\": {\n        \"op\": \"tokens\",\n        \"value\": {\n            \"get\": \"props.columnGap\"\n        },\n        \"entries\": {\n            \"0\": \"0\",\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"limit\": 4\n    },\n    \"gridRowGapRaw\": {\n        \"op\": \"tokens\",\n        \"value\": {\n            \"get\": \"props.rowGap\"\n        },\n        \"entries\": {\n            \"0\": \"0\",\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"limit\": 4\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-inline\": \"props.inline\",\n    \"data-variant\": \"props.variant\",\n    \"data-empty\": \"computed.gridEmpty\",\n    \"data-dividers\": {\n        \"when\": {\n            \"all\": [\n                {\n                    \"not\": {\n                        \"truthy\": {\n                            \"get\": \"computed.gridEmpty\"\n                        }\n                    }\n                },\n                {\n                    \"any\": [\n                        {\n                            \"not\": {\n                                \"truthy\": {\n                                    \"get\": \"props.variant\"\n                                }\n                            }\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.variant\"\n                                },\n                                \"cards\"\n                            ]\n                        }\n                    ]\n                },\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"props.autoFlow\"\n                        },\n                        \"row\"\n                    ]\n                },\n                {\n                    \"any\": [\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"horizontal\"\n                            ]\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"vertical\"\n                            ]\n                        },\n                        {\n                            \"eq\": [\n                                {\n                                    \"get\": \"props.dividers\"\n                                },\n                                \"both\"\n                            ]\n                        }\n                    ]\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"inline-size\": \"computed.inlineSize\",\n    \"block-size\": \"computed.blockSize\",\n    \"min-inline-size\": \"computed.minInlineSize\",\n    \"max-inline-size\": \"computed.maxInlineSize\",\n    \"min-block-size\": \"computed.minBlockSize\",\n    \"max-block-size\": \"computed.maxBlockSize\",\n    \"padding\": \"computed.padding\",\n    \"margin\": \"computed.margin\",\n    \"gap\": \"computed.gap\",\n    \"background\": \"computed.background\",\n    \"border\": \"computed.border\",\n    \"border-radius\": \"computed.radius\",\n    \"box-shadow\": \"computed.shadow\",\n    \"overflow\": \"computed.overflow\",\n    \"grid-template\": \"props.template\",\n    \"grid-template-columns\": \"computed.gridCols\",\n    \"grid-template-rows\": \"computed.gridRows\",\n    \"grid-template-areas\": \"props.templateAreas\",\n    \"grid-auto-columns\": \"computed.gridAutoCols\",\n    \"grid-auto-rows\": \"props.autoRows\",\n    \"grid-auto-flow\": \"props.autoFlow\",\n    \"grid-area\": \"props.area\",\n    \"align-items\": \"computed.gridAlign\",\n    \"justify-items\": \"computed.gridJustify\",\n    \"align-content\": \"props.alignContent\",\n    \"justify-content\": \"props.justifyContent\",\n    \"row-gap\": \"computed.gridRowGap\",\n    \"column-gap\": \"computed.gridColumnGap\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

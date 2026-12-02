@@ -66,10 +66,9 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 The `next` branch prepares the Cube `1.5.0-next` prerelease. It will publish
 under npm's `next` tag, without moving the stable `latest` tag.
 
-Each `site-builder.json` definition lives beside its current TypeScript component.
-Site Builder generates the component from JSON without loading the handwritten
-class. Shared bases are emitted once, and the site includes only the components
-and dependencies it uses. Existing Cube imports are unchanged.
+Each `site-builder.json` definition is the component source. Site Builder
+generates JavaScript from the definitions, emits each shared base once, and
+includes only the components the site uses. Existing Cube imports are unchanged.
 
 Register `"cube": "@beforesemicolon/cube/site-builder"` in
 `componentLibraries`, and use a component such as `"name": "cube:Toolbar"`.
@@ -84,3 +83,23 @@ Site Builder checkout when developing.
 Packing and release verification require all component definitions and the
 unfiltered Chromium comparison with the locked compiler. A filtered run or
 local compiler override cannot pass the release gate.
+
+### Component source on `next`
+
+Edit the `site-builder.json` definitions under `components/`. Keep shared
+behavior, styles, and templates in the JSON base definitions. Do not edit the
+generated TypeScript files or build output.
+
+Run `npm run generate:components` to compile the component source. A clean
+`npm run build` generates it automatically and then emits the existing npm
+and classic browser entries. Storybook and the original tests use the same
+generated source. Compatibility declarations in `components/package-api/`
+preserve existing imports and types. The browser attribute contract in
+`components/package-contracts/` preserves the public attribute names, order,
+and Playground controls. Neither contains component logic.
+
+Before a prerelease, run `npm run verify:release`. Run
+`node --import tsx scripts/compare-production-storybook.ts` with a built local
+Storybook to check its stories and Docs pages against the deployed Playground
+in both themes and both viewport sizes. The Site Builder parity suite also compares generated code to
+the pinned native Cube release, not another generated build.

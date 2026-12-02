@@ -1,0 +1,470 @@
+{
+  "modules": {
+    "data-display/CollectionBase.ts": {
+      "classes": [
+        [
+          "CollectionBase",
+          "cube-collection-base.js"
+        ]
+      ],
+      "values": {
+        "CollectionBase": [
+          "data-display/CollectionBase.ts",
+          "CollectionBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/accordion/AccordionBase.ts": {
+      "classes": [
+        [
+          "AccordionBase",
+          "cube-accordion-base.js"
+        ]
+      ],
+      "values": {
+        "AccordionBase": [
+          "data-display/accordion/AccordionBase.ts",
+          "AccordionBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/accordion/index.ts": {
+      "classes": [
+        [
+          "Accordion",
+          "cube-accordion.js"
+        ]
+      ],
+      "values": {
+        "Accordion": [
+          "data-display/accordion/index.ts",
+          "Accordion"
+        ],
+        "AccordionBase": [
+          "data-display/accordion/AccordionBase.ts",
+          "AccordionBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/avatar/AvatarBase.ts": {
+      "classes": [
+        [
+          "AvatarBase",
+          "cube-avatar-base.js"
+        ]
+      ],
+      "values": {
+        "AvatarBase": [
+          "data-display/avatar/AvatarBase.ts",
+          "AvatarBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/avatar/index.ts": {
+      "classes": [
+        [
+          "Avatar",
+          "cube-avatar.js"
+        ]
+      ],
+      "values": {
+        "Avatar": [
+          "data-display/avatar/index.ts",
+          "Avatar"
+        ],
+        "AvatarBase": [
+          "data-display/avatar/AvatarBase.ts",
+          "AvatarBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/badge/BadgeBase.ts": {
+      "classes": [
+        [
+          "BadgeBase",
+          "cube-badge-base.js"
+        ]
+      ],
+      "values": {
+        "BadgeBase": [
+          "data-display/badge/BadgeBase.ts",
+          "BadgeBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/badge/index.ts": {
+      "classes": [
+        [
+          "Badge",
+          "cube-badge.js"
+        ]
+      ],
+      "values": {
+        "Badge": [
+          "data-display/badge/index.ts",
+          "Badge"
+        ],
+        "BadgeBase": [
+          "data-display/badge/BadgeBase.ts",
+          "BadgeBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/card/CardBase.ts": {
+      "classes": [
+        [
+          "CardBase",
+          "cube-card-base.js"
+        ]
+      ],
+      "values": {
+        "CardBase": [
+          "data-display/card/CardBase.ts",
+          "CardBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/card/index.ts": {
+      "classes": [
+        [
+          "Card",
+          "cube-card.js"
+        ]
+      ],
+      "values": {
+        "Card": [
+          "data-display/card/index.ts",
+          "Card"
+        ],
+        "CardBase": [
+          "data-display/card/CardBase.ts",
+          "CardBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/code-preview/CodePreviewBase.ts": {
+      "classes": [
+        [
+          "CodePreviewBase",
+          "cube-code-preview-base.js"
+        ]
+      ],
+      "values": {
+        "CodePreviewBase": [
+          "data-display/code-preview/CodePreviewBase.ts",
+          "CodePreviewBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/code-preview/index.ts": {
+      "classes": [
+        [
+          "CodePreview",
+          "cube-code-preview.js"
+        ]
+      ],
+      "values": {
+        "CodePreview": [
+          "data-display/code-preview/index.ts",
+          "CodePreview"
+        ],
+        "CodePreviewBase": [
+          "data-display/code-preview/CodePreviewBase.ts",
+          "CodePreviewBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/expandable-section/ExpandableSectionBase.ts": {
+      "classes": [
+        [
+          "ExpandableSectionBase",
+          "cube-expandable-section-base.js"
+        ]
+      ],
+      "values": {
+        "ExpandableSectionBase": [
+          "data-display/expandable-section/ExpandableSectionBase.ts",
+          "ExpandableSectionBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/expandable-section/index.ts": {
+      "classes": [
+        [
+          "ExpandableSection",
+          "cube-expandable-section.js"
+        ]
+      ],
+      "values": {
+        "ExpandableSection": [
+          "data-display/expandable-section/index.ts",
+          "ExpandableSection"
+        ],
+        "ExpandableSectionBase": [
+          "data-display/expandable-section/ExpandableSectionBase.ts",
+          "ExpandableSectionBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/file-browser/FileBrowserBase.ts": {
+      "classes": [
+        [
+          "FileBrowserBase",
+          "cube-file-browser-base.js"
+        ]
+      ],
+      "values": {
+        "FileBrowserBase": [
+          "data-display/file-browser/FileBrowserBase.ts",
+          "FileBrowserBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/file-browser/index.ts": {
+      "classes": [
+        [
+          "FileBrowser",
+          "cube-file-browser.js"
+        ]
+      ],
+      "values": {
+        "FileBrowser": [
+          "data-display/file-browser/index.ts",
+          "FileBrowser"
+        ],
+        "FileBrowserBase": [
+          "data-display/file-browser/FileBrowserBase.ts",
+          "FileBrowserBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/key-value-pairs/KeyValuePairsBase.ts": {
+      "classes": [
+        [
+          "KeyValuePairsBase",
+          "cube-key-value-pairs-base.js"
+        ]
+      ],
+      "values": {
+        "KeyValuePairsBase": [
+          "data-display/key-value-pairs/KeyValuePairsBase.ts",
+          "KeyValuePairsBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/key-value-pairs/index.ts": {
+      "classes": [
+        [
+          "KeyValuePairs",
+          "cube-key-value-pairs.js"
+        ]
+      ],
+      "values": {
+        "KeyValuePairs": [
+          "data-display/key-value-pairs/index.ts",
+          "KeyValuePairs"
+        ],
+        "KeyValuePairsBase": [
+          "data-display/key-value-pairs/KeyValuePairsBase.ts",
+          "KeyValuePairsBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/layer-tree/LayerTreeBase.ts": {
+      "classes": [
+        [
+          "LayerTreeBase",
+          "cube-layer-tree-base.js"
+        ]
+      ],
+      "values": {
+        "LayerTreeBase": [
+          "data-display/layer-tree/LayerTreeBase.ts",
+          "LayerTreeBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/layer-tree/index.ts": {
+      "classes": [
+        [
+          "LayerTree",
+          "cube-layer-tree.js"
+        ]
+      ],
+      "values": {
+        "LayerTree": [
+          "data-display/layer-tree/index.ts",
+          "LayerTree"
+        ],
+        "LayerTreeBase": [
+          "data-display/layer-tree/LayerTreeBase.ts",
+          "LayerTreeBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/list/ListBase.ts": {
+      "classes": [
+        [
+          "ListBase",
+          "cube-scroll-list-base.js"
+        ]
+      ],
+      "values": {
+        "ListBase": [
+          "data-display/list/ListBase.ts",
+          "ListBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/list/index.ts": {
+      "classes": [
+        [
+          "List",
+          "cube-list.js"
+        ]
+      ],
+      "values": {
+        "List": [
+          "data-display/list/index.ts",
+          "List"
+        ],
+        "ListBase": [
+          "data-display/list/ListBase.ts",
+          "ListBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/table/TableBase.ts": {
+      "classes": [
+        [
+          "TableBase",
+          "cube-table-base.js"
+        ]
+      ],
+      "values": {
+        "TableBase": [
+          "data-display/table/TableBase.ts",
+          "TableBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/table/index.ts": {
+      "classes": [
+        [
+          "Table",
+          "cube-table.js"
+        ]
+      ],
+      "values": {
+        "Table": [
+          "data-display/table/index.ts",
+          "Table"
+        ],
+        "TableBase": [
+          "data-display/table/TableBase.ts",
+          "TableBase"
+        ]
+      },
+      "css": true
+    },
+    "data-display/tree/TreeBase.ts": {
+      "classes": [
+        [
+          "TreeBase",
+          "cube-tree-base.js"
+        ]
+      ],
+      "values": {
+        "TreeBase": [
+          "data-display/tree/TreeBase.ts",
+          "TreeBase"
+        ]
+      },
+      "css": false
+    },
+    "data-display/tree/index.ts": {
+      "classes": [
+        [
+          "Tree",
+          "cube-tree.js"
+        ]
+      ],
+      "values": {
+        "Tree": [
+          "data-display/tree/index.ts",
+          "Tree"
+        ],
+        "TreeBase": [
+          "data-display/tree/TreeBase.ts",
+          "TreeBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "data-display/CollectionBase.d.ts": "import { Component, type ComponentProps } from '../core/Component.js';\nimport type { StudioItem, StudioValue } from '../studio/types.js';\nexport interface CollectionProps extends ComponentProps {\n    value?: StudioValue;\n    items?: readonly StudioItem[];\n    emptyLabel?: string;\n    multiple?: boolean;\n}\n/** Item, selection, and empty-state behavior shared by simple collections. */\nexport declare abstract class CollectionBase<P extends CollectionProps = CollectionProps> extends Component<P> {\n    static observedAttributes: string[];\n    value: StudioValue;\n    items: readonly StudioItem[];\n    emptyLabel: string;\n    multiple: boolean;\n}\n",
+    "data-display/index.d.ts": "export * from './badge/index.js';\nexport * from './CollectionBase.js';\nexport * from './avatar/index.js';\nexport * from './card/index.js';\nexport * from './list/index.js';\nexport * from './table/index.js';\nexport * from './tree/index.js';\nexport * from './accordion/index.js';\nexport * from './expandable-section/index.js';\nexport * from './file-browser/index.js';\nexport * from './layer-tree/index.js';\nexport * from './code-preview/index.js';\nexport * from './key-value-pairs/index.js';\n",
+    "data-display/accordion/AccordionBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { ButtonVariant } from '../../action/button/ButtonBase.js';\nexport type AccordionVariant = 'simple' | 'container';\nexport interface AccordionTemplate {\n    render(target: ShadowRoot | HTMLElement | Element | DocumentFragment): unknown;\n}\nexport type AccordionContent = AccordionTemplate | Node | string | number | boolean | null | undefined | readonly Node[];\nexport type AccordionText = string | (() => string);\nexport interface AccordionItemContext {\n    readonly accordion: AccordionBase;\n    readonly item: AccordionItem;\n    readonly index: number;\n}\nexport interface AccordionAction {\n    readonly id: string;\n    readonly label: string;\n    readonly icon?: string;\n    readonly iconSrc?: string;\n    readonly disabled?: boolean;\n    readonly variant?: ButtonVariant;\n}\nexport interface AccordionItem {\n    readonly id: string;\n    readonly label: AccordionText;\n    readonly description?: AccordionText;\n    readonly disabled?: boolean;\n    readonly disabledReason?: string;\n    readonly expanded?: boolean;\n    readonly content?: AccordionContent;\n    /** Created on first expansion and retained while this item remains in the accordion. */\n    readonly renderItem?: () => AccordionContent;\n    readonly actions?: readonly AccordionAction[];\n    readonly renderContent?: (context: AccordionItemContext) => AccordionContent;\n    readonly renderActions?: (context: AccordionItemContext) => AccordionContent;\n    readonly slot?: string;\n}\nexport interface AccordionExpansionDetail {\n    readonly item: AccordionItem;\n    readonly id: string;\n    readonly expanded: boolean;\n    readonly expandedIds: readonly string[];\n    readonly originalEvent?: Event;\n}\nexport interface AccordionBulkExpansionDetail {\n    readonly items: readonly AccordionItem[];\n    readonly expanded: boolean;\n    readonly expandedIds: readonly string[];\n}\nexport type AccordionExpansionChangeDetail = AccordionExpansionDetail | AccordionBulkExpansionDetail;\nexport interface AccordionProps extends ComponentProps {\n    items?: readonly AccordionItem[];\n    expandedIds?: readonly string[];\n    multiple?: boolean;\n    collapsible?: boolean;\n    animated?: boolean;\n    /** Allow header actions to move below the heading in narrow containers. */\n    wrapActions?: boolean;\n    variant?: AccordionVariant;\n    headingLevel?: number;\n    emptyLabel?: string;\n}\n/** Renderer-independent accordion behavior, including expansion policy and public controls. */\nexport declare abstract class AccordionBase extends Component<AccordionProps> {\n    static observedAttributes: string[];\n    items: readonly AccordionItem[];\n    expandedIds: readonly string[];\n    multiple: boolean;\n    collapsible: boolean;\n    animated: boolean;\n    wrapActions: boolean;\n    variant: AccordionVariant;\n    headingLevel: number;\n    emptyLabel: string;\n    private initializedWithItems;\n    itemList: () => readonly AccordionItem[];\n    expansionSet(): Set<string>;\n    itemExpanded(id: string): boolean;\n    itemDisabled(item: AccordionItem): boolean;\n    itemLabel(item: AccordionItem): string;\n    itemDescription(item: AccordionItem): string;\n    resolvedVariant: () => AccordionVariant;\n    resolvedHeadingLevel: () => number;\n    expand(id: string, originalEvent?: Event): boolean;\n    collapse(id: string, originalEvent?: Event): boolean;\n    toggle(id: string, originalEvent?: Event): boolean;\n    expandAll(): boolean;\n    collapseAll(): boolean;\n    focusItem(id: string): boolean;\n    private changeExpansion;\n    private changeExpandedIds;\n}\n",
+    "data-display/accordion/base.d.ts": "export { AccordionBase } from './AccordionBase.js';\nexport type { AccordionAction, AccordionBulkExpansionDetail, AccordionContent, AccordionExpansionChangeDetail, AccordionExpansionDetail, AccordionItem, AccordionItemContext, AccordionProps, AccordionVariant, } from './AccordionBase.js';\n",
+    "data-display/accordion/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { AccordionBase } from './AccordionBase.js';\nexport declare class Accordion extends AccordionBase {\n    stylesheet: string;\n    private readonly instanceId;\n    private readonly lazyContent;\n    private rendered;\n    render(): Template;\n    private handleKey;\n    protected syncView(): void;\n}\nexport { AccordionBase };\nexport type { AccordionAction, AccordionBulkExpansionDetail, AccordionContent, AccordionExpansionChangeDetail, AccordionExpansionDetail, AccordionItem, AccordionItemContext, AccordionProps, AccordionTemplate, AccordionText, AccordionVariant, } from './AccordionBase.js';\n",
+    "data-display/avatar/AvatarBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type AvatarStatus = 'none' | 'online' | 'idle' | 'busy' | 'offline';\nexport type AvatarVariant = 'round' | 'boxy';\nexport interface AvatarRemoveDetail {\n    readonly name: string;\n    readonly originalEvent?: Event;\n}\nexport interface AvatarProps extends ComponentProps {\n    variant?: AvatarVariant;\n    name?: string;\n    src?: string;\n    initials?: string;\n    color?: string;\n    status?: AvatarStatus;\n    statusLabel?: string;\n    decorative?: boolean;\n    removable?: boolean;\n    removeLabel?: string;\n}\n/** Headless identity, fallback and presence-state behavior shared by Avatar renderers. */\nexport declare abstract class AvatarBase extends Component<AvatarProps> {\n    static observedAttributes: string[];\n    name: string;\n    variant: AvatarVariant;\n    src: string;\n    initials: string;\n    color: string;\n    status: AvatarStatus;\n    statusLabel: string;\n    decorative: boolean;\n    removable: boolean;\n    removeLabel: string;\n    get avatarInitials(): string;\n    get avatarSource(): string;\n    get avatarLabel(): string;\n    get avatarStatus(): AvatarStatus;\n    get avatarStatusLabel(): string;\n    get avatarColor(): string;\n    get avatarColorIndex(): number;\n    get avatarDecorative(): boolean;\n    protected removalLabel: () => string;\n    removeAvatar(originalEvent?: Event): boolean;\n}\n",
+    "data-display/avatar/base.d.ts": "export { AvatarBase } from './AvatarBase.js';\nexport type { AvatarProps, AvatarRemoveDetail, AvatarStatus, AvatarVariant } from './AvatarBase.js';\n",
+    "data-display/avatar/contrast.d.ts": "/** Choose the higher-contrast neutral foreground for an opaque sRGB background. */\nexport declare function avatarContrastForeground(red: number, green: number, blue: number): '#000000' | '#ffffff';\nexport declare const supportsNativeContrast: (document: Document) => boolean;\n/** Browser-native color parsing preserves CSS colors such as OKLCH/color-mix. */\nexport declare function resolvedAvatarForeground(surface: HTMLElement): string | null;\n",
+    "data-display/avatar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { AvatarBase } from './AvatarBase.js';\nexport declare class Avatar extends AvatarBase {\n    stylesheet: string;\n    private readonly failedSource;\n    render(): Template;\n    private contrastPending;\n    protected mount(): void;\n    protected syncView(): void;\n}\nexport { AvatarBase };\nexport type { AvatarProps, AvatarRemoveDetail, AvatarStatus, AvatarVariant } from './AvatarBase.js';\n",
+    "data-display/badge/BadgeBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind, StudioValue } from '../../studio/types.js';\nexport type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';\nexport interface BadgeProps extends ComponentProps {\n    value?: StudioValue;\n    tone?: BadgeTone;\n}\n/** Headless behavior for the Badge component. */\nexport declare abstract class BadgeBase extends Component<BadgeProps> {\n    static observedAttributes: string[];\n    value: StudioValue;\n    tone: BadgeTone;\n    readonly componentName = \"badge\";\n    readonly componentKind: StudioKind;\n    get badgeTone(): BadgeTone;\n    get badgeText(): string;\n}\n",
+    "data-display/badge/base.d.ts": "export { BadgeBase } from './BadgeBase.js';\nexport type { BadgeProps } from './BadgeBase.js';\n",
+    "data-display/badge/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BadgeBase } from './BadgeBase.js';\nexport declare class Badge extends BadgeBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { BadgeBase };\nexport type { BadgeProps, BadgeTone } from './BadgeBase.js';\n",
+    "data-display/card/CardBase.d.ts": "import { BoxBase, type BoxProps } from '../../layout/box/BoxBase.js';\nexport interface CardProps extends BoxProps {\n}\n/** A box surface without content or layout assumptions. */\nexport declare abstract class CardBase extends BoxBase<CardProps> {\n}\n",
+    "data-display/card/base.d.ts": "export { CardBase } from './CardBase.js';\nexport type { CardProps } from './CardBase.js';\n",
+    "data-display/card/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CardBase } from './CardBase.js';\nexport declare class Card extends CardBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { CardBase };\nexport type { CardProps } from './CardBase.js';\n",
+    "data-display/code-preview/CodePreviewBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind, StudioValue } from '../../studio/types.js';\nexport interface CodePreviewProps extends ComponentProps {\n    value?: StudioValue;\n    code?: string;\n    codeLanguage?: string;\n    copyLabel?: string;\n    copiedLabel?: string;\n}\n/** Headless behavior for the Code preview component. */\nexport declare abstract class CodePreviewBase extends Component<CodePreviewProps> {\n    static observedAttributes: string[];\n    readonly componentName = \"code-preview\";\n    readonly componentKind: StudioKind;\n    code: string;\n    codeLanguage: string;\n    copyLabel: string;\n    copiedLabel: string;\n    value: StudioValue;\n    source: () => string;\n    copyText: () => string;\n    copiedText(): string;\n}\n",
+    "data-display/code-preview/base.d.ts": "export { CodePreviewBase } from './CodePreviewBase.js';\nexport type { CodePreviewProps } from './CodePreviewBase.js';\n",
+    "data-display/code-preview/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CodePreviewBase } from './CodePreviewBase.js';\nexport declare class CodePreview extends CodePreviewBase {\n    stylesheet: string;\n    private readonly copyStatus;\n    render(): Template;\n    private copySource;\n}\nexport { CodePreviewBase };\nexport type { CodePreviewProps } from './CodePreviewBase.js';\n",
+    "data-display/expandable-section/ExpandableSectionBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ExpandableSectionVariant = 'default' | 'container' | 'footer';\nexport interface ExpandableSectionProps extends ComponentProps {\n    expanded?: boolean;\n    variant?: ExpandableSectionVariant;\n    headingLevel?: number;\n    counter?: string;\n    disableContentPadding?: boolean;\n}\nexport interface ExpandableSectionChangeDetail {\n    readonly expanded: boolean;\n    readonly originalEvent?: Event;\n}\n/** Renderer-independent disclosure state and cancelable expansion behavior. */\nexport declare abstract class ExpandableSectionBase extends Component<ExpandableSectionProps> {\n    static observedAttributes: string[];\n    expanded: boolean;\n    variant: ExpandableSectionVariant;\n    headingLevel: number;\n    counter: string;\n    disableContentPadding: boolean;\n    protected abstract syncView(): void;\n    resolvedVariant: () => ExpandableSectionVariant;\n    resolvedHeadingLevel: () => number;\n    expand(originalEvent?: Event): boolean;\n    collapse(originalEvent?: Event): boolean;\n    toggle(originalEvent?: Event): boolean;\n    private setExpanded;\n}\n",
+    "data-display/expandable-section/base.d.ts": "export { ExpandableSectionBase } from './ExpandableSectionBase.js';\nexport type { ExpandableSectionChangeDetail, ExpandableSectionProps, ExpandableSectionVariant } from './ExpandableSectionBase.js';\n",
+    "data-display/expandable-section/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ExpandableSectionBase } from './ExpandableSectionBase.js';\nexport declare class ExpandableSection extends ExpandableSectionBase {\n    stylesheet: string;\n    private readonly triggerId;\n    private readonly panelId;\n    private readonly extrasVisible;\n    render(): Template;\n    private syncExtras;\n    protected syncView(): void;\n}\nexport { ExpandableSectionBase };\nexport type { ExpandableSectionChangeDetail, ExpandableSectionProps, ExpandableSectionVariant } from './ExpandableSectionBase.js';\n",
+    "data-display/file-browser/FileBrowserBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type FileBrowserView = 'grid' | 'table';\nexport type FileBrowserSelectionMode = 'none' | 'single' | 'multiple' | 'actions';\nexport type FileBrowserSort = 'name' | 'type' | 'size' | 'modified';\nexport type FileBrowserSortDirection = 'asc' | 'desc';\nexport type FileBrowserActionScope = 'entry' | 'selection';\nexport interface FileBrowserAction {\n    id: string;\n    label: string;\n    icon?: string;\n    description?: string;\n    tone?: 'default' | 'danger';\n    group?: string;\n    disabled?: boolean;\n    hidden?: boolean;\n    selection?: 'any' | 'single';\n}\nexport interface FileBrowserEntry {\n    id: string;\n    name: string;\n    type: 'file' | 'folder';\n    parentId?: string;\n    path?: string;\n    size?: number;\n    modified?: string;\n    mime?: string;\n    thumbnail?: string;\n    description?: string;\n    metadata?: readonly string[];\n    icon?: string;\n    selectable?: boolean;\n    disabled?: boolean;\n    actions?: readonly FileBrowserAction[];\n    data?: object;\n}\nexport interface FileBrowserPathItem {\n    id: string;\n    label: string;\n}\nexport interface FileBrowserActionDetail {\n    action: FileBrowserAction;\n    scope: FileBrowserActionScope;\n    entry?: FileBrowserEntry;\n    selectedIds: readonly string[];\n    selectedEntries: readonly FileBrowserEntry[];\n    originalEvent?: Event;\n}\nexport interface FileBrowserProps extends ComponentProps {\n    entries?: readonly FileBrowserEntry[];\n    pathItems?: readonly FileBrowserPathItem[];\n    actions?: readonly FileBrowserAction[];\n    currentFolderId?: string;\n    query?: string;\n    view?: FileBrowserView;\n    sortBy?: FileBrowserSort;\n    sortDirection?: FileBrowserSortDirection;\n    selectionMode?: FileBrowserSelectionMode;\n    selectedIds?: readonly string[];\n    /** Zero means unlimited; single selection always allows at most one entry. */\n    maxSelections?: number;\n    selectionCountLabel?: string;\n    selectionLimitLabel?: string;\n    selectedFilesLabel?: string;\n    clearSelectionLabel?: string;\n    removeSelectionLabel?: string;\n    searchable?: boolean;\n    loading?: boolean;\n    toolbarEnabled?: boolean;\n    createFolderEnabled?: boolean;\n    createFolderLabel?: string;\n    createFolderDisabled?: boolean;\n    uploadEnabled?: boolean;\n    uploadLabel?: string;\n    uploading?: boolean;\n    uploadDisabled?: boolean;\n    refreshEnabled?: boolean;\n    refreshLabel?: string;\n    refreshing?: boolean;\n    refreshDisabled?: boolean;\n    actionMenuLabel?: string;\n    selectionActionsLabel?: string;\n    searchLabel?: string;\n    searchPlaceholder?: string;\n    gridViewLabel?: string;\n    tableViewLabel?: string;\n    breadcrumbLabel?: string;\n    expandPathLabel?: string;\n    rootLabel?: string;\n    nameLabel?: string;\n    typeLabel?: string;\n    sizeLabel?: string;\n    modifiedLabel?: string;\n    emptyIcon?: string;\n    emptyLabel?: string;\n    noMatchLabel?: string;\n    loadingLabel?: string;\n    openEntryLabel?: string;\n    selectEntryLabel?: string;\n    deselectEntryLabel?: string;\n    sortAscendingLabel?: string;\n    sortDescendingLabel?: string;\n}\n/** Navigation, filtering, sorting, selection, and action behavior for files and folders. */\nexport declare abstract class FileBrowserBase<P extends FileBrowserProps = FileBrowserProps> extends Component<P> {\n    static observedAttributes: string[];\n    entries: readonly FileBrowserEntry[];\n    pathItems: readonly FileBrowserPathItem[];\n    actions: readonly FileBrowserAction[];\n    currentFolderId: string;\n    query: string;\n    view: FileBrowserView;\n    sortBy: FileBrowserSort;\n    sortDirection: FileBrowserSortDirection;\n    selectionMode: FileBrowserSelectionMode;\n    selectedIds: readonly string[];\n    maxSelections: number;\n    selectionCountLabel: string;\n    selectionLimitLabel: string;\n    selectedFilesLabel: string;\n    clearSelectionLabel: string;\n    removeSelectionLabel: string;\n    searchable: boolean;\n    loading: boolean;\n    toolbarEnabled: boolean;\n    createFolderEnabled: boolean;\n    createFolderLabel: string;\n    createFolderDisabled: boolean;\n    uploadEnabled: boolean;\n    uploadLabel: string;\n    uploading: boolean;\n    uploadDisabled: boolean;\n    refreshEnabled: boolean;\n    refreshLabel: string;\n    refreshing: boolean;\n    refreshDisabled: boolean;\n    actionMenuLabel: string;\n    selectionActionsLabel: string;\n    searchLabel: string;\n    searchPlaceholder: string;\n    gridViewLabel: string;\n    tableViewLabel: string;\n    breadcrumbLabel: string;\n    expandPathLabel: string;\n    rootLabel: string;\n    nameLabel: string;\n    typeLabel: string;\n    sizeLabel: string;\n    modifiedLabel: string;\n    emptyIcon: string;\n    emptyLabel: string;\n    noMatchLabel: string;\n    loadingLabel: string;\n    openEntryLabel: string;\n    selectEntryLabel: string;\n    deselectEntryLabel: string;\n    sortAscendingLabel: string;\n    sortDescendingLabel: string;\n    private entriesInput;\n    private entriesCache;\n    private selectionInput;\n    private selectionEntriesInput;\n    private selectionCache;\n    normalizedEntries(): readonly FileBrowserEntry[];\n    selectedEntries: () => readonly FileBrowserEntry[];\n    get selectionCount(): number;\n    get selectionLimit(): number;\n    protected selectionSummary: () => string;\n    protected entrySelectable: (entry: FileBrowserEntry) => boolean;\n    protected entryDisabled: (entry: FileBrowserEntry) => boolean;\n    protected visibleSelection: (ids: readonly string[]) => readonly string[];\n    protected validSelection: (ids: readonly string[]) => boolean;\n    private allowedSelection;\n    visibleEntries: () => readonly FileBrowserEntry[];\n    resolvedPathItems(): readonly FileBrowserPathItem[];\n    setQuery(query: string, originalEvent?: Event): boolean;\n    setView(view: FileBrowserView, originalEvent?: Event): boolean;\n    navigate(folderId: string, originalEvent?: Event): boolean;\n    select(entry: FileBrowserEntry, originalEvent?: Event): boolean;\n    setSelection(ids: readonly string[], originalEvent?: Event): boolean;\n    activate(entry: FileBrowserEntry, originalEvent?: Event): boolean;\n    changeSort(sortBy: FileBrowserSort, sortDirection: FileBrowserSortDirection, originalEvent?: Event): boolean;\n    requestCreateFolder(originalEvent?: Event): boolean;\n    requestUpload(originalEvent?: Event): boolean;\n    requestRefresh(originalEvent?: Event): boolean;\n    entryActions(entry: FileBrowserEntry): readonly FileBrowserAction[];\n    selectionActions: () => readonly FileBrowserAction[];\n    triggerAction(action: FileBrowserAction, entry?: FileBrowserEntry, originalEvent?: Event): boolean;\n}\n",
+    "data-display/file-browser/base.d.ts": "export { FileBrowserBase } from './FileBrowserBase.js';\nexport type { FileBrowserAction, FileBrowserActionDetail, FileBrowserActionScope, FileBrowserEntry, FileBrowserPathItem, FileBrowserProps, FileBrowserSelectionMode, FileBrowserSort, FileBrowserSortDirection, FileBrowserView, } from './FileBrowserBase.js';\n",
+    "data-display/file-browser/file-thumbnail.d.ts": "export declare function fileThumbnailIcon(name: string, type?: 'file' | 'folder'): string;\nexport declare function supportsLocalImagePreview(file: File): boolean;\n/** Accept an explicit image URL, including extensionless generated previews. */\nexport declare function fileThumbnailUrl(value: string | undefined, base: string, filename?: string): string;\n",
+    "data-display/file-browser/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { FileBrowserBase } from './FileBrowserBase.js';\nexport declare class FileBrowser extends FileBrowserBase {\n    stylesheet: string;\n    private pendingFolderSelection;\n    render(): Template;\n    private gridTemplate;\n    private tableTemplate;\n    private showSelectedFiles;\n    private selectionButtonLabel;\n    private selectedListLabel;\n    private changeSelectedFiles;\n    private selectionTemplate;\n    private tableColumns;\n    private entryThumbnail;\n    private entryIcon;\n    private entryForId;\n    private engageEntry;\n    private openEntry;\n    private entryActionLabel;\n}\nexport { FileBrowserBase };\nexport type { FileBrowserAction, FileBrowserActionDetail, FileBrowserActionScope, FileBrowserEntry, FileBrowserPathItem, FileBrowserProps, FileBrowserSelectionMode, FileBrowserSort, FileBrowserSortDirection, FileBrowserView, } from './FileBrowserBase.js';\n",
+    "data-display/key-value-pairs/KeyValuePairsBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { Template } from '../../core/runtime.js';\n/** Return a template, DOM node, or primitive as the value content. */\nexport type KeyValueRenderer = (item: Readonly<KeyValuePairItem>) => Template | Node | string | number | null | undefined;\nexport interface KeyValuePairItem {\n    id: string;\n    label: string;\n    value?: string | number;\n    /** Use the plain value when the renderer returns null or undefined. */\n    renderValue?: KeyValueRenderer;\n}\nexport interface KeyValuePairGroup {\n    id: string;\n    label?: string;\n    items: readonly KeyValuePairItem[];\n}\nexport interface KeyValuePairsProps extends ComponentProps {\n    items?: readonly KeyValuePairItem[];\n    groups?: readonly KeyValuePairGroup[];\n    direction?: 'stacked' | 'aligned';\n    columns?: number;\n}\n/** Read-only labeled values, optionally arranged in named groups. */\nexport declare abstract class KeyValuePairsBase extends Component<KeyValuePairsProps> {\n    static observedAttributes: string[];\n    items: readonly KeyValuePairItem[];\n    groups: readonly KeyValuePairGroup[];\n    direction: 'stacked' | 'aligned';\n    columns: number;\n    protected columnStyle: () => string;\n}\n",
+    "data-display/key-value-pairs/base.d.ts": "export { KeyValuePairsBase } from './KeyValuePairsBase.js';\nexport type { KeyValuePairItem, KeyValuePairGroup, KeyValuePairsProps, KeyValueRenderer } from './KeyValuePairsBase.js';\n",
+    "data-display/key-value-pairs/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { KeyValuePairsBase } from './KeyValuePairsBase.js';\nexport declare class KeyValuePairs extends KeyValuePairsBase {\n    stylesheet: string;\n    private pairs;\n    private currentItems;\n    private hasItems;\n    render(): Template;\n}\nexport { KeyValuePairsBase };\nexport type { KeyValuePairItem, KeyValuePairGroup, KeyValuePairsProps, KeyValueRenderer } from './KeyValuePairsBase.js';\n",
+    "data-display/layer-tree/LayerTreeBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ComponentAction } from '../../core/actions.js';\nexport type LayerTreeAction = ComponentAction;\nexport interface LayerTreeActionDetail {\n    readonly id: string;\n    readonly item: LayerTreeItem;\n    readonly action: LayerTreeAction;\n    readonly originalEvent?: Event;\n}\nexport interface LayerTreeItem {\n    id: string;\n    label: string;\n    description?: string;\n    icon?: string;\n    iconSrc?: string;\n    children?: readonly LayerTreeItem[];\n    hidden?: boolean;\n    locked?: boolean;\n    disabled?: boolean;\n    renamable?: boolean;\n    draggable?: boolean;\n    actions?: readonly LayerTreeAction[];\n}\nexport type LayerDropPosition = 'before' | 'after' | 'inside';\nexport interface LayerTreeProps extends ComponentProps {\n    items?: readonly LayerTreeItem[];\n    selectedIds?: readonly string[];\n    expandedIds?: readonly string[];\n    multiple?: boolean;\n    editable?: boolean;\n    reorderable?: boolean;\n    showVisibility?: boolean;\n    showLock?: boolean;\n    emptyLabel?: string;\n    expandLabel?: string;\n    collapseLabel?: string;\n    showLabel?: string;\n    hideLabel?: string;\n    lockLabel?: string;\n    unlockLabel?: string;\n    renameLabel?: string;\n    saveLabel?: string;\n    cancelLabel?: string;\n    moveLabel?: string;\n}\n/** Accessible hierarchical selection, disclosure, editing and reorder behavior. */\nexport declare abstract class LayerTreeBase<P extends LayerTreeProps = LayerTreeProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: readonly LayerTreeItem[];\n    selectedIds: readonly string[];\n    expandedIds: readonly string[];\n    multiple: boolean;\n    editable: boolean;\n    reorderable: boolean;\n    showVisibility: boolean;\n    showLock: boolean;\n    emptyLabel: string;\n    expandLabel: string;\n    collapseLabel: string;\n    showLabel: string;\n    hideLabel: string;\n    lockLabel: string;\n    unlockLabel: string;\n    renameLabel: string;\n    saveLabel: string;\n    cancelLabel: string;\n    moveLabel: string;\n    normalizedItems: () => readonly LayerTreeItem[];\n    flattenedItems(): readonly LayerTreeItem[];\n    activateAction: (id: string, actionId: string, originalEvent?: Event) => boolean;\n    toggleExpanded(id: string, originalEvent?: Event): boolean;\n    select(id: string, additive?: boolean, originalEvent?: Event): boolean;\n    rename(id: string, label: string, originalEvent?: Event): boolean;\n    toggleVisibility(id: string, originalEvent?: Event): boolean;\n    toggleLock(id: string, originalEvent?: Event): boolean;\n    move(id: string, targetId: string, position: LayerDropPosition, originalEvent?: Event): boolean;\n    protected itemLabel(template: string, item: LayerTreeItem): string;\n    private commitItems;\n}\n",
+    "data-display/layer-tree/base.d.ts": "export { LayerTreeBase } from './LayerTreeBase.js';\nexport type { LayerTreeProps, LayerTreeItem, LayerDropPosition, LayerTreeAction, LayerTreeActionDetail } from './LayerTreeBase.js';\n",
+    "data-display/layer-tree/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { LayerTreeBase } from './LayerTreeBase.js';\nexport declare class LayerTree extends LayerTreeBase {\n    stylesheet: string;\n    private readonly editing;\n    private readonly draft;\n    private get editingId();\n    private set editingId(value);\n    private draggingId;\n    private get tree();\n    render(): Template;\n    private beginEdit;\n    private itemsTemplate;\n    private actionTemplate;\n    private containEvent;\n    private commitRename;\n    private findItem;\n    private rowNodes;\n    private isRowControl;\n    private handleKey;\n    private dragOver;\n    private drop;\n}\nexport { LayerTreeBase };\nexport type { LayerTreeProps, LayerTreeItem, LayerDropPosition, LayerTreeAction, LayerTreeActionDetail } from './LayerTreeBase.js';\n",
+    "data-display/list/ListBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nimport { type Template } from '../../core/runtime.js';\nexport type ListOrientation = 'vertical' | 'horizontal';\nexport type ListItems<T, K = number> = Iterable<T> | ReadonlyMap<K, T>;\nexport type ListRenderer<T, K = number> = (item: T, indexOrKey: K | number) => Element | Template;\nexport interface ListProps<T = string, K = number> extends CommonProps {\n    gap: string | number;\n    orientation: ListOrientation;\n    offset: number;\n    items: ListItems<T, K>;\n    renderItem: ListRenderer<T, K> | null;\n}\nexport interface ListLoadMoreDetail {\n    readonly orientation: ListOrientation;\n    readonly itemCount: number;\n    readonly scrollOffset: number;\n    readonly scrollSize: number;\n    readonly viewportSize: number;\n    readonly remaining: number;\n}\ninterface ListEntry<T, K> {\n    readonly item: T;\n    readonly key: K | number;\n}\n/** Unstyled scrolling/rendering behavior; item content belongs to the consumer. */\nexport declare abstract class ListBase<T = string, K = number> extends Component<ListProps<T, K>> {\n    static observedAttributes: string[];\n    gap: string | number;\n    orientation: ListOrientation;\n    offset: number;\n    items: ListItems<T, K>;\n    private readonly rendererState;\n    get renderItem(): ListRenderer<T, K> | null;\n    set renderItem(render: ListRenderer<T, K> | null);\n    private source;\n    private cachedEntries;\n    private nearEnd;\n    private frame;\n    protected entries: () => readonly ListEntry<T, K>[];\n    protected renderedItem: (entry: ListEntry<T, K>) => Element | Template | null;\n    protected visibleEntries: () => readonly ListEntry<T, K>[];\n    protected direction: () => ListOrientation;\n    protected itemGap: () => string;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected unmount(): void;\n    private handleScroll;\n    private queueCheck;\n    private checkEnd;\n}\nexport {};\n",
+    "data-display/list/base.d.ts": "export { ListBase } from './ListBase.js';\nexport type { ListProps, ListItems, ListRenderer, ListOrientation, ListLoadMoreDetail } from './ListBase.js';\n",
+    "data-display/list/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ListBase } from './ListBase.js';\nexport declare class List<T = string, K = number> extends ListBase<T, K> {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ListBase };\nexport type { ListProps, ListItems, ListRenderer, ListOrientation, ListLoadMoreDetail } from './ListBase.js';\n",
+    "data-display/table/TableBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { Template } from '../../core/runtime.js';\nexport type TablePrimitive = string | number | boolean | null | undefined;\nexport type TableValue = TablePrimitive | TableRecord | readonly TableValue[];\nexport interface TableRecord {\n    readonly [key: string]: TableValue;\n}\nexport type TableSelectionMode = 'none' | 'single' | 'multiple';\nexport type TableSortDirection = 'asc' | 'desc';\nexport type TableDensity = 'comfortable' | 'compact';\nexport type TableAlign = 'start' | 'center' | 'end';\nexport type TableCellVariant = 'success' | 'warning' | 'danger' | 'muted' | '';\nexport interface TableCellRenderable {\n    render(target: ShadowRoot | HTMLElement | Element | DocumentFragment): unknown;\n    unmount?(): unknown;\n}\nexport type TableCellContent = Template | TableCellRenderable | Node | string | number | boolean | null | undefined;\nexport interface TableMessages {\n    emptyLabel: string;\n    loadingLabel: string;\n    selectAllLabel: string;\n    deselectAllLabel: string;\n    selectRowLabel: string;\n    deselectRowLabel: string;\n    expandRowLabel: string;\n    collapseRowLabel: string;\n    expandGroupLabel: string;\n    collapseGroupLabel: string;\n    sortAscendingLabel: string;\n    sortDescendingLabel: string;\n    ascendingLabel: string;\n    descendingLabel: string;\n    expandedLabel: string;\n    collapsedLabel: string;\n    resizeColumnLabel: string;\n    selectionAnnouncement: string;\n    sortAnnouncement: string;\n    expansionAnnouncement: string;\n}\nexport interface TableCellContext<TItem extends object = TableRecord> {\n    readonly item: TItem;\n    readonly rowIndex: number;\n    readonly column: TableColumn<TItem>;\n    readonly value: TableValue;\n    readonly depth: number;\n}\nexport interface TableColumn<TItem extends object = TableRecord> {\n    readonly id: string;\n    readonly header: string;\n    readonly ariaLabel?: string;\n    readonly field?: string;\n    readonly cell?: (context: TableCellContext<TItem>) => TableCellContent;\n    /** Render a cell directly from its row item. */\n    readonly itemCell?: (item: TItem, rowIndex: number) => TableCellContent;\n    readonly cellVariant?: TableCellVariant | ((context: TableCellContext<TItem>) => TableCellVariant);\n    /** Resolve a cell variant directly from its row item. */\n    readonly itemCellVariant?: (item: TItem, rowIndex: number) => TableCellVariant;\n    readonly align?: TableAlign;\n    readonly width?: string | number;\n    readonly minWidth?: string | number;\n    readonly maxWidth?: string | number;\n    readonly sortable?: boolean;\n    readonly sortKey?: string;\n    readonly compare?: (left: TItem, right: TItem) => number;\n    readonly group?: string;\n    readonly hidden?: boolean;\n    readonly wrap?: boolean;\n}\nexport interface TableRowModel {\n    readonly item: TableRecord;\n    readonly key: string;\n    readonly depth: number;\n    readonly parentKey: string;\n    readonly hasChildren: boolean;\n}\nexport interface TableGroupModel {\n    readonly key: string;\n    readonly label: string;\n    readonly rows: readonly TableRowModel[];\n}\nexport interface TableProps<TItem extends object = TableRecord> extends ComponentProps {\n    items?: readonly TItem[];\n    columns?: readonly TableColumn<TItem>[];\n    loading?: boolean;\n    loadingRows?: number;\n    selectionMode?: TableSelectionMode;\n    selectedKeys?: readonly string[];\n    activeKey?: string;\n    itemKey?: string;\n    selectableField?: string;\n    sortBy?: string;\n    sortDirection?: TableSortDirection;\n    rowActivation?: boolean;\n    groupBy?: string;\n    groupLabelBy?: string;\n    parentBy?: string;\n    childrenBy?: string;\n    expandedKeys?: readonly string[];\n    collapsedGroupKeys?: readonly string[];\n    resizable?: boolean;\n    stickyHeader?: boolean;\n    stickyColumns?: number;\n    striped?: boolean;\n    wrap?: boolean;\n    density?: TableDensity;\n    emptyLabel?: string;\n    loadingLabel?: string;\n    selectAllLabel?: string;\n    deselectAllLabel?: string;\n    selectRowLabel?: string;\n    deselectRowLabel?: string;\n    expandRowLabel?: string;\n    collapseRowLabel?: string;\n    expandGroupLabel?: string;\n    collapseGroupLabel?: string;\n    sortAscendingLabel?: string;\n    sortDescendingLabel?: string;\n    ascendingLabel?: string;\n    descendingLabel?: string;\n    expandedLabel?: string;\n    collapsedLabel?: string;\n    resizeColumnLabel?: string;\n    selectionAnnouncement?: string;\n    sortAnnouncement?: string;\n    expansionAnnouncement?: string;\n    messages?: Partial<TableMessages> | null;\n}\n/** Renderer-independent table behavior: sorting, selection, grouping and tree expansion. */\nexport declare abstract class TableBase extends Component<TableProps> {\n    static observedAttributes: string[];\n    items: readonly TableRecord[];\n    columns: readonly TableColumn[];\n    loading: boolean;\n    loadingRows: number;\n    selectionMode: TableSelectionMode;\n    selectedKeys: readonly string[];\n    activeKey: string;\n    itemKey: string;\n    selectableField: string;\n    sortBy: string;\n    sortDirection: TableSortDirection;\n    rowActivation: boolean;\n    groupBy: string;\n    groupLabelBy: string;\n    parentBy: string;\n    childrenBy: string;\n    expandedKeys: readonly string[];\n    collapsedGroupKeys: readonly string[];\n    resizable: boolean;\n    stickyHeader: boolean;\n    stickyColumns: number;\n    striped: boolean;\n    wrap: boolean;\n    density: TableDensity;\n    emptyLabel: string;\n    loadingLabel: string;\n    selectAllLabel: string;\n    deselectAllLabel: string;\n    selectRowLabel: string;\n    deselectRowLabel: string;\n    expandRowLabel: string;\n    collapseRowLabel: string;\n    expandGroupLabel: string;\n    collapseGroupLabel: string;\n    sortAscendingLabel: string;\n    sortDescendingLabel: string;\n    ascendingLabel: string;\n    descendingLabel: string;\n    expandedLabel: string;\n    collapsedLabel: string;\n    resizeColumnLabel: string;\n    selectionAnnouncement: string;\n    sortAnnouncement: string;\n    expansionAnnouncement: string;\n    messages: Partial<TableMessages> | null;\n    protected announcement: string;\n    protected itemList: () => readonly TableRecord[];\n    protected columnList: () => readonly TableColumn[];\n    protected read(item: TableRecord, path: string): TableValue;\n    protected keyFor(item: TableRecord, index: number): string;\n    protected isSelectable(item: TableRecord): boolean;\n    protected selectedKeySet(): Set<string>;\n    protected expandedKeySet(): Set<string>;\n    protected collapsedGroupKeySet(): Set<string>;\n    protected normalizedSelectionMode: () => TableSelectionMode;\n    protected normalizedSortDirection(): TableSortDirection;\n    protected normalizedDensity(): TableDensity;\n    protected isSortable(column: TableColumn): boolean;\n    protected sortLabel(column: TableColumn): string;\n    protected rowLabel(source: string, row: TableRowModel): string;\n    message(key: keyof TableMessages): string;\n    protected cellValue(column: TableColumn, item: TableRecord): TableValue;\n    protected cellContent(column: TableColumn, row: TableRowModel, rowIndex: number): TableCellContent;\n    protected cellVariant(column: TableColumn, row: TableRowModel, rowIndex: number): TableCellVariant;\n    protected groupedRows: () => readonly TableGroupModel[];\n    private comparator;\n    private sorted;\n    private tree;\n    private visibleRows;\n    protected selectableRows: () => readonly TableRowModel[];\n    protected allVisibleSelected: () => boolean;\n    protected someVisibleSelected: () => boolean;\n    protected changeSort(column: TableColumn, originalEvent?: Event): boolean;\n    protected changeSelection(keys: readonly string[], originalEvent?: Event): boolean;\n    protected toggleRowSelection(row: TableRowModel, originalEvent?: Event): boolean;\n    protected toggleAllRows(originalEvent?: Event): boolean;\n    protected toggleExpanded(row: TableRowModel, originalEvent?: Event): boolean;\n    protected toggleGroup(key: string, originalEvent?: Event): boolean;\n    protected activateRow(row: TableRowModel, rowIndex: number, originalEvent?: Event): boolean;\n}\n",
+    "data-display/table/base.d.ts": "export { TableBase } from './TableBase.js';\nexport type { TableAlign, TableCellContent, TableCellContext, TableCellRenderable, TableCellVariant, TableColumn, TableDensity, TableGroupModel, TablePrimitive, TableProps, TableRecord, TableRowModel, TableSelectionMode, TableSortDirection, TableValue, TableMessages, } from './TableBase.js';\n",
+    "data-display/table/cell-content.d.ts": "import type { TableBase, TableCellContent } from './TableBase.js';\n/** Mounts consumer-supplied nodes and renderables into the table's cell templates. */\nexport declare class TableCellMounts {\n    private readonly onError;\n    private readonly mountedCellContent;\n    constructor(onError: TableBase['onError']);\n    retain(containers: ReadonlySet<HTMLElement>): void;\n    dispose(): void;\n    mount(container: HTMLElement, content: TableCellContent): void;\n    private clear;\n    private isCellRenderable;\n}\n",
+    "data-display/table/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TableBase } from './TableBase.js';\nexport declare class Table extends TableBase {\n    stylesheet: string;\n    private readonly radioName;\n    private readonly widths;\n    private readonly offsets;\n    private readonly liveText;\n    private readonly cellMounts;\n    private get columnWidths();\n    private get container();\n    private get viewport();\n    private grouped;\n    private selected;\n    private sticky;\n    private stickyIndex;\n    private stickyStyle;\n    private columnGroups;\n    private tableStyle;\n    private iconAction;\n    render(): Template;\n    private headerTemplate;\n    private rowTemplate;\n    private cellTemplate;\n    protected mount(): void;\n    protected unmount(): void;\n    protected update(name: string): void;\n    protected syncView(): void;\n    private renderCellContents;\n    private resizeKey;\n    private startResize;\n    private resizeColumn;\n    private freezeColumnWidths;\n    private applyStickyOffsets;\n    private isInteractiveEvent;\n}\nexport { TableBase };\nexport type { TableAlign, TableCellContent, TableCellContext, TableCellRenderable, TableCellVariant, TableColumn, TableDensity, TableGroupModel, TableMessages, TablePrimitive, TableProps, TableRecord, TableRowModel, TableSelectionMode, TableSortDirection, TableValue, } from './TableBase.js';\n",
+    "data-display/tree/TreeBase.d.ts": "import { CollectionBase, type CollectionProps } from '../CollectionBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface TreeProps extends CollectionProps {\n}\n/** Headless behavior for the Tree component. */\nexport declare abstract class TreeBase extends CollectionBase<TreeProps> {\n    readonly componentName = \"tree\";\n    readonly componentKind: StudioKind;\n}\n",
+    "data-display/tree/base.d.ts": "export { TreeBase } from './TreeBase.js';\nexport type { TreeProps } from './TreeBase.js';\n",
+    "data-display/tree/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TreeBase } from './TreeBase.js';\nexport declare class Tree extends TreeBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { TreeBase };\nexport type { TreeProps } from './TreeBase.js';\n"
+  }
+}

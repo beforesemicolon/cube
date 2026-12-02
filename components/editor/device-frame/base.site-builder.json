@@ -50,173 +50,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-device-frame-base",
-            "computed": {
-                "preset": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.device"
-                    },
-                    "entries": {
-                        "desktop": "desktop",
-                        "tablet": "tablet",
-                        "mobile": "mobile",
-                        "custom": "custom"
-                    },
-                    "fallback": "desktop"
-                },
-                "display": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "mobile": "260px",
-                        "tablet": "390px"
-                    },
-                    "fallback": "660px"
-                },
-                "bezel": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "desktop": "12px",
-                        "tablet": "18px"
-                    },
-                    "fallback": "14px 9px"
-                },
-                "radius": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "desktop": "8px",
-                        "tablet": "22px"
-                    },
-                    "fallback": "28px"
-                },
-                "screenRadius": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "desktop": "2px",
-                        "tablet": "10px"
-                    },
-                    "fallback": "20px"
-                },
-                "userWidth": {
-                    "op": "number",
-                    "value": {
-                        "get": "props.width"
-                    },
-                    "min": 1,
-                    "default": 1280
-                },
-                "userHeight": {
-                    "op": "number",
-                    "value": {
-                        "get": "props.height"
-                    },
-                    "min": 1,
-                    "default": 720
-                },
-                "width": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "desktop": 1440,
-                        "tablet": 768,
-                        "mobile": 390
-                    },
-                    "fallback": {
-                        "get": "computed.userWidth"
-                    }
-                },
-                "height": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "computed.preset"
-                    },
-                    "entries": {
-                        "desktop": 900,
-                        "tablet": 1024,
-                        "mobile": 844
-                    },
-                    "fallback": {
-                        "get": "computed.userHeight"
-                    }
-                },
-                "portrait": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.orientation"
-                    },
-                    "entries": {
-                        "portrait": true
-                    },
-                    "fallback": false
-                },
-                "ratio": {
-                    "op": "aspect-ratio",
-                    "value": {
-                        "get": "computed.width"
-                    },
-                    "height": {
-                        "get": "computed.height"
-                    },
-                    "portrait": {
-                        "get": "computed.portrait"
-                    }
-                },
-                "control": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.showOrientationControl"
-                    },
-                    "entries": {
-                        "true": true,
-                        "": true,
-                        "false": false
-                    },
-                    "fallback": true
-                },
-                "chrome": {
-                    "op": "lookup",
-                    "value": {
-                        "get": "props.showChrome"
-                    },
-                    "entries": {
-                        "true": "true",
-                        "": "true",
-                        "false": "false"
-                    },
-                    "fallback": "true"
-                },
-                "name": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.accessibleLabel"
-                    },
-                    "fallback": {
-                        "get": "props.label"
-                    }
-                },
-                "screenName": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.screenLabel"
-                    },
-                    "fallback": {
-                        "get": "computed.name"
-                    }
-                }
-            },
             "hostStyles": {
                 "--cb-device-display-width": "computed.display",
                 "--cb-device-ratio": "computed.ratio",
@@ -224,27 +57,37 @@
                 "--cb-device-radius": "computed.radius",
                 "--cb-device-screen-radius": "computed.screenRadius"
             },
-            "commands": {
-                "toggleOrientation": {
-                    "when": {
-                        "not": {
-                            "truthy": {
-                                "get": "props.disabled"
-                            }
-                        }
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"preset\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.device\"\n        },\n        \"entries\": {\n            \"desktop\": \"desktop\",\n            \"tablet\": \"tablet\",\n            \"mobile\": \"mobile\",\n            \"custom\": \"custom\"\n        },\n        \"fallback\": \"desktop\"\n    },\n    \"display\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"mobile\": \"260px\",\n            \"tablet\": \"390px\"\n        },\n        \"fallback\": \"660px\"\n    },\n    \"bezel\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"desktop\": \"12px\",\n            \"tablet\": \"18px\"\n        },\n        \"fallback\": \"14px 9px\"\n    },\n    \"radius\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"desktop\": \"8px\",\n            \"tablet\": \"22px\"\n        },\n        \"fallback\": \"28px\"\n    },\n    \"screenRadius\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"desktop\": \"2px\",\n            \"tablet\": \"10px\"\n        },\n        \"fallback\": \"20px\"\n    },\n    \"userWidth\": {\n        \"op\": \"number\",\n        \"value\": {\n            \"get\": \"props.width\"\n        },\n        \"min\": 1,\n        \"default\": 1280\n    },\n    \"userHeight\": {\n        \"op\": \"number\",\n        \"value\": {\n            \"get\": \"props.height\"\n        },\n        \"min\": 1,\n        \"default\": 720\n    },\n    \"width\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"desktop\": 1440,\n            \"tablet\": 768,\n            \"mobile\": 390\n        },\n        \"fallback\": {\n            \"get\": \"computed.userWidth\"\n        }\n    },\n    \"height\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"computed.preset\"\n        },\n        \"entries\": {\n            \"desktop\": 900,\n            \"tablet\": 1024,\n            \"mobile\": 844\n        },\n        \"fallback\": {\n            \"get\": \"computed.userHeight\"\n        }\n    },\n    \"portrait\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.orientation\"\n        },\n        \"entries\": {\n            \"portrait\": true\n        },\n        \"fallback\": false\n    },\n    \"ratio\": {\n        \"op\": \"aspect-ratio\",\n        \"value\": {\n            \"get\": \"computed.width\"\n        },\n        \"height\": {\n            \"get\": \"computed.height\"\n        },\n        \"portrait\": {\n            \"get\": \"computed.portrait\"\n        }\n    },\n    \"control\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.showOrientationControl\"\n        },\n        \"entries\": {\n            \"true\": true,\n            \"\": true,\n            \"false\": false\n        },\n        \"fallback\": true\n    },\n    \"chrome\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.showChrome\"\n        },\n        \"entries\": {\n            \"true\": \"true\",\n            \"\": \"true\",\n            \"false\": \"false\"\n        },\n        \"fallback\": \"true\"\n    },\n    \"name\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    },\n    \"screenName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.screenLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.name\"\n        }\n    }\n} }"
                     },
-                    "before": "beforechange",
-                    "toggle": {
-                        "prop": "orientation",
-                        "options": [
-                            "portrait",
-                            "landscape"
+                    {
+                        "name": "_declaredCommands",
+                        "kind": "field",
+                        "value": "{ ...this._declaredCommands, ...{\n    \"toggleOrientation\": {\n        \"when\": {\n            \"not\": {\n                \"truthy\": {\n                    \"get\": \"props.disabled\"\n                }\n            }\n        },\n        \"before\": \"beforechange\",\n        \"toggle\": {\n            \"prop\": \"orientation\",\n            \"options\": [\n                \"portrait\",\n                \"landscape\"\n            ],\n            \"previous\": true,\n            \"value\": true\n        },\n        \"after\": \"change\"\n    }\n} }"
+                    },
+                    {
+                        "name": "toggleOrientation",
+                        "parameters": [
+                            "originalEvent"
                         ],
-                        "previous": true,
-                        "value": true
-                    },
-                    "after": "change"
-                }
+                        "body": " return this._command(\"toggleOrientation\", originalEvent) "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"--cb-device-display-width\": \"computed.display\",\n    \"--cb-device-ratio\": \"computed.ratio\",\n    \"--cb-device-bezel\": \"computed.bezel\",\n    \"--cb-device-radius\": \"computed.radius\",\n    \"--cb-device-screen-radius\": \"computed.screenRadius\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     },

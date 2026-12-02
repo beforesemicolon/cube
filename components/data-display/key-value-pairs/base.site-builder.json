@@ -68,44 +68,25 @@
             "hostStyles": {
                 "--cb-key-value-columns": "computed.columnStyle"
             },
-            "computed": {
-                "items": {
-                    "op": "array",
-                    "value": {
-                        "get": "props.items"
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"items\": {\n        \"op\": \"array\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"groups\": {\n        \"op\": \"array\",\n        \"value\": {\n            \"get\": \"props.groups\"\n        }\n    },\n    \"columns\": {\n        \"op\": \"clamp\",\n        \"value\": {\n            \"get\": \"props.columns\"\n        },\n        \"default\": 1,\n        \"min\": 1,\n        \"max\": 6,\n        \"round\": \"floor\"\n    },\n    \"columnStyle\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"computed.columns\"\n        }\n    },\n    \"accessibleName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    }\n} }"
                     }
-                },
-                "groups": {
-                    "op": "array",
-                    "value": {
-                        "get": "props.groups"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"--cb-key-value-columns\": \"computed.columnStyle\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
                     }
-                },
-                "columns": {
-                    "op": "clamp",
-                    "value": {
-                        "get": "props.columns"
-                    },
-                    "default": 1,
-                    "min": 1,
-                    "max": 6,
-                    "round": "floor"
-                },
-                "columnStyle": {
-                    "op": "scalar",
-                    "value": {
-                        "get": "computed.columns"
-                    }
-                },
-                "accessibleName": {
-                    "op": "coalesce",
-                    "value": {
-                        "get": "props.accessibleLabel"
-                    },
-                    "fallback": {
-                        "get": "props.label"
-                    }
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

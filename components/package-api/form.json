@@ -1,0 +1,1224 @@
+{
+  "modules": {
+    "form/ChoiceControlBase.ts": {
+      "classes": [
+        [
+          "ChoiceControlBase",
+          "cube-choice-control-base.js"
+        ]
+      ],
+      "values": {
+        "ChoiceControlBase": [
+          "form/ChoiceControlBase.ts",
+          "ChoiceControlBase"
+        ]
+      },
+      "css": false
+    },
+    "form/FormControlBase.ts": {
+      "classes": [
+        [
+          "FormControlBase",
+          "cube-form-control-base.js"
+        ],
+        [
+          "FieldControlBase",
+          "cube-field-control-base.js"
+        ]
+      ],
+      "values": {
+        "FormControlBase": [
+          "form/FormControlBase.ts",
+          "FormControlBase"
+        ],
+        "FieldControlBase": [
+          "form/FormControlBase.ts",
+          "FieldControlBase"
+        ]
+      },
+      "css": false
+    },
+    "form/NumericInputBase.ts": {
+      "classes": [
+        [
+          "NumericInputBase",
+          "cube-numeric-input-base.js"
+        ]
+      ],
+      "values": {
+        "NumericInputBase": [
+          "form/NumericInputBase.ts",
+          "NumericInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/calendar/CalendarBase.ts": {
+      "classes": [
+        [
+          "CalendarBase",
+          "cube-calendar-base.js"
+        ]
+      ],
+      "values": {
+        "CalendarBase": [
+          "form/calendar/CalendarBase.ts",
+          "CalendarBase"
+        ]
+      },
+      "css": false
+    },
+    "form/calendar/index.ts": {
+      "classes": [
+        [
+          "Calendar",
+          "cube-calendar.js"
+        ]
+      ],
+      "values": {
+        "Calendar": [
+          "form/calendar/index.ts",
+          "Calendar"
+        ],
+        "CalendarBase": [
+          "form/calendar/CalendarBase.ts",
+          "CalendarBase"
+        ]
+      },
+      "css": true
+    },
+    "form/checkbox/CheckboxBase.ts": {
+      "classes": [
+        [
+          "CheckboxBase",
+          "cube-checkbox-base.js"
+        ]
+      ],
+      "values": {
+        "CheckboxBase": [
+          "form/checkbox/CheckboxBase.ts",
+          "CheckboxBase"
+        ]
+      },
+      "css": false
+    },
+    "form/checkbox/index.ts": {
+      "classes": [
+        [
+          "Checkbox",
+          "cube-checkbox.js"
+        ]
+      ],
+      "values": {
+        "Checkbox": [
+          "form/checkbox/index.ts",
+          "Checkbox"
+        ],
+        "CheckboxBase": [
+          "form/checkbox/CheckboxBase.ts",
+          "CheckboxBase"
+        ]
+      },
+      "css": true
+    },
+    "form/code-editor/CodeEditorBase.ts": {
+      "classes": [
+        [
+          "CodeEditorBase",
+          "cube-code-editor-base.js"
+        ]
+      ],
+      "values": {
+        "CodeEditorBase": [
+          "form/code-editor/CodeEditorBase.ts",
+          "CodeEditorBase"
+        ]
+      },
+      "css": false
+    },
+    "form/code-editor/index.ts": {
+      "classes": [
+        [
+          "CodeEditor",
+          "cube-code-editor.js"
+        ]
+      ],
+      "values": {
+        "CodeEditor": [
+          "form/code-editor/index.ts",
+          "CodeEditor"
+        ],
+        "CodeEditorBase": [
+          "form/code-editor/CodeEditorBase.ts",
+          "CodeEditorBase"
+        ]
+      },
+      "css": true
+    },
+    "form/combobox/ComboboxBase.ts": {
+      "classes": [
+        [
+          "ComboboxBase",
+          "cube-combobox-base.js"
+        ]
+      ],
+      "values": {
+        "ComboboxBase": [
+          "form/combobox/ComboboxBase.ts",
+          "ComboboxBase"
+        ]
+      },
+      "css": false
+    },
+    "form/combobox/index.ts": {
+      "classes": [
+        [
+          "Combobox",
+          "cube-combobox.js"
+        ]
+      ],
+      "values": {
+        "Combobox": [
+          "form/combobox/index.ts",
+          "Combobox"
+        ],
+        "ComboboxBase": [
+          "form/combobox/ComboboxBase.ts",
+          "ComboboxBase"
+        ]
+      },
+      "css": true
+    },
+    "form/css-value-input/CssValueInputBase.ts": {
+      "classes": [
+        [
+          "CssValueInputBase",
+          "cube-css-value-input-base.js"
+        ]
+      ],
+      "values": {
+        "CssValueInputBase": [
+          "form/css-value-input/CssValueInputBase.ts",
+          "CssValueInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/css-value-input/index.ts": {
+      "classes": [
+        [
+          "CssValueInput",
+          "cube-css-value-input.js"
+        ]
+      ],
+      "values": {
+        "CssValueInput": [
+          "form/css-value-input/index.ts",
+          "CssValueInput"
+        ],
+        "CssValueInputBase": [
+          "form/css-value-input/CssValueInputBase.ts",
+          "CssValueInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/date-picker/DatePickerBase.ts": {
+      "classes": [
+        [
+          "DatePickerBase",
+          "cube-date-picker-base.js"
+        ]
+      ],
+      "values": {
+        "DatePickerBase": [
+          "form/date-picker/DatePickerBase.ts",
+          "DatePickerBase"
+        ]
+      },
+      "css": false
+    },
+    "form/date-picker/index.ts": {
+      "classes": [
+        [
+          "DatePicker",
+          "cube-date-picker.js"
+        ]
+      ],
+      "values": {
+        "DatePicker": [
+          "form/date-picker/index.ts",
+          "DatePicker"
+        ],
+        "DatePickerBase": [
+          "form/date-picker/DatePickerBase.ts",
+          "DatePickerBase"
+        ]
+      },
+      "css": true
+    },
+    "form/editable-label/EditableLabelBase.ts": {
+      "classes": [
+        [
+          "EditableLabelBase",
+          "cube-editable-label-base.js"
+        ]
+      ],
+      "values": {
+        "EditableLabelBase": [
+          "form/editable-label/EditableLabelBase.ts",
+          "EditableLabelBase"
+        ]
+      },
+      "css": false
+    },
+    "form/editable-label/index.ts": {
+      "classes": [
+        [
+          "EditableLabel",
+          "cube-editable-label.js"
+        ]
+      ],
+      "values": {
+        "EditableLabel": [
+          "form/editable-label/index.ts",
+          "EditableLabel"
+        ],
+        "EditableLabelBase": [
+          "form/editable-label/EditableLabelBase.ts",
+          "EditableLabelBase"
+        ]
+      },
+      "css": true
+    },
+    "form/editable-list/EditableListBase.ts": {
+      "classes": [
+        [
+          "EditableListBase",
+          "cube-editable-list-base.js"
+        ]
+      ],
+      "values": {
+        "EditableListBase": [
+          "form/editable-list/EditableListBase.ts",
+          "EditableListBase"
+        ]
+      },
+      "css": false
+    },
+    "form/editable-list/index.ts": {
+      "classes": [
+        [
+          "EditableList",
+          "cube-editable-list.js"
+        ]
+      ],
+      "values": {
+        "EditableList": [
+          "form/editable-list/index.ts",
+          "EditableList"
+        ],
+        "EditableListBase": [
+          "form/editable-list/EditableListBase.ts",
+          "EditableListBase"
+        ]
+      },
+      "css": true
+    },
+    "form/field/FieldBase.ts": {
+      "classes": [
+        [
+          "FieldBase",
+          "cube-field-base.js"
+        ]
+      ],
+      "values": {
+        "FieldBase": [
+          "form/field/FieldBase.ts",
+          "FieldBase"
+        ]
+      },
+      "css": false
+    },
+    "form/field/index.ts": {
+      "classes": [
+        [
+          "Field",
+          "cube-field.js"
+        ]
+      ],
+      "values": {
+        "Field": [
+          "form/field/index.ts",
+          "Field"
+        ],
+        "FieldBase": [
+          "form/field/FieldBase.ts",
+          "FieldBase"
+        ]
+      },
+      "css": true
+    },
+    "form/file-picker/FilePickerBase.ts": {
+      "classes": [
+        [
+          "FilePickerBase",
+          "cube-file-picker-base.js"
+        ]
+      ],
+      "values": {
+        "FilePickerBase": [
+          "form/file-picker/FilePickerBase.ts",
+          "FilePickerBase"
+        ]
+      },
+      "css": false
+    },
+    "form/file-picker/index.ts": {
+      "classes": [
+        [
+          "FilePicker",
+          "cube-file-picker.js"
+        ]
+      ],
+      "values": {
+        "FilePicker": [
+          "form/file-picker/index.ts",
+          "FilePicker"
+        ],
+        "FilePickerBase": [
+          "form/file-picker/FilePickerBase.ts",
+          "FilePickerBase"
+        ]
+      },
+      "css": true
+    },
+    "form/file-queue/FileQueueBase.ts": {
+      "classes": [
+        [
+          "FileQueueBase",
+          "cube-file-queue-base.js"
+        ]
+      ],
+      "values": {
+        "FileQueueBase": [
+          "form/file-queue/FileQueueBase.ts",
+          "FileQueueBase"
+        ]
+      },
+      "css": false
+    },
+    "form/file-queue/index.ts": {
+      "classes": [
+        [
+          "FileQueue",
+          "cube-file-queue.js"
+        ]
+      ],
+      "values": {
+        "FileQueue": [
+          "form/file-queue/index.ts",
+          "FileQueue"
+        ],
+        "FileQueueBase": [
+          "form/file-queue/FileQueueBase.ts",
+          "FileQueueBase"
+        ]
+      },
+      "css": true
+    },
+    "form/json-editor/JsonEditorBase.ts": {
+      "classes": [
+        [
+          "JsonEditorBase",
+          "cube-json-editor-base.js"
+        ]
+      ],
+      "values": {
+        "JsonEditorBase": [
+          "form/json-editor/JsonEditorBase.ts",
+          "JsonEditorBase"
+        ]
+      },
+      "css": false
+    },
+    "form/json-editor/index.ts": {
+      "classes": [
+        [
+          "JsonEditor",
+          "cube-json-editor.js"
+        ]
+      ],
+      "values": {
+        "JsonEditor": [
+          "form/json-editor/index.ts",
+          "JsonEditor"
+        ],
+        "JsonEditorBase": [
+          "form/json-editor/JsonEditorBase.ts",
+          "JsonEditorBase"
+        ]
+      },
+      "css": true
+    },
+    "form/linked-values/LinkedValuesBase.ts": {
+      "classes": [
+        [
+          "LinkedValuesBase",
+          "cube-linked-values-base.js"
+        ]
+      ],
+      "values": {
+        "LinkedValuesBase": [
+          "form/linked-values/LinkedValuesBase.ts",
+          "LinkedValuesBase"
+        ]
+      },
+      "css": false
+    },
+    "form/linked-values/index.ts": {
+      "classes": [
+        [
+          "LinkedValues",
+          "cube-linked-values.js"
+        ]
+      ],
+      "values": {
+        "LinkedValues": [
+          "form/linked-values/index.ts",
+          "LinkedValues"
+        ],
+        "LinkedValuesBase": [
+          "form/linked-values/LinkedValuesBase.ts",
+          "LinkedValuesBase"
+        ]
+      },
+      "css": true
+    },
+    "form/masked-input/MaskedInputBase.ts": {
+      "classes": [
+        [
+          "MaskedInputBase",
+          "cube-masked-input-base.js"
+        ]
+      ],
+      "values": {
+        "MaskedInputBase": [
+          "form/masked-input/MaskedInputBase.ts",
+          "MaskedInputBase"
+        ],
+        "formatMaskedValue": [
+          "form/masked-input/mask.ts",
+          "formatMaskedValue"
+        ],
+        "unmaskValue": [
+          "form/masked-input/mask.ts",
+          "unmaskValue"
+        ]
+      },
+      "css": false
+    },
+    "form/masked-input/index.ts": {
+      "classes": [
+        [
+          "MaskedInput",
+          "cube-masked-input.js"
+        ]
+      ],
+      "values": {
+        "MaskedInput": [
+          "form/masked-input/index.ts",
+          "MaskedInput"
+        ],
+        "MaskedInputBase": [
+          "form/masked-input/MaskedInputBase.ts",
+          "MaskedInputBase"
+        ],
+        "formatMaskedValue": [
+          "form/masked-input/mask.ts",
+          "formatMaskedValue"
+        ],
+        "unmaskValue": [
+          "form/masked-input/mask.ts",
+          "unmaskValue"
+        ]
+      },
+      "css": true
+    },
+    "form/number-input/NumberInputBase.ts": {
+      "classes": [
+        [
+          "NumberInputBase",
+          "cube-number-input-base.js"
+        ]
+      ],
+      "values": {
+        "NumberInputBase": [
+          "form/number-input/NumberInputBase.ts",
+          "NumberInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/number-input/index.ts": {
+      "classes": [
+        [
+          "NumberInput",
+          "cube-number-input.js"
+        ]
+      ],
+      "values": {
+        "NumberInput": [
+          "form/number-input/index.ts",
+          "NumberInput"
+        ],
+        "NumberInputBase": [
+          "form/number-input/NumberInputBase.ts",
+          "NumberInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/radio/RadioBase.ts": {
+      "classes": [
+        [
+          "RadioBase",
+          "cube-radio-base.js"
+        ]
+      ],
+      "values": {
+        "RadioBase": [
+          "form/radio/RadioBase.ts",
+          "RadioBase"
+        ]
+      },
+      "css": false
+    },
+    "form/radio/index.ts": {
+      "classes": [
+        [
+          "Radio",
+          "cube-radio.js"
+        ]
+      ],
+      "values": {
+        "Radio": [
+          "form/radio/index.ts",
+          "Radio"
+        ],
+        "RadioBase": [
+          "form/radio/RadioBase.ts",
+          "RadioBase"
+        ]
+      },
+      "css": true
+    },
+    "form/radio-group/RadioGroupBase.ts": {
+      "classes": [
+        [
+          "RadioGroupBase",
+          "cube-radio-group-base.js"
+        ]
+      ],
+      "values": {
+        "RadioGroupBase": [
+          "form/radio-group/RadioGroupBase.ts",
+          "RadioGroupBase"
+        ]
+      },
+      "css": false
+    },
+    "form/radio-group/index.ts": {
+      "classes": [
+        [
+          "RadioGroup",
+          "cube-radio-group.js"
+        ]
+      ],
+      "values": {
+        "RadioGroup": [
+          "form/radio-group/index.ts",
+          "RadioGroup"
+        ],
+        "RadioGroupBase": [
+          "form/radio-group/RadioGroupBase.ts",
+          "RadioGroupBase"
+        ]
+      },
+      "css": true
+    },
+    "form/range-input/RangeInputBase.ts": {
+      "classes": [
+        [
+          "RangeInputBase",
+          "cube-range-input-base.js"
+        ]
+      ],
+      "values": {
+        "RangeInputBase": [
+          "form/range-input/RangeInputBase.ts",
+          "RangeInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/range-input/index.ts": {
+      "classes": [
+        [
+          "RangeInput",
+          "cube-range-input.js"
+        ]
+      ],
+      "values": {
+        "RangeInput": [
+          "form/range-input/index.ts",
+          "RangeInput"
+        ],
+        "RangeInputBase": [
+          "form/range-input/RangeInputBase.ts",
+          "RangeInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/range-slider/index.ts": {
+      "classes": [
+        [
+          "RangeSlider",
+          "cube-range-slider.js"
+        ]
+      ],
+      "values": {
+        "RangeSlider": [
+          "form/range-slider/index.ts",
+          "RangeSlider"
+        ],
+        "RangeSliderBase": [
+          "form/range-input/RangeInputBase.ts",
+          "RangeInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/rich-text-editor/RichTextEditorBase.ts": {
+      "classes": [
+        [
+          "RichTextEditorBase",
+          "cube-rich-text-editor-base.js"
+        ]
+      ],
+      "values": {
+        "RichTextEditorBase": [
+          "form/rich-text-editor/RichTextEditorBase.ts",
+          "RichTextEditorBase"
+        ]
+      },
+      "css": false
+    },
+    "form/rich-text-editor/index.ts": {
+      "classes": [
+        [
+          "RichTextEditor",
+          "cube-rich-text-editor.js"
+        ]
+      ],
+      "values": {
+        "RichTextEditor": [
+          "form/rich-text-editor/index.ts",
+          "RichTextEditor"
+        ],
+        "RichTextEditorBase": [
+          "form/rich-text-editor/RichTextEditorBase.ts",
+          "RichTextEditorBase"
+        ],
+        "RichTextController": [
+          "form/rich-text-editor/controller.ts",
+          "RichTextController"
+        ]
+      },
+      "css": true
+    },
+    "form/rich-text-toolbar/RichTextToolbarBase.ts": {
+      "classes": [
+        [
+          "RichTextToolbarBase",
+          "cube-rich-text-toolbar-base.js"
+        ]
+      ],
+      "values": {
+        "RichTextToolbarBase": [
+          "form/rich-text-toolbar/RichTextToolbarBase.ts",
+          "RichTextToolbarBase"
+        ]
+      },
+      "css": false
+    },
+    "form/rich-text-toolbar/index.ts": {
+      "classes": [
+        [
+          "RichTextToolbar",
+          "cube-rich-text-toolbar.js"
+        ]
+      ],
+      "values": {
+        "RichTextToolbar": [
+          "form/rich-text-toolbar/index.ts",
+          "RichTextToolbar"
+        ],
+        "RichTextToolbarBase": [
+          "form/rich-text-toolbar/RichTextToolbarBase.ts",
+          "RichTextToolbarBase"
+        ]
+      },
+      "css": true
+    },
+    "form/select/SelectBase.ts": {
+      "classes": [
+        [
+          "SelectBase",
+          "cube-select-base.js"
+        ]
+      ],
+      "values": {
+        "SelectBase": [
+          "form/select/SelectBase.ts",
+          "SelectBase"
+        ]
+      },
+      "css": false
+    },
+    "form/select/index.ts": {
+      "classes": [
+        [
+          "Select",
+          "cube-select.js"
+        ]
+      ],
+      "values": {
+        "Select": [
+          "form/select/index.ts",
+          "Select"
+        ],
+        "SelectBase": [
+          "form/select/SelectBase.ts",
+          "SelectBase"
+        ]
+      },
+      "css": true
+    },
+    "form/slider/SliderBase.ts": {
+      "classes": [
+        [
+          "SliderBase",
+          "cube-slider-base.js"
+        ]
+      ],
+      "values": {
+        "SliderBase": [
+          "form/slider/SliderBase.ts",
+          "SliderBase"
+        ]
+      },
+      "css": false
+    },
+    "form/slider/index.ts": {
+      "classes": [
+        [
+          "Slider",
+          "cube-slider.js"
+        ]
+      ],
+      "values": {
+        "Slider": [
+          "form/slider/index.ts",
+          "Slider"
+        ],
+        "SliderBase": [
+          "form/slider/SliderBase.ts",
+          "SliderBase"
+        ]
+      },
+      "css": true
+    },
+    "form/stepper/StepperBase.ts": {
+      "classes": [
+        [
+          "StepperBase",
+          "cube-stepper-base.js"
+        ]
+      ],
+      "values": {
+        "StepperBase": [
+          "form/stepper/StepperBase.ts",
+          "StepperBase"
+        ]
+      },
+      "css": false
+    },
+    "form/stepper/index.ts": {
+      "classes": [
+        [
+          "Stepper",
+          "cube-stepper.js"
+        ]
+      ],
+      "values": {
+        "Stepper": [
+          "form/stepper/index.ts",
+          "Stepper"
+        ],
+        "StepperBase": [
+          "form/stepper/StepperBase.ts",
+          "StepperBase"
+        ]
+      },
+      "css": true
+    },
+    "form/switch/SwitchBase.ts": {
+      "classes": [
+        [
+          "SwitchBase",
+          "cube-switch-base.js"
+        ]
+      ],
+      "values": {
+        "SwitchBase": [
+          "form/switch/SwitchBase.ts",
+          "SwitchBase"
+        ]
+      },
+      "css": false
+    },
+    "form/switch/index.ts": {
+      "classes": [
+        [
+          "Switch",
+          "cube-switch.js"
+        ]
+      ],
+      "values": {
+        "Switch": [
+          "form/switch/index.ts",
+          "Switch"
+        ],
+        "SwitchBase": [
+          "form/switch/SwitchBase.ts",
+          "SwitchBase"
+        ]
+      },
+      "css": true
+    },
+    "form/text-input/TextInputBase.ts": {
+      "classes": [
+        [
+          "TextInputBase",
+          "cube-text-input-base.js"
+        ]
+      ],
+      "values": {
+        "TextInputBase": [
+          "form/text-input/TextInputBase.ts",
+          "TextInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/text-input/index.ts": {
+      "classes": [
+        [
+          "TextInput",
+          "cube-text-input.js"
+        ]
+      ],
+      "values": {
+        "TextInput": [
+          "form/text-input/index.ts",
+          "TextInput"
+        ],
+        "TextInputBase": [
+          "form/text-input/TextInputBase.ts",
+          "TextInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/textarea/TextareaBase.ts": {
+      "classes": [
+        [
+          "TextareaBase",
+          "cube-textarea-base.js"
+        ]
+      ],
+      "values": {
+        "TextareaBase": [
+          "form/textarea/TextareaBase.ts",
+          "TextareaBase"
+        ]
+      },
+      "css": false
+    },
+    "form/textarea/index.ts": {
+      "classes": [
+        [
+          "Textarea",
+          "cube-textarea.js"
+        ]
+      ],
+      "values": {
+        "Textarea": [
+          "form/textarea/index.ts",
+          "Textarea"
+        ],
+        "TextareaBase": [
+          "form/textarea/TextareaBase.ts",
+          "TextareaBase"
+        ]
+      },
+      "css": true
+    },
+    "form/time-picker/TimePickerBase.ts": {
+      "classes": [
+        [
+          "TimePickerBase",
+          "cube-time-picker-base.js"
+        ]
+      ],
+      "values": {
+        "TimePickerBase": [
+          "form/time-picker/TimePickerBase.ts",
+          "TimePickerBase"
+        ]
+      },
+      "css": false
+    },
+    "form/time-picker/index.ts": {
+      "classes": [
+        [
+          "TimePicker",
+          "cube-time-picker.js"
+        ]
+      ],
+      "values": {
+        "TimePicker": [
+          "form/time-picker/index.ts",
+          "TimePicker"
+        ],
+        "TimePickerBase": [
+          "form/time-picker/TimePickerBase.ts",
+          "TimePickerBase"
+        ]
+      },
+      "css": true
+    },
+    "form/token-input/TokenInputBase.ts": {
+      "classes": [
+        [
+          "TokenInputBase",
+          "cube-token-input-base.js"
+        ]
+      ],
+      "values": {
+        "TokenInputBase": [
+          "form/token-input/TokenInputBase.ts",
+          "TokenInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/token-input/index.ts": {
+      "classes": [
+        [
+          "TokenInput",
+          "cube-token-input.js"
+        ]
+      ],
+      "values": {
+        "TokenInput": [
+          "form/token-input/index.ts",
+          "TokenInput"
+        ],
+        "TokenInputBase": [
+          "form/token-input/TokenInputBase.ts",
+          "TokenInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/unit-input/UnitInputBase.ts": {
+      "classes": [
+        [
+          "UnitInputBase",
+          "cube-unit-input-base.js"
+        ]
+      ],
+      "values": {
+        "UnitInputBase": [
+          "form/unit-input/UnitInputBase.ts",
+          "UnitInputBase"
+        ]
+      },
+      "css": false
+    },
+    "form/unit-input/index.ts": {
+      "classes": [
+        [
+          "UnitInput",
+          "cube-unit-input.js"
+        ]
+      ],
+      "values": {
+        "UnitInput": [
+          "form/unit-input/index.ts",
+          "UnitInput"
+        ],
+        "UnitInputBase": [
+          "form/unit-input/UnitInputBase.ts",
+          "UnitInputBase"
+        ]
+      },
+      "css": true
+    },
+    "form/verification-code/VerificationCodeBase.ts": {
+      "classes": [
+        [
+          "VerificationCodeBase",
+          "cube-verification-code-base.js"
+        ]
+      ],
+      "values": {
+        "VerificationCodeBase": [
+          "form/verification-code/VerificationCodeBase.ts",
+          "VerificationCodeBase"
+        ]
+      },
+      "css": false
+    },
+    "form/verification-code/index.ts": {
+      "classes": [
+        [
+          "VerificationCode",
+          "cube-verification-code.js"
+        ]
+      ],
+      "values": {
+        "VerificationCode": [
+          "form/verification-code/index.ts",
+          "VerificationCode"
+        ],
+        "VerificationCodeBase": [
+          "form/verification-code/VerificationCodeBase.ts",
+          "VerificationCodeBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "form/ChoiceControlBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from './FormControlBase.js';\nimport type { StudioValue } from '../studio/types.js';\nexport interface ChoiceControlProps extends FieldControlProps {\n    checked?: boolean;\n    value?: string;\n}\n/** Binary checked state shared by checkbox-like controls. */\nexport declare abstract class ChoiceControlBase<P extends ChoiceControlProps = ChoiceControlProps> extends FieldControlBase<P, boolean, string> {\n    static observedAttributes: string[];\n    checked: boolean;\n    value: string;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected captureValue(): boolean;\n    protected restoreValue(value: boolean | FormRestoreValue): void;\n    setChecked(checked: boolean, originalEvent?: Event): boolean;\n    setControlValue(value: StudioValue, originalEvent?: Event): boolean;\n    protected syncFormValue(): void;\n}\n",
+    "form/FormControlBase.d.ts": "import { Component, type ComponentProps } from '../core/Component.js';\nexport interface FormControlSharedProps extends ComponentProps {\n    name?: string;\n    disabled?: boolean;\n    formNoValidate?: boolean;\n}\nexport interface FormControlProps<Value = string> extends FormControlSharedProps {\n    value?: Value;\n}\nexport interface FieldControlSharedProps extends FormControlSharedProps {\n    required?: boolean;\n    readOnly?: boolean;\n    errorText?: string;\n}\nexport interface FieldControlProps<Value = string> extends FormControlProps<Value>, FieldControlSharedProps {\n}\nexport type FormRestoreValue = string | File | FormData | null;\nexport type FormRestoreMode = 'restore' | 'autocomplete';\n/** Form association, value restoration, reset, and fieldset disabling shared by form controls. */\nexport declare abstract class FormControlBase<P extends FormControlSharedProps = FormControlProps, S = string, V = S> extends Component<P> {\n    static formAssociated: boolean;\n    static observedAttributes: string[];\n    value: V;\n    disabled: boolean;\n    name: string;\n    formNoValidate: boolean;\n    private initialized;\n    private initialValue?;\n    private readonly disabledByForm;\n    private readonly containValueEvent;\n    private readonly validationVisible;\n    protected get validationShown(): boolean;\n    protected set validationShown(value: boolean);\n    protected abstract fieldElement(): HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined;\n    protected abstract captureValue(): S;\n    protected abstract restoreValue(value: S | FormRestoreValue): void;\n    protected serializedValue(): FormRestoreValue;\n    protected syncFormValue(): void;\n    protected canChangeValue(): boolean;\n    protected normalizeValue(value: V): V;\n    protected valuesEqual(previousValue: V, value: V): boolean;\n    protected applyValue(value: V): void;\n    protected handleChange(value: V, originalEvent?: Event, detail?: object): boolean;\n    protected commitValue(value: V, originalEvent?: Event, detail?: object, apply?: ((value: V) => void)): boolean;\n    protected commitState<Value>(previousValue: Value, value: Value, originalEvent: Event | undefined, detail: object, apply: (value: Value) => void, equal?: (previousValue: Value, value: Value) => boolean): boolean;\n    protected get unavailable(): boolean;\n    controlUnavailable: () => boolean;\n    get form(): HTMLFormElement | null;\n    get labels(): NodeList | undefined;\n    get willValidate(): boolean;\n    get validity(): ValidityState | undefined;\n    get validationMessage(): string;\n    protected mount(): void;\n    protected update(name: string): void;\n    private syncValue;\n    protected syncForm(value: string | File | FormData | null): void;\n    checkValidity(): boolean;\n    reportValidity(): boolean;\n    formAssociatedCallback(_form: HTMLFormElement | null): void;\n    formDisabledCallback(disabled: boolean): void;\n    formResetCallback(): void;\n    formStateRestoreCallback(value: FormRestoreValue, _mode: FormRestoreMode): void;\n    focus(options?: FocusOptions): void;\n}\n/** Validation state shared by editable fields, without exposing field-only props on buttons. */\nexport declare abstract class FieldControlBase<P extends FieldControlSharedProps = FieldControlProps, S = string, V = S> extends FormControlBase<P, S, V> {\n    static observedAttributes: string[];\n    required: boolean;\n    readOnly: boolean;\n    errorText: string;\n    protected canChangeValue(): boolean;\n    protected syncForm(value: string | File | FormData | null): void;\n    setCustomValidity(message: string): void;\n}\n",
+    "form/NumericInputBase.d.ts": "import type { StudioValue } from '../studio/types.js';\nimport { FieldControlBase, type FieldControlProps, type FormRestoreValue } from './FormControlBase.js';\nexport type NumericInputValue = number | null;\nexport interface NumericInputProps extends FieldControlProps<NumericInputValue> {\n    min?: number;\n    max?: number;\n    step?: number;\n}\n/** Numeric bounds shared by number, unit, range, and stepper controls. */\nexport declare abstract class NumericInputBase<P extends NumericInputProps = NumericInputProps> extends FieldControlBase<P, NumericInputValue> {\n    static observedAttributes: string[];\n    value: NumericInputValue;\n    min: number;\n    max: number;\n    step: number;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected captureValue(): NumericInputValue;\n    protected restoreValue(value: NumericInputValue | FormRestoreValue): void;\n    setValue(value: NumericInputValue, originalEvent?: Event): boolean;\n    setControlValue(value: StudioValue, originalEvent?: Event): boolean;\n    private numericValue;\n}\n",
+    "form/index.d.ts": "export * from './slider/index.js';\nexport * from './FormControlBase.js';\nexport * from './NumericInputBase.js';\nexport * from './ChoiceControlBase.js';\nexport * from './select/index.js';\nexport * from './radio-group/index.js';\nexport * from './calendar/index.js';\nexport * from './field/index.js';\nexport * from './editable-list/index.js';\nexport * from './code-editor/index.js';\nexport * from './json-editor/index.js';\nexport * from './rich-text-editor/index.js';\nexport * from './rich-text-toolbar/index.js';\nexport * from './linked-values/index.js';\nexport { normalizeRange, normalizeOptions } from './model.js';\nexport * from './text-input/index.js';\nexport * from './textarea/index.js';\nexport * from './number-input/index.js';\nexport * from './unit-input/index.js';\nexport * from './css-value-input/index.js';\nexport * from './combobox/index.js';\nexport * from './checkbox/index.js';\nexport * from './radio/index.js';\nexport * from './switch/index.js';\nexport * from './range-input/index.js';\nexport * from './range-slider/index.js';\nexport * from './stepper/index.js';\nexport * from './date-picker/index.js';\nexport * from './time-picker/index.js';\nexport * from './file-picker/index.js';\nexport * from './token-input/index.js';\nexport * from './editable-label/index.js';\nexport * from './masked-input/index.js';\nexport * from './verification-code/index.js';\nexport * from './file-queue/index.js';\n",
+    "form/model.d.ts": "export interface RangeOptions {\n    min?: number;\n    max?: number;\n    step?: number | 'any';\n    value?: number;\n}\nexport interface NormalizedRange {\n    min: number;\n    max: number;\n    step: number | 'any';\n    value: number;\n    percent: number;\n}\nexport declare function normalizeRange(input: RangeOptions): NormalizedRange;\nexport interface SelectOption {\n    value?: string;\n    label?: string;\n    selectedLabel?: string;\n    description?: string;\n    badge?: string;\n    disabled?: boolean;\n    group?: string;\n    icon?: string;\n}\nexport type NormalizedSelectOption = Required<Omit<SelectOption, 'icon'>> & Pick<SelectOption, 'icon'>;\nexport declare function normalizeOptions(input: unknown): NormalizedSelectOption[];\n",
+    "form/source-value.d.ts": "type SourceValueHost = HTMLElement & {\n    readonly mounted: boolean;\n};\n/**\n * Keeps editor source strings intact instead of allowing the WebComponent\n * attribute bridge to JSON-parse them as component data.\n */\nexport declare class SourceValueController<T> {\n    private readonly host;\n    private readonly fromAttribute;\n    private readonly toAttribute;\n    private readonly onChange;\n    private readonly current;\n    private explicitlySet;\n    private reflecting;\n    constructor(host: SourceValueHost, initialValue: T, fromAttribute: (value: string | null) => T, toAttribute: (value: T) => string | null, onChange: () => void);\n    get value(): T;\n    get isReflecting(): boolean;\n    mount(): void;\n    readAttribute(): void;\n    set(value: T, notify?: boolean): boolean;\n    private reflect;\n}\nexport {};\n",
+    "form/text-references.d.ts": "import { type MentionAdapter } from '../core/mentions.js';\nimport { type RichTextReference } from './rich-text-editor/model.js';\n/** Native plain-text fields keep their source value separate from the displayed reference labels. */\nexport declare class TextReferenceController {\n    private readonly element;\n    private readonly value;\n    private readonly references;\n    private readonly commit;\n    private source;\n    private runs;\n    private before;\n    private undo;\n    private redo;\n    private readonly abort;\n    readonly adapter: MentionAdapter;\n    constructor(element: HTMLInputElement | HTMLTextAreaElement, value: () => string, references: () => readonly RichTextReference[], commit: (value: string, event: Event) => boolean);\n    sync: () => void;\n    /** Called for native input events; application setters continue to accept source strings. */\n    input: (display: string, event: Event) => boolean;\n    private replace;\n    dispose: () => void;\n}\n",
+    "form/calendar/CalendarBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport interface CalendarProps extends FieldControlProps {\n    value?: string;\n    min?: string;\n    max?: string;\n    firstDayOfWeek?: number;\n    previousLabel?: string;\n    nextLabel?: string;\n}\nexport declare abstract class CalendarBase<P extends CalendarProps = CalendarProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    min: string;\n    max: string;\n    firstDayOfWeek: number;\n    previousLabel: string;\n    nextLabel: string;\n    private readonly month;\n    get visibleMonth(): Date;\n    set visibleMonth(value: Date);\n    protected fieldElement(): undefined;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    protected syncFormValue(): void;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected selectedDate(): Date | undefined;\n    protected minimumDate(): Date | undefined;\n    protected maximumDate(): Date | undefined;\n    protected weekStart(): number;\n    protected dateValue: (date: Date) => string;\n    protected isUnavailable(date: Date): boolean;\n    protected chooseDate(date: Date, originalEvent?: Event): boolean;\n    protected moveMonth(amount: number): void;\n    protected syncMonth(): void;\n}\n",
+    "form/calendar/base.d.ts": "export { CalendarBase } from './CalendarBase.js';\nexport type { CalendarProps } from './CalendarBase.js';\n",
+    "form/calendar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CalendarBase } from './CalendarBase.js';\nexport declare class Calendar extends CalendarBase {\n    stylesheet: string;\n    render(): Template;\n    private monthLabel;\n    private visibleDates;\n    private focusableDate;\n    private handleDayKey;\n}\nexport { CalendarBase };\nexport type { CalendarProps } from './CalendarBase.js';\n",
+    "form/checkbox/CheckboxBase.d.ts": "import { ChoiceControlBase, type ChoiceControlProps } from '../ChoiceControlBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CheckboxProps extends ChoiceControlProps {\n    indeterminate?: boolean;\n}\n/** Headless behavior for the Checkbox component. */\nexport declare abstract class CheckboxBase extends ChoiceControlBase<CheckboxProps> {\n    static observedAttributes: string[];\n    readonly componentName = \"checkbox\";\n    readonly componentKind: StudioKind;\n    indeterminate: boolean;\n    setChecked(checked: boolean, originalEvent?: Event): boolean;\n}\n",
+    "form/checkbox/base.d.ts": "export { CheckboxBase } from './CheckboxBase.js';\nexport type { CheckboxProps } from './CheckboxBase.js';\n",
+    "form/checkbox/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CheckboxBase } from './CheckboxBase.js';\nexport declare class Checkbox extends CheckboxBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CheckboxBase };\nexport type { CheckboxProps } from './CheckboxBase.js';\n",
+    "form/code-editor/CodeEditorBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nexport type CodeEditorValue = string | number | boolean | null | readonly CodeEditorValue[] | {\n    readonly [key: string]: CodeEditorValue;\n};\nexport interface CodeEditorProps extends FieldControlProps<CodeEditorValue> {\n    value?: CodeEditorValue;\n    language?: string;\n    placeholder?: string;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    tabSize?: number;\n    minLines?: number;\n    maxLines?: number;\n    positionLabel?: string;\n    submitLabel?: string;\n}\n/** Form-associated source editing behavior, including indentation and cursor status. */\nexport declare abstract class CodeEditorBase<P extends CodeEditorProps = CodeEditorProps> extends FieldControlBase<P, string, CodeEditorValue> {\n    static observedAttributes: string[];\n    value: CodeEditorValue;\n    private readonly sourceValue;\n    language: string;\n    placeholder: string;\n    lineNumbers: boolean;\n    wrap: boolean;\n    tabSize: number;\n    minLines: number;\n    maxLines: number;\n    positionLabel: string;\n    submitLabel: string;\n    constructor();\n    protected abstract editorElement(): HTMLTextAreaElement | undefined;\n    protected fieldElement(): HTMLTextAreaElement | undefined;\n    protected sourceText: () => string;\n    protected serializedValue(): string;\n    protected captureValue(): string;\n    protected restoreValue(value: unknown): void;\n    protected normalizedTabSize: () => number;\n    protected normalizedMinLines(): number;\n    protected normalizedMaxLines(): number;\n    protected mount(): void;\n    protected update(name: string): void;\n    setValue(value: string, originalEvent?: Event): boolean;\n    protected editJson(event: KeyboardEvent): boolean;\n    private insideJsonString;\n    protected indent(event: KeyboardEvent): boolean;\n    protected submit(event: KeyboardEvent): boolean;\n}\n",
+    "form/code-editor/base.d.ts": "export { CodeEditorBase } from './CodeEditorBase.js';\nexport type { CodeEditorProps } from './CodeEditorBase.js';\n",
+    "form/code-editor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CodeEditorBase } from './CodeEditorBase.js';\nexport declare class CodeEditor extends CodeEditorBase {\n    stylesheet: string;\n    private readonly cursor;\n    private get control();\n    private get gutter();\n    private get highlight();\n    render(): Template;\n    protected editorElement(): HTMLTextAreaElement | undefined;\n    protected syncView(): void;\n    private syncPosition;\n    private syncScroll;\n}\nexport { CodeEditorBase };\nexport type { CodeEditorProps, CodeEditorValue } from './CodeEditorBase.js';\n",
+    "form/combobox/ComboboxBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type SelectOption } from '../model.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nimport { state } from '../../core/runtime.js';\nexport type ComboboxOption = SelectOption & {\n    value: string;\n    label: string;\n};\nexport interface ComboboxProps extends FieldControlProps<string | string[]>, PopupConstraintProps {\n    options?: SelectOption[];\n    value?: string | string[];\n    multi?: boolean;\n    allowCustom?: boolean;\n    removeLabel?: string;\n    placeholder?: string;\n    toggleLabel?: string;\n    emptyLabel?: string;\n    open?: boolean;\n    autocomplete?: 'none' | 'list' | 'both';\n    searchable?: boolean;\n    loading?: boolean;\n    loadingLabel?: string;\n    variant?: 'secondary' | 'outline' | 'ghost';\n    caretPosition?: 'start' | 'end';\n}\nexport declare abstract class ComboboxBase<P extends ComboboxProps = ComboboxProps> extends FieldControlBase<P, string | string[]> {\n    static observedAttributes: string[];\n    options: SelectOption[];\n    value: string | string[];\n    multi: boolean;\n    allowCustom: boolean;\n    removeLabel: string;\n    placeholder: string;\n    toggleLabel: string;\n    emptyLabel: string;\n    open: boolean;\n    autocomplete: ComboboxProps['autocomplete'];\n    searchable: boolean;\n    loading: boolean;\n    loadingLabel: string;\n    variant: 'secondary' | 'outline' | 'ghost';\n    caretPosition: 'start' | 'end';\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    private readonly optionRevision;\n    protected readonly query: ReturnType<typeof state<string>>;\n    protected readonly searching: ReturnType<typeof state<boolean>>;\n    protected mount(): void;\n    protected update(name: string): void;\n    get normalizedOptions(): import(\"../model.js\").NormalizedSelectOption[];\n    get selection(): string[];\n    protected singleValue: () => string;\n    protected queryValue: () => string;\n    protected filteredOptions: () => import(\"../model.js\").NormalizedSelectOption[];\n    protected normalizeValue(value: string | string[]): string | string[];\n    protected captureValue(): string | string[];\n    protected restoreValue(value: string | string[] | File | FormData | null): void;\n    protected serializedValue(): string | FormData;\n    protected syncFormValue(): void;\n    setValue(value: string | string[], originalEvent?: Event): boolean;\n    choose: (value: string, originalEvent?: Event) => boolean;\n    protected acceptCustomValue: (originalEvent?: Event) => boolean;\n    removeValue: (value: string, originalEvent?: Event) => boolean;\n    setOpen(open: boolean, originalEvent?: Event): boolean;\n}\n",
+    "form/combobox/base.d.ts": "export { ComboboxBase } from './ComboboxBase.js';\nexport type { ComboboxProps, ComboboxOption } from './ComboboxBase.js';\n",
+    "form/combobox/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ComboboxBase } from './ComboboxBase.js';\nexport declare class Combobox extends ComboboxBase {\n    stylesheet: string;\n    private readonly controlId;\n    private popupController?;\n    private get trigger();\n    private get popup();\n    private readonly completion;\n    private get input();\n    private optionId;\n    private highlightedOption;\n    private activeOptionId;\n    private selectedItems;\n    private displayValue;\n    private removalLabel;\n    private validationError;\n    private descriptionText;\n    render(): Template;\n    protected mount(): void;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n    private syncPopup;\n    private handleInput;\n    private containAction;\n    private openFromField;\n    private togglePopup;\n    private chooseOption;\n    private clearQuery;\n    private acceptOption;\n    private removeSelection;\n    private handleKey;\n}\nexport { ComboboxBase };\nexport type { ComboboxProps } from './ComboboxBase.js';\n",
+    "form/css-value-input/CssValueInputBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nimport { type SelectOption } from '../model.js';\nimport { state } from '../../core/runtime.js';\nimport { type CssFunctionValue } from './model.js';\nexport type CssValueSuggestion = string | SelectOption;\nexport interface CssValueInputProps extends FieldControlProps<string> {\n    suggestions?: readonly CssValueSuggestion[];\n    units?: readonly CssValueSuggestion[];\n    defaultUnit?: string;\n    cssProperty?: string;\n    placeholder?: string;\n    unitLabel?: string;\n    argumentLabel?: string;\n    open?: boolean;\n    expandFunctions?: boolean;\n    step?: number;\n}\nexport interface CssValueInputDetail {\n    readonly value: string;\n    readonly valid: boolean;\n    readonly originalEvent?: Event;\n}\n/** A single CSS declaration value, not a combined width/min-width/max-width policy. */\nexport declare abstract class CssValueInputBase extends FieldControlBase<CssValueInputProps> {\n    static observedAttributes: string[];\n    value: string;\n    suggestions: readonly CssValueSuggestion[];\n    units: readonly CssValueSuggestion[];\n    defaultUnit: string;\n    cssProperty: string;\n    placeholder: string;\n    unitLabel: string;\n    argumentLabel: string;\n    open: boolean;\n    expandFunctions: boolean;\n    step: number;\n    protected readonly draft: ReturnType<typeof state<string>>;\n    private readonly structured;\n    protected readonly focused: ReturnType<typeof state<boolean>>;\n    protected readonly preferredUnit: ReturnType<typeof state<string>>;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected functionValue: () => CssFunctionValue | null;\n    protected numericValue: () => import(\"./model.js\").CssNumericValue | null;\n    protected selectedUnit: () => string;\n    protected unitOptions: () => ({\n        value: string;\n        label: string;\n        disabled: boolean;\n    } | import(\"../model.js\").NormalizedSelectOption)[];\n    protected displayValue: () => string;\n    protected filteredSuggestions: () => import(\"../model.js\").NormalizedSelectOption[];\n    protected validDraft: () => boolean;\n    protected edit: (value: string, originalEvent?: Event) => void;\n    setValue(value: string, originalEvent?: Event): boolean;\n    protected editText: (value: string, originalEvent?: Event) => void;\n    protected editArgument: (index: number, value: string, originalEvent?: Event) => void;\n    protected chooseUnit: (unit: string, originalEvent?: Event) => void;\n    protected stepNumeric: (direction: 1 | -1, event: KeyboardEvent) => void;\n    setOpen(open: boolean, originalEvent?: Event): void;\n}\n",
+    "form/css-value-input/base.d.ts": "export { CssValueInputBase } from './CssValueInputBase.js';\nexport type { CssValueInputProps, CssValueSuggestion, CssValueInputDetail } from './CssValueInputBase.js';\n",
+    "form/css-value-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CssValueInputBase } from './CssValueInputBase.js';\nexport declare class CssValueInput extends CssValueInputBase {\n    stylesheet: string;\n    private readonly controlId;\n    private controller?;\n    private get input();\n    private get popup();\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected mount(): void;\n    protected syncView(): void;\n    private contain;\n    private handleInput;\n    private choose;\n    private handleKey;\n    private focusIn;\n    private focusOut;\n    private argumentName;\n    render(): Template;\n}\nexport { CssValueInputBase };\nexport type { CssValueInputProps, CssValueSuggestion, CssValueInputDetail } from './CssValueInputBase.js';\n",
+    "form/css-value-input/model.d.ts": "export interface CssNumericValue {\n    readonly number: string;\n    readonly unit: string;\n}\nexport interface CssFunctionValue {\n    readonly name: 'min' | 'max' | 'clamp';\n    readonly arguments: readonly string[];\n}\n/** Retain the author's numeric spelling while separating its optional unit. */\nexport declare function cssNumericValue(value: string): CssNumericValue | null;\n/** Split only top-level commas; nested math, variables and quoted strings round-trip. */\nexport declare function cssFunctionValue(value: string): CssFunctionValue | null;\n",
+    "form/date-picker/DatePickerBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nexport interface DatePickerProps extends FieldControlProps, PopupConstraintProps {\n    value?: string;\n    min?: string;\n    max?: string;\n    placeholder?: string;\n    previousLabel?: string;\n    nextLabel?: string;\n    native?: boolean;\n    open?: boolean;\n}\nexport interface DatePickerChangeDetail {\n    readonly value: string;\n    readonly previousValue: string;\n    readonly date: Date | null;\n    readonly originalEvent?: Event;\n}\nexport declare abstract class DatePickerBase<P extends DatePickerProps = DatePickerProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    min: string;\n    max: string;\n    placeholder: string;\n    previousLabel: string;\n    nextLabel: string;\n    native: boolean;\n    open: boolean;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    protected captureValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    setValue(value: string, originalEvent?: Event): boolean;\n    setOpen(open: boolean, originalEvent?: Event): void;\n}\n",
+    "form/date-picker/base.d.ts": "export { DatePickerBase } from './DatePickerBase.js';\nexport type { DatePickerProps } from './DatePickerBase.js';\n",
+    "form/date-picker/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DatePickerBase } from './DatePickerBase.js';\nexport declare class DatePicker extends DatePickerBase {\n    stylesheet: string;\n    private readonly controlId;\n    private popupController?;\n    private get trigger();\n    private get popup();\n    private get nativeControl();\n    private displayValue;\n    private validationError;\n    private descriptionText;\n    render(): Template;\n    protected mount(): void;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n    private syncPopup;\n    focus(options?: FocusOptions): void;\n}\nexport { DatePickerBase };\nexport type { DatePickerProps, DatePickerChangeDetail } from './DatePickerBase.js';\n",
+    "form/editable-label/EditableLabelBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport interface EditableLabelProps extends FieldControlProps {\n    value?: string;\n    placeholder?: string;\n    editing?: boolean;\n    selectOnEdit?: boolean;\n    submitOnBlur?: boolean;\n    editLabel?: string;\n    saveLabel?: string;\n    cancelLabel?: string;\n    emptyLabel?: string;\n}\n/** Inline-editing behavior with explicit start, commit and cancel transitions. */\nexport declare abstract class EditableLabelBase<P extends EditableLabelProps = EditableLabelProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    placeholder: string;\n    editing: boolean;\n    selectOnEdit: boolean;\n    submitOnBlur: boolean;\n    editLabel: string;\n    saveLabel: string;\n    cancelLabel: string;\n    emptyLabel: string;\n    private readonly draftValue;\n    protected get draft(): string;\n    protected set draft(value: string);\n    private editStartValue;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    protected displayValue: () => string;\n    startEditing: (originalEvent?: Event) => boolean;\n    commitEditing(value?: string, originalEvent?: Event): boolean;\n    changeDraft(value: string, originalEvent?: Event): boolean;\n    cancelEditing: (originalEvent?: Event) => boolean;\n}\n",
+    "form/editable-label/base.d.ts": "export { EditableLabelBase } from './EditableLabelBase.js';\nexport type { EditableLabelProps } from './EditableLabelBase.js';\n",
+    "form/editable-label/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { EditableLabelBase } from './EditableLabelBase.js';\nexport declare class EditableLabel extends EditableLabelBase {\n    stylesheet: string;\n    private get input();\n    protected fieldElement(): HTMLInputElement | undefined;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { EditableLabelBase };\nexport type { EditableLabelProps } from './EditableLabelBase.js';\n",
+    "form/editable-list/EditableListBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nimport { type Template } from '../../core/runtime.js';\nexport interface EditableListItem {\n    id: string;\n    label: string;\n    value?: string;\n    description?: string;\n    disabled?: boolean;\n    icon?: string;\n    removable?: boolean;\n    removing?: boolean;\n    removeLabel?: string;\n}\nexport type EditableListRenderer = (item: Readonly<EditableListItem>) => Template | Node | string | number | null;\nexport type EditableListChangeReason = 'add' | 'edit' | 'remove' | 'reorder';\nexport interface EditableListProps extends FieldControlProps {\n    items?: readonly EditableListItem[];\n    renderItem?: EditableListRenderer | null;\n    controlled?: boolean;\n    draftValue?: string;\n    minItems?: number;\n    maxItems?: number;\n    allowReorder?: boolean;\n    placeholder?: string;\n    inputType?: string;\n    autocomplete?: string;\n    addLabel?: string;\n    editLabel?: string;\n    saveLabel?: string;\n    cancelLabel?: string;\n    removeLabel?: string;\n    moveUpLabel?: string;\n    moveDownLabel?: string;\n    emptyLabel?: string;\n    inputLabel?: string;\n    minimumItemsError?: string;\n    maximumItemsError?: string;\n    adding?: boolean;\n    loading?: boolean;\n    variant?: 'rows' | 'chips';\n    lockedLabel?: string;\n    helpText?: string;\n}\n/** Editable collection behavior with form submission, validation and reorder operations. */\nexport declare abstract class EditableListBase<P extends EditableListProps = EditableListProps> extends FieldControlBase<P, readonly EditableListItem[], string> {\n    static observedAttributes: string[];\n    items: readonly EditableListItem[];\n    controlled: boolean;\n    draftValue: string;\n    minItems: number;\n    maxItems: number;\n    allowReorder: boolean;\n    placeholder: string;\n    inputType: string;\n    autocomplete: string;\n    addLabel: string;\n    editLabel: string;\n    saveLabel: string;\n    cancelLabel: string;\n    removeLabel: string;\n    moveUpLabel: string;\n    moveDownLabel: string;\n    emptyLabel: string;\n    inputLabel: string;\n    minimumItemsError: string;\n    maximumItemsError: string;\n    adding: boolean;\n    loading: boolean;\n    variant: 'rows' | 'chips';\n    lockedLabel: string;\n    helpText: string;\n    private sequence;\n    private sourceItems?;\n    private cachedItems;\n    private readonly rendererState;\n    get renderItem(): EditableListRenderer | null;\n    set renderItem(render: EditableListRenderer | null);\n    normalizedItems: () => readonly EditableListItem[];\n    protected fieldElement(): undefined;\n    protected captureValue(): readonly EditableListItem[];\n    protected restoreValue(value: readonly EditableListItem[] | FormRestoreValue): void;\n    addItem(label: string, originalEvent?: Event): boolean;\n    updateItem(id: string, label: string, originalEvent?: Event): boolean;\n    removeItem(id: string, originalEvent?: Event): boolean;\n    moveItem(id: string, offset: -1 | 1, originalEvent?: Event): boolean;\n    protected syncListForm(): void;\n    protected syncFormValue(): void;\n    protected minimumItems(): number;\n    protected maximumItems(): number;\n    protected actionUnavailable(): boolean;\n    private commit;\n}\n",
+    "form/editable-list/base.d.ts": "export { EditableListBase } from './EditableListBase.js';\nexport type { EditableListProps, EditableListItem, EditableListChangeReason, EditableListRenderer } from './EditableListBase.js';\n",
+    "form/editable-list/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { EditableListBase, type EditableListRenderer } from './EditableListBase.js';\nexport declare class EditableList extends EditableListBase {\n    stylesheet: string;\n    private readonly editing;\n    private readonly draft;\n    private readonly addition;\n    private pendingRemovalFocus?;\n    private readonly renderedBodies;\n    get renderItem(): EditableListRenderer | null;\n    set renderItem(renderer: EditableListRenderer | null);\n    private renderedBody;\n    render(): Template;\n    private editItem;\n    private displayItem;\n    private addRow;\n    private validationError;\n    private currentDraft;\n    private blankDraft;\n    private addDisabled;\n    private disabledItem;\n    private itemAction;\n    private commitDraft;\n    private addDraft;\n    private rememberRemovalFocus;\n    private restoreRemovalFocus;\n    protected syncView(): void;\n    protected unmount(): void;\n    focus(options?: FocusOptions): void;\n}\nexport { EditableListBase };\nexport type { EditableListProps, EditableListItem, EditableListRenderer, EditableListChangeReason, } from './EditableListBase.js';\n",
+    "form/field/FieldBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface FieldProps extends ComponentProps {\n    helpText?: string;\n    details?: string;\n    detailsLabel?: string;\n    errorText?: string;\n    successText?: string;\n    required?: boolean;\n    optionalLabel?: string;\n    invalid?: boolean;\n    success?: boolean;\n}\n/** Shared field anatomy for controls that need label, help, details and validation copy. */\nexport declare abstract class FieldBase<P extends FieldProps = FieldProps> extends Component<P> {\n    static observedAttributes: string[];\n    helpText: string;\n    details: string;\n    detailsLabel: string;\n    errorText: string;\n    successText: string;\n    required: boolean;\n    optionalLabel: string;\n    invalid: boolean;\n    success: boolean;\n    protected fieldLabel: () => string;\n    protected fieldHelp: () => string;\n    protected fieldDetails: () => string;\n    protected fieldError: () => string;\n    protected fieldSuccess: () => string;\n    protected isInvalid: () => boolean;\n    protected isSuccess(): boolean;\n}\n",
+    "form/field/base.d.ts": "export { FieldBase } from './FieldBase.js';\nexport type { FieldProps } from './FieldBase.js';\n",
+    "form/field/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { FieldBase } from './FieldBase.js';\nexport declare class Field extends FieldBase {\n    stylesheet: string;\n    private readonly fieldId;\n    private readonly labelId;\n    private readonly assigned;\n    private isSlot;\n    private get controlSlot();\n    private syncSlots;\n    render(): Template;\n    protected syncView(): void;\n    private slotsChanged;\n    private syncControl;\n    private focusControl;\n}\nexport { FieldBase };\nexport type { FieldProps } from './FieldBase.js';\n",
+    "form/file-picker/FilePickerBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nimport type { ButtonVariant } from '../../action/button/ButtonBase.js';\nexport type FilePickerValue = string | readonly string[];\nexport type FilePickerCapture = '' | 'user' | 'environment';\nexport type FilePickerPresentation = 'dropzone' | 'button';\nexport interface FilePickerProps extends FieldControlProps<FilePickerValue> {\n    fileLabel?: string;\n    fileRequirements?: string;\n    multiple?: boolean;\n    accept?: string;\n    capture?: FilePickerCapture;\n    presentation?: FilePickerPresentation;\n    variant?: ButtonVariant;\n    icon?: string;\n    loading?: boolean;\n}\n/** Headless behavior for the File picker component. */\nexport declare abstract class FilePickerBase extends FieldControlBase<FilePickerProps, FilePickerValue> {\n    static observedAttributes: string[];\n    value: FilePickerValue;\n    fileLabel: string;\n    fileRequirements: string;\n    multiple: boolean;\n    accept: string;\n    capture: FilePickerCapture;\n    presentation: FilePickerPresentation;\n    variant: ButtonVariant;\n    icon: string;\n    loading: boolean;\n    files: readonly File[];\n    readonly componentName = \"file-picker\";\n    readonly componentKind: StudioKind;\n    /** Open the native chooser from a user activation without exposing internals. */\n    pickFiles(accept?: string): boolean;\n    protected get unavailable(): boolean;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected captureValue(): FilePickerValue;\n    setFiles(files: readonly File[], originalEvent?: Event): boolean;\n    protected restoreValue(value: FilePickerValue | FormRestoreValue): void;\n    protected syncFormValue(): void;\n}\n",
+    "form/file-picker/base.d.ts": "export { FilePickerBase } from './FilePickerBase.js';\nexport type { FilePickerProps } from './FilePickerBase.js';\n",
+    "form/file-picker/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { FilePickerBase } from './FilePickerBase.js';\nexport declare class FilePicker extends FilePickerBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n    private handlePick;\n    private handleFileChange;\n}\nexport { FilePickerBase };\nexport type { FilePickerProps, FilePickerCapture, FilePickerPresentation, } from './FilePickerBase.js';\n",
+    "form/file-queue/FileQueueBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { FilePickerPresentation } from '../file-picker/FilePickerBase.js';\nexport type FileQueueStatus = 'pending' | 'uploading' | 'complete' | 'error';\nexport interface FileQueueItem {\n    readonly id: string;\n    readonly name: string;\n    readonly file?: File;\n    readonly thumbnail?: string;\n    readonly icon?: string;\n    readonly status?: FileQueueStatus;\n    /** A value from 0 to 100. Omit while the upload size is unknown. */\n    readonly progress?: number;\n    readonly error?: string;\n    readonly removable?: boolean;\n}\nexport interface FileQueueProps extends ComponentProps {\n    items?: readonly FileQueueItem[];\n    accept?: string;\n    multiple?: boolean;\n    pickerEnabled?: boolean;\n    pickerPresentation?: FilePickerPresentation;\n    fileLabel?: string;\n    fileRequirements?: string;\n    emptyLabel?: string;\n    removeLabel?: string;\n    progressLabel?: string;\n    pendingLabel?: string;\n    completeLabel?: string;\n    failureLabel?: string;\n}\nexport interface FileQueueFileRequestDetail {\n    readonly files: readonly File[];\n    readonly originalEvent?: Event;\n}\nexport interface FileQueueRemoveDetail {\n    readonly item: FileQueueItem;\n    readonly id: string;\n    readonly originalEvent?: Event;\n}\n/** Controlled file queue. The consumer owns validation, uploads, and state changes. */\nexport declare abstract class FileQueueBase extends Component<FileQueueProps> {\n    static observedAttributes: string[];\n    items: readonly FileQueueItem[];\n    accept: string;\n    multiple: boolean;\n    pickerEnabled: boolean;\n    pickerPresentation: FilePickerPresentation;\n    fileLabel: string;\n    fileRequirements: string;\n    emptyLabel: string;\n    removeLabel: string;\n    progressLabel: string;\n    pendingLabel: string;\n    completeLabel: string;\n    failureLabel: string;\n    protected queueItems: () => readonly FileQueueItem[];\n    protected itemLabel(template: string, name: string): string;\n    protected requestFiles: (files: readonly File[], originalEvent?: Event) => boolean;\n    protected requestRemove: (id: string, originalEvent?: Event) => boolean;\n}\n",
+    "form/file-queue/base.d.ts": "export { FileQueueBase } from './FileQueueBase.js';\nexport type { FileQueueFileRequestDetail, FileQueueItem, FileQueueProps, FileQueueRemoveDetail, FileQueueStatus, } from './FileQueueBase.js';\n",
+    "form/file-queue/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport '../file-picker/index.js';\nimport { FileQueueBase } from './FileQueueBase.js';\nexport declare class FileQueue extends FileQueueBase {\n    stylesheet: string;\n    private readonly objectUrls;\n    render(): Template;\n    protected syncView(): void;\n    protected unmount(): void;\n    private pickerTemplate;\n    private handleFiles;\n    private itemTemplate;\n    private preview;\n}\nexport { FileQueueBase };\nexport type { FileQueueFileRequestDetail, FileQueueItem, FileQueueProps, FileQueueRemoveDetail, FileQueueStatus, } from './FileQueueBase.js';\n",
+    "form/json-editor/JsonEditorBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nexport type JsonPrimitive = string | number | boolean | null;\nexport type JsonValue = JsonPrimitive | JsonValue[] | {\n    [key: string]: JsonValue;\n};\nexport interface JsonValidationIssue {\n    message: string;\n    path?: string;\n}\nexport interface JsonParseResult {\n    value?: JsonValue;\n    error: string;\n    syntaxValid: boolean;\n    issues: readonly JsonValidationIssue[];\n}\nexport interface JsonEditorProps extends FieldControlProps<string | JsonValue> {\n    value?: string | JsonValue;\n    indent?: number;\n    validationIssues?: readonly JsonValidationIssue[];\n    formatLabel?: string;\n    validLabel?: string;\n    invalidLabel?: string;\n    placeholder?: string;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    positionLabel?: string;\n}\n/** JSON parsing, formatting and schema-adapter validation independent from rendering. */\nexport declare abstract class JsonEditorBase<P extends JsonEditorProps = JsonEditorProps> extends FieldControlBase<P, string, string | JsonValue> {\n    static observedAttributes: string[];\n    value: string | JsonValue;\n    private readonly sourceValue;\n    indent: number;\n    validationIssues: readonly JsonValidationIssue[];\n    formatLabel: string;\n    validLabel: string;\n    invalidLabel: string;\n    placeholder: string;\n    lineNumbers: boolean;\n    wrap: boolean;\n    positionLabel: string;\n    constructor();\n    protected abstract nestedEditor(): HTMLElement | undefined;\n    protected fieldElement(): undefined;\n    protected normalizedIndent(): number;\n    protected sourceText: () => string;\n    protected serializedValue(): string;\n    protected captureValue(): string;\n    protected restoreValue(value: unknown): void;\n    protected mount(): void;\n    protected update(name: string): void;\n    private issues;\n    protected parseSource(sourceText: string): JsonParseResult;\n    parse(): JsonParseResult;\n    setValue(value: string, originalEvent?: Event): boolean;\n    format(originalEvent?: Event): boolean;\n    protected syncJsonForm(): string;\n}\n",
+    "form/json-editor/base.d.ts": "export { JsonEditorBase } from './JsonEditorBase.js';\nexport type { JsonEditorProps, JsonPrimitive, JsonValue, JsonValidationIssue, JsonParseResult, } from './JsonEditorBase.js';\n",
+    "form/json-editor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { JsonEditorBase } from './JsonEditorBase.js';\nexport declare class JsonEditor extends JsonEditorBase {\n    stylesheet: string;\n    private get editor();\n    render(): Template;\n    protected nestedEditor(): HTMLElement | undefined;\n    protected syncView(): void;\n    focus(options?: FocusOptions): void;\n}\nexport { JsonEditorBase };\nexport type { JsonEditorProps, JsonPrimitive, JsonValue, JsonValidationIssue, JsonParseResult, } from './JsonEditorBase.js';\n",
+    "form/linked-values/LinkedValuesBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport type LinkedValuesPair = readonly [number, number];\nexport type LinkedValuesInput = string | readonly number[];\nexport type LinkedValuesText = string | readonly string[];\nexport interface LinkedValuesProps extends FieldControlProps {\n    values?: LinkedValuesInput;\n    names?: LinkedValuesText;\n    fieldLabels?: LinkedValuesText;\n    linked?: boolean;\n    min?: number;\n    max?: number;\n    step?: number;\n    linkLabel?: string;\n    unlinkLabel?: string;\n}\nexport interface LinkedValuesChangeDetail {\n    readonly value: LinkedValuesPair;\n    readonly previousValue: LinkedValuesPair;\n    readonly index: 0 | 1;\n    readonly linked: boolean;\n    readonly originalEvent?: Event;\n}\n/** Coupled numeric-value behavior for dimensions, offsets and other paired properties. */\nexport declare abstract class LinkedValuesBase<P extends LinkedValuesProps = LinkedValuesProps> extends FieldControlBase<P, LinkedValuesPair, string> {\n    static observedAttributes: string[];\n    values: LinkedValuesInput;\n    names: LinkedValuesText;\n    fieldLabels: LinkedValuesText;\n    linked: boolean;\n    min: number;\n    max: number;\n    step: number;\n    linkLabel: string;\n    unlinkLabel: string;\n    private ratio;\n    private ratioValues;\n    protected fieldElement(): undefined;\n    protected numericValues: () => LinkedValuesPair;\n    protected labelsForFields: () => readonly [string, string];\n    protected namesForFields: () => readonly string[];\n    protected captureValue(): LinkedValuesPair;\n    protected restoreValue(value: LinkedValuesPair | FormRestoreValue): void;\n    protected mount(): void;\n    setLinked(linked: boolean, originalEvent?: Event): boolean;\n    protected toggleLabel: () => string;\n    protected syncFormValues(): void;\n    protected syncFormValue(): void;\n    setValueAt(index: 0 | 1, value: number, originalEvent?: Event): boolean;\n    private normalized;\n    private captureRatio;\n}\n",
+    "form/linked-values/base.d.ts": "export { LinkedValuesBase } from './LinkedValuesBase.js';\nexport type { LinkedValuesProps } from './LinkedValuesBase.js';\n",
+    "form/linked-values/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { LinkedValuesBase } from './LinkedValuesBase.js';\nexport declare class LinkedValues extends LinkedValuesBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n    focus(options?: FocusOptions): void;\n}\nexport { LinkedValuesBase };\nexport type { LinkedValuesProps, LinkedValuesPair, LinkedValuesInput, LinkedValuesText, LinkedValuesChangeDetail } from './LinkedValuesBase.js';\n",
+    "form/masked-input/MaskedInputBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nexport interface MaskedInputProps extends FieldControlProps {\n    value?: string;\n    mask?: string;\n    placeholder?: string;\n    maskPlaceholder?: string;\n    guide?: boolean;\n    unmask?: boolean;\n    inputMode?: string;\n    autocomplete?: string;\n}\n/** Deterministic input-mask behavior. Tokens are 9 (digit), A (letter), and * (alphanumeric). */\nexport declare abstract class MaskedInputBase<P extends MaskedInputProps = MaskedInputProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    mask: string;\n    placeholder: string;\n    maskPlaceholder: string;\n    guide: boolean;\n    unmask: boolean;\n    inputMode: string;\n    autocomplete: string;\n    protected captureValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    protected formattedValue: () => string;\n    get rawValue(): string;\n    protected submittedValue(): string;\n    protected serializedValue(): string;\n    protected maskGuide: () => string;\n    setValue(value: string, originalEvent?: Event): boolean;\n}\nexport { formatMaskedValue, unmaskValue } from './mask.js';\n",
+    "form/masked-input/base.d.ts": "export { MaskedInputBase } from './MaskedInputBase.js';\nexport type { MaskedInputProps } from './MaskedInputBase.js';\n",
+    "form/masked-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { MaskedInputBase, formatMaskedValue, unmaskValue } from './MaskedInputBase.js';\nexport declare class MaskedInput extends MaskedInputBase {\n    stylesheet: string;\n    render(): Template;\n    protected fieldElement(): HTMLInputElement | undefined;\n}\nexport { MaskedInputBase, formatMaskedValue, unmaskValue };\nexport type { MaskedInputProps } from './MaskedInputBase.js';\n",
+    "form/masked-input/mask.d.ts": "interface MaskSlot {\n    readonly literal?: string;\n    readonly pattern?: RegExp;\n}\nexport declare function maskSlotsFor(mask: string): readonly MaskSlot[];\nexport declare function formatMaskedValue(value: string, mask: string): string;\nexport declare function unmaskValue(value: string, mask: string): string;\nexport {};\n",
+    "form/number-input/NumberInputBase.d.ts": "import { NumericInputBase, type NumericInputProps } from '../NumericInputBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface NumberInputProps extends NumericInputProps {\n}\n/** Headless behavior for the Number input component. */\nexport declare abstract class NumberInputBase extends NumericInputBase<NumberInputProps> {\n    static observedAttributes: string[];\n    placeholder: string;\n    readonly componentName = \"number-input\";\n    readonly componentKind: StudioKind;\n}\n",
+    "form/number-input/base.d.ts": "export { NumberInputBase } from './NumberInputBase.js';\nexport type { NumberInputProps } from './NumberInputBase.js';\n",
+    "form/number-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { NumberInputBase } from './NumberInputBase.js';\nexport declare class NumberInput extends NumberInputBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { NumberInputBase };\nexport type { NumberInputProps } from './NumberInputBase.js';\n",
+    "form/radio/RadioBase.d.ts": "import { ChoiceControlBase, type ChoiceControlProps } from '../ChoiceControlBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface RadioProps extends ChoiceControlProps {\n}\n/** Headless behavior for a standalone radio control. */\nexport declare abstract class RadioBase extends ChoiceControlBase<RadioProps> {\n    readonly componentName = \"radio\";\n    readonly componentKind: StudioKind;\n    private sameGroup;\n    private handleGroupSelection;\n    private selectGroup;\n    protected mount(): void;\n    protected update(name: string): void;\n    setChecked(checked: boolean, originalEvent?: Event): boolean;\n}\n",
+    "form/radio/base.d.ts": "export { RadioBase } from './RadioBase.js';\nexport type { RadioProps } from './RadioBase.js';\n",
+    "form/radio/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RadioBase } from './RadioBase.js';\nexport declare class Radio extends RadioBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { RadioBase };\nexport type { RadioProps } from './RadioBase.js';\n",
+    "form/radio-group/RadioGroupBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type SelectOption, type NormalizedSelectOption } from '../model.js';\nexport interface RadioGroupProps extends FieldControlProps {\n    options?: SelectOption[];\n    value?: string;\n    stacked?: boolean;\n}\n/** Headless single-selection behavior shared by radio-group renderers. */\nexport declare abstract class RadioGroupBase extends FieldControlBase<RadioGroupProps> {\n    static observedAttributes: string[];\n    options: SelectOption[];\n    value: string;\n    stacked: boolean;\n    get normalizedOptions(): readonly NormalizedSelectOption[];\n    get selection(): string;\n    protected captureValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    protected syncFormValue(): void;\n    choose(value: string, originalEvent?: Event): boolean;\n}\n",
+    "form/radio-group/base.d.ts": "export { RadioGroupBase } from './RadioGroupBase.js';\nexport type { RadioGroupProps } from './RadioGroupBase.js';\n",
+    "form/radio-group/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RadioGroupBase } from './RadioGroupBase.js';\nexport declare class RadioGroup extends RadioGroupBase {\n    stylesheet: string;\n    private readonly internalName;\n    private readonly optionRevision;\n    private optionList;\n    private validationError;\n    render(): Template;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected update(name: string): void;\n    focus(options?: FocusOptions): void;\n}\nexport { RadioGroupBase };\nexport type { RadioGroupProps } from './RadioGroupBase.js';\n",
+    "form/range-input/RangeInputBase.d.ts": "import { NumericInputBase, type NumericInputProps, type NumericInputValue } from '../NumericInputBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport type RangeInputVariant = 'single' | 'double';\nexport type RangeInputValue = readonly [start: number, end: number];\nexport type RangeInputThumb = 'start' | 'end';\nexport type RangeInputChangeDetail = {\n    originalEvent?: Event;\n} & ({\n    value: NumericInputValue;\n    previousValue: NumericInputValue;\n    thumb?: never;\n} | {\n    value: RangeInputValue;\n    previousValue: RangeInputValue;\n    thumb?: RangeInputThumb;\n});\nexport interface RangeInputProps extends NumericInputProps {\n    variant?: RangeInputVariant;\n    valueText?: string;\n    startValue?: number | null;\n    endValue?: number | null;\n    startLabel?: string;\n    endLabel?: string;\n}\n/** Headless behavior for the Range input component. */\nexport declare abstract class RangeInputBase extends NumericInputBase<RangeInputProps> {\n    static observedAttributes: string[];\n    readonly componentName: string;\n    readonly componentKind: StudioKind;\n    variant: RangeInputVariant;\n    valueText: string;\n    startValue: number | null;\n    endValue: number | null;\n    startLabel: string;\n    endLabel: string;\n    private initialEndpoints?;\n    protected isDouble: () => boolean;\n    protected get rangeBounds(): {\n        min: number;\n        max: number;\n        step: number;\n    };\n    private normalizeEndpoints;\n    /** The normalized ordered endpoints. This does not change the single variant's scalar value. */\n    get rangeValue(): RangeInputValue;\n    setValue(value: NumericInputValue, originalEvent?: Event): boolean;\n    /** Update both endpoints atomically through Cube's cancelable change contract. */\n    setRangeValue(value: RangeInputValue, originalEvent?: Event): boolean;\n    private commitRange;\n    protected setEndpoint(thumb: RangeInputThumb, value: number, event: Event): boolean;\n    protected mount(): void;\n    formResetCallback(): void;\n    protected restoreValue(value: number | FormDataEntryValue | FormData | null): void;\n    protected serializedValue(): string | File | FormData | null;\n}\n",
+    "form/range-input/base.d.ts": "export { RangeInputBase } from './RangeInputBase.js';\nexport type { RangeInputProps, RangeInputValue, RangeInputVariant, RangeInputThumb, RangeInputChangeDetail, } from './RangeInputBase.js';\n",
+    "form/range-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RangeInputBase } from './RangeInputBase.js';\nexport declare class RangeInput extends RangeInputBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n    private thumbElement;\n    private endpoint;\n    private thumbLabel;\n    private thumbInput;\n    private chooseFromTrack;\n    private renderThumb;\n    private renderDouble;\n}\nexport { RangeInputBase };\nexport type { RangeInputProps, RangeInputValue, RangeInputVariant, RangeInputThumb, RangeInputChangeDetail, } from './RangeInputBase.js';\n",
+    "form/range-slider/RangeSliderBase.d.ts": "/** @deprecated Import RangeInputBase from ../range-input/base.js. */\nexport { RangeInputBase as RangeSliderBase } from '../range-input/RangeInputBase.js';\nexport type { RangeInputProps as RangeSliderProps, RangeInputVariant as RangeSliderVariant, RangeInputValue as RangeSliderValue, RangeInputThumb as RangeSliderThumb, RangeInputChangeDetail as RangeSliderChangeDetail, } from '../range-input/RangeInputBase.js';\n",
+    "form/range-slider/base.d.ts": "export { RangeSliderBase } from './RangeSliderBase.js';\nexport type { RangeSliderProps, RangeSliderVariant, RangeSliderValue, RangeSliderThumb, RangeSliderChangeDetail, } from './RangeSliderBase.js';\n",
+    "form/range-slider/index.d.ts": "import { RangeInput } from '../range-input/index.js';\n/** @deprecated Use RangeInput from @beforesemicolon/cube/form/range-input. */\nexport declare class RangeSlider extends RangeInput {\n    readonly componentName = \"range-slider\";\n}\nexport { RangeInputBase as RangeSliderBase } from '../range-input/RangeInputBase.js';\nexport type { RangeInputProps as RangeSliderProps, RangeInputVariant as RangeSliderVariant, RangeInputValue as RangeSliderValue, RangeInputThumb as RangeSliderThumb, RangeInputChangeDetail as RangeSliderChangeDetail, } from '../range-input/RangeInputBase.js';\n",
+    "form/rich-text-editor/RichTextEditorBase.d.ts": "import type { MentionConfiguration } from '../../core/mentions.js';\nimport { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nimport { type RichTextReference } from './model.js';\nexport type RichTextEditorVariant = 'inline' | 'box';\nexport interface RichTextEditorProps extends FieldControlProps<string> {\n    references?: readonly RichTextReference[];\n    mentions?: MentionConfiguration | null;\n    variant?: RichTextEditorVariant;\n    placeholder?: string;\n    toolbarLabel?: string;\n    boldLabel?: string;\n    italicLabel?: string;\n    underlineLabel?: string;\n    strikethroughLabel?: string;\n    superscriptLabel?: string;\n    subscriptLabel?: string;\n}\nexport declare abstract class RichTextEditorBase<P extends RichTextEditorProps = RichTextEditorProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    references: readonly RichTextReference[];\n    mentions: MentionConfiguration | null;\n    variant: RichTextEditorVariant;\n    placeholder: string;\n    toolbarLabel: string;\n    boldLabel: string;\n    italicLabel: string;\n    underlineLabel: string;\n    strikethroughLabel: string;\n    superscriptLabel: string;\n    subscriptLabel: string;\n    private readonly source;\n    constructor();\n    protected inlineMode: () => boolean;\n    protected cleanValue: (value: string) => string;\n    protected normalizeValue(value: string): string;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    protected normalizeSource: () => void;\n    protected mount(): void;\n    protected update(name: string): void;\n    setValue: (value: string, originalEvent?: Event) => boolean;\n}\n",
+    "form/rich-text-editor/base.d.ts": "export { RichTextEditorBase } from './RichTextEditorBase.js';\nexport { RichTextController } from './controller.js';\nexport type { RichTextControllerOptions } from './controller.js';\nexport type { RichTextFormat, RichTextReference } from './model.js';\nexport type { RichTextEditorProps, RichTextEditorVariant } from './RichTextEditorBase.js';\n",
+    "form/rich-text-editor/controller.d.ts": "import { type MentionConfiguration } from '../../core/mentions.js';\nimport { type RichTextFormat, type RichTextReference } from './model.js';\nexport interface RichTextControllerOptions {\n    references?: () => readonly RichTextReference[];\n    mentions?: () => MentionConfiguration | null | undefined;\n    value: () => string;\n    commit: (value: string, originalEvent: Event) => boolean;\n    blocked?: () => boolean;\n    formatsChanged?: (formats: readonly RichTextFormat[]) => void;\n    submit?: (event: KeyboardEvent) => void;\n    inline?: boolean | (() => boolean);\n    plainText?: boolean;\n    inlineRun?: boolean;\n}\n/** Native editable-surface interop shared by fields and document authoring. No layout or UI. */\nexport declare class RichTextController {\n    private readonly options;\n    private readonly selected;\n    private readonly active;\n    private pendingFormats?;\n    private mentions?;\n    private applying;\n    private composing;\n    private compositionEdit?;\n    private beforeEdit?;\n    private renderedValue?;\n    private history;\n    private historyIndex;\n    private readonly listeners;\n    private readonly restoreContent;\n    private readonly originalAttributes;\n    private readonly wrapper?;\n    private readonly editor;\n    private readonly originalWhiteSpace;\n    private readonly ownerDocument;\n    constructor(target: HTMLElement | Text, options: RichTextControllerOptions);\n    private get value();\n    private inlineMode;\n    private canChangeValue;\n    private setValue;\n    focus: (options?: FocusOptions, point?: {\n        x: number;\n        y: number;\n    }) => void;\n    sync: () => void;\n    private syncView;\n    dispose: (restore?: boolean) => void;\n    private snapshot;\n    private references;\n    private runs;\n    private updateActive;\n    private rememberSelection;\n    private restoreSelection;\n    private commitEdit;\n    private insert;\n    format: (format: RichTextFormat, event?: Event) => void;\n    private beforeInput;\n    private input;\n    private keydown;\n    private travelHistory;\n    private paste;\n    private allowDrop;\n    private drop;\n    private compositionStart;\n    private compositionEnd;\n}\n",
+    "form/rich-text-editor/html.d.ts": "import { type RichTextReference, type RichTextRun } from './model.js';\n/** Read text and supported marks only. No parsed element or attribute enters the live document. */\nexport declare function readRichText(root: Node, inline?: boolean, editing?: boolean, references?: readonly RichTextReference[]): readonly RichTextRun[];\nexport declare function parseRichText(html: string, inline?: boolean, references?: readonly RichTextReference[]): readonly RichTextRun[];\n/** Build the editor surface from fixed tags and literal text, not from HTML. */\nexport declare function syncEditorContent(editor: HTMLElement, runs: readonly RichTextRun[]): void;\n",
+    "form/rich-text-editor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RichTextEditorBase } from './RichTextEditorBase.js';\nimport { RichTextController } from './controller.js';\nexport declare class RichTextEditor extends RichTextEditorBase {\n    stylesheet: string;\n    private readonly active;\n    private controller?;\n    private toolbarPopup?;\n    private get editor();\n    protected fieldElement(): HTMLTextAreaElement | undefined;\n    private blocked;\n    render(): Template;\n    focus(options?: FocusOptions): void;\n    protected syncForm(value: string | File | FormData | null): void;\n    protected syncView(): void;\n    protected mount(): void;\n    private syncToolbar;\n}\nexport { RichTextEditorBase, RichTextController };\nexport type { RichTextControllerOptions } from './controller.js';\nexport type { RichTextEditorProps, RichTextEditorVariant } from './RichTextEditorBase.js';\nexport type { RichTextFormat, RichTextReference } from './model.js';\n",
+    "form/rich-text-editor/model.d.ts": "export declare const richTextFormats: readonly ['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript'];\nexport type RichTextFormat = typeof richTextFormats[number];\n/** The host owns resolution. Cube retains the source value while displaying its text. */\nexport interface RichTextReference {\n    readonly value: string;\n    readonly text: string;\n}\nexport interface RichTextRun {\n    readonly text: string;\n    readonly formats: readonly RichTextFormat[];\n    readonly reference?: string;\n}\nexport interface RichTextSelection {\n    readonly start: number;\n    readonly end: number;\n}\nexport declare const richTextTags: Readonly<Record<RichTextFormat, string>>;\nexport declare function setFormat(formats: readonly RichTextFormat[], format: RichTextFormat, enabled: boolean): readonly RichTextFormat[];\nexport declare function normalizeRuns(runs: readonly RichTextRun[], inline?: boolean): readonly RichTextRun[];\nexport declare function plainText(runs: readonly RichTextRun[]): string;\nexport declare function serializeRuns(runs: readonly RichTextRun[], editing?: boolean): string;\n/** Resolve only declared tokens, never evaluate application expressions. */\nexport declare function resolveReferences(runs: readonly RichTextRun[], references: readonly RichTextReference[], inline?: boolean): readonly RichTextRun[];\n/** A reference is one authored value; touching part of it formats/replaces the whole value. */\nexport declare function referenceSelection(runs: readonly RichTextRun[], selection: RichTextSelection): RichTextSelection;\nexport declare function sliceRuns(runs: readonly RichTextRun[], start: number, end: number): readonly RichTextRun[];\nexport declare function replaceRuns(runs: readonly RichTextRun[], selection: RichTextSelection, replacement: readonly RichTextRun[]): readonly RichTextRun[];\nexport declare function activeFormats(runs: readonly RichTextRun[], selection: RichTextSelection): readonly RichTextFormat[];\nexport declare function toggleRuns(runs: readonly RichTextRun[], selection: RichTextSelection, format: RichTextFormat): readonly RichTextRun[];\n",
+    "form/rich-text-editor/selection.d.ts": "import { type RichTextSelection } from './model.js';\nexport declare function editorSelection(editor: HTMLElement, inline: boolean): RichTextSelection | undefined;\nexport declare function restoreEditorSelection(editor: HTMLElement, selection: RichTextSelection): void;\n",
+    "form/rich-text-toolbar/RichTextToolbarBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nimport type { RichTextFormat } from '../rich-text-editor/model.js';\nexport interface RichTextToolbarProps extends CommonProps {\n    activeFormats?: readonly RichTextFormat[];\n    boldLabel?: string;\n    italicLabel?: string;\n    underlineLabel?: string;\n    strikethroughLabel?: string;\n    superscriptLabel?: string;\n    subscriptLabel?: string;\n}\nexport declare abstract class RichTextToolbarBase extends Component<RichTextToolbarProps> {\n    static observedAttributes: string[];\n    activeFormats: readonly RichTextFormat[];\n    boldLabel: string;\n    italicLabel: string;\n    underlineLabel: string;\n    strikethroughLabel: string;\n    superscriptLabel: string;\n    subscriptLabel: string;\n}\n",
+    "form/rich-text-toolbar/base.d.ts": "export { RichTextToolbarBase } from './RichTextToolbarBase.js';\nexport type { RichTextToolbarProps } from './RichTextToolbarBase.js';\n",
+    "form/rich-text-toolbar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { type RichTextFormat } from '../rich-text-editor/model.js';\nimport { RichTextToolbarBase } from './RichTextToolbarBase.js';\nexport interface RichTextFormatDetail {\n    format: RichTextFormat;\n    originalEvent: Event;\n}\nexport declare class RichTextToolbar extends RichTextToolbarBase {\n    stylesheet: string;\n    private keepSelection;\n    private contain;\n    render(): Template;\n}\nexport { RichTextToolbarBase };\nexport type { RichTextToolbarProps } from './RichTextToolbarBase.js';\n",
+    "form/select/SelectBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type SelectOption } from '../model.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nimport type { ButtonVariant } from '../../action/button/ButtonBase.js';\nexport type SelectSearchMode = 'auto' | boolean;\nexport interface SelectProps extends FieldControlProps<string | string[]>, PopupConstraintProps {\n    options?: SelectOption[];\n    value?: string | string[];\n    multi?: boolean;\n    placeholder?: string;\n    native?: boolean;\n    open?: boolean;\n    searchable?: SelectSearchMode;\n    searchThreshold?: number;\n    searchLabel?: string;\n    searchPlaceholder?: string;\n    emptyLabel?: string;\n    variant?: ButtonVariant;\n    caretPosition?: 'start' | 'end';\n}\nexport declare abstract class SelectBase extends FieldControlBase<SelectProps, string | string[]> {\n    static observedAttributes: string[];\n    options: SelectOption[];\n    value: string | string[];\n    multi: boolean;\n    placeholder: string;\n    native: boolean;\n    open: boolean;\n    searchable: SelectSearchMode;\n    searchThreshold: number;\n    searchLabel: string;\n    searchPlaceholder: string;\n    emptyLabel: string;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    variant: ButtonVariant;\n    caretPosition: 'start' | 'end';\n    get normalizedOptions(): import(\"../model.js\").NormalizedSelectOption[];\n    get selection(): string[];\n    get searchEnabled(): boolean;\n    protected captureValue(): string | string[];\n    protected restoreValue(value: string | string[] | File | FormData | null): void;\n    protected syncFormValue(): void;\n    choose(value: string | string[], originalEvent?: Event): boolean;\n    setOpen(open: boolean, originalEvent?: Event): boolean;\n}\n",
+    "form/select/base.d.ts": "export { SelectBase } from './SelectBase.js';\nexport type { SelectOption, NormalizedSelectOption } from '../model.js';\n",
+    "form/select/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SelectBase } from './SelectBase.js';\nexport declare class Select extends SelectBase {\n    stylesheet: string;\n    private readonly controlId;\n    private popupController?;\n    private get trigger();\n    private get popup();\n    private readonly query;\n    private readonly optionRevision;\n    private get nativeControl();\n    private get searchInput();\n    private get listbox();\n    private optionList;\n    private visibleOptions;\n    private selectedLabels;\n    private displayValue;\n    private selectedIcon;\n    private validationError;\n    private descriptionText;\n    render(): Template;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected fieldElement(): HTMLSelectElement | undefined;\n    protected syncView(): void;\n    private syncPopup;\n    focus(options?: FocusOptions): void;\n    private optionNodes;\n    private handleKey;\n}\nexport { SelectBase };\nexport type { SelectProps, SelectSearchMode } from './SelectBase.js';\nexport type { SelectOption } from '../model.js';\n",
+    "form/slider/SliderBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type RangeOptions } from '../model.js';\nexport interface SliderProps extends FieldControlProps<number>, RangeOptions {\n    valueText?: string;\n    stacked?: boolean;\n}\nexport declare abstract class SliderBase extends FieldControlBase<SliderProps, number> {\n    static observedAttributes: string[];\n    min: number;\n    max: number;\n    step: number | 'any';\n    value: number;\n    valueText: string;\n    stacked: boolean;\n    protected pointerActive: boolean;\n    get interacting(): boolean;\n    get range(): import(\"../model.js\").NormalizedRange;\n    get valueAsNumber(): number;\n    protected captureValue(): number;\n    protected restoreValue(value: number | string | File | FormData | null): void;\n    protected syncFormValue(): void;\n    protected mount(): void;\n    protected unmount(): void;\n    setValue(value: number, originalEvent?: Event): boolean;\n    stepUp(count?: number): void;\n    stepDown(count?: number): void;\n}\n",
+    "form/slider/base.d.ts": "export { SliderBase } from './SliderBase.js';\n",
+    "form/slider/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SliderBase } from './SliderBase.js';\n/** @deprecated Use RangeInput from @beforesemicolon/cube/form/range-input for new work. */\nexport declare class Slider extends SliderBase {\n    stylesheet: string;\n    render(): Template;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n}\nexport { SliderBase };\nexport type { SliderProps } from './SliderBase.js';\n",
+    "form/stepper/StepperBase.d.ts": "import { NumericInputBase, type NumericInputProps } from '../NumericInputBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface StepperProps extends NumericInputProps {\n    decrementLabel?: string;\n    incrementLabel?: string;\n}\n/** Headless behavior for the Stepper component. */\nexport declare abstract class StepperBase extends NumericInputBase<StepperProps> {\n    static observedAttributes: string[];\n    decrementLabel: string;\n    incrementLabel: string;\n    readonly componentName = \"stepper\";\n    readonly componentKind: StudioKind;\n}\n",
+    "form/stepper/base.d.ts": "export { StepperBase } from './StepperBase.js';\nexport type { StepperProps } from './StepperBase.js';\n",
+    "form/stepper/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { StepperBase } from './StepperBase.js';\nexport declare class Stepper extends StepperBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { StepperBase };\nexport type { StepperProps } from './StepperBase.js';\n",
+    "form/switch/SwitchBase.d.ts": "import { ChoiceControlBase, type ChoiceControlProps } from '../ChoiceControlBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface SwitchProps extends ChoiceControlProps {\n}\n/** Headless behavior for the Switch component. */\nexport declare abstract class SwitchBase extends ChoiceControlBase<SwitchProps> {\n    readonly componentName = \"switch\";\n    readonly componentKind: StudioKind;\n}\n",
+    "form/switch/base.d.ts": "export { SwitchBase } from './SwitchBase.js';\nexport type { SwitchProps } from './SwitchBase.js';\n",
+    "form/switch/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SwitchBase } from './SwitchBase.js';\nexport declare class Switch extends SwitchBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { SwitchBase };\nexport type { SwitchProps } from './SwitchBase.js';\n",
+    "form/text-input/TextInputBase.d.ts": "import { TextReferenceController } from '../text-references.js';\nimport { type RichTextReference } from '../rich-text-editor/model.js';\nimport { type MentionConfiguration } from '../../core/mentions.js';\nimport type { StudioKind, StudioValue } from '../../studio/types.js';\nimport { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport interface TextInputProps extends FieldControlProps<string> {\n    references?: readonly RichTextReference[];\n    mentions?: MentionConfiguration | null;\n    placeholder?: string;\n    type?: string;\n    autocomplete?: string;\n    pattern?: string;\n    minLength?: number;\n    maxLength?: number;\n    min?: string;\n    max?: string;\n    step?: string;\n    inputMode?: string;\n    icon?: string;\n    width?: string;\n}\n/** Headless behavior for the Text input component. */\nexport declare abstract class TextInputBase extends FieldControlBase<TextInputProps> {\n    static observedAttributes: string[];\n    value: string;\n    references: readonly RichTextReference[];\n    mentions: MentionConfiguration | null;\n    protected referenceController?: TextReferenceController;\n    displayValue: () => string;\n    private mentionController?;\n    protected mount(): void;\n    protected update(name: string): void;\n    placeholder: string;\n    type: string;\n    autocomplete: string;\n    pattern: string;\n    minLength: number | string;\n    maxLength: number | string;\n    min: string;\n    max: string;\n    step: string;\n    inputMode: string;\n    icon: string;\n    width: string;\n    readonly componentName = \"text-input\";\n    readonly componentKind: StudioKind;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    setValue(value: string, originalEvent?: Event): boolean;\n    setSelectionRange(start: number, end: number): boolean;\n    replaceTextRange(start: number, end: number, text: string): boolean;\n    setControlValue(value: StudioValue, originalEvent?: Event): boolean;\n}\n",
+    "form/text-input/base.d.ts": "export { TextInputBase } from './TextInputBase.js';\nexport type { TextInputProps } from './TextInputBase.js';\n",
+    "form/text-input/index.d.ts": "import '../../icons/icon/index.js';\nimport { type Template } from '../../core/runtime.js';\nimport { TextInputBase } from './TextInputBase.js';\nexport declare class TextInput extends TextInputBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { TextInputBase };\nexport type { TextInputProps } from './TextInputBase.js';\n",
+    "form/textarea/TextareaBase.d.ts": "import { TextReferenceController } from '../text-references.js';\nimport { type RichTextReference } from '../rich-text-editor/model.js';\nimport { type MentionConfiguration } from '../../core/mentions.js';\nimport type { StudioKind, StudioValue } from '../../studio/types.js';\nimport { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport interface TextareaProps extends FieldControlProps<string> {\n    references?: readonly RichTextReference[];\n    mentions?: MentionConfiguration | null;\n    placeholder?: string;\n    rows?: number;\n    maxRows?: number;\n    minLength?: number;\n    maxLength?: number;\n    autocomplete?: string;\n}\n/** Headless behavior for the Textarea component. */\nexport declare abstract class TextareaBase extends FieldControlBase<TextareaProps> {\n    static observedAttributes: string[];\n    value: string;\n    references: readonly RichTextReference[];\n    mentions: MentionConfiguration | null;\n    protected referenceController?: TextReferenceController;\n    displayValue: () => string;\n    private mentionController?;\n    protected mount(): void;\n    protected update(name: string): void;\n    placeholder: string;\n    rows: number;\n    maxRows: number | string;\n    minLength: number | string;\n    maxLength: number | string;\n    autocomplete: string;\n    readonly componentName = \"textarea\";\n    readonly componentKind: StudioKind;\n    protected fieldElement(): HTMLTextAreaElement | undefined;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    setValue(value: string, originalEvent?: Event): boolean;\n    setControlValue(value: StudioValue, originalEvent?: Event): boolean;\n}\n",
+    "form/textarea/base.d.ts": "export { TextareaBase } from './TextareaBase.js';\nexport type { TextareaProps } from './TextareaBase.js';\n",
+    "form/textarea/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TextareaBase } from './TextareaBase.js';\nexport declare class Textarea extends TextareaBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { TextareaBase };\nexport type { TextareaProps } from './TextareaBase.js';\n",
+    "form/time-picker/TimePickerBase.d.ts": "import { FieldControlBase, type FieldControlProps } from '../FormControlBase.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nexport interface TimePickerProps extends FieldControlProps, PopupConstraintProps {\n    value?: string;\n    min?: string;\n    max?: string;\n    step?: number;\n    placeholder?: string;\n    native?: boolean;\n    open?: boolean;\n}\nexport declare abstract class TimePickerBase<P extends TimePickerProps = TimePickerProps> extends FieldControlBase<P> {\n    static observedAttributes: string[];\n    value: string;\n    min: string;\n    max: string;\n    step: number;\n    placeholder: string;\n    native: boolean;\n    open: boolean;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    protected captureValue(): string;\n    protected restoreValue(value: string | File | FormData | null): void;\n    protected interval: () => number;\n    setValue(value: string, originalEvent?: Event): boolean;\n    setOpen(open: boolean, originalEvent?: Event): void;\n}\n",
+    "form/time-picker/base.d.ts": "export { TimePickerBase } from './TimePickerBase.js';\nexport type { TimePickerProps } from './TimePickerBase.js';\n",
+    "form/time-picker/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TimePickerBase } from './TimePickerBase.js';\nexport declare class TimePicker extends TimePickerBase {\n    stylesheet: string;\n    private readonly controlId;\n    private popupController?;\n    private get trigger();\n    private get popup();\n    private get nativeControl();\n    private displayValue;\n    private validationError;\n    private descriptionText;\n    render(): Template;\n    protected mount(): void;\n    protected fieldElement(): HTMLInputElement | undefined;\n    protected syncView(): void;\n    private syncPopup;\n    focus(options?: FocusOptions): void;\n    private timeOptions;\n    private formatTime;\n    private optionNodes;\n    private handleKey;\n}\nexport { TimePickerBase };\nexport type { TimePickerProps } from './TimePickerBase.js';\n",
+    "form/token-input/TokenInputBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nimport type { StudioItem, StudioKind, StudioValue } from '../../studio/types.js';\nexport interface TokenInputProps extends FieldControlProps<StudioValue> {\n    value?: StudioValue;\n    items?: readonly StudioItem[];\n    emptyLabel?: string;\n    readOnly?: boolean;\n}\n/** Headless behavior for the Token input component. */\nexport declare abstract class TokenInputBase extends FieldControlBase<TokenInputProps, StudioValue> {\n    static observedAttributes: string[];\n    value: StudioValue;\n    items: readonly StudioItem[];\n    emptyLabel: string;\n    readonly componentName = \"token-input\";\n    readonly componentKind: StudioKind;\n    protected fieldElement(): undefined;\n    protected captureValue(): StudioValue;\n    protected restoreValue(value: StudioValue | FormRestoreValue): void;\n    setValue(value: StudioValue, originalEvent?: Event): boolean;\n    setControlValue(value: StudioValue, originalEvent?: Event): boolean;\n    protected syncFormValue(): void;\n}\n",
+    "form/token-input/base.d.ts": "export { TokenInputBase } from './TokenInputBase.js';\nexport type { TokenInputProps } from './TokenInputBase.js';\n",
+    "form/token-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TokenInputBase } from './TokenInputBase.js';\nexport declare class TokenInput extends TokenInputBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { TokenInputBase };\nexport type { TokenInputProps } from './TokenInputBase.js';\n",
+    "form/unit-input/UnitInputBase.d.ts": "import { NumericInputBase, type NumericInputProps } from '../NumericInputBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nimport { type SelectOption, type NormalizedSelectOption } from '../model.js';\nimport { type PopupConstraintProps, type PopupLength } from '../../core/popup.js';\nexport type UnitOption = string | SelectOption;\nexport interface UnitInputProps extends NumericInputProps, PopupConstraintProps {\n    placeholder?: string;\n    unit?: string;\n    units?: readonly UnitOption[];\n    unitLabel?: string;\n}\n/** Headless behavior for the Unit input component. */\nexport declare abstract class UnitInputBase extends NumericInputBase<UnitInputProps> {\n    static observedAttributes: string[];\n    placeholder: string;\n    unit: string;\n    units: readonly UnitOption[];\n    unitLabel: string;\n    popupMaxWidth: PopupLength;\n    popupMaxHeight: PopupLength;\n    readonly componentName = \"unit-input\";\n    readonly componentKind: StudioKind;\n    get normalizedUnits(): readonly NormalizedSelectOption[];\n    get selectedUnit(): string;\n    chooseUnit(unit: string, originalEvent?: Event): boolean;\n}\n",
+    "form/unit-input/base.d.ts": "export { UnitInputBase } from './UnitInputBase.js';\nexport type { UnitInputProps, UnitOption } from './UnitInputBase.js';\n",
+    "form/unit-input/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { UnitInputBase } from './UnitInputBase.js';\nexport declare class UnitInput extends UnitInputBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { UnitInputBase };\nexport type { UnitInputProps, UnitOption } from './UnitInputBase.js';\n",
+    "form/verification-code/VerificationCodeBase.d.ts": "import { FieldControlBase, type FieldControlProps, type FormRestoreValue } from '../FormControlBase.js';\nexport type VerificationCodeMode = 'numeric' | 'alphabetic' | 'alphanumeric' | 'mixed';\nexport interface VerificationCodeProps extends FieldControlProps<string> {\n    length?: number;\n    mode?: VerificationCodeMode;\n    pin?: boolean;\n    autocomplete?: string;\n}\n/** One form value, presented as a configurable row of character cells. */\nexport declare abstract class VerificationCodeBase extends FieldControlBase<VerificationCodeProps> {\n    static observedAttributes: string[];\n    value: string;\n    length: number;\n    mode: VerificationCodeMode;\n    pin: boolean;\n    autocomplete: string;\n    protected codeLength: () => number;\n    protected characterClass: () => string;\n    protected clean: (value: string) => string;\n    protected code: () => string;\n    protected normalizeValue(value: string): string;\n    protected captureValue(): string;\n    protected restoreValue(value: FormRestoreValue): void;\n    protected serializedValue(): string;\n    setValue(value: string, originalEvent?: Event): boolean;\n}\n",
+    "form/verification-code/base.d.ts": "export { VerificationCodeBase } from './VerificationCodeBase.js';\nexport type { VerificationCodeProps, VerificationCodeMode } from './VerificationCodeBase.js';\n",
+    "form/verification-code/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { VerificationCodeBase } from './VerificationCodeBase.js';\nexport declare class VerificationCode extends VerificationCodeBase {\n    stylesheet: string;\n    private readonly focused;\n    private readonly position;\n    private caret;\n    protected fieldElement(): HTMLInputElement | undefined;\n    private masked;\n    private invalid;\n    private valid;\n    private selection;\n    private edited;\n    private showValidation;\n    private input;\n    private paste;\n    private point;\n    private keydown;\n    protected mount(): void;\n    render(): Template;\n}\nexport { VerificationCodeBase };\nexport type { VerificationCodeProps, VerificationCodeMode } from './VerificationCodeBase.js';\n"
+  }
+}

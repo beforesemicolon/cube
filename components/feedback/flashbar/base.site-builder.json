@@ -43,14 +43,140 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-flashbar-base",
-            "flashbarQueue": true,
-            "computed": {
-                "rows": {
-                    "op": "flashbar-rows",
-                    "value": {
-                        "get": "state.flashRows"
+            "client": {
+                "members": [
+                    {
+                        "name": "_flashSequence",
+                        "kind": "field",
+                        "value": "0"
+                    },
+                    {
+                        "name": "_flashRecords",
+                        "kind": "field",
+                        "value": "[]"
+                    },
+                    {
+                        "name": "_flashTimers",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_flashText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return typeof value==='string'?value:''"
+                    },
+                    {
+                        "name": "_flashFinite",
+                        "parameters": [
+                            "value",
+                            "fallback"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_flashNormalize",
+                        "parameters": [
+                            "message={}"
+                        ],
+                        "body": "\n        const input=message.loading?'loading':message.type??'info'\n        const type=input==='error'?'danger':['info','success','warning','danger','loading'].includes(input)?input:'info'\n        return {id:this._flashText(message.id).trim()||'cb-flash-'+ ++this._flashSequence,type,\n            heading:this._flashText(message.heading)||this._flashText(message.title),message:this._flashText(message.message),\n            actionLabel:this._flashText(message.actionLabel),actionHref:this._flashText(message.actionHref),actionTarget:this._flashText(message.actionTarget),\n            action:message.action??(typeof message.actionCallback==='function'?()=>message.actionCallback():undefined),\n            dismissOnAction:message.dismissOnAction??false,actionLoading:false,dismissLabel:this._flashText(message.dismissLabel),\n            dismissible:message.dismissible??type!=='loading',duration:Math.max(0,this._flashFinite(message.duration??message.autoDismissMs,type==='success'?5000:0))}\n    "
+                    },
+                    {
+                        "name": "_flashSchedule",
+                        "parameters": [
+                            "message"
+                        ],
+                        "body": "\n        const previous=this._flashTimers.get(message.id)\n        if(previous)clearTimeout(previous.handle)\n        if(!message.duration){this._flashTimers.delete(message.id);return}\n        const remaining=message.duration,deadline=Date.now()+remaining\n        this._flashTimers.set(message.id,{remaining,deadline,handle:setTimeout(()=>this.dismiss(message.id,'timeout'),remaining)})\n    "
+                    },
+                    {
+                        "name": "_flashClearTimers",
+                        "parameters": [],
+                        "body": "for(const timer of this._flashTimers.values())clearTimeout(timer.handle);this._flashTimers.clear()"
+                    },
+                    {
+                        "name": "_flashRender",
+                        "parameters": [],
+                        "body": "\n        const position=this.props.position(),maximum=Math.max(1,Math.trunc(this._flashFinite(this.props.maxVisible(),4)))\n        this.dataset.position=['top-start','top-center','top-end','bottom-start','bottom-end'].includes(position)?position:'top-end'\n        this.setState({flashRows:this._flashRecords.slice(0,maximum)})\n    "
+                    },
+                    {
+                        "name": "_flashView",
+                        "parameters": [],
+                        "body": "\n        const icons={info:'info',success:'check',warning:'warning',danger:'warning',loading:'reset'}\n        return this.state.flashRows().map(message=>({...message,role:message.type==='danger'?'alert':'status',icon:icons[message.type],\n            hasHeading:!!message.heading,hasLink:!!message.actionLabel&&!!message.actionHref,hasButton:!!message.actionLabel&&!message.actionHref,\n            hasDismiss:message.dismissible&&!!message.dismissLabel}))\n    "
+                    },
+                    {
+                        "name": "show",
+                        "parameters": [
+                            "message"
+                        ],
+                        "body": "\n        const record=this._flashNormalize(message),index=this._flashRecords.findIndex(item=>item.id===record.id)\n        if(index>=0)this._flashRecords.splice(index,1,record);else this._flashRecords.unshift(record)\n        this._flashSchedule(record);this._flashRender();this._emit('flashbarshow',{message:record});return record.id\n    "
+                    },
+                    {
+                        "name": "updateMessage",
+                        "parameters": [
+                            "id",
+                            "message"
+                        ],
+                        "body": "\n        const current=this._flashRecords.find(item=>item.id===id)\n        if(!current)return false\n        this.show({...current,...message,id});return true\n    "
+                    },
+                    {
+                        "name": "dismiss",
+                        "parameters": [
+                            "id",
+                            "reason='programmatic'"
+                        ],
+                        "body": "\n        const index=this._flashRecords.findIndex(item=>item.id===id)\n        if(index<0)return false\n        const [message]=this._flashRecords.splice(index,1),timer=this._flashTimers.get(id)\n        if(timer)clearTimeout(timer.handle)\n        this._flashTimers.delete(id);this._flashRender();this._emit('flashbardismiss',{id,reason,message});return true\n    "
+                    },
+                    {
+                        "name": "clear",
+                        "parameters": [],
+                        "body": "for(const message of [...this._flashRecords])this.dismiss(message.id,'clear')"
+                    },
+                    {
+                        "name": "pause",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "\n        const timer=this._flashTimers.get(id)\n        if(!timer||!timer.handle)return\n        clearTimeout(timer.handle);timer.remaining=Math.max(0,timer.deadline-Date.now());timer.handle=0\n    "
+                    },
+                    {
+                        "name": "resume",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "\n        const timer=this._flashTimers.get(id)\n        if(!timer||timer.handle)return\n        if(timer.remaining<=0){this.dismiss(id,'timeout');return}\n        timer.deadline=Date.now()+timer.remaining\n        timer.handle=setTimeout(()=>this.dismiss(id,'timeout'),timer.remaining)\n    "
+                    },
+                    {
+                        "name": "_flashAction",
+                        "async": true,
+                        "parameters": [
+                            "message",
+                            "originalEvent"
+                        ],
+                        "body": "\n        this._emit('flashbaraction',{id:message.id,message,originalEvent})\n        if(message.actionLoading)return\n        if(!message.action){if(message.dismissOnAction)this.dismiss(message.id,'action');return}\n        const record=this._flashRecords.find(item=>item.id===message.id)\n        if(!record)return\n        record.actionLoading=true;this.pause(message.id);this._flashRender()\n        let done=false\n        try{await message.action({id:message.id,message,originalEvent});done=true}catch(error){this._emit('error',{code:'COMPONENT_ERROR',error,component:this.localName})}\n        const current=this._flashRecords.find(item=>item.id===message.id)\n        if(!current||!this.isConnected)return\n        current.actionLoading=false\n        if(done&&message.dismissOnAction)this.dismiss(message.id,'action')\n        else{this.resume(message.id);this._flashRender()}\n    "
+                    },
+                    {
+                        "name": "_mountFlashbar",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot\n        if(!root)return ()=>{}\n        const life=new AbortController(),{signal}=life\n        const replace=effect(()=>{\n            const list=this.props.messages()\n            this._flashClearTimers()\n            this._flashRecords=Array.isArray(list)?list.map(message=>this._flashNormalize(message)):[]\n            for(const message of this._flashRecords)this._flashSchedule(message)\n            queueMicrotask(()=>{if(!signal.aborted)this._flashRender()})\n        })\n        const paint=effect(()=>this._flashRender())\n        const row=event=>event.composedPath().find(node=>node instanceof HTMLElement&&node.getRootNode()===root&&node.matches('article[part=message]'))\n        for(const type of ['action','navigate'])root.addEventListener(type,event=>{\n            const article=row(event),target=event.target\n            if(!article||!(target instanceof HTMLElement)||!target.matches('[part=action],[part=dismiss]'))return\n            event.stopPropagation()\n            const id=article.getAttribute('data-id'),message=this._flashRecords.find(record=>record.id===id)\n            if(!message)return\n            if(target.matches('[part=dismiss]'))this.dismiss(id,'dismiss-button')\n            else void this._flashAction(message,event)\n        },{signal})\n        for(const type of ['pointerover','pointerout','focusin','focusout'])root.addEventListener(type,event=>{\n            const article=row(event);if(!article)return\n            const id=article.getAttribute('data-id'),related=event.relatedTarget\n            const entering=type==='pointerover'||type==='focusin'\n            if(related instanceof Node&&article.contains(related))return\n            if(entering)this.pause(id);else this.resume(id)\n        },{signal})\n        return ()=>{life.abort();replace();paint();this._flashClearTimers()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"rows\": {\n        \"op\": \"flashbar-rows\",\n        \"value\": {\n            \"get\": \"state.flashRows\"\n        }\n    }\n} }"
                     }
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeFlashbar = this._mountFlashbar()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeFlashbar()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

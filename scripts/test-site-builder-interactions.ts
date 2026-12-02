@@ -121,7 +121,7 @@ export async function exerciseInteractions(page: Page): Promise<object> {
     await expect(table.getByRole('table', { name: 'Pages' })).toBeVisible()
     await table.getByRole('button', { name: 'Sort Name descending' }).click()
     await expect(table.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending')
-    const rowOrder = await table.locator('tbody [part~="data-row"]').allTextContents()
+    const rowOrder = (await table.locator('tbody [part~="data-row"]').allTextContents()).map(text => text.replace(/\s+/g, ' ').trim())
     expect(rowOrder.map(row => row.trim())).toEqual(['Pricing', 'Home'])
 
     const resize = page.locator('#resize')

@@ -53,14 +53,40 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-code-preview-base",
-            "codePreview": true,
-            "computed": {
-                "view": {
-                    "op": "code-preview-view",
-                    "value": {
-                        "get": "props.code"
+            "client": {
+                "members": [
+                    {
+                        "name": "_codePreviewSource",
+                        "parameters": [],
+                        "body": "\n        const text=value=>typeof value==='string'||typeof value==='boolean'||typeof value==='number'?String(value):''\n        const value=this.props.value()\n        return text(this.props.code())||(Array.isArray(value)?value.join(', '):text(value))\n    "
+                    },
+                    {
+                        "name": "_codePreviewView",
+                        "parameters": [],
+                        "body": "\n        const unavailable=this._choiceFlag(this.props.disabled())\n        return {copyDisabled:unavailable||!this._codePreviewSource(),\n            accessible:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')}\n    "
+                    },
+                    {
+                        "name": "_mountCodePreview",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,code=root?.querySelector('code[part=code]'),\n            language=root?.querySelector('[part=language]'),status=root?.querySelector('[part~=status]')\n        if(!code||!language||!status)return ()=>{}\n        const lifetime=new AbortController(),{signal}=lifetime,view=this.ownerDocument.defaultView\n        const paint=()=>{\n            const source=this._codePreviewSource(),requested=this.props.codeLanguage()\n            const highlight=view?.[Symbol.for('beforesemicolon.cube.highlight')]\n            const name=highlight?.paint(code,source,requested)??'plaintext'\n            if(!highlight)code.textContent=source\n            language.textContent=name\n            code.className='language-'+name\n        }\n        const redraw=effect(paint)\n        view?.addEventListener('bfs:cube:highlight-ready',paint,{signal})\n        root.addEventListener('action',async event=>{\n            if(!(event.target instanceof HTMLElement)||!event.target.matches('cb-button[part=copy]'))return\n            event.stopPropagation()\n            const value=this._codePreviewSource()\n            if(!value||this._choiceFlag(this.props.disabled()))return\n            try{\n                await view.navigator.clipboard.writeText(value)\n                if(signal.aborted)return\n                status.textContent=this.props.copiedLabel()\n                this._emit('copy',{value})\n            }catch(error){this._emit('error',{code:'COMPONENT_ERROR',error,component:this.localName})}\n        },{signal})\n        return ()=>{lifetime.abort();redraw()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"code-preview-view\",\n        \"value\": {\n            \"get\": \"props.code\"\n        }\n    }\n} }"
                     }
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeCodePreview = this._mountCodePreview()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeCodePreview()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

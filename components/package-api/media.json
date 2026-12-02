@@ -1,0 +1,137 @@
+{
+  "modules": {
+    "media/MediaBase.ts": {
+      "classes": [
+        [
+          "MediaBase",
+          "cube-media-base.js"
+        ]
+      ],
+      "values": {
+        "MediaBase": [
+          "media/MediaBase.ts",
+          "MediaBase"
+        ]
+      },
+      "css": false
+    },
+    "media/audio-player/AudioPlayerBase.ts": {
+      "classes": [
+        [
+          "AudioPlayerBase",
+          "cube-audio-player-base.js"
+        ]
+      ],
+      "values": {
+        "AudioPlayerBase": [
+          "media/audio-player/AudioPlayerBase.ts",
+          "AudioPlayerBase"
+        ]
+      },
+      "css": false
+    },
+    "media/audio-player/index.ts": {
+      "classes": [
+        [
+          "AudioPlayer",
+          "cube-audio-player.js"
+        ]
+      ],
+      "values": {
+        "AudioPlayer": [
+          "media/audio-player/index.ts",
+          "AudioPlayer"
+        ],
+        "AudioPlayerBase": [
+          "media/audio-player/AudioPlayerBase.ts",
+          "AudioPlayerBase"
+        ]
+      },
+      "css": true
+    },
+    "media/image/ImageBase.ts": {
+      "classes": [
+        [
+          "ImageBase",
+          "cube-image-base.js"
+        ]
+      ],
+      "values": {
+        "ImageBase": [
+          "media/image/ImageBase.ts",
+          "ImageBase"
+        ]
+      },
+      "css": false
+    },
+    "media/image/index.ts": {
+      "classes": [
+        [
+          "Image",
+          "cube-image.js"
+        ]
+      ],
+      "values": {
+        "Image": [
+          "media/image/index.ts",
+          "Image"
+        ],
+        "ImageBase": [
+          "media/image/ImageBase.ts",
+          "ImageBase"
+        ]
+      },
+      "css": true
+    },
+    "media/video-player/VideoPlayerBase.ts": {
+      "classes": [
+        [
+          "VideoPlayerBase",
+          "cube-video-player-base.js"
+        ]
+      ],
+      "values": {
+        "VideoPlayerBase": [
+          "media/video-player/VideoPlayerBase.ts",
+          "VideoPlayerBase"
+        ]
+      },
+      "css": false
+    },
+    "media/video-player/index.ts": {
+      "classes": [
+        [
+          "VideoPlayer",
+          "cube-video-player.js"
+        ]
+      ],
+      "values": {
+        "VideoPlayer": [
+          "media/video-player/index.ts",
+          "VideoPlayer"
+        ],
+        "VideoPlayerBase": [
+          "media/video-player/VideoPlayerBase.ts",
+          "VideoPlayerBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "media/MediaBase.d.ts": "import { Component, type CommonProps } from '../core/Component.js';\nimport { type PlaybackState } from './controller.js';\nexport interface CaptionTrack {\n    src?: string;\n    language?: string;\n    label?: string;\n    default?: boolean;\n}\nexport interface MediaProps extends CommonProps {\n    src?: string;\n    mediaTitle?: string;\n    accessibleLabel?: string;\n    muted?: boolean;\n    autoplay?: boolean;\n    loop?: boolean;\n    preload?: 'none' | 'metadata' | 'auto';\n    seekStep?: number;\n    playbackRate?: number;\n    poster?: string;\n    tracks?: CaptionTrack[];\n    crossOrigin?: '' | 'anonymous' | 'use-credentials';\n    playLabel?: string;\n    pauseLabel?: string;\n    stopLabel?: string;\n    backwardLabel?: string;\n    forwardLabel?: string;\n    seekLabel?: string;\n    volumeLabel?: string;\n    muteLabel?: string;\n    unmuteLabel?: string;\n    rateLabel?: string;\n    captionsLabel?: string;\n    captionsOffLabel?: string;\n    fullscreenLabel?: string;\n    exitFullscreenLabel?: string;\n    emptyText?: string;\n    errorText?: string;\n    bufferingText?: string;\n    liveText?: string;\n}\nexport declare abstract class MediaBase extends Component<MediaProps> {\n    static observedAttributes: string[];\n    src: string;\n    mediaTitle: string;\n    accessibleLabel: string;\n    muted: boolean;\n    autoplay: boolean;\n    loop: boolean;\n    preload: 'none' | 'metadata' | 'auto';\n    seekStep: number;\n    playbackRate: number;\n    poster: string;\n    tracks: CaptionTrack[];\n    crossOrigin: '' | 'anonymous' | 'use-credentials';\n    playLabel: string;\n    pauseLabel: string;\n    stopLabel: string;\n    backwardLabel: string;\n    forwardLabel: string;\n    seekLabel: string;\n    volumeLabel: string;\n    muteLabel: string;\n    unmuteLabel: string;\n    rateLabel: string;\n    captionsLabel: string;\n    captionsOffLabel: string;\n    fullscreenLabel: string;\n    exitFullscreenLabel: string;\n    emptyText: string;\n    errorText: string;\n    bufferingText: string;\n    liveText: string;\n    private controller?;\n    protected playbackError: unknown;\n    protected abstract mediaElement(): HTMLMediaElement | undefined;\n    protected abstract playbackChanged(state: PlaybackState): void;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected unmount(): void;\n    play(): Promise<boolean>;\n    pause(): void;\n    stop(): void;\n    seek(position: number): boolean;\n    backward(): void;\n    forward(): void;\n    setVolume(value: number): void;\n    setMuted(value: boolean): void;\n    setRate(value: number): void;\n    get hasPlaybackError(): boolean;\n    fullscreen(): Promise<void>;\n    private sync;\n}\n",
+    "media/controller.d.ts": "export interface MediaPort extends EventTarget {\n    currentTime: number;\n    duration: number;\n    paused: boolean;\n    ended: boolean;\n    readyState: number;\n    volume: number;\n    muted: boolean;\n    playbackRate: number;\n    error: unknown;\n    seekable: {\n        length: number;\n        start(index: number): number;\n        end(index: number): number;\n    };\n    play(): Promise<void>;\n    pause(): void;\n}\nexport interface PlaybackState {\n    position: number;\n    duration: number;\n    paused: boolean;\n    ended: boolean;\n    volume: number;\n    muted: boolean;\n    rate: number;\n    buffering: boolean;\n    error: unknown;\n    seekStart: number;\n    seekEnd: number;\n}\nexport declare function seekBounds(media: MediaPort): Array<[number, number]>;\nexport declare function seekTarget(media: MediaPort, position: unknown): number | null;\nexport declare class MediaController {\n    readonly media: MediaPort;\n    private changed;\n    private failed;\n    private disposed;\n    private revision;\n    private waiting;\n    private readonly handlers;\n    constructor(media: MediaPort, changed: (state: PlaybackState) => void, failed: (error: unknown) => void);\n    snapshot(): PlaybackState;\n    notify(): void;\n    cancelPending(): void;\n    play(): Promise<boolean>;\n    pause(): void;\n    stop(): void;\n    seek(position: unknown): boolean;\n    seekBy(seconds: number): boolean;\n    setVolume(value: number): void;\n    setMuted(value: boolean): void;\n    setRate(value: number): void;\n    dispose(): void;\n}\nexport declare function clock(seconds: number): string;\n",
+    "media/icons.d.ts": "export declare const mediaIconPaths: {\n    play: string;\n    pause: string;\n    stop: string;\n    backward: string;\n    forward: string;\n    volume: string;\n    muted: string;\n    fullscreen: string;\n};\n",
+    "media/index.d.ts": "export * from './image/index.js';\nexport * from './audio-player/index.js';\nexport * from './video-player/index.js';\n",
+    "media/view.d.ts": "import { type Template } from '../core/runtime.js';\nimport type { MediaBase } from './MediaBase.js';\nimport { type PlaybackState } from './controller.js';\n/** Native playback remains a side effect; all player presentation is reactive markup. */\nexport declare function mediaView(owner: MediaBase, kind: 'audio' | 'video'): {\n    root: Template;\n    readonly media: HTMLMediaElement | undefined;\n    update(value: PlaybackState): void;\n};\n",
+    "media/audio-player/AudioPlayerBase.d.ts": "import { MediaBase } from '../MediaBase.js';\nexport declare abstract class AudioPlayerBase extends MediaBase {\n}\n",
+    "media/audio-player/base.d.ts": "export { AudioPlayerBase } from './AudioPlayerBase.js';\n",
+    "media/audio-player/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport type { PlaybackState } from '../controller.js';\nimport { AudioPlayerBase } from './AudioPlayerBase.js';\nexport declare class AudioPlayer extends AudioPlayerBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected mediaElement(): HTMLMediaElement | undefined;\n    protected playbackChanged(state: PlaybackState): void;\n}\nexport { AudioPlayerBase };\n",
+    "media/image/ImageBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ImageLoading = 'eager' | 'lazy';\nexport type ImageDecoding = 'auto' | 'sync' | 'async';\nexport type ImageFit = 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';\nexport type ImageVariant = 'image' | 'thumbnail';\nexport interface ImageProps extends ComponentProps {\n    src?: string;\n    alt?: string;\n    fallbackSrc?: string;\n    fallbackIcon?: string;\n    loading?: ImageLoading;\n    decoding?: ImageDecoding;\n    fit?: ImageFit;\n    position?: string;\n    variant?: ImageVariant;\n    width?: string;\n    height?: string;\n    aspectRatio?: string;\n    loadingLabel?: string;\n    errorLabel?: string;\n}\n/** Native image loading and fallback behavior shared by media and thumbnail uses. */\nexport declare abstract class ImageBase<P extends ImageProps = ImageProps> extends Component<P> {\n    static observedAttributes: string[];\n    src: string;\n    alt: string;\n    fallbackSrc: string;\n    fallbackIcon: string;\n    loading: ImageLoading;\n    decoding: ImageDecoding;\n    fit: ImageFit;\n    position: string;\n    variant: ImageVariant;\n    width: string;\n    height: string;\n    aspectRatio: string;\n    loadingLabel: string;\n    errorLabel: string;\n    protected source(): string;\n}\n",
+    "media/image/base.d.ts": "export * from './ImageBase.js';\n",
+    "media/image/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ImageBase } from './ImageBase.js';\nexport declare class Image extends ImageBase {\n    stylesheet: string;\n    private readonly activeSource;\n    private readonly status;\n    private readonly customFallback;\n    private sourceKey;\n    render(): Template;\n    protected syncView(): void;\n    protected mount(): void;\n    private setOptionalStyle;\n    private normalizedLoading;\n    private normalizedDecoding;\n    private normalizedFit;\n    private imageTemplate;\n    private fallbackTemplate;\n    private syncCustomFallback;\n    private handleLoad;\n    private handleError;\n}\nexport { ImageBase };\nexport type { ImageProps, ImageLoading, ImageDecoding, ImageFit, ImageVariant, } from './ImageBase.js';\n",
+    "media/video-player/VideoPlayerBase.d.ts": "import { MediaBase } from '../MediaBase.js';\nexport declare abstract class VideoPlayerBase extends MediaBase {\n}\n",
+    "media/video-player/base.d.ts": "export { VideoPlayerBase } from './VideoPlayerBase.js';\n",
+    "media/video-player/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport type { PlaybackState } from '../controller.js';\nimport { VideoPlayerBase } from './VideoPlayerBase.js';\nexport declare class VideoPlayer extends VideoPlayerBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected mediaElement(): HTMLMediaElement | undefined;\n    protected playbackChanged(state: PlaybackState): void;\n}\nexport { VideoPlayerBase };\n"
+  }
+}

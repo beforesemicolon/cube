@@ -1,0 +1,402 @@
+{
+  "modules": {
+    "feedback/MessageBase.ts": {
+      "classes": [
+        [
+          "MessageBase",
+          "cube-message-base.js"
+        ]
+      ],
+      "values": {
+        "MessageBase": [
+          "feedback/MessageBase.ts",
+          "MessageBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/ProgressIndicatorBase.ts": {
+      "classes": [
+        [
+          "ProgressIndicatorBase",
+          "cube-progress-indicator-base.js"
+        ]
+      ],
+      "values": {
+        "ProgressIndicatorBase": [
+          "feedback/ProgressIndicatorBase.ts",
+          "ProgressIndicatorBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/alert/AlertBase.ts": {
+      "classes": [
+        [
+          "AlertBase",
+          "cube-alert-base.js"
+        ]
+      ],
+      "values": {
+        "AlertBase": [
+          "feedback/alert/AlertBase.ts",
+          "AlertBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/alert/index.ts": {
+      "classes": [
+        [
+          "Alert",
+          "cube-alert.js"
+        ]
+      ],
+      "values": {
+        "Alert": [
+          "feedback/alert/index.ts",
+          "Alert"
+        ],
+        "AlertBase": [
+          "feedback/alert/AlertBase.ts",
+          "AlertBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/banner/BannerBase.ts": {
+      "classes": [
+        [
+          "BannerBase",
+          "cube-banner-base.js"
+        ]
+      ],
+      "values": {
+        "BannerBase": [
+          "feedback/banner/BannerBase.ts",
+          "BannerBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/banner/index.ts": {
+      "classes": [
+        [
+          "Banner",
+          "cube-banner.js"
+        ]
+      ],
+      "values": {
+        "Banner": [
+          "feedback/banner/index.ts",
+          "Banner"
+        ],
+        "BannerBase": [
+          "feedback/banner/BannerBase.ts",
+          "BannerBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/empty-state/EmptyStateBase.ts": {
+      "classes": [
+        [
+          "EmptyStateBase",
+          "cube-empty-state-base.js"
+        ]
+      ],
+      "values": {
+        "EmptyStateBase": [
+          "feedback/empty-state/EmptyStateBase.ts",
+          "EmptyStateBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/empty-state/index.ts": {
+      "classes": [
+        [
+          "EmptyState",
+          "cube-empty-state.js"
+        ]
+      ],
+      "values": {
+        "EmptyState": [
+          "feedback/empty-state/index.ts",
+          "EmptyState"
+        ],
+        "EmptyStateBase": [
+          "feedback/empty-state/EmptyStateBase.ts",
+          "EmptyStateBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/flashbar/FlashbarBase.ts": {
+      "classes": [
+        [
+          "FlashbarBase",
+          "cube-flashbar-base.js"
+        ]
+      ],
+      "values": {
+        "FlashbarBase": [
+          "feedback/flashbar/FlashbarBase.ts",
+          "FlashbarBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/flashbar/index.ts": {
+      "classes": [
+        [
+          "Flashbar",
+          "cube-flashbar.js"
+        ]
+      ],
+      "values": {
+        "Flashbar": [
+          "feedback/flashbar/index.ts",
+          "Flashbar"
+        ],
+        "FlashbarBase": [
+          "feedback/flashbar/FlashbarBase.ts",
+          "FlashbarBase"
+        ],
+        "showFlashbar": [
+          "feedback/flashbar/service.ts",
+          "showFlashbar"
+        ],
+        "createFlashbar": [
+          "feedback/flashbar/service.ts",
+          "createFlashbar"
+        ],
+        "updateFlashbar": [
+          "feedback/flashbar/service.ts",
+          "updateFlashbar"
+        ],
+        "hideFlashbar": [
+          "feedback/flashbar/service.ts",
+          "hideFlashbar"
+        ],
+        "clearFlashbars": [
+          "feedback/flashbar/service.ts",
+          "clearFlashbars"
+        ],
+        "configureFlashbarHost": [
+          "feedback/flashbar/service.ts",
+          "configureFlashbarHost"
+        ],
+        "getFlashbarHost": [
+          "feedback/flashbar/service.ts",
+          "getFlashbarHost"
+        ]
+      },
+      "css": true
+    },
+    "feedback/progress/ProgressBase.ts": {
+      "classes": [
+        [
+          "ProgressBase",
+          "cube-progress-base.js"
+        ]
+      ],
+      "values": {
+        "ProgressBase": [
+          "feedback/progress/ProgressBase.ts",
+          "ProgressBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/progress/index.ts": {
+      "classes": [
+        [
+          "Progress",
+          "cube-progress.js"
+        ]
+      ],
+      "values": {
+        "Progress": [
+          "feedback/progress/index.ts",
+          "Progress"
+        ],
+        "ProgressBase": [
+          "feedback/progress/ProgressBase.ts",
+          "ProgressBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/skeleton/SkeletonBase.ts": {
+      "classes": [
+        [
+          "SkeletonBase",
+          "cube-skeleton-base.js"
+        ]
+      ],
+      "values": {
+        "SkeletonBase": [
+          "feedback/skeleton/SkeletonBase.ts",
+          "SkeletonBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/skeleton/index.ts": {
+      "classes": [
+        [
+          "Skeleton",
+          "cube-skeleton.js"
+        ]
+      ],
+      "values": {
+        "Skeleton": [
+          "feedback/skeleton/index.ts",
+          "Skeleton"
+        ],
+        "SkeletonBase": [
+          "feedback/skeleton/SkeletonBase.ts",
+          "SkeletonBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/spinner/SpinnerBase.ts": {
+      "classes": [
+        [
+          "SpinnerBase",
+          "cube-spinner-base.js"
+        ]
+      ],
+      "values": {
+        "SpinnerBase": [
+          "feedback/spinner/SpinnerBase.ts",
+          "SpinnerBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/spinner/index.ts": {
+      "classes": [
+        [
+          "Spinner",
+          "cube-spinner.js"
+        ]
+      ],
+      "values": {
+        "Spinner": [
+          "feedback/spinner/index.ts",
+          "Spinner"
+        ],
+        "SpinnerBase": [
+          "feedback/spinner/SpinnerBase.ts",
+          "SpinnerBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/status/StatusBase.ts": {
+      "classes": [
+        [
+          "StatusBase",
+          "cube-status-base.js"
+        ]
+      ],
+      "values": {
+        "StatusBase": [
+          "feedback/status/StatusBase.ts",
+          "StatusBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/status/index.ts": {
+      "classes": [
+        [
+          "Status",
+          "cube-status.js"
+        ]
+      ],
+      "values": {
+        "Status": [
+          "feedback/status/index.ts",
+          "Status"
+        ],
+        "StatusBase": [
+          "feedback/status/StatusBase.ts",
+          "StatusBase"
+        ]
+      },
+      "css": true
+    },
+    "feedback/toast/ToastBase.ts": {
+      "classes": [
+        [
+          "ToastBase",
+          "cube-toast-base.js"
+        ]
+      ],
+      "values": {
+        "ToastBase": [
+          "feedback/toast/ToastBase.ts",
+          "ToastBase"
+        ]
+      },
+      "css": false
+    },
+    "feedback/toast/index.ts": {
+      "classes": [
+        [
+          "Toast",
+          "cube-toast.js"
+        ]
+      ],
+      "values": {
+        "Toast": [
+          "feedback/toast/index.ts",
+          "Toast"
+        ],
+        "ToastBase": [
+          "feedback/toast/ToastBase.ts",
+          "ToastBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "feedback/MessageBase.d.ts": "import { Component, type ComponentProps } from '../core/Component.js';\nimport type { StudioValue } from '../studio/types.js';\nexport type FeedbackTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';\nexport interface MessageProps extends ComponentProps {\n    value?: StudioValue;\n    status?: string;\n    tone?: FeedbackTone;\n}\n/** Primary and supporting copy shared by compact feedback messages. */\nexport declare abstract class MessageBase<P extends MessageProps = MessageProps> extends Component<P> {\n    static observedAttributes: string[];\n    value: StudioValue;\n    status: string;\n    tone: FeedbackTone;\n}\n",
+    "feedback/ProgressIndicatorBase.d.ts": "import { Component, type ComponentProps } from '../core/Component.js';\nimport type { FeedbackTone } from './MessageBase.js';\nexport interface ProgressIndicatorProps extends ComponentProps {\n    progress?: number;\n    max?: number;\n    status?: string;\n    tone?: FeedbackTone;\n    indeterminate?: boolean;\n}\n/** Progress value and supporting copy shared by progress indicators. */\nexport declare abstract class ProgressIndicatorBase<P extends ProgressIndicatorProps = ProgressIndicatorProps> extends Component<P> {\n    static observedAttributes: string[];\n    progress: number;\n    max: number;\n    status: string;\n    tone: FeedbackTone;\n    indeterminate: boolean;\n}\n",
+    "feedback/index.d.ts": "export * from './flashbar/index.js';\nexport * from './MessageBase.js';\nexport * from './ProgressIndicatorBase.js';\nexport * from './status/index.js';\nexport * from './empty-state/index.js';\nexport * from './skeleton/index.js';\nexport * from './progress/index.js';\nexport * from './spinner/index.js';\nexport * from './toast/index.js';\nexport * from './alert/index.js';\nexport * from './banner/index.js';\n",
+    "feedback/view.d.ts": "import { type Template } from '../core/runtime.js';\nimport type { MessageBase } from './MessageBase.js';\nimport type { ProgressIndicatorBase } from './ProgressIndicatorBase.js';\nimport type { SpinnerBase } from './spinner/SpinnerBase.js';\ntype MessageKind = 'status' | 'toast' | 'alert' | 'banner';\nexport declare function messageView(source: MessageBase, kind: MessageKind, action?: Template): Template;\nexport declare function progressView(source: ProgressIndicatorBase): Template;\nexport declare function spinnerView(source: SpinnerBase): Template;\nexport {};\n",
+    "feedback/alert/AlertBase.d.ts": "import { MessageBase, type MessageProps } from '../MessageBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface AlertProps extends MessageProps {\n    dismissible?: boolean;\n    dismissLabel?: string;\n}\n/** Headless behavior for the Alert component. */\nexport declare abstract class AlertBase extends MessageBase<AlertProps> {\n    static observedAttributes: string[];\n    readonly componentName = \"alert\";\n    readonly componentKind: StudioKind;\n    dismissible: boolean;\n    dismissLabel: string;\n    dismiss(originalEvent?: Event): boolean;\n}\n",
+    "feedback/alert/base.d.ts": "export { AlertBase } from './AlertBase.js';\nexport type { AlertProps } from './AlertBase.js';\n",
+    "feedback/alert/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { AlertBase } from './AlertBase.js';\nexport declare class Alert extends AlertBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { AlertBase };\nexport type { AlertProps } from './AlertBase.js';\n",
+    "feedback/banner/BannerBase.d.ts": "import { MessageBase, type MessageProps } from '../MessageBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface BannerProps extends MessageProps {\n}\n/** Headless behavior for the Banner component. */\nexport declare abstract class BannerBase extends MessageBase<BannerProps> {\n    readonly componentName = \"banner\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/banner/base.d.ts": "export { BannerBase } from './BannerBase.js';\nexport type { BannerProps } from './BannerBase.js';\n",
+    "feedback/banner/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BannerBase } from './BannerBase.js';\nexport declare class Banner extends BannerBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { BannerBase };\nexport type { BannerProps } from './BannerBase.js';\n",
+    "feedback/empty-state/EmptyStateBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface EmptyStateProps extends ComponentProps {\n    heading: string;\n    icon: string;\n    iconSrc?: string;\n}\n/** Headless behavior for the Empty state component. */\nexport declare abstract class EmptyStateBase extends Component<EmptyStateProps> {\n    static observedAttributes: string[];\n    heading: string;\n    icon: string;\n    iconSrc: string;\n    readonly componentName = \"empty-state\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/empty-state/base.d.ts": "export { EmptyStateBase } from './EmptyStateBase.js';\nexport type { EmptyStateProps } from './EmptyStateBase.js';\n",
+    "feedback/empty-state/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { EmptyStateBase } from './EmptyStateBase.js';\nexport declare class EmptyState extends EmptyStateBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { EmptyStateBase };\nexport type { EmptyStateProps } from './EmptyStateBase.js';\n",
+    "feedback/flashbar/FlashbarBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport type FlashbarType = 'info' | 'success' | 'warning' | 'danger' | 'error' | 'loading';\nexport type NormalizedFlashbarType = Exclude<FlashbarType, 'error'>;\nexport type FlashbarPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-end';\nexport interface FlashbarActionContext {\n    id: string;\n    message: NormalizedFlashbarMessage;\n    originalEvent: Event;\n}\nexport type FlashbarActionHandler = (context: FlashbarActionContext) => void | Promise<void>;\nexport interface FlashbarMessage {\n    id?: string;\n    type?: FlashbarType;\n    /** Compatibility shorthand for a non-dismissible loading message. */\n    loading?: boolean;\n    title?: string;\n    heading?: string;\n    message?: string;\n    actionLabel?: string;\n    actionHref?: string;\n    actionTarget?: string;\n    action?: FlashbarActionHandler;\n    /** Compatibility action shorthand for consumers that do not need context. */\n    actionCallback?: () => void | Promise<void>;\n    dismissOnAction?: boolean;\n    dismissLabel?: string;\n    dismissible?: boolean;\n    duration?: number;\n    autoDismissMs?: number;\n}\nexport interface NormalizedFlashbarMessage {\n    id: string;\n    type: NormalizedFlashbarType;\n    heading: string;\n    message: string;\n    actionLabel: string;\n    actionHref: string;\n    actionTarget: string;\n    action?: FlashbarActionHandler;\n    dismissOnAction: boolean;\n    actionLoading: boolean;\n    dismissLabel: string;\n    dismissible: boolean;\n    duration: number;\n}\nexport interface FlashbarProps extends CommonProps {\n    accessibleLabel?: string;\n    position?: FlashbarPosition;\n    maxVisible?: number;\n    messages?: FlashbarMessage[];\n}\n/** Queue, update and dismissal behavior independent of notification rendering. */\nexport declare abstract class FlashbarBase<P extends FlashbarProps = FlashbarProps> extends Component<P> {\n    static observedAttributes: string[];\n    accessibleLabel: string;\n    position: FlashbarPosition;\n    maxVisible: number;\n    messages: FlashbarMessage[];\n    private sequence;\n    private records;\n    private timers;\n    protected abstract syncMessages(messages: readonly NormalizedFlashbarMessage[]): void;\n    protected mount(): void;\n    protected update(name: string): void;\n    protected unmount(): void;\n    show(message: FlashbarMessage): string;\n    updateMessage(id: string, message: Partial<FlashbarMessage>): boolean;\n    dismiss(id: string, reason?: string): boolean;\n    clear(): void;\n    protected action(message: NormalizedFlashbarMessage, originalEvent: Event): Promise<void>;\n    pause(id: string): void;\n    resume(id: string): void;\n    private replace;\n    private normalizeMessage;\n    private schedule;\n    private renderMessages;\n}\n",
+    "feedback/flashbar/base.d.ts": "export { FlashbarBase } from './FlashbarBase.js';\n",
+    "feedback/flashbar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { FlashbarBase, type NormalizedFlashbarMessage } from './FlashbarBase.js';\nexport declare class Flashbar extends FlashbarBase {\n    stylesheet: string;\n    private readonly visibleMessages;\n    render(): Template;\n    protected syncMessages(messages: readonly NormalizedFlashbarMessage[]): void;\n}\nexport { FlashbarBase };\nexport type { FlashbarProps, FlashbarMessage, NormalizedFlashbarMessage, FlashbarType, NormalizedFlashbarType, FlashbarPosition, FlashbarActionContext, FlashbarActionHandler, } from './FlashbarBase.js';\nexport { showFlashbar, createFlashbar, updateFlashbar, hideFlashbar, clearFlashbars, configureFlashbarHost, getFlashbarHost, } from './service.js';\nexport type { FlashbarHandle, FlashbarHostOptions } from './service.js';\n",
+    "feedback/flashbar/service.d.ts": "import type { Flashbar } from './index.js';\nimport type { FlashbarMessage } from './FlashbarBase.js';\nexport interface FlashbarHostOptions {\n    parent?: HTMLElement;\n    renderer?: Flashbar;\n    accessibleLabel?: string;\n    position?: Flashbar['position'];\n    maxVisible?: number;\n}\nexport interface FlashbarHandle {\n    readonly id: string;\n    update(message: Partial<FlashbarMessage>): boolean;\n    dismiss(): boolean;\n}\nexport declare function configureFlashbarHost(next: FlashbarHostOptions): void;\nexport declare function getFlashbarHost(): Flashbar;\nexport declare const showFlashbar: (message: FlashbarMessage) => string;\nexport declare function createFlashbar(message: FlashbarMessage): FlashbarHandle;\nexport declare const updateFlashbar: (id: string, message: Partial<FlashbarMessage>) => boolean;\nexport declare const hideFlashbar: (id: string) => boolean;\nexport declare const clearFlashbars: () => void;\n",
+    "feedback/progress/ProgressBase.d.ts": "import { ProgressIndicatorBase, type ProgressIndicatorProps } from '../ProgressIndicatorBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface ProgressProps extends ProgressIndicatorProps {\n}\n/** Headless behavior for the Progress component. */\nexport declare abstract class ProgressBase extends ProgressIndicatorBase<ProgressProps> {\n    readonly componentName = \"progress\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/progress/base.d.ts": "export { ProgressBase } from './ProgressBase.js';\nexport type { ProgressProps } from './ProgressBase.js';\n",
+    "feedback/progress/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ProgressBase } from './ProgressBase.js';\nexport declare class Progress extends ProgressBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ProgressBase };\nexport type { ProgressProps } from './ProgressBase.js';\n",
+    "feedback/skeleton/SkeletonBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport type SkeletonVariant = 'text' | 'card' | 'table';\nexport interface SkeletonProps extends CommonProps {\n    variant?: SkeletonVariant;\n    lines?: number;\n    rows?: number;\n    columns?: number;\n    animated?: boolean;\n    accessibleLabel?: string;\n}\n/** Placeholder structure and accessibility policy without prescribing its renderer. */\nexport declare abstract class SkeletonBase<P extends SkeletonProps = SkeletonProps> extends Component<P> {\n    static observedAttributes: string[];\n    variant: SkeletonVariant;\n    lines: number;\n    rows: number;\n    columns: number;\n    animated: boolean;\n    accessibleLabel: string;\n    protected abstract syncView(): void;\n    protected mount(): void;\n    protected update(): void;\n    protected count(value: number, fallback: number): number;\n    protected normalizedVariant: () => SkeletonVariant;\n    protected loadingLabel(): string;\n}\n",
+    "feedback/skeleton/base.d.ts": "export { SkeletonBase } from './SkeletonBase.js';\nexport type { SkeletonProps, SkeletonVariant } from './SkeletonBase.js';\n",
+    "feedback/skeleton/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SkeletonBase } from './SkeletonBase.js';\nexport declare class Skeleton extends SkeletonBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { SkeletonBase };\nexport type { SkeletonProps, SkeletonVariant } from './SkeletonBase.js';\n",
+    "feedback/spinner/SpinnerBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface SpinnerProps extends ComponentProps {\n    status?: string;\n}\n/** Headless behavior for the Spinner component. */\nexport declare abstract class SpinnerBase extends Component<SpinnerProps> {\n    static observedAttributes: string[];\n    status: string;\n    readonly componentName = \"spinner\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/spinner/base.d.ts": "export { SpinnerBase } from './SpinnerBase.js';\nexport type { SpinnerProps } from './SpinnerBase.js';\n",
+    "feedback/spinner/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SpinnerBase } from './SpinnerBase.js';\nexport declare class Spinner extends SpinnerBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { SpinnerBase };\nexport type { SpinnerProps } from './SpinnerBase.js';\n",
+    "feedback/status/StatusBase.d.ts": "import { MessageBase, type MessageProps } from '../MessageBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface StatusProps extends MessageProps {\n}\n/** Headless behavior for the Status component. */\nexport declare abstract class StatusBase extends MessageBase<StatusProps> {\n    readonly componentName = \"status\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/status/base.d.ts": "export { StatusBase } from './StatusBase.js';\nexport type { StatusProps } from './StatusBase.js';\n",
+    "feedback/status/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { StatusBase } from './StatusBase.js';\nexport declare class Status extends StatusBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { StatusBase };\nexport type { StatusProps } from './StatusBase.js';\n",
+    "feedback/toast/ToastBase.d.ts": "import { MessageBase, type MessageProps } from '../MessageBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface ToastProps extends MessageProps {\n}\n/** Headless behavior for the Toast component. */\nexport declare abstract class ToastBase extends MessageBase<ToastProps> {\n    readonly componentName = \"toast\";\n    readonly componentKind: StudioKind;\n}\n",
+    "feedback/toast/base.d.ts": "export { ToastBase } from './ToastBase.js';\nexport type { ToastProps } from './ToastBase.js';\n",
+    "feedback/toast/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ToastBase } from './ToastBase.js';\nexport declare class Toast extends ToastBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ToastBase };\nexport type { ToastProps } from './ToastBase.js';\n"
+  }
+}

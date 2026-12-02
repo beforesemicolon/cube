@@ -45,18 +45,201 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-calendar-base",
-            "computed": {
-                "view": {
-                    "op": "calendar-view",
-                    "value": {
-                        "get": "props.value"
+            "client": {
+                "members": [
+                    {
+                        "name": "_calendarControl",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_calendarMonth",
+                        "kind": "field",
+                        "value": "state({date:new Date(new Date().getFullYear(),new Date().getMonth(),1)})"
+                    },
+                    {
+                        "name": "visibleMonth",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "return this._calendarMonth[0]().date"
+                    },
+                    {
+                        "name": "visibleMonth",
+                        "kind": "set",
+                        "parameters": [
+                            "date"
+                        ],
+                        "body": "if(date instanceof Date&&Number.isFinite(date.getTime()))this._calendarMonth[1]({date})"
+                    },
+                    {
+                        "name": "_calendarParse",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value)\n        if(!match)return null\n        const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),date=new Date(0)\n        date.setFullYear(year,month-1,day);date.setHours(12,0,0,0)\n        return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day?date:null\n    "
+                    },
+                    {
+                        "name": "_calendarKey",
+                        "parameters": [
+                            "date"
+                        ],
+                        "body": "return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')"
+                    },
+                    {
+                        "name": "_calendarWeek",
+                        "parameters": [],
+                        "body": "\n        const value=this.props.firstDayOfWeek();return Math.min(6,Math.max(0,Math.trunc(Number.isFinite(value)?value:0)))\n    "
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_calendarReject",
+                        "parameters": [
+                            "date"
+                        ],
+                        "body": "\n        const value=this._calendarKey(date),min=this._calendarParse(this.props.min()),max=this._calendarParse(this.props.max())\n        return this.controlUnavailable()||this._choiceFlag(this.props.readOnly())||\n            Boolean(min&&value<this._calendarKey(min))||Boolean(max&&value>this._calendarKey(max))\n    "
+                    },
+                    {
+                        "name": "_calendarView",
+                        "parameters": [],
+                        "body": "\n        const month=this.visibleMonth,first=new Date(month.getFullYear(),month.getMonth(),1),week=this._calendarWeek()\n        const offset=(first.getDay()-week+7)%7,value=this.props.value(),today=this._calendarKey(new Date())\n        const language=this.ownerDocument.documentElement.lang||undefined\n        const format=new Intl.DateTimeFormat(language,{dateStyle:'full'})\n        const days=Array.from({length:42},(_,i)=>{\n            const date=new Date(first.getFullYear(),first.getMonth(),1-offset+i),id=this._calendarKey(date)\n            return {id,label:String(date.getDate()),name:format.format(date),disabled:this._calendarReject(date),\n                outside:date.getMonth()!==month.getMonth()?'':null,today:id===today?'':null,selected:String(id===value)}\n        })\n        const available=days.filter(day=>!day.disabled)\n        const focus=available.find(day=>day.id===value)??available.find(day=>day.id===today)??available.find(day=>day.outside===null)\n        for(const day of days)day.tabIndex=day.id===(focus?.id??this._calendarKey(month))?0:-1\n        const weekday=new Intl.DateTimeFormat(language,{weekday:'short'})\n        return {month:new Intl.DateTimeFormat(language,{month:'long',year:'numeric'}).format(month),days,\n            weekdays:Array.from({length:7},(_,i)=>({id:i,label:weekday.format(new Date(2024,0,7+(week+i)%7))})),\n            disabled:this.controlUnavailable(),accessible:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')}\n    "
+                    },
+                    {
+                        "name": "_calendarAdopt",
+                        "parameters": [],
+                        "body": "\n        const selected=this._calendarParse(this.props.value())\n        if(selected)this.visibleMonth=new Date(selected.getFullYear(),selected.getMonth(),1)\n    "
+                    },
+                    {
+                        "name": "_syncCalendar",
+                        "parameters": [],
+                        "body": "\n        const value=this.props.value()\n        this.internals?.setFormValue(this.controlUnavailable()?null:value,value)\n        const message=this.props.errorText()||(this._choiceFlag(this.props.required())&&!value?'Please select a date.':'')\n        this.internals?.setValidity(message?{customError:true}:{},message)\n    "
+                    },
+                    {
+                        "name": "_restoreCalendar",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.value=typeof value==='string'?value:value instanceof FormData?String(value.get(this.name)??''):''\n        this._calendarAdopt();this._syncCalendar()\n    "
+                    },
+                    {
+                        "name": "setCustomValidity",
+                        "parameters": [
+                            "message"
+                        ],
+                        "body": "this.errorText=String(message);this._syncCalendar()"
+                    },
+                    {
+                        "name": "_calendarChoose",
+                        "parameters": [
+                            "date",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._calendarReject(date))return false\n        const value=this._calendarKey(date),previousValue=this.props.value(),detail={date,value,previousValue,originalEvent}\n        if(value===previousValue||!this._emit('beforechange',detail,true))return false\n        this.value=value;this.visibleMonth=new Date(date.getFullYear(),date.getMonth(),1);this._syncCalendar()\n        this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "_mountCalendar",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot\n        if(!root)return ()=>{}\n        const lifetime=new AbortController(),{signal}=lifetime\n        const adopt=effect(()=>this._calendarAdopt())\n        const sync=effect(()=>this._syncCalendar())\n        const button=event=>event.composedPath().find(node=>node instanceof HTMLElement&&node.getRootNode()===root&&node.matches('cb-button[data-calendar-action]'))\n        root.addEventListener('action',event=>{\n            const target=button(event);if(!target)return\n            event.stopPropagation()\n            const part=target.getAttribute('data-calendar-action'),month=this.visibleMonth\n            if(part==='previous'||part==='next'){\n                if(!this.controlUnavailable())this.visibleMonth=new Date(month.getFullYear(),month.getMonth()+(part==='previous'?-1:1),1)\n            }else{const date=this._calendarParse(target.getAttribute('data-value'));if(date)this._calendarChoose(date,event)}\n        },{signal})\n        root.addEventListener('keydown',event=>{\n            const target=button(event),date=target&&this._calendarParse(target.getAttribute('data-value'))\n            if(!date)return\n            const week=(date.getDay()-this._calendarWeek()+7)%7\n            const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-week,End:6-week}[event.key]\n            if(typeof offset!=='number')return\n            event.preventDefault()\n            const next=new Date(date.getFullYear(),date.getMonth(),date.getDate()+offset)\n            if(next.getMonth()!==this.visibleMonth.getMonth())this.visibleMonth=new Date(next.getFullYear(),next.getMonth(),1)\n            const key=this._calendarKey(next)\n            queueMicrotask(()=>{if(!signal.aborted)[...root.querySelectorAll('[part=day]')].find(node=>node.getAttribute('data-value')===key)?.focus()})\n        },{signal})\n        for(const type of ['beforeinput','input','change'])root.addEventListener(type,event=>{if(event.target!==this)event.stopPropagation()},{signal})\n        return ()=>{lifetime.abort();adopt();sync()}\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"calendar-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
                     }
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeCalendar = this._mountCalendar()\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeCalendar()\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
-        },
-        "formControl": {
-            "kind": "calendar",
-            "valueProp": "value"
         }
     }
 }

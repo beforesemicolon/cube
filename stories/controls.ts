@@ -1,4 +1,5 @@
 import type { StoryObj } from '@storybook/web-components-vite'
+import browserAttributeContracts from '../components/package-contracts/observed-attributes.json' with { type: 'json' }
 import { iconPaths } from '../components/icons/registry.js'
 import { fieldControlTags, preview } from './helpers.js'
 
@@ -1555,6 +1556,15 @@ function controlLayers(
     constructor: ObservedElementConstructor,
     wrapper = false
 ): readonly ControlLayer[] {
+    // Preserve the production groups and order even when the generated
+    // implementation shares a property in a different private base.
+    const stable = (browserAttributeContracts as Record<string, {
+        groups: ReadonlyArray<readonly [string, readonly string[]]>
+    }>)[tag]
+    if (stable) return stable.groups.map(([category, attributes]) => ({
+        category: wrapper && category !== 'Component' ? 'Field wrapper' : category,
+        attributes,
+    }))
     const layers: ControlLayer[] = []
     const componentBase = parentConstructor(constructor)
     let current: ObservedElementConstructor | null = constructor

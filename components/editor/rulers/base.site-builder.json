@@ -72,15 +72,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-rulers-base",
-            "rulersInteraction": true,
-            "computed": {
-                "view": {
-                    "op": "rulers-view",
-                    "value": {
-                        "get": "props.zoom"
-                    }
-                }
-            },
             "hostAttributes": {
                 "data-disabled": {
                     "when": {
@@ -91,6 +82,94 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "contentRoot",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "return this.shadowRoot??this"
+                    },
+                    {
+                        "name": "_rulerNumber",
+                        "parameters": [
+                            "value",
+                            "fallback=0"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_rulerText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return typeof value===\"string\"||typeof value===\"number\"||typeof value===\"boolean\"?String(value):\"\""
+                    },
+                    {
+                        "name": "_rulerScale",
+                        "parameters": [],
+                        "body": "return Math.max(.01,this._rulerNumber(this.props.zoom(),100)/100)"
+                    },
+                    {
+                        "name": "_rulerPoint",
+                        "parameters": [],
+                        "body": "return {x:this._rulerNumber(this.props.cursorX()),y:this._rulerNumber(this.props.cursorY())}"
+                    },
+                    {
+                        "name": "_rulerOrigin",
+                        "parameters": [],
+                        "body": "return {x:this._rulerNumber(this.props.originX()),y:this._rulerNumber(this.props.originY())}"
+                    },
+                    {
+                        "name": "_rulerDisabled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "setCursor",
+                        "parameters": [
+                            "x",
+                            "y",
+                            "originalEvent",
+                            "commit=false"
+                        ],
+                        "body": "\n        if(this._rulerDisabled())return false\n        const value={x:this._rulerNumber(x),y:this._rulerNumber(y)}, detail={...value,value,previousValue:this._rulerPoint(),originalEvent}\n        if(!this._emit(commit?'beforechange':'beforeinput',detail,true))return false\n        this.cursorX=detail.x;this.cursorY=detail.y\n        this._emit(commit?'change':'input',detail)\n        return true\n    "
+                    },
+                    {
+                        "name": "_rulerRound",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return Math.round(value*100)/100"
+                    },
+                    {
+                        "name": "_rulerView",
+                        "parameters": [],
+                        "body": "\n        const visible=this._choiceFlag(this.props.showCursor()), disabled=this._rulerDisabled(), {x,y}=this._rulerPoint()\n        const label=this._rulerText(this.props.coordinateLabel()).replace('{x}',String(this._rulerRound(x)))\n            .replace('{y}',String(this._rulerRound(y))).replace('{unit}',this._rulerText(this.props.unit()))\n        return {guideHidden:!visible,outputHidden:!visible||!label,label,tabIndex:disabled?-1:0,disabled:disabled?'true':null,\n            accessible:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')}\n    "
+                    },
+                    {
+                        "name": "_mountRulers",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,surface=root?.querySelector('[part~=surface]'),\n            horizontal=root?.querySelector('[part~=horizontal]'),vertical=root?.querySelector('[part~=vertical]')\n        if(!surface||!horizontal||!vertical)return ()=>{}\n        const scope=new AbortController(),{signal}=scope\n        const paint=(axis,strip,min,measure,side)=>{\n            const scale=this._rulerScale(),base=Math.max(1,this._rulerNumber(this.props.majorStep(),100))\n            const divisions=Math.max(1,Math.min(250,Math.round(this._rulerNumber(this.props.minorDivisions(),10))))\n            const ratio=Math.max(1,80/(base*scale)), magnitude=10**Math.floor(Math.log10(ratio)), normalized=ratio/magnitude\n            const step=base*magnitude*(normalized<=1?1:normalized<=2?2:normalized<=5?5:10),minor=step/divisions\n            const origin=this._rulerOrigin()[axis], first=Math.floor(origin/minor)*minor,unit=this._rulerText(this.props.unit())\n            const count=Math.min(240,Math.ceil(Math.max(strip[measure],min)/scale/minor)+divisions*2)\n            const fragment=document.createDocumentFragment()\n            const append=(part,offset,text,major)=>{\n                const node=document.createElement('span');node.setAttribute('part',part);node.style[side]=offset+'px'\n                if(major)node.setAttribute('data-major','')\n                if(text!==undefined)node.textContent=text\n                fragment.append(node)\n            }\n            for(let index=0;index<=count+divisions;index++){\n                const value=first+(index-divisions)*minor,pixel=(value-origin)*scale,major=Math.abs(value/step-Math.round(value/step))<.001\n                append('tick',pixel,undefined,major)\n                if(major)append('tick-label',pixel,this._rulerRound(value)+unit)\n            }\n            strip.replaceChildren(fragment)\n        }\n        const repaint=()=>{\n            paint('x',horizontal,960,'clientWidth','insetInlineStart')\n            paint('y',vertical,480,'clientHeight','insetBlockStart')\n        }\n        const resize=new ResizeObserver(repaint)\n        resize.observe(horizontal);resize.observe(vertical)\n        const stopTick=effect(repaint)\n        const stopCursor=effect(()=>{\n            const {x,y}=this._rulerPoint(),origin=this._rulerOrigin(), scale=this._rulerScale()\n            surface.style.setProperty('--cb-cursor-x',(x-origin.x)*scale+'px')\n            surface.style.setProperty('--cb-cursor-y',(y-origin.y)*scale+'px')\n        })\n        const track=(event,commit)=>{\n            if(this._rulerDisabled())return\n            const origin=this._rulerOrigin(), rect=surface.getBoundingClientRect(),scale=this._rulerScale()\n            this.setCursor(origin.x+(event.clientX-rect.left)/scale,origin.y+(event.clientY-rect.top)/scale,event,commit)\n        }\n        surface.addEventListener('pointermove',event=>track(event,false),{signal})\n        surface.addEventListener('pointerdown',event=>track(event,true),{signal})\n        surface.addEventListener('keydown',event=>{\n            const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key]\n            if(!Array.isArray(delta)||this._rulerDisabled())return\n            event.preventDefault()\n            const amount=event.shiftKey?10:1,{x,y}=this._rulerPoint()\n            this.setCursor(x+delta[0]*amount,y+delta[1]*amount,event,true)\n        },{signal})\n        return ()=>{scope.abort();resize.disconnect();stopTick();stopCursor()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"rulers-view\",\n        \"value\": {\n            \"get\": \"props.zoom\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeRulers = this._mountRulers()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeRulers()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

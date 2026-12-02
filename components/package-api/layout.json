@@ -1,0 +1,493 @@
+{
+  "modules": {
+    "layout/action-bar/ActionBarBase.ts": {
+      "classes": [
+        [
+          "ActionBarBase",
+          "cube-action-bar-base.js"
+        ]
+      ],
+      "values": {
+        "ActionBarBase": [
+          "layout/action-bar/ActionBarBase.ts",
+          "ActionBarBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/action-bar/index.ts": {
+      "classes": [
+        [
+          "ActionBar",
+          "cube-action-bar.js"
+        ]
+      ],
+      "values": {
+        "ActionBar": [
+          "layout/action-bar/index.ts",
+          "ActionBar"
+        ],
+        "ActionBarBase": [
+          "layout/action-bar/ActionBarBase.ts",
+          "ActionBarBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/box/BoxBase.ts": {
+      "classes": [
+        [
+          "BoxBase",
+          "cube-box-base.js"
+        ]
+      ],
+      "values": {
+        "layoutSpacing": [
+          "layout/box/BoxBase.ts",
+          "layoutSpacing"
+        ],
+        "BoxBase": [
+          "layout/box/BoxBase.ts",
+          "BoxBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/box/index.ts": {
+      "classes": [
+        [
+          "Box",
+          "cube-box.js"
+        ]
+      ],
+      "values": {
+        "Box": [
+          "layout/box/index.ts",
+          "Box"
+        ],
+        "BoxBase": [
+          "layout/box/BoxBase.ts",
+          "BoxBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/col/ColBase.ts": {
+      "classes": [
+        [
+          "ColBase",
+          "cube-col-base.js"
+        ]
+      ],
+      "values": {
+        "ColBase": [
+          "layout/col/ColBase.ts",
+          "ColBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/col/index.ts": {
+      "classes": [
+        [
+          "Col",
+          "cube-col.js"
+        ]
+      ],
+      "values": {
+        "Col": [
+          "layout/col/index.ts",
+          "Col"
+        ],
+        "ColBase": [
+          "layout/col/ColBase.ts",
+          "ColBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/divider/DividerBase.ts": {
+      "classes": [
+        [
+          "DividerBase",
+          "cube-divider-base.js"
+        ]
+      ],
+      "values": {
+        "DividerBase": [
+          "layout/divider/DividerBase.ts",
+          "DividerBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/divider/index.ts": {
+      "classes": [
+        [
+          "Divider",
+          "cube-divider.js"
+        ]
+      ],
+      "values": {
+        "Divider": [
+          "layout/divider/index.ts",
+          "Divider"
+        ],
+        "DividerBase": [
+          "layout/divider/DividerBase.ts",
+          "DividerBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/docked-panel/DockedPanelBase.ts": {
+      "classes": [
+        [
+          "DockedPanelBase",
+          "cube-docked-panel-base.js"
+        ]
+      ],
+      "values": {
+        "DockedPanelBase": [
+          "layout/docked-panel/DockedPanelBase.ts",
+          "DockedPanelBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/docked-panel/index.ts": {
+      "classes": [
+        [
+          "DockedPanel",
+          "cube-docked-panel.js"
+        ]
+      ],
+      "values": {
+        "DockedPanel": [
+          "layout/docked-panel/index.ts",
+          "DockedPanel"
+        ],
+        "DockedPanelBase": [
+          "layout/docked-panel/DockedPanelBase.ts",
+          "DockedPanelBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/grid/GridBase.ts": {
+      "classes": [
+        [
+          "GridBase",
+          "cube-grid-base.js"
+        ]
+      ],
+      "values": {
+        "GridBase": [
+          "layout/grid/GridBase.ts",
+          "GridBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/grid/index.ts": {
+      "classes": [
+        [
+          "Grid",
+          "cube-grid.js"
+        ]
+      ],
+      "values": {
+        "Grid": [
+          "layout/grid/index.ts",
+          "Grid"
+        ],
+        "GridBase": [
+          "layout/grid/GridBase.ts",
+          "GridBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/page/PageBase.ts": {
+      "classes": [
+        [
+          "PageBase",
+          "cube-page-base.js"
+        ]
+      ],
+      "values": {
+        "PageBase": [
+          "layout/page/PageBase.ts",
+          "PageBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/page/index.ts": {
+      "classes": [
+        [
+          "Page",
+          "cube-page.js"
+        ]
+      ],
+      "values": {
+        "Page": [
+          "layout/page/index.ts",
+          "Page"
+        ],
+        "PageBase": [
+          "layout/page/PageBase.ts",
+          "PageBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/panel-header/PanelHeaderBase.ts": {
+      "classes": [
+        [
+          "PanelHeaderBase",
+          "cube-panel-header-base.js"
+        ]
+      ],
+      "values": {
+        "PanelHeaderBase": [
+          "layout/panel-header/PanelHeaderBase.ts",
+          "PanelHeaderBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/panel-header/index.ts": {
+      "classes": [
+        [
+          "PanelHeader",
+          "cube-panel-header.js"
+        ]
+      ],
+      "values": {
+        "PanelHeader": [
+          "layout/panel-header/index.ts",
+          "PanelHeader"
+        ],
+        "PanelHeaderBase": [
+          "layout/panel-header/PanelHeaderBase.ts",
+          "PanelHeaderBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/resizable-panel/ResizablePanelBase.ts": {
+      "classes": [
+        [
+          "ResizablePanelBase",
+          "cube-resizable-panel-base.js"
+        ]
+      ],
+      "values": {
+        "ResizablePanelBase": [
+          "layout/resizable-panel/ResizablePanelBase.ts",
+          "ResizablePanelBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/resizable-panel/index.ts": {
+      "classes": [
+        [
+          "ResizablePanel",
+          "cube-resizable-panel.js"
+        ]
+      ],
+      "values": {
+        "ResizablePanel": [
+          "layout/resizable-panel/index.ts",
+          "ResizablePanel"
+        ],
+        "ResizablePanelBase": [
+          "layout/resizable-panel/ResizablePanelBase.ts",
+          "ResizablePanelBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/row/RowBase.ts": {
+      "classes": [
+        [
+          "RowBase",
+          "cube-row-base.js"
+        ]
+      ],
+      "values": {
+        "RowBase": [
+          "layout/row/RowBase.ts",
+          "RowBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/row/index.ts": {
+      "classes": [
+        [
+          "Row",
+          "cube-row.js"
+        ]
+      ],
+      "values": {
+        "Row": [
+          "layout/row/index.ts",
+          "Row"
+        ],
+        "RowBase": [
+          "layout/row/RowBase.ts",
+          "RowBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/sidebar/SidebarBase.ts": {
+      "classes": [
+        [
+          "SidebarBase",
+          "cube-sidebar-base.js"
+        ]
+      ],
+      "values": {
+        "SidebarBase": [
+          "layout/sidebar/SidebarBase.ts",
+          "SidebarBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/sidebar/index.ts": {
+      "classes": [
+        [
+          "Sidebar",
+          "cube-sidebar.js"
+        ]
+      ],
+      "values": {
+        "Sidebar": [
+          "layout/sidebar/index.ts",
+          "Sidebar"
+        ],
+        "SidebarBase": [
+          "layout/sidebar/SidebarBase.ts",
+          "SidebarBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/toolbar/ToolbarBase.ts": {
+      "classes": [
+        [
+          "ToolbarBase",
+          "cube-toolbar-base.js"
+        ]
+      ],
+      "values": {
+        "ToolbarBase": [
+          "layout/toolbar/ToolbarBase.ts",
+          "ToolbarBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/toolbar/index.ts": {
+      "classes": [
+        [
+          "Toolbar",
+          "cube-toolbar.js"
+        ]
+      ],
+      "values": {
+        "Toolbar": [
+          "layout/toolbar/index.ts",
+          "Toolbar"
+        ],
+        "ToolbarBase": [
+          "layout/toolbar/ToolbarBase.ts",
+          "ToolbarBase"
+        ]
+      },
+      "css": true
+    },
+    "layout/workspace/WorkspaceBase.ts": {
+      "classes": [
+        [
+          "WorkspaceBase",
+          "cube-workspace-base.js"
+        ]
+      ],
+      "values": {
+        "WorkspaceBase": [
+          "layout/workspace/WorkspaceBase.ts",
+          "WorkspaceBase"
+        ]
+      },
+      "css": false
+    },
+    "layout/workspace/index.ts": {
+      "classes": [
+        [
+          "Workspace",
+          "cube-workspace.js"
+        ]
+      ],
+      "values": {
+        "Workspace": [
+          "layout/workspace/index.ts",
+          "Workspace"
+        ],
+        "WorkspaceBase": [
+          "layout/workspace/WorkspaceBase.ts",
+          "WorkspaceBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "layout/index.d.ts": "export * from './box/index.js';\nexport * from './row/index.js';\nexport * from './col/index.js';\nexport * from './grid/index.js';\nexport * from './divider/index.js';\nexport * from './toolbar/index.js';\nexport * from './action-bar/index.js';\nexport * from './sidebar/index.js';\nexport * from './resizable-panel/index.js';\nexport * from './docked-panel/index.js';\nexport * from './panel-header/index.js';\nexport * from './workspace/index.js';\nexport * from './page/index.js';\n",
+    "layout/action-bar/ActionBarBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface ActionBarProps extends ComponentProps {\n    wrap?: boolean;\n    actionsOnly?: boolean;\n}\n/** Start/default slot composition for contextual action surfaces. */\nexport declare abstract class ActionBarBase<P extends ActionBarProps = ActionBarProps> extends Component<P> {\n    static observedAttributes: string[];\n    wrap: boolean;\n    actionsOnly: boolean;\n    protected syncView(): void;\n}\n",
+    "layout/action-bar/base.d.ts": "export { ActionBarBase } from './ActionBarBase.js';\n",
+    "layout/action-bar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ActionBarBase } from './ActionBarBase.js';\nexport declare class ActionBar extends ActionBarBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ActionBarBase };\nexport type { ActionBarProps } from './ActionBarBase.js';\n",
+    "layout/box/BoxBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport interface BoxProps extends CommonProps {\n    inline?: boolean;\n    inlineSize?: string;\n    blockSize?: string;\n    minInlineSize?: string;\n    maxInlineSize?: string;\n    minBlockSize?: string;\n    maxBlockSize?: string;\n    padding?: string;\n    margin?: string;\n    gap?: string;\n    background?: string;\n    border?: string;\n    radius?: string;\n    shadow?: string;\n    overflow?: string;\n    /** Physical aliases retained for easy adoption by existing applications. */\n    width?: string;\n    height?: string;\n    minWidth?: string;\n    maxWidth?: string;\n    minHeight?: string;\n    maxHeight?: string;\n    bg?: string;\n}\nexport declare function layoutSpacing(value: string): string;\n/** Shared sizing and surface behavior without choosing a rendered child element. */\nexport declare abstract class BoxBase<P extends BoxProps = BoxProps> extends Component<P> {\n    static observedAttributes: string[];\n    inline: boolean;\n    inlineSize: string;\n    blockSize: string;\n    minInlineSize: string;\n    maxInlineSize: string;\n    minBlockSize: string;\n    maxBlockSize: string;\n    padding: string;\n    margin: string;\n    gap: string;\n    background: string;\n    border: string;\n    radius: string;\n    shadow: string;\n    overflow: string;\n    width: string;\n    height: string;\n    minWidth: string;\n    maxWidth: string;\n    minHeight: string;\n    maxHeight: string;\n    bg: string;\n    protected syncLayout(): void;\n    protected mount(): void;\n    protected update(): void;\n}\n",
+    "layout/box/base.d.ts": "export { BoxBase } from './BoxBase.js';\n",
+    "layout/box/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BoxBase } from './BoxBase.js';\nexport declare class Box extends BoxBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { BoxBase };\nexport type { BoxProps } from './BoxBase.js';\n",
+    "layout/col/ColBase.d.ts": "import { RowBase, type RowProps } from '../row/RowBase.js';\nexport interface ColProps extends Omit<RowProps, 'collapseAt'> {\n}\n/** Vertical layout behavior with the same sizing and alignment contract as Row. */\nexport declare abstract class ColBase<P extends ColProps = ColProps> extends RowBase<P> {\n    protected layoutOrientation(): 'row' | 'column';\n}\n",
+    "layout/col/base.d.ts": "export { ColBase } from './ColBase.js';\n",
+    "layout/col/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ColBase } from './ColBase.js';\nexport declare class Col extends ColBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ColBase };\nexport type { ColProps } from './ColBase.js';\n",
+    "layout/divider/DividerBase.d.ts": "import { Component, type CommonProps } from '../../core/Component.js';\nexport type DividerLabelPosition = 'start' | 'center' | 'end';\nexport type DividerVariant = 'solid' | 'dotted' | 'dashed' | 'double';\nexport interface DividerProps extends CommonProps {\n    stacked?: boolean;\n    decorative?: boolean;\n    labelPosition?: DividerLabelPosition;\n    variant?: DividerVariant;\n}\n/** Divider semantics independent of its visual renderer. */\nexport declare abstract class DividerBase<P extends DividerProps = DividerProps> extends Component<P> {\n    static observedAttributes: string[];\n    stacked: boolean;\n    decorative: boolean;\n    labelPosition: DividerLabelPosition;\n    variant: DividerVariant;\n    protected hasLabel: () => boolean;\n    protected resolvedLabelPosition: () => DividerLabelPosition;\n    protected resolvedVariant: () => DividerVariant;\n    protected syncDivider(): void;\n    protected mount(): void;\n    protected update(): void;\n}\n",
+    "layout/divider/base.d.ts": "export { DividerBase } from './DividerBase.js';\nexport type { DividerProps, DividerLabelPosition, DividerVariant } from './DividerBase.js';\n",
+    "layout/divider/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DividerBase } from './DividerBase.js';\nexport declare class Divider extends DividerBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { DividerBase };\nexport type { DividerProps, DividerLabelPosition, DividerVariant } from './DividerBase.js';\n",
+    "layout/docked-panel/DockedPanelBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface DockedPanelProps extends ComponentProps {\n    expanded?: boolean;\n    collapsible?: boolean;\n    placement?: 'start' | 'end' | 'bottom';\n    expandLabel?: string;\n    collapseLabel?: string;\n}\n/** Docked panel disclosure behavior without prescribing its contents. */\nexport declare abstract class DockedPanelBase<P extends DockedPanelProps = DockedPanelProps> extends Component<P> {\n    static observedAttributes: string[];\n    expanded: boolean;\n    collapsible: boolean;\n    placement: 'start' | 'end' | 'bottom';\n    expandLabel: string;\n    collapseLabel: string;\n    protected isExpanded: () => boolean;\n    protected isCollapsible: () => boolean;\n    protected togglePanel(originalEvent?: Event): boolean;\n}\n",
+    "layout/docked-panel/base.d.ts": "export { DockedPanelBase } from './DockedPanelBase.js';\nexport type { DockedPanelProps } from './DockedPanelBase.js';\n",
+    "layout/docked-panel/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { DockedPanelBase } from './DockedPanelBase.js';\nexport declare class DockedPanel extends DockedPanelBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { DockedPanelBase };\nexport type { DockedPanelProps } from './DockedPanelBase.js';\n",
+    "layout/grid/GridBase.d.ts": "import { BoxBase, type BoxProps } from '../box/BoxBase.js';\nexport type GridDividers = 'none' | 'horizontal' | 'vertical' | 'both';\nexport interface GridProps extends BoxProps {\n    empty?: boolean;\n    variant?: '' | 'cards' | 'masonry' | 'holy-grail' | 'sidebar' | 'header-main-footer';\n    columns?: string;\n    rows?: string;\n    template?: string;\n    templateColumns?: string;\n    templateCols?: string;\n    templateRows?: string;\n    templateAreas?: string;\n    autoColumns?: string;\n    autoCols?: string;\n    autoRows?: string;\n    autoFlow?: 'row' | 'column' | 'dense' | 'row dense' | 'column dense';\n    area?: string;\n    align?: string;\n    justify?: string;\n    alignContent?: string;\n    justifyContent?: string;\n    columnGap?: string;\n    rowGap?: string;\n    dividers?: GridDividers;\n}\n/** Grid track behavior without imposing child markup. */\nexport declare abstract class GridBase<P extends GridProps = GridProps> extends BoxBase<P> {\n    static observedAttributes: string[];\n    empty: boolean;\n    variant: GridProps['variant'];\n    columns: string;\n    rows: string;\n    template: string;\n    templateColumns: string;\n    templateCols: string;\n    templateRows: string;\n    templateAreas: string;\n    autoColumns: string;\n    autoCols: string;\n    autoRows: string;\n    autoFlow: GridProps['autoFlow'];\n    area: string;\n    align: string;\n    justify: string;\n    alignContent: string;\n    justifyContent: string;\n    columnGap: string;\n    rowGap: string;\n    dividers: GridDividers;\n    protected syncLayout(): void;\n}\n",
+    "layout/grid/base.d.ts": "export { GridBase } from './GridBase.js';\n",
+    "layout/grid/divider-lines.d.ts": "import type { GridDividers } from './GridBase.js';\ntype GridCell = Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'>;\nexport interface DividerLine {\n    id: string;\n    x1: number;\n    y1: number;\n    x2: number;\n    y2: number;\n}\n/**\n * Use resolved columns and logical cell order to find neighbors. Using cell\n * positions for the marks keeps the gaps correct for unequal tracks and RTL.\n */\nexport declare function dividerLines(cells: readonly GridCell[], columnCount: number, mode: GridDividers): DividerLine[];\n/** Resolved Grid tracks are serialized in px even for repeat(auto-fit, …). */\nexport declare function resolvedColumnCount(computedTracks: string): number;\nexport {};\n",
+    "layout/grid/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { GridBase } from './GridBase.js';\nexport declare class Grid extends GridBase {\n    stylesheet: string;\n    private resizeObserver?;\n    private changesObserver?;\n    private scheduledFrame?;\n    private readonly paintedDividers;\n    private lastPaint;\n    private get contentSlot();\n    private get dividerOverlay();\n    render(): Template;\n    protected syncLayout(): void;\n    protected unmount(): void;\n    private readonly refreshDividerObservers;\n    private stopDividerObservers;\n    private readonly scheduleDividers;\n    private paintDividers;\n}\nexport { GridBase };\nexport type { GridDividers, GridProps } from './GridBase.js';\n",
+    "layout/page/PageBase.d.ts": "import { BoxBase, type BoxProps } from '../box/BoxBase.js';\nexport type PageProps = BoxProps;\n/** Container sizing and surface properties for a page with one scrolling body. */\nexport declare abstract class PageBase<P extends PageProps = PageProps> extends BoxBase<P> {\n}\n",
+    "layout/page/base.d.ts": "export { PageBase } from './PageBase.js';\nexport type { PageProps } from './PageBase.js';\n",
+    "layout/page/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PageBase } from './PageBase.js';\nexport declare class Page extends PageBase {\n    stylesheet: string;\n    private readonly scrollRole;\n    render(): Template;\n}\nexport { PageBase };\nexport type { PageProps } from './PageBase.js';\n",
+    "layout/panel-header/PanelHeaderBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface PanelHeaderProps extends ComponentProps {\n    collapsible?: boolean;\n    expanded?: boolean;\n    expandLabel?: string;\n    collapseLabel?: string;\n}\n/** Disclosure behavior for a panel heading, independent from its renderer. */\nexport declare abstract class PanelHeaderBase<P extends PanelHeaderProps = PanelHeaderProps> extends Component<P> {\n    static observedAttributes: string[];\n    collapsible: boolean;\n    expanded: boolean;\n    expandLabel: string;\n    collapseLabel: string;\n    protected isExpanded(): boolean;\n    protected isCollapsible: () => boolean;\n    protected toggleExpanded: (originalEvent?: Event) => boolean;\n    protected toggleText: () => string;\n}\n",
+    "layout/panel-header/base.d.ts": "export { PanelHeaderBase } from './PanelHeaderBase.js';\nexport type { PanelHeaderProps } from './PanelHeaderBase.js';\n",
+    "layout/panel-header/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PanelHeaderBase } from './PanelHeaderBase.js';\nexport declare class PanelHeader extends PanelHeaderBase {\n    stylesheet: string;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { PanelHeaderBase };\nexport type { PanelHeaderProps } from './PanelHeaderBase.js';\n",
+    "layout/resizable-panel/ResizablePanelBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ResizablePanelValue = number | string;\nexport interface ResizablePanelProps extends ComponentProps {\n    value?: ResizablePanelValue;\n    defaultValue?: ResizablePanelValue;\n    min?: number;\n    max?: number;\n    maxRatio?: number;\n    step?: number;\n    placement?: 'start' | 'end';\n    resizeLabel?: string;\n    collapseAt?: number;\n    collapsible?: boolean;\n    expanded?: boolean;\n    expandLabel?: string;\n    collapseLabel?: string;\n    variant?: 'panel' | 'plain';\n}\n/** Pointer and keyboard resizing behavior without prescribing panel content. */\nexport declare abstract class ResizablePanelBase<P extends ResizablePanelProps = ResizablePanelProps> extends Component<P> {\n    static observedAttributes: string[];\n    value: ResizablePanelValue;\n    defaultValue: ResizablePanelValue;\n    min: number;\n    max: number;\n    maxRatio: number;\n    step: number;\n    placement: 'start' | 'end';\n    resizeLabel: string;\n    collapseAt: number;\n    collapsible: boolean;\n    expanded: boolean;\n    expandLabel: string;\n    collapseLabel: string;\n    variant: 'panel' | 'plain';\n    protected isCollapsible: () => boolean;\n    protected isExpanded: () => boolean;\n    protected toggleText: () => string;\n    toggle(originalEvent?: Event): boolean;\n    protected maximumSize: () => number;\n    protected currentSize: () => number;\n    protected cssSize: () => string;\n    protected resize(value: number, originalEvent?: Event): boolean;\n    protected finishResize(originalEvent?: Event): void;\n    reset: (originalEvent?: Event) => boolean;\n}\n",
+    "layout/resizable-panel/base.d.ts": "export { ResizablePanelBase } from './ResizablePanelBase.js';\nexport type { ResizablePanelProps, ResizablePanelValue } from './ResizablePanelBase.js';\n",
+    "layout/resizable-panel/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ResizablePanelBase } from './ResizablePanelBase.js';\nexport declare class ResizablePanel extends ResizablePanelBase {\n    stylesheet: string;\n    private get handle();\n    private startX;\n    private startSize;\n    private onToggle;\n    private onBeforeToggleAction;\n    render(): Template;\n    protected syncView(): void;\n    protected mount(): void;\n    private handleViewportResize;\n    private handleReset;\n    private beginResize;\n    private handleKey;\n}\nexport { ResizablePanelBase };\nexport type { ResizablePanelProps, ResizablePanelValue, } from './ResizablePanelBase.js';\n",
+    "layout/row/RowBase.d.ts": "import { BoxBase, type BoxProps } from '../box/BoxBase.js';\nexport type LayoutAlignment = 'start' | 'center' | 'end' | 'stretch' | 'baseline';\nexport type LayoutDistribution = 'start' | 'center' | 'end' | 'space-between' | 'space-around' | 'space-evenly';\nexport type LayoutSpacing = '' | 'none' | 'apart' | 'around' | 'even' | 'stretch';\nexport type CollapsePoint = '' | 'sm' | 'md' | 'lg';\nexport interface RowProps extends BoxProps {\n    align?: LayoutAlignment;\n    alignItems?: string;\n    justify?: LayoutDistribution;\n    alignSelf?: string;\n    spacing?: LayoutSpacing;\n    wrap?: boolean;\n    reverse?: boolean;\n    collapseAt?: CollapsePoint;\n}\n/** Horizontal layout behavior, including container-responsive stacking. */\nexport declare abstract class RowBase<P extends RowProps = RowProps> extends BoxBase<P> {\n    static observedAttributes: string[];\n    align: LayoutAlignment;\n    alignItems: string;\n    justify: LayoutDistribution;\n    alignSelf: string;\n    spacing: LayoutSpacing;\n    wrap: boolean;\n    reverse: boolean;\n    collapseAt: CollapsePoint;\n    private observer?;\n    protected layoutOrientation(): 'row' | 'column';\n    protected syncLayout(): void;\n    protected mount(): void;\n    private syncResponsive;\n    private applyLegacyAlignment;\n    private applySelfAlignment;\n}\n",
+    "layout/row/base.d.ts": "export { RowBase } from './RowBase.js';\n",
+    "layout/row/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RowBase } from './RowBase.js';\nexport declare class Row extends RowBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { RowBase };\nexport type { RowProps, LayoutAlignment, LayoutDistribution, LayoutSpacing, CollapsePoint } from './RowBase.js';\n",
+    "layout/sidebar/SidebarBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface SidebarProps extends ComponentProps {\n    collapsible?: boolean;\n    expanded?: boolean;\n    placement?: 'start' | 'end';\n    expandLabel?: string;\n    collapseLabel?: string;\n}\n/** Sidebar disclosure behavior without prescribing its rendered navigation. */\nexport declare abstract class SidebarBase<P extends SidebarProps = SidebarProps> extends Component<P> {\n    static observedAttributes: string[];\n    collapsible: boolean;\n    expanded: boolean;\n    placement: 'start' | 'end';\n    expandLabel: string;\n    collapseLabel: string;\n    protected isCollapsible: () => boolean;\n    protected isExpanded: () => boolean;\n    toggle(originalEvent?: Event): boolean;\n    protected toggleText(): string;\n}\n",
+    "layout/sidebar/base.d.ts": "export { SidebarBase } from './SidebarBase.js';\nexport type { SidebarProps } from './SidebarBase.js';\n",
+    "layout/sidebar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SidebarBase } from './SidebarBase.js';\nexport declare class Sidebar extends SidebarBase {\n    stylesheet: string;\n    private collapsed;\n    private hasHeader;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { SidebarBase };\nexport type { SidebarProps } from './SidebarBase.js';\n",
+    "layout/toolbar/ToolbarBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ToolbarProps = ComponentProps;\n/** Toolbar semantics independent of the actions slotted into it. */\nexport declare abstract class ToolbarBase<P extends ToolbarProps = ToolbarProps> extends Component<P> {\n}\n",
+    "layout/toolbar/base.d.ts": "export { ToolbarBase } from './ToolbarBase.js';\n",
+    "layout/toolbar/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ToolbarBase } from './ToolbarBase.js';\nexport declare class Toolbar extends ToolbarBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ToolbarBase };\nexport type { ToolbarProps } from './ToolbarBase.js';\n",
+    "layout/workspace/WorkspaceBase.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { Component, type ComponentProps } from '../../core/Component.js';\nexport type WorkspacePanel = 'start' | 'end' | 'bottom';\nexport interface WorkspaceItem {\n    readonly shortcut?: string;\n    readonly id: string;\n    readonly name: string;\n    readonly description?: string;\n    readonly iconName?: string;\n    readonly iconSrc?: string;\n    readonly collapsedName?: string;\n    readonly renderContent: () => Template | Node;\n}\nexport interface WorkspaceTabChangeDetail {\n    readonly panel: WorkspacePanel;\n    readonly value: string;\n    readonly previousValue: string;\n    readonly open: boolean;\n    readonly previousOpen: boolean;\n    readonly originalEvent?: Event;\n}\nexport interface WorkspaceProps extends ComponentProps {\n    variant?: 'default' | 'tabbed';\n    startItems?: readonly WorkspaceItem[];\n    endItems?: readonly WorkspaceItem[];\n    bottomItems?: readonly WorkspaceItem[];\n    startValue?: string;\n    endValue?: string;\n    bottomValue?: string;\n    startOpen?: boolean;\n    endOpen?: boolean;\n    bottomOpen?: boolean;\n    startSize?: number;\n    endSize?: number;\n    bottomSize?: number;\n    minStartSize?: number;\n    maxStartSize?: number;\n    minEndSize?: number;\n    maxEndSize?: number;\n    minBottomSize?: number;\n    maxBottomSize?: number;\n    resizeStep?: number;\n    mobileBreakpoint?: number;\n    mobilePanel?: '' | WorkspacePanel;\n    persistKey?: string;\n    startLabel?: string;\n    endLabel?: string;\n    bottomLabel?: string;\n    openStartLabel?: string;\n    closeStartLabel?: string;\n    openEndLabel?: string;\n    closeEndLabel?: string;\n    openBottomLabel?: string;\n    closeBottomLabel?: string;\n    closeMobileLabel?: string;\n}\n/** Coordinated panel state, resizing and responsive behavior for application workspaces. */\nexport declare abstract class WorkspaceBase<P extends WorkspaceProps = WorkspaceProps> extends Component<P> {\n    static observedAttributes: string[];\n    variant: WorkspaceProps['variant'];\n    startItems: readonly WorkspaceItem[];\n    endItems: readonly WorkspaceItem[];\n    bottomItems: readonly WorkspaceItem[];\n    startValue: string;\n    endValue: string;\n    bottomValue: string;\n    startOpen: boolean;\n    endOpen: boolean;\n    bottomOpen: boolean;\n    startSize: number;\n    endSize: number;\n    bottomSize: number;\n    minStartSize: number;\n    maxStartSize: number;\n    minEndSize: number;\n    maxEndSize: number;\n    minBottomSize: number;\n    maxBottomSize: number;\n    resizeStep: number;\n    mobileBreakpoint: number;\n    mobilePanel: '' | WorkspacePanel;\n    persistKey: string;\n    startLabel: string;\n    endLabel: string;\n    bottomLabel: string;\n    openStartLabel: string;\n    closeStartLabel: string;\n    openEndLabel: string;\n    closeEndLabel: string;\n    openBottomLabel: string;\n    closeBottomLabel: string;\n    closeMobileLabel: string;\n    private readonly mobileState;\n    protected get mobile(): boolean;\n    protected set mobile(value: boolean);\n    private observer?;\n    private restored;\n    protected mount(): void;\n    isPanelOpen(panel: WorkspacePanel): boolean;\n    protected tabbed: () => boolean;\n    protected panelItems: (panel: WorkspacePanel) => readonly WorkspaceItem[];\n    protected activeItem: (panel: WorkspacePanel) => WorkspaceItem | undefined;\n    protected panelExpanded: (panel: WorkspacePanel) => boolean;\n    selectTab: (panel: WorkspacePanel, id: string, originalEvent?: Event) => boolean;\n    panelSize(panel: WorkspacePanel): number;\n    togglePanel(panel: WorkspacePanel, open?: boolean, originalEvent?: Event): boolean;\n    resizePanel(panel: WorkspacePanel, size: number, originalEvent?: Event): boolean;\n    protected panelLabel(panel: WorkspacePanel): string;\n    protected panelToggleLabel(panel: WorkspacePanel, open: boolean): string;\n    private setPanelOpen;\n    private applyPanelOpen;\n    private clampedSize;\n    private syncResponsive;\n    private emitLayout;\n    private persist;\n    private restore;\n}\n",
+    "layout/workspace/base.d.ts": "export { WorkspaceBase } from './WorkspaceBase.js';\nexport type { WorkspaceProps, WorkspacePanel, WorkspaceItem, WorkspaceTabChangeDetail } from './WorkspaceBase.js';\n",
+    "layout/workspace/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { WorkspaceBase } from './WorkspaceBase.js';\nexport declare class Workspace extends WorkspaceBase {\n    stylesheet: string;\n    private readonly headerVisible;\n    private readonly contentReady;\n    private readonly workspaceId;\n    private readonly tabFocus;\n    private get panels();\n    render(): Template;\n    protected mount(): void;\n    private headerChanged;\n    private panelTemplate;\n    private tabbedPanelTemplate;\n    private renderTabContent;\n    private resizeHandle;\n    private singlePanelTemplate;\n    protected syncView(): void;\n    private beginResize;\n    private resizeKey;\n}\nexport { WorkspaceBase };\nexport type { WorkspaceProps, WorkspacePanel, WorkspaceItem, WorkspaceTabChangeDetail } from './WorkspaceBase.js';\n"
+  }
+}

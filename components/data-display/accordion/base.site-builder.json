@@ -68,24 +68,188 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-accordion-base",
-            "accordion": true,
             "hostAttributes": {
                 "data-variant": "props.variant",
                 "data-animated": "props.animated"
             },
-            "computed": {
-                "disclosure": {
-                    "op": "accordion-view",
-                    "value": {
-                        "get": "props.variant"
+            "client": {
+                "members": [
+                    {
+                        "name": "_accordion",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_accordionId",
+                        "kind": "field",
+                        "value": "'cb-accordion-'+(globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2))"
+                    },
+                    {
+                        "name": "_accordionContent",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_accordionLabels",
+                        "kind": "field",
+                        "value": "new WeakMap()"
+                    },
+                    {
+                        "name": "_syncAccordionLabels",
+                        "parameters": [
+                            "item"
+                        ],
+                        "body": "\n        const label=this._accordionText(item.label,item.id),description=this._accordionText(item.description)\n        this._accordionLabels.set(item,{label,description})\n        const apply=()=>{\n            if(this._accordionLabels.get(item)?.label!==label||this._accordionLabels.get(item)?.description!==description)return true\n            const trigger=Array.from(this.shadowRoot?.querySelectorAll('[data-accordion-id]')??[]).find(node=>node.dataset.accordionId===item.id)\n            if(!trigger)return false\n            trigger.accessibleLabel=[label,description].filter(Boolean).join(' ')\n            trigger.parentElement?.setAttribute('aria-label',label)\n            const labelPart=trigger.querySelector('[part=\"label\"]'),descriptionPart=trigger.querySelector('[part=\"description\"]')\n            if(labelPart&&labelPart.textContent!==label)labelPart.textContent=label\n            if(descriptionPart){\n                if(descriptionPart.textContent!==description)descriptionPart.textContent=description\n                descriptionPart.hidden=!description\n            }\n            return true\n        }\n        if(!apply())queueMicrotask(()=>{if(this.isConnected&&!apply())this.ownerDocument.defaultView?.requestAnimationFrame(()=>{if(this.isConnected)apply()})})\n    "
+                    },
+                    {
+                        "name": "_mountAccordion",
+                        "parameters": [],
+                        "body": "\n        // Use each runtime's effect for caller-owned reactive text. Update the\n        // header without invalidating keyed rows or touching focused content.\n        const external=globalThis.BFS?.MARKUP?.effect\n        let stopLabels=[]\n        const stop=effect(()=>{\n            const items=this._accordionItems(),current=new Set(items)\n            for(const [item,body] of this._accordionContent)if(!current.has(item)){\n                body.dispose?.();this._accordionContent.delete(item)\n            }\n            for(const cleanup of stopLabels)cleanup()\n            stopLabels=[]\n            for(const item of items)if(typeof item.label==='function'||typeof item.description==='function'){\n                const sync=()=>this._syncAccordionLabels(item)\n                stopLabels.push(effect(sync))\n                if(typeof external==='function'&&external!==effect)stopLabels.push(external(sync))\n            }\n        })\n        return ()=>{\n            stop();for(const cleanup of stopLabels)cleanup()\n            for(const body of this._accordionContent.values())body.dispose?.()\n            this._accordionContent.clear()\n        }\n    "
+                    },
+                    {
+                        "name": "_accordionText",
+                        "parameters": [
+                            "value",
+                            "fallback=''"
+                        ],
+                        "body": "\n        const current=typeof value==='function'?value():value\n        return typeof current==='string'||typeof current==='number'||typeof current==='boolean'?String(current):fallback\n    "
+                    },
+                    {
+                        "name": "_accordionItems",
+                        "parameters": [],
+                        "body": "\n        const items=this.props.items(), seen=new Set()\n        return Array.isArray(items)?items.filter(item=>{\n            if(!item||typeof item!=='object'||Array.isArray(item))return false\n            const id=this._accordionText(item.id).trim()\n            if(!id||seen.has(id))return false\n            seen.add(id);return true\n        }):[]\n    "
+                    },
+                    {
+                        "name": "_accordionDisabled",
+                        "parameters": [
+                            "item"
+                        ],
+                        "body": "return this._choiceFlag(this.props.disabled())||this._choiceFlag(item.disabled)"
+                    },
+                    {
+                        "name": "_accordionExpanded",
+                        "parameters": [],
+                        "body": "\n        const items=this._accordionItems(),available=new Set(items.map(item=>item.id)),source=this.props.expandedIds()\n        let expanded=Array.isArray(source)?[...new Set(source.map(String).filter(id=>available.has(id)))]:[]\n        if(!this._accordionReady&&items.length){\n            this._accordionReady=true\n            if(!expanded.length)expanded=items.filter(item=>this._choiceFlag(item.expanded)&&!this._accordionDisabled(item)).map(item=>item.id)\n        }\n        if(!this._choiceFlag(this.props.multiple()))expanded=expanded.slice(0,1)\n        if(!this._choiceFlag(this.props.collapsible())&&!expanded.length){\n            const first=items.find(item=>!this._accordionDisabled(item))\n            if(first)expanded=[first.id]\n        }\n        if(!Array.isArray(source)||source.length!==expanded.length||source.some((id,index)=>id!==expanded[index]))this.expandedIds=expanded\n        return expanded\n    "
+                    },
+                    {
+                        "name": "_accordionView",
+                        "parameters": [],
+                        "body": "\n        const label=this.props.accessibleLabel()||this.props.label()||null,description=this.props.description()\n        return {role:label?'group':null,label,descriptionId:this._accordionId+'-description',describedBy:description?this._accordionId+'-description':null,\n            hideDescription:!description,wrap:this._choiceFlag(this.props.wrapActions())?'':null,\n            variant:this.props.variant()==='container'?'container':'simple',\n            headingLevel:Math.round(Math.max(1,Math.min(6,Number(this.props.headingLevel())||2)))}\n    "
+                    },
+                    {
+                        "name": "_accordionRender",
+                        "parameters": [
+                            "item",
+                            "index",
+                            "expanded",
+                            "actions"
+                        ],
+                        "body": "\n        try{\n            const ctx={accordion:this,item,index}\n            if(actions)return item.renderActions?.(ctx)??''\n            if(!item.renderItem)return item.renderContent?item.renderContent(ctx)??'':item.content??''\n            if(!this._accordionContent.has(item)&&expanded){\n                const value=item.renderItem()\n                if(value&&typeof value==='object'&&typeof value.render==='function'){\n                    const target=this.ownerDocument.createElement('span')\n                    target.style.display='contents'\n                    value.render(target)\n                    this._accordionContent.set(item,{value:target,dispose:()=>value.unmount?.()})\n                }else this._accordionContent.set(item,{value})\n            }\n            return this._accordionContent.get(item)?.value??''\n        }catch(error){this.onError?.(error);return ''}\n    "
+                    },
+                    {
+                        "name": "_accordionRows",
+                        "parameters": [],
+                        "body": "\n        const expandedIds=this._accordionExpanded(),items=this._accordionItems()\n        return items.map((item,index)=>{\n            const id=item.id,expanded=expandedIds.includes(id),disabled=this._accordionDisabled(item),key=this._accordionId+'-'+id,\n                labels=this._accordionLabels.get(item),label=labels?.label??(typeof item.label==='function'?id:this._accordionText(item.label,id)),\n                description=labels?.description??(typeof item.description==='function'?'':this._accordionText(item.description)),reason=disabled?item.disabledReason||'':''\n            const actions=(Array.isArray(item.actions)?item.actions:[]).filter(action=>action?.id?.trim()&&action?.label?.trim())\n                .map(action=>({...action,variant:action.variant||'ghost',isIcon:!!(action.icon||action.iconSrc),disabled:disabled||this._choiceFlag(action.disabled)}))\n            return {id,item,index,label,description,hideDescription:!description,accessible:[label,description].filter(Boolean).join(' '),disabled,\n                disabledData:disabled?'':null,expanded:String(expanded),expandedData:expanded?'':null,collapsed:String(!expanded),inert:!expanded,\n                triggerId:key+'-trigger',panelId:key+'-panel',reasonId:key+'-reason',reasonRef:reason?key+'-reason':null,hideReason:!reason,reason,\n                slotName:this._accordionText(item.slot).trim()||'item-'+id,actionSlot:'actions-'+id,actions,\n                renderContent:()=>this._accordionRender(item,index,expanded,false),renderActions:()=>this._accordionRender(item,index,expanded,true)}\n        })\n    "
+                    },
+                    {
+                        "name": "itemExpanded",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "return this._accordionExpanded().includes(id)"
+                    },
+                    {
+                        "name": "expand",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "return this._accordionChange(id,true,event)"
+                    },
+                    {
+                        "name": "collapse",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "return this._accordionChange(id,false,event)"
+                    },
+                    {
+                        "name": "toggle",
+                        "parameters": [
+                            "id",
+                            "event"
+                        ],
+                        "body": "return this._accordionChange(id,!this.itemExpanded(id),event)"
+                    },
+                    {
+                        "name": "focusItem",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "\n        const node=Array.from(this.shadowRoot?.querySelectorAll('[data-accordion-id]')??[]).find(node=>node.dataset.accordionId===id)\n        if(!node||node.hasAttribute('disabled'))return false\n        node.focus();return true\n    "
+                    },
+                    {
+                        "name": "expandAll",
+                        "parameters": [],
+                        "body": "\n        const items=this._accordionItems().filter(item=>!this._accordionDisabled(item))\n        return !items.length?false:!this._choiceFlag(this.props.multiple())?this.expand(items[0].id):this._accordionBulk(items.map(item=>item.id),true)\n    "
+                    },
+                    {
+                        "name": "collapseAll",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.collapsible())&&this._accordionBulk([],false)"
+                    },
+                    {
+                        "name": "_accordionBulk",
+                        "parameters": [
+                            "expandedIds",
+                            "expanded"
+                        ],
+                        "body": "\n        const items=this._accordionItems().filter(item=>!this._accordionDisabled(item)),current=this._accordionExpanded()\n        if(current.length===expandedIds.length&&current.every((id,index)=>id===expandedIds[index]))return false\n        return this._accordionCommit({items,expandedIds,expanded})\n    "
+                    },
+                    {
+                        "name": "_accordionCommit",
+                        "parameters": [
+                            "detail"
+                        ],
+                        "body": "\n        if(!this._emit('beforeexpansionchange',detail,true))return false\n        this.expandedIds=detail.expandedIds;this._emit('expansionchange',detail);return true\n    "
+                    },
+                    {
+                        "name": "_accordionChange",
+                        "parameters": [
+                            "id",
+                            "expanded",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._accordionItems().find(item=>item.id===id),current=this._accordionExpanded()\n        if(!item||this._accordionDisabled(item)||current.includes(id)===expanded||!expanded&&!this._choiceFlag(this.props.collapsible())&&current.length===1)return false\n        const expandedIds=expanded?(this._choiceFlag(this.props.multiple())?[...current,id]:[id]):current.filter(value=>value!==id)\n        return this._accordionCommit({item,id,expanded,expandedIds,originalEvent})\n    "
+                    },
+                    {
+                        "name": "_accordionAction",
+                        "parameters": [
+                            "action",
+                            "id",
+                            "actionId",
+                            "event"
+                        ],
+                        "body": "\n        if(action==='toggle'){event?.stopPropagation();this.toggle(id,event)}\n        else if(action==='key'){\n            const items=this._accordionItems().filter(item=>!this._accordionDisabled(item)),index=items.findIndex(item=>item.id===id)\n            if(index<0||!items.length)return\n            const next=event?.key==='ArrowDown'?(index+1)%items.length:event?.key==='ArrowUp'?(index-1+items.length)%items.length:event?.key==='Home'?0:event?.key==='End'?items.length-1:-1\n            if(next>=0){event.preventDefault();this.focusItem(items[next].id)}\n        }else if(action==='item'){\n            const item=this._accordionItems().find(item=>item.id===id),entry=item?.actions?.find(entry=>entry.id===actionId)\n            if(item&&entry&&!this._accordionDisabled(item)&&!this._choiceFlag(entry.disabled)){\n                event?.stopPropagation();this._emit('itemaction',{item,id,action:entry,actionId,originalEvent:event})\n            }\n        }\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"disclosure\": {\n        \"op\": \"accordion-view\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"accordion-rows\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    }\n} }"
                     }
-                },
-                "rows": {
-                    "op": "accordion-rows",
-                    "value": {
-                        "get": "props.items"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-variant\": \"props.variant\",\n    \"data-animated\": \"props.animated\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeAccordion = this._mountAccordion()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeAccordion()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
                     }
-                }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

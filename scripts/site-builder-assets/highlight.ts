@@ -30,4 +30,4 @@ function paint(target: HTMLElement, source: string, language: string, tail = '')
 // This dependency asset contains no Cube component implementations.
 const token = Symbol.for('beforesemicolon.cube.highlight')
 Object.defineProperty(globalThis, token, { configurable: true, value: { paint } })
-globalThis.dispatchEvent(new Event('bfs:cube:highlight-ready'))
+globalThis.dispatchEvent?.(new Event('bfs:cube:highlight-ready'))

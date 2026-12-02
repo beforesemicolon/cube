@@ -133,21 +133,228 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-layer-tree-base",
-            "computed": {
-                "view": {
-                    "op": "layer-tree-view",
-                    "value": {
-                        "get": "props.items"
+            "client": {
+                "members": [
+                    {
+                        "name": "_layerTree",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_layerEditor",
+                        "kind": "field",
+                        "value": "state({id:'',draft:''})"
+                    },
+                    {
+                        "name": "_layerDragging",
+                        "kind": "field",
+                        "value": "''"
+                    },
+                    {
+                        "name": "_layerString",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "return typeof value==='string'||typeof value==='boolean'||typeof value==='number'?String(value):''"
+                    },
+                    {
+                        "name": "_layerFlag",
+                        "parameters": [
+                            "key"
+                        ],
+                        "body": "return this._choiceFlag(this.props[key]())"
+                    },
+                    {
+                        "name": "_layerActions",
+                        "parameters": [
+                            "raw"
+                        ],
+                        "body": "\n        const ids=new Set()\n        return (Array.isArray(raw)?raw:[]).flatMap(action=>{\n            if(!action||typeof action!=='object')return []\n            const id=this._layerString(action.id).trim(),label=this._layerString(action.label).trim()\n            if(!id||!label||ids.has(id))return []\n            ids.add(id)\n            return [{id,label,name:this._layerString(action.name),icon:this._layerString(action.icon),disabled:this._choiceFlag(action.disabled),\n                ...(action.shortcut?{shortcut:this._layerString(action.shortcut)}:{}),...(action.iconSrc?{iconSrc:this._layerString(action.iconSrc)}:{}),\n                ...(action.indicator!==undefined?{indicator:this._choiceFlag(action.indicator),indicatorLabel:this._layerString(action.indicatorLabel)||'Modified'}:{})}]\n        })\n    "
+                    },
+                    {
+                        "name": "normalizedItems",
+                        "parameters": [],
+                        "body": "\n        const source=this.props.items()\n        if(source===this._layerCacheKey&&this._layerCache)return this._layerCache\n        const ids=new Set(),ancestors=new WeakSet()\n        const visit=nodes=>(Array.isArray(nodes)?nodes:[]).flatMap(node=>{\n            if(!node||typeof node!=='object'||ancestors.has(node))return []\n            const id=this._layerString(node.id).trim(),label=this._layerString(node.label)\n            if(!id||!label||ids.has(id))return []\n            ids.add(id);ancestors.add(node)\n            const item={id,label,description:this._layerString(node.description),icon:this._layerString(node.icon),iconSrc:this._layerString(node.iconSrc),\n                hidden:this._choiceFlag(node.hidden),locked:this._choiceFlag(node.locked),disabled:this._choiceFlag(node.disabled),\n                renamable:node.renamable!==false,draggable:node.draggable!==false,children:visit(node.children),actions:this._layerActions(node.actions)}\n            ancestors.delete(node);return [item]\n        })\n        this._layerCacheKey=source\n        return this._layerCache=visit(source)\n    "
+                    },
+                    {
+                        "name": "_layerFlat",
+                        "parameters": [
+                            "items"
+                        ],
+                        "body": "return items.flatMap(item=>[item,...this._layerFlat(item.children)])"
+                    },
+                    {
+                        "name": "flattenedItems",
+                        "parameters": [],
+                        "body": "return this._layerFlat(this.normalizedItems())"
+                    },
+                    {
+                        "name": "_layerFind",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "return this.flattenedItems().find(item=>item.id===id)"
+                    },
+                    {
+                        "name": "_layerUpdate",
+                        "parameters": [
+                            "items",
+                            "id",
+                            "edit"
+                        ],
+                        "body": "return items.map(item=>item.id===id?edit(item):{...item,children:this._layerUpdate(item.children,id,edit)})"
+                    },
+                    {
+                        "name": "_layerText",
+                        "parameters": [
+                            "key",
+                            "item"
+                        ],
+                        "body": "return this.props[key]().replaceAll('{item}',item.label)"
+                    },
+                    {
+                        "name": "_layerCommit",
+                        "parameters": [
+                            "before",
+                            "after",
+                            "detail",
+                            "update"
+                        ],
+                        "body": "\n        if(!this._emit(before,detail,true))return false\n        update();this._emit(after,detail);return true\n    "
+                    },
+                    {
+                        "name": "activateAction",
+                        "parameters": [
+                            "id",
+                            "actionId",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id),action=item?.actions.find(action=>action.id===actionId)\n        if(!item||item.disabled||!action||action.disabled||this._layerFlag('disabled'))return false\n        return this._layerCommit('beforeaction','action',{id,item,action,originalEvent},()=>{})\n    "
+                    },
+                    {
+                        "name": "toggleExpanded",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id)\n        if(!item?.children.length||item.disabled||this._layerFlag('disabled'))return false\n        const ordered=new Set(this.props.expandedIds()),expanded=!ordered.has(id)\n        if(expanded)ordered.add(id);else ordered.delete(id)\n        const expandedIds=[...ordered]\n        return this._layerCommit('beforeexpansionchange','expansionchange',{id,expanded,expandedIds,originalEvent},()=>{this.expandedIds=expandedIds})\n    "
+                    },
+                    {
+                        "name": "select",
+                        "parameters": [
+                            "id",
+                            "additive=false",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id)\n        if(!item||item.disabled||this._layerFlag('disabled'))return false\n        const selected=new Set(this._layerFlag('multiple')&&additive?this.props.selectedIds():[])\n        if(additive&&selected.has(id))selected.delete(id);else selected.add(id)\n        const selectedIds=[...selected],selectedItems=this.flattenedItems().filter(item=>selected.has(item.id))\n        return this._layerCommit('beforeselectionchange','selectionchange',{id,selectedIds,selectedItems,originalEvent},()=>{this.selectedIds=selectedIds})\n    "
+                    },
+                    {
+                        "name": "_layerSet",
+                        "parameters": [
+                            "items",
+                            "reason",
+                            "detail"
+                        ],
+                        "body": "return this._layerCommit('beforeitemschange','itemschange',{items,reason,...detail},()=>{this.items=items})"
+                    },
+                    {
+                        "name": "rename",
+                        "parameters": [
+                            "id",
+                            "text",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id),label=this._layerString(text).trim()\n        if(!label||!item||item.disabled||!item.renamable||!this._layerFlag('editable')||this._layerFlag('disabled'))return false\n        return this._layerSet(this._layerUpdate(this.normalizedItems(),id,item=>({...item,label})),'rename',{id,label,originalEvent})\n    "
+                    },
+                    {
+                        "name": "toggleVisibility",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id)\n        if(!item||item.disabled||this._layerFlag('disabled'))return false\n        const hidden=!item.hidden\n        return this._layerSet(this._layerUpdate(this.normalizedItems(),id,item=>({...item,hidden})),'visibility',{id,hidden,originalEvent})\n    "
+                    },
+                    {
+                        "name": "toggleLock",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const item=this._layerFind(id)\n        if(!item||item.disabled||this._layerFlag('disabled'))return false\n        const locked=!item.locked\n        return this._layerSet(this._layerUpdate(this.normalizedItems(),id,item=>({...item,locked})),'lock',{id,locked,originalEvent})\n    "
+                    },
+                    {
+                        "name": "move",
+                        "parameters": [
+                            "id",
+                            "targetId",
+                            "position",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const source=this._layerFind(id),target=this._layerFind(targetId)\n        if(!source||!target||source.disabled||target.disabled||!source.draggable||source===target||\n            !this._layerFlag('reorderable')||this._layerFlag('disabled')||!['before','inside','after'].includes(position)||\n            this._layerFlat(source.children).some(child=>child.id===targetId))return false\n        const remove=items=>items.flatMap(item=>item.id===id?[]:[{...item,children:remove(item.children)}])\n        const insert=items=>items.flatMap(item=>item.id===targetId?\n            position==='inside'?[{...item,children:[...item.children,source]}]:position==='before'?[source,item]:[item,source]\n            :[{...item,children:insert(item.children)}])\n        return this._layerSet(insert(remove(this.normalizedItems())),'reorder',{id,targetId,position,originalEvent})\n    "
+                    },
+                    {
+                        "name": "_layerView",
+                        "parameters": [],
+                        "body": "\n        return {label:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',multiple:this._layerFlag('multiple')?'true':null,\n            items:this.normalizedItems(),render:()=>this._valueTemplates.layerRows({rows:this._layerRows(this.normalizedItems(),1)})}\n    "
+                    },
+                    {
+                        "name": "_layerRows",
+                        "parameters": [
+                            "items",
+                            "depth"
+                        ],
+                        "body": "\n        const selection=this.props.selectedIds(),expanded=this.props.expandedIds(),edit=this._layerEditor[0](),disabled=this._layerFlag('disabled')\n        return items.map(item=>{\n            const selected=selection.includes(item.id),open=expanded.includes(item.id),hasChildren=!!item.children.length\n            return {...item,depth,selected:String(selected),expanded:hasChildren?String(open):null,showChildren:hasChildren&&open,hasChildren,\n                tabindex:selected||!selection.length&&this.normalizedItems()[0]?.id===item.id?0:-1,\n                hidden:item.hidden?'':null,locked:item.locked?'':null,canDrag:String(this._layerFlag('reorderable')&&item.draggable&&!item.disabled&&!disabled),\n                typeIcon:item.icon||(hasChildren?'layers':'component'),editing:edit.id===item.id,draft:edit.draft,controlsDisabled:disabled,\n                visibilityShow:this._layerFlag('showVisibility'),lockShow:this._layerFlag('showLock'),renameShow:this._layerFlag('editable')&&item.renamable,\n                expandIcon:open?'down':'right',expandText:this._layerText(open?'collapseLabel':'expandLabel',item),hideDescription:!item.description,\n                visibilityIcon:item.hidden?'eyeOff':'eye',visibilityText:this._layerText(item.hidden?'showLabel':'hideLabel',item),\n                lockIcon:item.locked?'lock':'unlock',lockText:this._layerText(item.locked?'unlockLabel':'lockLabel',item),renameText:this._layerText('renameLabel',item),\n                actions:item.actions.map(action=>({...action,isIcon:!!(action.icon||action.iconSrc),disabled:disabled||item.disabled||action.disabled,\n                    title:action.label+(action.shortcut?' ('+action.shortcut+')':'')})),\n                render:()=>this._valueTemplates.layerRows({rows:this._layerRows(item.children,depth+1)})\n            }\n        })\n    "
+                    },
+                    {
+                        "name": "_layerStart",
+                        "parameters": [
+                            "item"
+                        ],
+                        "body": "\n        if(!item||item.disabled||!item.renamable||this._layerFlag('disabled')||!this._layerFlag('editable'))return\n        this._layerDraft=item.label\n        this._layerEditor[1]({id:item.id,draft:item.label})\n        queueMicrotask(()=>this.shadowRoot?.querySelector('[part~=\"edit-input\"]')?.focus())\n    "
+                    },
+                    {
+                        "name": "_layerControl",
+                        "parameters": [
+                            "event",
+                            "row"
+                        ],
+                        "body": "\n        const path=event.composedPath(),boundary=path.indexOf(row)\n        return path.slice(0,Math.max(0,boundary)).some(node=>node instanceof Element&&(node.matches('button,input')||node.localName.startsWith('cb-')))\n    "
+                    },
+                    {
+                        "name": "_layerKey",
+                        "parameters": [
+                            "event"
+                        ],
+                        "body": "\n        const row=event.composedPath().find(node=>node instanceof HTMLElement&&node.getAttribute('role')==='treeitem')\n        if(!row||this._layerControl(event,row))return\n        const rows=Array.from(this.shadowRoot.querySelectorAll('[role=\"treeitem\"]')),index=rows.indexOf(row),id=row.dataset.id\n        let target\n        switch(event.key){\n            case 'ArrowDown':target=rows[index+1]??rows[0];break\n            case 'ArrowUp':target=rows[index-1]??rows.at(-1);break\n            case 'Home':target=rows[0];break\n            case 'End':target=rows.at(-1);break\n            case 'ArrowRight':\n                if(row.getAttribute('aria-expanded')==='false')this.toggleExpanded(id,event)\n                else target=rows[index+1]\n                break\n            case 'ArrowLeft':\n                if(row.getAttribute('aria-expanded')==='true')this.toggleExpanded(id,event)\n                else target=row.parentElement?.parentElement?.previousElementSibling\n                break\n            case 'Enter':case ' ':this.select(id,event.metaKey||event.ctrlKey,event);break\n            case 'F2':this._layerStart(this._layerFind(id));break\n            default:return\n        }\n        event.preventDefault()\n        if(target){rows.forEach(candidate=>candidate.tabIndex=candidate===target?0:-1);target.focus()}\n    "
+                    },
+                    {
+                        "name": "_layerAction",
+                        "parameters": [
+                            "op",
+                            "payload",
+                            "event"
+                        ],
+                        "body": "\n        const id=payload?.id,row=event?.currentTarget\n        if(op==='keyboard'){if(event)this._layerKey(event);return}\n        if(op==='row-select'||op==='row-edit'){\n            if(!event||this._layerControl(event,row))return\n            if(op==='row-select')this.select(id,event.metaKey||event.ctrlKey,event)\n            else if(this._layerFlag('editable')){this._layerStart(this._layerFind(id));event.preventDefault()}\n        }else if(op==='dragstart'){\n            this._layerDragging=id;event?.dataTransfer?.setData('text/plain',id)\n            if(event?.dataTransfer)event.dataTransfer.effectAllowed='move'\n        }else if(op==='dragover'){\n            if(!this._layerDragging||this._layerDragging===id||!row)return\n            event.preventDefault()\n            const bounds=row.getBoundingClientRect(),ratio=(event.clientY-bounds.top)/Math.max(1,bounds.height)\n            row.dataset.drop=ratio<.25?'before':ratio>.75?'after':'inside'\n            if(event.dataTransfer)event.dataTransfer.dropEffect='move'\n        }else if(op==='dragleave')row?.removeAttribute('data-drop')\n        else if(op==='drop'){\n            event?.preventDefault()\n            const position=row?.dataset.drop??'inside';row?.removeAttribute('data-drop')\n            if(this.move(this._layerDragging,id,position,event)&&position==='inside')this.expandedIds=[...new Set([...this.props.expandedIds(),id])]\n            this._layerDragging=''\n        }else{\n            if(op==='edit-key'){\n                if(event?.isComposing)return\n                if(event?.key==='Enter')op='save'\n                else if(event?.key==='Escape')op='cancel'\n                else return\n                event.preventDefault()\n            }\n            event?.stopPropagation()\n            if(op==='disclosure')this.toggleExpanded(id,event)\n            else if(op==='visibility')this.toggleVisibility(id,event)\n            else if(op==='lock')this.toggleLock(id,event)\n            else if(op==='rename')this._layerStart(this._layerFind(id))\n            else if(op==='content')this._layerDraft=this._layerString(event?.detail?.value)\n            else if(op==='cancel'||op==='save'&&this.rename(id,this._layerDraft,event))this._layerEditor[1]({id:'',draft:''})\n            else if(op==='action')this.activateAction(id,payload.actionId,event?.detail?.originalEvent)\n        }\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"layer-tree-view\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"layer-tree-rows\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    }\n} }"
                     }
-                },
-                "rows": {
-                    "op": "layer-tree-rows",
-                    "value": {
-                        "get": "props.items"
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
                     }
-                }
-            },
-            "layerTree": true
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
         }
     }
 }

@@ -63,16 +63,90 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-modal-base",
-            "nativeModal": true,
-            "computed": {
-                "headingId": {
-                    "op": "id",
-                    "value": "cb-dialog-heading"
-                },
-                "descriptionId": {
-                    "op": "id",
-                    "value": "cb-dialog-description"
-                }
+            "client": {
+                "members": [
+                    {
+                        "name": "_nativeModal",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "emit",
+                        "parameters": [
+                            "name",
+                            "detail = {}"
+                        ],
+                        "body": "\n        this.dispatchEvent(new CustomEvent(name, {detail, bubbles:true, composed:true}))\n    "
+                    },
+                    {
+                        "name": "_dialogElement",
+                        "parameters": [],
+                        "body": " return this.shadowRoot?.querySelector('dialog[part~=\"dialog\"]') "
+                    },
+                    {
+                        "name": "_modalOpen",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.open()) "
+                    },
+                    {
+                        "name": "_captureModalReturn",
+                        "parameters": [],
+                        "body": "\n        if (this._modalReturn?.isConnected) return\n        let active=this.ownerDocument.activeElement\n        while(active?.shadowRoot?.activeElement) active=active.shadowRoot.activeElement\n        if(active instanceof HTMLElement && active!==this) this._modalReturn=active\n    "
+                    },
+                    {
+                        "name": "_restoreModalFocus",
+                        "parameters": [],
+                        "body": "\n        const target=this._modalReturn\n        this._modalReturn=undefined\n        if (this._choiceFlag(this.props.returnFocus())&&target?.isConnected)\n            queueMicrotask(()=>target.focus({preventScroll:true}))\n    "
+                    },
+                    {
+                        "name": "_setModalOpen",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.open=value\n        if (this.hasAttribute('open')!==value) {\n            const reflecting=this._reflectingHostAttrs??=new Set()\n            reflecting.add('open')\n            try {\n                if(value)this.setAttribute('open','true')\n                else this.removeAttribute('open')\n            } finally { reflecting.delete('open') }\n        }\n        this._syncModalVisibility()\n    "
+                    },
+                    {
+                        "name": "_syncModalVisibility",
+                        "parameters": [],
+                        "body": "\n        const dialog=this._dialogElement()\n        if (!dialog||!this.isConnected) return\n        const open=this._modalOpen()\n        this.toggleAttribute('data-open',open)\n        if(open&&!dialog.open) {\n            this._captureModalReturn()\n            try {\n                if(this.props.layer()==='document') dialog.show(); else dialog.showModal()\n            } catch(error){this.onError?.(error)}\n        } else if(!open&&dialog.open) dialog.close()\n    "
+                    },
+                    {
+                        "name": "show",
+                        "parameters": [],
+                        "body": "\n        if(this._modalOpen())return true\n        if(!this._emit('beforeopen',undefined,true))return false\n        this._captureModalReturn()\n        this._setModalOpen(true)\n        if(!this._dialogElement()?.open){this._setModalOpen(false);return false}\n        this._emit('open',{})\n        return true\n    "
+                    },
+                    {
+                        "name": "close",
+                        "parameters": [
+                            "reason='programmatic'"
+                        ],
+                        "body": "\n        if(!this._modalOpen()&&!this._dialogElement()?.open)return true\n        const detail={reason}\n        if(!this._emit('beforeclose',detail,true))return false\n        this._setModalOpen(false)\n        this._emit('close',detail)\n        this._restoreModalFocus()\n        return true\n    "
+                    },
+                    {
+                        "name": "_dismissModal",
+                        "parameters": [
+                            "reason",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if (!this._choiceFlag(this.props.dismissible()))return\n        this._emit('cancel',{reason,originalEvent})\n        this.close(reason)\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"headingId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-dialog-heading\"\n    },\n    \"descriptionId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-dialog-description\"\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const stopNativeModal=effect(()=>{\n            this.props.open();this.props.layer()\n            queueMicrotask(()=>{if(this.isConnected)this._syncModalVisibility()})\n        })\n        const disposeNativeModal=()=>{\n            stopNativeModal()\n            this._modalReturn=undefined\n            const dialog=this._dialogElement()\n            if(dialog?.open)dialog.close()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n            disposeNativeModal()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     },

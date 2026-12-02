@@ -6,4 +6,4 @@ Object.defineProperty(globalThis, key, {
     value: { cartesianModel, pieModel, chartEngine },
     configurable: true,
 })
-globalThis.dispatchEvent(new Event('bfs:cube:chart-ready'))
+globalThis.dispatchEvent?.(new Event('bfs:cube:chart-ready'))

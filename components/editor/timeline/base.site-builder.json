@@ -156,21 +156,6 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-timeline-base",
-            "timelineInteraction": true,
-            "computed": {
-                "view": {
-                    "op": "timeline-view",
-                    "value": {
-                        "get": "props.currentTime"
-                    }
-                },
-                "rows": {
-                    "op": "timeline-rows",
-                    "value": {
-                        "get": "props.tracks"
-                    }
-                }
-            },
             "hostAttributes": {
                 "data-disabled": {
                     "when": {
@@ -181,6 +166,141 @@
                     "then": true,
                     "else": null
                 }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_timelineFinite",
+                        "parameters": [
+                            "value",
+                            "fallback=0"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_timelineDuration",
+                        "parameters": [],
+                        "body": "return Math.max(.01,this._timelineFinite(this.props.duration(),4))"
+                    },
+                    {
+                        "name": "_timelineTime",
+                        "parameters": [
+                            "value=this.props.currentTime()"
+                        ],
+                        "body": "return Math.max(0,Math.min(this._timelineDuration(),this._timelineFinite(value)))"
+                    },
+                    {
+                        "name": "_timelineSnap",
+                        "parameters": [],
+                        "body": "return Math.max(.001,this._timelineFinite(this.props.snap(),.1))"
+                    },
+                    {
+                        "name": "_timelineDisabled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "_timelinePlaying",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.playing())"
+                    },
+                    {
+                        "name": "_timelineFormat",
+                        "parameters": [
+                            "time"
+                        ],
+                        "body": "return Math.round(time*100)/100+'s'"
+                    },
+                    {
+                        "name": "_timelineTracks",
+                        "parameters": [],
+                        "body": "\n        const rows=this.props.tracks()\n        return (Array.isArray(rows)?rows:[]).flatMap(track=>{\n            if(!track||typeof track.id!=='string'||!track.id)return []\n            const keyframes=(Array.isArray(track.keyframes)?track.keyframes:[]).flatMap(row=>{\n                if(!row||typeof row.id!=='string'||!row.id)return []\n                return [{id:row.id,time:this._timelineTime(row.time),...(typeof row.label==='string'?{label:row.label}:{}),...(row.disabled?{disabled:true}:{})}]\n            })\n            return [{id:track.id,label:typeof track.label==='string'?track.label:track.id,keyframes,...(track.disabled?{disabled:true}:{})}]\n        })\n    "
+                    },
+                    {
+                        "name": "_timelineView",
+                        "parameters": [],
+                        "body": "\n        const current=this._timelineTime(),duration=this._timelineDuration(),playing=this._timelinePlaying(),disabled=this._timelineDisabled()\n        return {current,duration,time:this.props.timeLabel().replace('{current}',this._timelineFormat(current)).replace('{duration}',this._timelineFormat(duration)),\n            currentText:this._timelineFormat(current), tabIndex:disabled?-1:0, disabled, rewindDisabled:disabled||current<=0,\n            playIcon:playing?'pause':'play',playLabel:playing?this.props.pauseLabel():this.props.playLabel(),\n            accessible:this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label'),\n            addDisabled:disabled||!this._timelineTracks().some(track=>!track.disabled)}\n    "
+                    },
+                    {
+                        "name": "_timelineRows",
+                        "parameters": [],
+                        "body": "\n        const duration=this._timelineDuration(),disabled=this._timelineDisabled(),selectedId=this.props.selectedKeyframeId()\n        return this._timelineTracks().map(track=>({...track,keyframes:track.keyframes.map(frame=>{\n            const selected=frame.id===selectedId\n            return {...frame,selected,selectedData:selected?'':null,\n                position:'calc(7px + (100% - 14px) * '+this._timelineTime(frame.time)/duration+')',\n                targetLabel:this.props.keyframeLabel().replace('{track}',track.label).replace('{time}',this._timelineFormat(frame.time)),\n                unavailable:disabled||this._choiceFlag(track.disabled)||this._choiceFlag(frame.disabled)}\n        })}))\n    "
+                    },
+                    {
+                        "name": "seek",
+                        "parameters": [
+                            "time",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        if(this._timelineDisabled())return false\n        const value=this._timelineTime(time),detail={value,previousValue:this._timelineTime(),currentTime:value,duration:this._timelineDuration(),originalEvent}\n        if(!this._emit(commit?'beforechange':'beforeinput',detail,true))return false\n        this.currentTime=value;this._emit(commit?'change':'input',detail);return true\n    "
+                    },
+                    {
+                        "name": "setPlaying",
+                        "parameters": [
+                            "playing",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._timelineDisabled())return false\n        const next=this._choiceFlag(playing)\n        if(!this._emit('beforeplaybackchange',{playing:next,originalEvent},true))return false\n        this.playing=next;this._emit(next?'play':'pause',{currentTime:this._timelineTime(),originalEvent});return true\n    "
+                    },
+                    {
+                        "name": "_timelineFind",
+                        "parameters": [
+                            "trackId",
+                            "keyframeId"
+                        ],
+                        "body": "\n        const track=this._timelineTracks().find(row=>row.id===trackId)\n        const keyframe=track?.keyframes.find(frame=>frame.id===keyframeId)\n        return {track,keyframe}\n    "
+                    },
+                    {
+                        "name": "selectKeyframe",
+                        "parameters": [
+                            "trackId",
+                            "keyframeId",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const {track,keyframe}=this._timelineFind(trackId,keyframeId)\n        if(this._timelineDisabled()||!track||track.disabled||!keyframe||keyframe.disabled)return false\n        const detail={trackId,keyframe,originalEvent}\n        if(!this._emit('beforeselect',detail,true))return false\n        this.selectedKeyframeId=keyframe.id;this.currentTime=this._timelineTime(keyframe.time);this._emit('select',detail);return true\n    "
+                    },
+                    {
+                        "name": "moveKeyframe",
+                        "parameters": [
+                            "trackId",
+                            "keyframeId",
+                            "time",
+                            "originalEvent",
+                            "commit=true"
+                        ],
+                        "body": "\n        const {track,keyframe}=this._timelineFind(trackId,keyframeId)\n        if(this._timelineDisabled()||!track||track.disabled||!keyframe||keyframe.disabled)return false\n        const snap=this._timelineSnap(),next=this._timelineTime(Math.round(time/snap)*snap)\n        const moved={...keyframe,time:next},detail={trackId,keyframe:moved,originalEvent}\n        if(!this._emit(commit?'beforekeyframechange':'beforekeyframeinput',detail,true))return false\n        this.tracks=this._timelineTracks().map(row=>row.id===trackId?{...row,keyframes:row.keyframes.map(frame=>frame.id===keyframeId?moved:frame)}:row)\n        this.selectedKeyframeId=keyframeId;this.currentTime=next;this._emit(commit?'keyframechange':'keyframeinput',detail);return true\n    "
+                    },
+                    {
+                        "name": "addKeyframe",
+                        "parameters": [
+                            "trackId=this._timelineTracks()[0]?.id??''",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const {track}=this._timelineFind(trackId)\n        if(this._timelineDisabled()||!track||track.disabled)return false\n        const time=this._timelineTime(),id=track.id+'-'+Math.round(time*1000),keyframe={id,time},detail={trackId,keyframe,originalEvent}\n        if(!this._emit('beforekeyframeadd',detail,true))return false\n        this.tracks=this._timelineTracks().map(row=>row.id===trackId?{...row,keyframes:[...row.keyframes,keyframe]}:row)\n        this.selectedKeyframeId=id;this._emit('keyframeadd',detail);return true\n    "
+                    },
+                    {
+                        "name": "_mountTimeline",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,ruler=root?.querySelector('[part=ruler]'),editor=root?.querySelector('div[part=editor]')\n        if(!ruler||!editor)return ()=>{}\n        const lifetime=new AbortController(),{signal}=lifetime\n        const section=root.querySelector('section[part~=root]')\n        const stopName=effect(()=>section?.setAttribute('aria-label',this.props.accessibleLabel()||this.props.label()||''))\n        const stopTicks=effect(()=>{\n            const duration=this._timelineDuration(),divisions=Math.min(20,Math.max(4,Math.ceil(duration*2)))\n            const steps=document.createDocumentFragment()\n            for(let step=0;step<=divisions;step++){\n                const percent=step/divisions, tick=document.createElement('span'), label=document.createElement('span')\n                tick.setAttribute('part','tick');label.setAttribute('part','tick-label')\n                tick.style.insetInlineStart=label.style.insetInlineStart=percent*100+'%'\n                label.textContent=this._timelineFormat(percent*duration);steps.append(tick,label)\n            }\n            ruler.replaceChildren(steps)\n        })\n        const stopPosition=effect(()=>{\n            editor.style.setProperty('--cb-duration',String(Math.max(1,Math.ceil(this._timelineDuration()))))\n            editor.style.setProperty('--cb-playhead',String(this._timelineTime()/this._timelineDuration()))\n        })\n        const place=node=>{\n            if(!(node instanceof HTMLElement)||!node.matches('cb-button[part=keyframe]'))return\n            node.style.setProperty('--cb-keyframe-position',node.getAttribute('data-position')||'')\n        }\n        const placements=new MutationObserver(records=>{\n            for(const record of records) {\n                if(record.type==='attributes')place(record.target)\n                else for(const node of record.addedNodes) {\n                    if(!(node instanceof HTMLElement))continue\n                    place(node);node.querySelectorAll('cb-button[part=keyframe]').forEach(place)\n                }\n            }\n        })\n        placements.observe(editor,{subtree:true,childList:true,attributes:true,attributeFilter:['data-position']})\n        editor.querySelectorAll('cb-button[part=keyframe]').forEach(place)\n        let request=0\n        const stopPlaying=effect(()=>{\n            if(!this._timelinePlaying()){cancelAnimationFrame(request);request=0;return}\n            queueMicrotask(()=>{\n                if(signal.aborted||request||!this._timelinePlaying())return\n                let started=performance.now(),from=this._timelineTime()\n                const frame=now=>{\n                    if(!this._timelinePlaying()){request=0;return}\n                    const duration=this._timelineDuration()\n                    let time=from+(now-started)/1000\n                    if(time>=duration){\n                        if(this._choiceFlag(this.props.loop())){time%=duration;started=now;from=time}\n                        else{this.playing=false;time=duration;this._emit('end',{currentTime:time})}\n                    }\n                    this.currentTime=time\n                    request=this._timelinePlaying()?requestAnimationFrame(frame):0\n                }\n                request=requestAnimationFrame(frame)\n            })\n        })\n        const measure=(event,lane)=>{const rect=lane.getBoundingClientRect();return (event.clientX-rect.left)/rect.width*this._timelineDuration()}\n        const keyframeFor=event=>event.composedPath().find(node=>node instanceof HTMLElement&&node.matches('cb-button[part=keyframe]')&&node.getRootNode()===root)\n        const ids=button=>[button.parentElement?.getAttribute('data-track-id'),button.getAttribute('data-keyframe-id')]\n        let drag=null\n        root.addEventListener('action',event=>{\n            const target=event.target\n            if(!(target instanceof HTMLElement)||!target.matches('cb-button'))return\n            const part=target.getAttribute('part')\n            if(!['play','rewind','add-keyframe'].includes(part))return\n            event.stopPropagation()\n            if(part==='play')this.setPlaying(!this._timelinePlaying(),event)\n            else if(part==='rewind')this.seek(0,event)\n            else this.addKeyframe(undefined,event)\n        },{signal})\n        root.addEventListener('change',event=>{\n            const button=keyframeFor(event);if(!button)return\n            event.stopPropagation();this.selectKeyframe(...ids(button),event)\n        },{signal})\n        root.addEventListener('keydown',event=>{\n            const button=keyframeFor(event), direction=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0\n            const amount=event.shiftKey?1:this._timelineSnap()\n            if(button&&direction){\n                const [trackId,keyframeId]=ids(button),{keyframe}=this._timelineFind(trackId,keyframeId)\n                if(!keyframe)return\n                event.preventDefault();this.moveKeyframe(trackId,keyframeId,keyframe.time+direction*amount,event)\n            }else if((event.target===ruler||ruler.contains(event.target))&&!this._timelineDisabled()&&(direction||event.key==='Home'||event.key==='End')){\n                event.preventDefault()\n                this.seek(event.key==='Home'?0:event.key==='End'?this._timelineDuration():this._timelineTime()+direction*amount,event)\n            }\n        },{signal})\n        root.addEventListener('pointerdown',event=>{\n            const button=keyframeFor(event),target=event.target\n            if(button&&!button.disabled&&button.parentElement){\n                const [trackId,keyframeId]=ids(button)\n                drag={trackId,keyframeId,lane:button.parentElement,pointerId:event.pointerId}\n                event.stopPropagation();button.setPointerCapture(event.pointerId)\n            }else if(target instanceof HTMLElement&&(target.matches('[part=lane]')||ruler.contains(target))) {\n                this.seek(measure(event,target.matches('[part=lane]')?target:ruler),event)\n            }\n        },{signal})\n        root.addEventListener('pointermove',event=>{\n            if(drag&&drag.pointerId===event.pointerId)this.moveKeyframe(drag.trackId,drag.keyframeId,measure(event,drag.lane),event,false)\n            else if(event.buttons===1&&ruler.contains(event.target))this.seek(measure(event,ruler),event,false)\n        },{signal})\n        const end=event=>{\n            if(!drag||drag.pointerId!==event.pointerId)return\n            const {trackId,keyframeId}=drag;drag=null\n            const {keyframe}=this._timelineFind(trackId,keyframeId)\n            if(keyframe)this.moveKeyframe(trackId,keyframeId,keyframe.time,event)\n        }\n        root.addEventListener('pointerup',end,{signal});root.addEventListener('pointercancel',end,{signal})\n        return ()=>{lifetime.abort();placements.disconnect();cancelAnimationFrame(request);stopName();stopTicks();stopPosition();stopPlaying()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"timeline-view\",\n        \"value\": {\n            \"get\": \"props.currentTime\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"timeline-rows\",\n        \"value\": {\n            \"get\": \"props.tracks\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeTimeline = this._mountTimeline()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeTimeline()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     }

@@ -58,7 +58,7 @@ try {
     await writeJson(join(project, 'router/components.route.json'), {
         schemaVersion: '1.0', id: 'components', page: 'components', path: '/',
     })
-    const result = await buildProject({ srcDir: project })
+    const result = await buildProject({ srcDir: project, prod: false })
     assert.deepEqual(result.diagnostics.filter(diagnostic => diagnostic.severity === 'error'), [], 'Site Builder could not compile the Cube package')
     await cp(join(result.publicDir, 'components'), join(stage, 'components'), { recursive: true })
     try {

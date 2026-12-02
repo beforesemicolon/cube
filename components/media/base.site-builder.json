@@ -152,18 +152,164 @@
     "config": {
         "webComponent": {
             "tag": "cb-cube-media-base",
-            "mediaPlayer": true,
-            "computed": {
-                "view": {
-                    "op": "media-player-view",
-                    "value": {
-                        "get": "props.src"
+            "client": {
+                "members": [
+                    {
+                        "name": "_mediaPlaybackRevision",
+                        "kind": "field",
+                        "value": "0"
+                    },
+                    {
+                        "name": "_mediaWaiting",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_mediaError",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_mediaElement",
+                        "parameters": [],
+                        "body": " return this.shadowRoot?.querySelector('audio[part~=\"media\"],video[part~=\"media\"]') "
+                    },
+                    {
+                        "name": "_mediaURL",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        if (typeof value !== 'string' || !value.trim()) return ''\n        const url = new URL(value,this.baseURI)\n        if (!['https:','http:','blob:'].includes(url.protocol) && !(url.protocol === 'data:' && /^data:(audio|video)\\//i.test(url.href))) {\n            throw new TypeError('Unsupported media URL protocol')\n        }\n        return url.href\n    "
+                    },
+                    {
+                        "name": "_optionalMediaURL",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        try { return this._mediaURL(value) } catch { return '' }\n    "
+                    },
+                    {
+                        "name": "_mediaRanges",
+                        "parameters": [],
+                        "body": "\n        const node = this._mediaElement(), ranges = []\n        if (!node) return ranges\n        for (let i=0;i<node.seekable.length;i++) {\n            const start = node.seekable.start(i), end = node.seekable.end(i)\n            if (Number.isFinite(start) && Number.isFinite(end) && end>=start) ranges.push([Math.max(0,start),end])\n        }\n        if (!ranges.length && node.readyState>0 && Number.isFinite(node.duration) && node.duration>=0) ranges.push([0,node.duration])\n        return ranges\n    "
+                    },
+                    {
+                        "name": "_mediaClock",
+                        "parameters": [
+                            "seconds"
+                        ],
+                        "body": "\n        if (!Number.isFinite(seconds) || seconds<0) return '0:00'\n        const value=Math.floor(seconds), hours=Math.floor(value/3600), minutes=Math.floor(value%3600/60), sec=String(value%60).padStart(2,'0')\n        return hours ? hours+':'+String(minutes).padStart(2,'0')+':'+sec : minutes+':'+sec\n    "
+                    },
+                    {
+                        "name": "_mediaSnapshot",
+                        "parameters": [],
+                        "body": "\n        const node=this._mediaElement(), ranges=this._mediaRanges()\n        return node ? {\n            position:Number.isFinite(node.currentTime) ? node.currentTime : 0,duration:node.duration,\n            paused:node.paused,ended:node.ended,volume:node.volume,muted:node.muted,rate:node.playbackRate,\n            buffering:this._mediaWaiting,error:node.error,seekStart:ranges[0]?.[0]??0,seekEnd:ranges.at(-1)?.[1]??0,\n        } : {position:0,paused:true,volume:1,muted:false,rate:1,seekStart:0,seekEnd:0}\n    "
+                    },
+                    {
+                        "name": "_mediaNotify",
+                        "parameters": [],
+                        "body": "\n        if (!this._mediaConnected) return\n        const snapshot=this._mediaSnapshot()\n        const media=this._mediaElement()\n        const activeTrack=Array.from(media?.textTracks ?? []).findIndex(track=>track.mode==='showing')\n        this.setState({mediaPlayback:{...snapshot,activeTrack,failed:this.hasPlaybackError,fullscreen:this.ownerDocument.fullscreenElement===this}})\n        this._emit('mediachange',snapshot)\n    "
+                    },
+                    {
+                        "name": "_mediaFail",
+                        "parameters": [
+                            "error"
+                        ],
+                        "body": "\n        this._mediaError = error\n        this.onError?.(error)\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "hasPlaybackError",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return Boolean(this._mediaError) "
+                    },
+                    {
+                        "name": "play",
+                        "async": true,
+                        "parameters": [],
+                        "body": "\n        const media=this._mediaElement()\n        if (!this._mediaConnected || !media) return false\n        this._mediaError=null\n        const revision=++this._mediaPlaybackRevision\n        try {\n            await media.play()\n            return this._mediaConnected && this._mediaPlaybackRevision===revision\n        } catch(error) {\n            if (this._mediaConnected && this._mediaPlaybackRevision===revision) this._mediaFail(error)\n            return false\n        } finally { this._mediaNotify() }\n    "
+                    },
+                    {
+                        "name": "pause",
+                        "parameters": [],
+                        "body": "\n        ++this._mediaPlaybackRevision\n        this._mediaElement()?.pause()\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "stop",
+                        "parameters": [],
+                        "body": " this.pause(); this.seek(this._mediaRanges()[0]?.[0]??0) "
+                    },
+                    {
+                        "name": "seek",
+                        "parameters": [
+                            "position"
+                        ],
+                        "body": "\n        if (typeof position !== 'number' || !Number.isFinite(position)) return false\n        const media=this._mediaElement(), ranges=this._mediaRanges()\n        if (!media || !this._mediaConnected || !ranges.length) return false\n        const next=ranges.some(([start,end])=>position>=start&&position<=end) ? position :\n            ranges.flat().reduce((best,value)=>Math.abs(value-position)<Math.abs(best-position)?value:best)\n        try { media.currentTime=next; this._mediaNotify(); return true }\n        catch(error) { this._mediaFail(error); return false }\n    "
+                    },
+                    {
+                        "name": "backward",
+                        "parameters": [],
+                        "body": " this.seek((this._mediaElement()?.currentTime??0) - this._seekStep()) "
+                    },
+                    {
+                        "name": "forward",
+                        "parameters": [],
+                        "body": " this.seek((this._mediaElement()?.currentTime??0) + this._seekStep()) "
+                    },
+                    {
+                        "name": "_seekStep",
+                        "parameters": [],
+                        "body": "\n        const step=this.props.seekStep()\n        return Math.max(0,typeof step==='number'&&Number.isFinite(step)?step:10)\n    "
+                    },
+                    {
+                        "name": "setVolume",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const media=this._mediaElement()\n        if (!media || !Number.isFinite(value)) return\n        media.volume=Math.min(1,Math.max(0,value)); this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "setMuted",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.muted=Boolean(value)\n        const media=this._mediaElement()\n        if (media) media.muted=this.muted\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "setRate",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.playbackRate=value\n        const media=this._mediaElement()\n        if (media && Number.isFinite(value) && value>0) media.playbackRate=Math.min(4,Math.max(0.25,value))\n        this._mediaNotify()\n    "
+                    },
+                    {
+                        "name": "fullscreen",
+                        "async": true,
+                        "parameters": [],
+                        "body": "\n        try {\n            if (this.ownerDocument.fullscreenElement===this) await this.ownerDocument.exitFullscreen()\n            else if (this.requestFullscreen) await this.requestFullscreen()\n        } catch(error) { this.onError?.(error) }\n    "
+                    },
+                    {
+                        "name": "_mediaView",
+                        "parameters": [],
+                        "body": "\n        const p=this.state.mediaPlayback() ?? {}, input=this.props.src(), src=this._optionalMediaURL(input)\n        const tracks=this.props.tracks(), activeTrack=p.activeTrack ?? -1\n        const validTracks=Array.isArray(tracks)?tracks.filter(track=>track&&typeof track.src==='string'&&track.src.trim()):[]\n        // Keep the native error presentation distinct from an empty player.\n        // Only the checked URL may reach the native element.\n        const invalidSource=typeof input==='string'&&!!input.trim()&&!src\n        const noSeek=!invalidSource && (!src || (p.seekEnd??0)<=(p.seekStart??0))\n        const transportDisabled=!src&&!invalidSource\n        const status=invalidSource||p.failed||p.error?this.props.errorText():!src?this.props.emptyText():p.buffering?this.props.bufferingText():''\n        const accessible=this.props.accessibleLabel() || this.props.mediaTitle()\n        return { ...p,src,noSeek,transportDisabled,status,accessible,position:p.position??0,seekStart:p.seekStart??0,seekEnd:Math.max(p.seekStart??0,p.seekEnd??0),\n            time:this._mediaClock(p.position) + ' / ' + (p.duration===Infinity?this.props.liveText():this._mediaClock(p.duration)),\n            playLabel:p.paused===false?this.props.pauseLabel():this.props.playLabel(),playIcon:p.paused===false?'pause':'play',\n            muteLabel:p.muted?this.props.unmuteLabel():this.props.muteLabel(),muteIcon:p.muted?'muted':'volume',\n            fullLabel:p.fullscreen?this.props.exitFullscreenLabel():this.props.fullscreenLabel(),\n            canFullscreen:Boolean(this.ownerDocument.fullscreenEnabled && this.requestFullscreen),\n            rates:[0.5,0.75,1,1.25,1.5,2].map(rate=>({value:String(rate),label:String(rate)+'×'})),\n            rate:String(p.rate??1),selectedTrack:String(activeTrack),\n            tracks:validTracks.map((track,index)=>({id:index,src:this._optionalMediaURL(track.src),language:track.language??'',label:track.label??track.language??'',default:this._choiceFlag(track.default)})),\n            captions:[{value:'-1',label:this.props.captionsOffLabel()},...validTracks.map((track,index)=>({value:String(index),label:track.label||track.language||''}))],\n            poster:this._optionalMediaURL(this.props.poster()) || null, crossOrigin:this.props.crossOrigin() || null\n        }\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"media-player-view\",\n        \"value\": {\n            \"get\": \"props.src\"\n        }\n    },\n    \"isVideo\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": false\n    }\n} }"
                     }
-                },
-                "isVideo": {
-                    "op": "boolean-attribute",
-                    "value": false
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const media=this._mediaElement()\n        const mediaDocument=this.ownerDocument\n        this._mediaConnected=Boolean(media)\n        const mediaListeners=new AbortController()\n        let stopMedia=()=>{}\n        if (media) {\n            for (const name of ['play','playing','pause','ended','timeupdate','durationchange','loadedmetadata','progress','waiting','stalled','canplay','emptied','loadstart','error','volumechange','ratechange']) {\n                media.addEventListener(name,()=>{\n                    if (['waiting','stalled','loadstart'].includes(name)) this._mediaWaiting=true\n                    if (['playing','pause','ended','canplay','loadedmetadata','emptied','error'].includes(name)) this._mediaWaiting=false\n                    if (name==='error'&&media.error) this._mediaFail(media.error)\n                    else this._mediaNotify()\n                },{signal:mediaListeners.signal})\n            }\n            mediaDocument.addEventListener('fullscreenchange',()=>this._mediaNotify(),{signal:mediaListeners.signal})\n            let previousSource\n            stopMedia=effect(()=>{\n                const text=this.props.src(), rate=this.props.playbackRate()\n                const muted=this._choiceFlag(this.props.muted())\n                if (media.muted!==muted) media.muted=muted\n                if (typeof rate==='number' && Number.isFinite(rate) && rate>0) {\n                    const next=Math.min(4,Math.max(0.25,rate))\n                    if (media.playbackRate!==next) media.playbackRate=next\n                }\n                if (previousSource!==text) {\n                    previousSource=text\n                    ++this._mediaPlaybackRevision\n                    this._mediaError=null\n                    try {\n                        const source=this._mediaURL(text)\n                        if (source!==(media.getAttribute('src')??'')) {\n                            media.pause()\n                            if (source) media.setAttribute('src',source)\n                            else media.removeAttribute('src')\n                            media.load()\n                        }\n                    } catch(error) {\n                        media.pause();media.removeAttribute('src');media.load()\n                        this._mediaFail(error)\n                    }\n                }\n                this._mediaNotify()\n            })\n        }\n        const disposeMedia = () => {\n            this._mediaConnected=false\n            ++this._mediaPlaybackRevision\n            mediaListeners.abort()\n            stopMedia()\n            media?.pause()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n            disposeMedia()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
             }
         }
     },
@@ -442,13 +588,9 @@
                                         "title": "{{computed.view.playLabel}}",
                                         "disabled": {
                                             "$when": {
-                                                "not": {
-                                                    "truthy": {
-                                                        "get": "computed.view.src"
-                                                    }
-                                                },
-                                                "then": "",
-                                                "else": null
+                                                "truthy": {
+                                                    "get": "computed.view.transportDisabled"
+                                                }
                                             }
                                         }
                                     },
@@ -470,13 +612,9 @@
                                         "title": "{{props.stopLabel}}",
                                         "disabled": {
                                             "$when": {
-                                                "not": {
-                                                    "truthy": {
-                                                        "get": "computed.view.src"
-                                                    }
-                                                },
-                                                "then": "",
-                                                "else": null
+                                                "truthy": {
+                                                    "get": "computed.view.transportDisabled"
+                                                }
                                             }
                                         }
                                     },
@@ -655,5 +793,13 @@
                 }
             ]
         }
-    ]
+    ],
+    "dependencies": {
+        "localSources": {
+            "media-src": [
+                "data:",
+                "blob:"
+            ]
+        }
+    }
 }

@@ -46,26 +46,246 @@
         }
     },
     "config": {
-        "formControl": {
-            "kind": "plain-text"
-        },
         "webComponent": {
             "tag": "cb-cube-plain-text-field-base",
-            "controlPart": "control",
             "literalStringProps": [
                 "value"
             ],
-            "computed": {
-                "view": {
-                    "op": "plain-text-view",
-                    "value": {
-                        "get": "props.value"
+            "client": {
+                "members": [
+                    {
+                        "name": "_controlElement",
+                        "parameters": [],
+                        "body": " return this.shadowRoot?.querySelector(\"[part~=\\\"control\\\"]\") "
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "\n        if (this.hasAttribute('data-semantic-host')) return super.focus(options)\n        const control = this._controlElement()\n        return control ? control.focus(options) : super.focus(options)\n    "
+                    },
+                    {
+                        "name": "click",
+                        "parameters": [],
+                        "body": "\n        if (this.matches(':disabled') || this.props.disabled?.() || this.props.loading?.()) return\n        if (this.hasAttribute('data-semantic-host')) return super.click()\n        this._controlElement()?.click()\n    "
+                    },
+                    {
+                        "name": "_plainTextField",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_textUndo",
+                        "kind": "field",
+                        "value": "[]"
+                    },
+                    {
+                        "name": "_textRedo",
+                        "kind": "field",
+                        "value": "[]"
+                    },
+                    {
+                        "name": "_textHistorySource",
+                        "kind": "field",
+                        "value": "undefined"
+                    },
+                    {
+                        "name": "controlUnavailable",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.disabled()) || this._formDisabledState[0]() "
+                    },
+                    {
+                        "name": "_plainReadOnly",
+                        "parameters": [],
+                        "body": " return this._choiceFlag(this.props.readOnly()) "
+                    },
+                    {
+                        "name": "_plainText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": " return typeof value === 'string' ? value : ['number','boolean'].includes(typeof value) ? String(value) : '' "
+                    },
+                    {
+                        "name": "_textRefs",
+                        "parameters": [],
+                        "body": " const refs=this.props.references(); return Array.isArray(refs)?refs:[] "
+                    },
+                    {
+                        "name": "_textRuns",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        const refs=new Map(this._textRefs().filter(entry=>entry && typeof entry.value==='string' && entry.value)\n            .map(entry=>[entry.value,this._plainText(entry.text)||'\\u200b']))\n        if (!refs.size) return [{text:value}]\n        const tokens=[...refs.keys()].sort((a,b)=>b.length-a.length), result=[]\n        const inline=this._controlElement()?.localName!=='textarea'\n        const normalize=text=>inline?text.replace(/\\r\\n?|\\n/g,' '):text.replace(/\\r\\n?/g,'\\n')\n        let from=0\n        while(from<value.length) {\n            let next=-1, key\n            for (const token of tokens) {\n                const at=value.indexOf(token,from)\n                if (at>=0&&(next<0||at<next)) { next=at; key=token }\n            }\n            if (next<0) { result.push({text:normalize(value.slice(from))}); break }\n            if (next>from) result.push({text:normalize(value.slice(from,next))})\n            result.push({text:normalize(refs.get(key)),reference:key})\n            from=next+key.length\n        }\n        return result\n    "
+                    },
+                    {
+                        "name": "displayValue",
+                        "parameters": [],
+                        "body": " return this._textRuns(this._plainText(this.props.value())).map(run=>run.text).join('') "
+                    },
+                    {
+                        "name": "setSelectionRange",
+                        "parameters": [
+                            "start",
+                            "end"
+                        ],
+                        "body": "\n        const field=this._controlElement()\n        if (!field || field.disabled || field.selectionStart===null) return false\n        field.focus(); field.setSelectionRange(start,end); return true\n    "
+                    },
+                    {
+                        "name": "replaceTextRange",
+                        "parameters": [
+                            "start",
+                            "end",
+                            "text"
+                        ],
+                        "body": "\n        const field=this._controlElement()\n        if (!field || field.readOnly || !this.setSelectionRange(start,end)) return false\n        return field.ownerDocument.execCommand(text?'insertText':'delete',false,text)\n    "
+                    },
+                    {
+                        "name": "_replaceTextReference",
+                        "parameters": [
+                            "start",
+                            "end",
+                            "text",
+                            "event"
+                        ],
+                        "body": "\n        const previous=this._plainText(this.props.value()), runs=this._textRuns(previous)\n        if (!this._textRefs().length) {\n            const next=previous.slice(0,start)+text+previous.slice(end)\n            if (!this.setValue(next,event)) return false\n            const field=this._controlElement(), offset=start+text.length\n            if (field && field.selectionStart!==null) { field.focus({preventScroll:true}); field.setSelectionRange(offset,offset) }\n            return true\n        }\n        let offset=0\n        for (const run of runs) {\n            const next=offset+run.text.length\n            if (run.reference) {\n                if (start===end&&start>offset&&start<next) start=end=start-offset<next-start?offset:next\n                else if (start<next&&end>offset) {start=Math.min(start,offset);end=Math.max(end,next)}\n            }\n            offset=next\n        }\n        const slice=(from,to)=>{\n            let offset=0\n            return runs.map(run=>{\n                const low=Math.max(0,from-offset),high=Math.min(run.text.length,to-offset)\n                offset+=run.text.length\n                return high>low ? low===0&&high===run.text.length ? run.reference||run.text : run.text.slice(low,high) : ''\n            }).join('')\n        }\n        const next=slice(0,start)+text+slice(end,Infinity)\n        this._textHistorySource=next\n        if (!this.setValue(next,event)) { this._textHistorySource=previous;return false }\n        this._textUndo.push(previous)\n        if (this._textUndo.length>200) this._textUndo.shift()\n        this._textRedo=[]\n        const field=this._controlElement(), caret=start+this._textRuns(text).map(run=>run.text).join('').length\n        if (field && field.selectionStart!==null) {field.focus({preventScroll:true});field.setSelectionRange(caret,caret)}\n        return true\n    "
+                    },
+                    {
+                        "name": "setControlValue",
+                        "parameters": [
+                            "value",
+                            "event"
+                        ],
+                        "body": "\n        const text=this._plainText(value), field=this._controlElement(), before=this._textBefore\n        this._textBefore=null\n        if (!event || !this._textRefs().length) return this.setValue(text,event)\n        const previous=this.displayValue()\n        let start=-1,end=previous.length,inserted=text\n        if (before && event instanceof InputEvent && !['historyUndo','historyRedo'].includes(event.inputType)) {\n            start=before.start;end=before.end\n            if (start===end&&text.length<previous.length) {\n                if (event.inputType.includes('Backward')) start-=previous.length-text.length\n                else end+=previous.length-text.length\n            }\n            inserted=text.slice(start,text.length-(previous.length-end))\n            if(previous.slice(0,start)+inserted+previous.slice(end)!==text) start=-1\n        }\n        if(start<0) {\n            start=0\n            while(start<previous.length&&start<text.length&&previous[start]===text[start]) start++\n            let after=text.length;end=previous.length\n            while(end>start&&after>start&&previous[end-1]===text[after-1]){end--;after--}\n            inserted=text.slice(start,after)\n        }\n        if (!field) return false\n        return this._replaceTextReference(Math.max(0,start),end,inserted,event)\n    "
+                    },
+                    {
+                        "name": "setValue",
+                        "parameters": [
+                            "value",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const next=this._plainText(value),previousValue=this._plainText(this.props.value())\n        if (this.controlUnavailable() || this._plainReadOnly() || next===previousValue) { this._syncPlainText();return false }\n        const detail={value:next,previousValue,originalEvent}\n        if (!this._emit('beforechange',detail,true)) {this._syncPlainText();return false}\n        this.value=next;this._syncPlainText();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "_restorePlainText",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        this.value=value instanceof FormData?this._plainText(value.get(this.name)):value instanceof File?value.name:this._plainText(value)\n        this._syncPlainText()\n    "
+                    },
+                    {
+                        "name": "setCustomValidity",
+                        "parameters": [
+                            "message"
+                        ],
+                        "body": " this.errorText=String(message??'');this._syncPlainText() "
+                    },
+                    {
+                        "name": "_syncPlainText",
+                        "parameters": [],
+                        "body": "\n        const source=this._plainText(this.props.value()), field=this._controlElement(), disabled=this.controlUnavailable()\n        this.internals?.setFormValue(disabled?null:source,source)\n        this.toggleAttribute('data-invalid',Boolean(this.props.errorText()||this.hasAttribute('data-field-invalid')))\n        if(!field) return\n        if(this._textHistorySource!==source) {this._textUndo=[];this._textRedo=[];this._textHistorySource=source}\n        const display=this.displayValue()\n        if(field.value!==display&&field.type!=='file') field.value=display\n        if(field.localName==='textarea') {\n            const maxRows=Number(this.props.maxRows())\n            if(Number.isFinite(maxRows)&&maxRows>0) field.style.setProperty('--cb-textarea-max-rows',String(Math.floor(maxRows)))\n            else field.style.removeProperty('--cb-textarea-max-rows')\n        }\n        this._syncScalarFieldValidity(field,disabled)\n    "
+                    },
+                    {
+                        "name": "_plainView",
+                        "parameters": [],
+                        "body": "\n        const text=value=>this._plainText(value)\n        const get=name=>this.props[name]?.()\n        return {\n            accessible:text(get('accessibleLabel'))||text(get('label')),\n            description:[text(get('description')),text(get('errorText'))].filter(Boolean).join(' ')||null,\n            invalid:Boolean(get('errorText')||this.hasAttribute('data-field-invalid')),\n            disabled:this.controlUnavailable(),rows:Number(get('rows'))||3,optional:Object.fromEntries(\n                ['autocomplete','pattern','minLength','maxLength','inputMode','min','max','step'].map(name=>[name,text(get(name))||null])),\n        }\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"plain-text-view\",\n        \"value\": {\n            \"get\": \"props.value\"\n        }\n    },\n    \"mentionId\": {\n        \"op\": \"id\",\n        \"value\": \"cb-mentions\"\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
                     }
-                },
-                "mentionId": {
-                    "op": "id",
-                    "value": "cb-mentions"
-                }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n        for (const name of this.constructor.literalStringAttributes ?? []) {\n            const value = this.getAttribute(name)\n            if (value !== null) this.attributeChangedCallback(name, null, value)\n        }\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n        const field=this._controlElement()\n        let stopPlainText=()=>{}\n        if (field) {\n            const doc=this.ownerDocument, view=doc.defaultView, events=new AbortController()\n            const signal=events.signal\n            const attributes=new Map(['aria-controls','aria-expanded','aria-activedescendant','aria-autocomplete']\n                .map(name=>[name,field.getAttribute(name)]))\n            let popup,choices=[],match=null,active=0,suppressed='',composing=false\n            const selection=()=>field.selectionStart===null?null:{start:field.selectionStart,end:field.selectionEnd??field.selectionStart}\n            const setStyles=(node,styles)=>{for(const [key,value] of Object.entries(styles)) node.style.setProperty(key,value)}\n            const close=()=>{\n                match=null\n                if(popup?.matches(':popover-open'))popup.hidePopover()\n                popup?.remove();popup=undefined\n                field.removeAttribute('data-bfs-mention-open')\n                for(const [name,value] of attributes) if(value===null) field.removeAttribute(name)\n                else field.setAttribute(name,value)\n            }\n            const scope=()=>{\n                let node=field\n                while(node) {\n                    if(node.nodeType===1&&node.matches(':popover-open,dialog:modal'))return node\n                    node=node.assignedSlot||node.parentNode||(node.nodeType===11?node.host:null)\n                }\n                return doc.body\n            }\n            const caret=()=>{\n                const rect=field.getBoundingClientRect(), mirror=doc.createElement('div'), marker=doc.createElement('span')\n                const styles=view.getComputedStyle(field)\n                for(const name of ['font','letter-spacing','padding','border','box-sizing','line-height','text-indent'])\n                    mirror.style.setProperty(name,styles.getPropertyValue(name))\n                setStyles(mirror,{position:'fixed',visibility:'hidden',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px','white-space':'pre-wrap','overflow-wrap':'break-word'})\n                mirror.textContent=field.value.slice(0,field.selectionStart??0);marker.textContent='\\u200b'\n                mirror.append(marker);doc.body.append(mirror);mirror.scrollTop=field.scrollTop;mirror.scrollLeft=field.scrollLeft\n                const bounds=marker.getBoundingClientRect();mirror.remove()\n                return bounds.height?bounds:rect\n            }\n            const choose=(index,event)=>{\n                const option=choices[index],range=match\n                if(!range||!option||field.disabled||field.readOnly)return\n                close()\n                if(this._replaceTextReference(range.start,range.end,option.insertText,event))\n                    this.props.mentions()?.onSelect?.({option,range,originalEvent:event})\n            }\n            const render=()=>{\n                const config=this.props.mentions()\n                if(!match||!config)return\n                if(!popup) {\n                    popup=doc.createElement('div')\n                    popup.id=this._computed('mentionId')\n                    popup.setAttribute('role','listbox');popup.setAttribute('data-cb-mentions','')\n                    popup.setAttribute('popover','manual')\n                    setStyles(popup,{position:'fixed',inset:'unset',margin:'0','z-index':'var(--z-index-popup,100)',width:'max-content','box-sizing':'border-box','min-width':'min(220px,calc(100vw - 16px))',\n                        'max-width':'calc(100vw - 16px)','max-height':'min(240px,calc(100vh - 16px))',overflow:'auto',padding:'4px',\n                        border:'1px solid var(--color-separator,#81929c)','border-radius':'var(--radius-md,8px)',\n                        background:'var(--color-surface-raised,var(--color-surface,#fff))',color:'var(--color-foreground,#20282c)',font:'14px/1.4 system-ui','text-align':'start'})\n                    const theme=view.getComputedStyle(field)\n                    for(const name of ['--color-separator','--radius-md','--color-surface-raised','--color-surface','--color-foreground','--color-selection','--color-selection-foreground','--z-index-popup']) {\n                        const value=theme.getPropertyValue(name);if(value)popup.style.setProperty(name,value)\n                    }\n                    scope().append(popup)\n                }\n                popup.setAttribute('aria-label',config.label||'Suggestions')\n                popup.replaceChildren(...choices.map((option,index)=>{\n                    const row=doc.createElement('div'), label=doc.createElement('div')\n                    row.id=popup.id+'-'+index; row.setAttribute('role','option');row.setAttribute('aria-selected',String(index===active))\n                    setStyles(row,{padding:'7px 10px','border-radius':'4px',cursor:'pointer',...(index===active?{background:'var(--color-selection,#dceafa)',color:'var(--color-selection-foreground,var(--color-foreground,#142e4d))'}:{})})\n                    label.textContent=option.label;row.append(label)\n                    if(option.group||option.description){const description=doc.createElement('small');description.textContent=[option.group,option.description].filter(Boolean).join(' · ');row.append(description)}\n                    row.addEventListener('pointerdown',event=>{event.preventDefault();choose(index,event)})\n                    return row\n                }))\n                if(typeof popup.showPopover==='function'&&!popup.matches(':popover-open'))popup.showPopover()\n                const rect=caret(), bounds=popup.getBoundingClientRect(), visual=view.visualViewport\n                const left=visual?.offsetLeft??0,top=visual?.offsetTop??0,width=visual?.width??view.innerWidth,height=visual?.height??view.innerHeight\n                const x=Math.max(left+8,Math.min(rect.left,left+width-bounds.width-8))\n                const y=Math.max(top+8,Math.min(rect.bottom+bounds.height+6>top+height-8?rect.top-bounds.height-6:rect.bottom+6,top+height-bounds.height-8))\n                setStyles(popup,{left:x+'px',top:y+'px'})\n                field.setAttribute('data-bfs-mention-open','')\n                field.setAttribute('aria-autocomplete','list');field.setAttribute('aria-controls',popup.id)\n                field.setAttribute('aria-expanded','true');field.setAttribute('aria-activedescendant',popup.id+'-'+active)\n                const selected=popup.children[active]\n                if (selected && (selected.offsetTop < popup.scrollTop || selected.offsetTop+selected.offsetHeight > popup.scrollTop+popup.clientHeight))\n                    popup.scrollTop=Math.max(0,selected.offsetTop-popup.clientHeight+selected.offsetHeight)\n            }\n            const refresh=()=>{\n                const config=this.props.mentions(), range=selection()\n                if(!config||composing||field.disabled||field.readOnly||!range||range.start!==range.end||!field.matches(':focus'))return close()\n                const trigger=typeof config.trigger==='string'?config.trigger:'@'\n                const before=field.value.slice(0,range.start),start=before.lastIndexOf(trigger)\n                if(!trigger||start<0||start>0&&/[\\w@]/u.test(before[start-1]))return close()\n                const query=before.slice(start+trigger.length)\n                if(/[\\s{}@]/u.test(query))return close()\n                const next={start,end:range.end,query}\n                if(JSON.stringify(next)===suppressed)return close()\n                const filtered=Array.isArray(config.options)?config.options.filter(option=>option&&!option.disabled&&typeof option.insertText==='string'&&\n                    [option.label,option.id,option.group||'',...(Array.isArray(option.keywords)?option.keywords:[])]\n                        .some(value=>typeof value==='string'&&value.toLocaleLowerCase().includes(query.toLocaleLowerCase()))):[]\n                if(!filtered.length)return close()\n                if(match?.query!==query)active=0\n                match=next;choices=filtered;active=Math.min(active,choices.length-1);render()\n            }\n            const editKey=event=>{\n                if(event.isComposing||composing)return\n                const key=event.key\n                if((event.metaKey||event.ctrlKey)&&!event.altKey&&key.toLowerCase()==='z'&&this._textRefs().length&&!field.disabled&&!field.readOnly) {\n                    event.preventDefault();event.stopImmediatePropagation()\n                    const from=event.shiftKey?this._textRedo:this._textUndo, to=event.shiftKey?this._textUndo:this._textRedo\n                    const previous=from.pop(),current=this._plainText(this.props.value())\n                    if(previous===undefined)return\n                    this._textHistorySource=previous\n                    if(this.setValue(previous,event)){to.push(current);if(field.selectionStart!==null)field.setSelectionRange(field.value.length,field.value.length)}\n                    else{this._textHistorySource=current;from.push(previous)}\n                    return\n                }\n                if(!match||!['ArrowDown','ArrowUp','Enter','Escape','Tab'].includes(key))return\n                event.preventDefault();event.stopImmediatePropagation()\n                if(key==='Escape'||key==='Tab'){suppressed=JSON.stringify(match);close()}\n                else if(key==='Enter')choose(active,event)\n                else{active=(active+(key==='ArrowDown'?1:-1)+choices.length)%choices.length;render()}\n            }\n            field.addEventListener('beforeinput',()=>{this._textBefore=selection()},{signal})\n            field.addEventListener('keydown',editKey,{capture:true,signal})\n            for(const type of ['input','beforeinput','keyup','click','focus'])field.addEventListener(type,()=>queueMicrotask(refresh),{signal})\n            field.addEventListener('compositionstart',()=>{composing=true;close()},{signal})\n            field.addEventListener('compositionend',()=>{composing=false;refresh()},{signal})\n            field.addEventListener('blur',close,{signal})\n            doc.addEventListener('selectionchange',refresh,{signal})\n            doc.addEventListener('scroll',event=>{if(!popup||!popup.contains(event.target))close()},{capture:true,signal})\n            view.addEventListener('resize',close,{signal})\n            const sync=effect(()=>{this.props.mentions();this._syncPlainText();queueMicrotask(()=>{if(!signal.aborted)refresh()})})\n            stopPlainText=()=>{events.abort();sync();close()}\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n            stopPlainText()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
             }
         }
     },

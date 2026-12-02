@@ -304,13 +304,19 @@
     "./dist/cjs/icons/registry.js",
     "./components/overlay/modal/renderer.ts",
     "./dist/esm/overlay/modal/renderer.js",
-    "./dist/cjs/overlay/modal/renderer.js"
+    "./dist/cjs/overlay/modal/renderer.js",
+    "./components/.cube-compiled/*.ts",
+    "./components/**/*Base.ts",
+    "./dist/esm/.cube-compiled/*.js",
+    "./dist/cjs/.cube-compiled/*.js",
+    "./dist/esm/**/*Base.js",
+    "./dist/cjs/**/*Base.js"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.contracts.json",
+    "typecheck": "tsc --noEmit --declaration false && tsc -p tsconfig.contracts.json",
     "test": "tsc -p tsconfig.unit.json && node --test .test-output/tests/*.spec.js",
-    "build": "tsx scripts/build.ts && npm run build:ai && npm run build:site-builder -- --allow-incomplete",
-    "build:package": "npm run typecheck && npm test && npm run build",
+    "build": "npm run generate:components && node --import tsx scripts/build.ts && npm run build:ai",
+    "build:package": "npm run build && npm run typecheck && npm test",
     "storybook": "storybook dev -p 6006",
     "start": "storybook dev -p 6006",
     "build:storybook": "storybook build",
@@ -332,7 +338,8 @@
     "build:ai": "node --import tsx scripts/build-ai.ts",
     "build:site-builder": "node --import tsx scripts/build-site-builder-library.ts",
     "test:site-builder": "node --import tsx scripts/test-site-builder.ts",
-    "verify:site-builder": "npm run build:site-builder -- --release && npm run test:site-builder -- --release"
+    "verify:site-builder": "npm run build:site-builder -- --release && npm run test:site-builder -- --release",
+    "generate:components": "node --import tsx scripts/generate-component-sources.ts"
   },
   "dependencies": {
     "@beforesemicolon/web-component": "^1.21.1",
@@ -345,6 +352,7 @@
     "@babel/parser": "^8.0.7",
     "@babel/types": "^8.0.6",
     "@beforesemicolon/builder": "^2.0.1",
+    "@beforesemicolon/cube-native-oracle": "npm:@beforesemicolon/cube@1.4.1",
     "@beforesemicolon/site-builder": "1.18.0",
     "@playwright/test": "^1.64.1",
     "@storybook/addon-a11y": "^10.6.2",
