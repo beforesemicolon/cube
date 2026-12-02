@@ -2460,3 +2460,33 @@ export async function exerciseArtboard(page: Page): Promise<unknown> {
     await expect(host.locator('[part=dimensions]')).toHaveText('430 × 240')
     return await host.evaluate(node=>({name:(node as HTMLElement & {name:string}).name,mode:node.getAttribute('preview-mode')}))
 }
+
+export async function exerciseFlashbar(page: Page): Promise<unknown> {
+    const host=page.locator('cb-flashbar[data-cube-parity]')
+    await host.evaluate(node=>{
+        const flash=node as HTMLElement & {show(message:object):string;updateMessage(id:string,message:object):boolean}
+        const dismissed: Array<{id:string,reason:string}>=[]
+        node.addEventListener('flashbardismiss',event=>{
+            const {id,reason}=(event as CustomEvent).detail
+            dismissed.push({id,reason});node.setAttribute('data-dismissed',JSON.stringify(dismissed))
+        })
+        flash.show({id:'save',type:'loading',heading:'Saving',message:'Wait for the request.'})
+        flash.updateMessage('save',{type:'error',heading:'Could not save',actionLabel:'Retry',dismissOnAction:true,
+            async actionCallback(){node.setAttribute('data-retried','true')}})
+    })
+    await expect(host.getByRole('alert')).toContainText('Could not save')
+    await host.getByRole('button',{name:'Retry',exact:true}).click()
+    await expect(host).toHaveAttribute('data-retried','true')
+    await expect(host.getByRole('alert')).toHaveCount(0)
+    await host.evaluate(node=>{
+        const flash=node as HTMLElement & {show(message:object):string;pause(id:string):void;resume(id:string):void}
+        flash.show({id:'timed',type:'success',heading:'Saved',duration:350})
+        flash.pause('timed')
+        node.addEventListener('blur',()=>flash.resume('timed'),{once:true})
+    })
+    await page.waitForTimeout(400)
+    await expect(host.getByRole('status')).toContainText('Saved')
+    await host.evaluate(node=>{(node as HTMLElement & {resume(id:string):void}).resume('timed')})
+    await expect(host.getByRole('status')).toHaveCount(0)
+    return {dismissed:JSON.parse((await host.getAttribute('data-dismissed'))!)}
+}

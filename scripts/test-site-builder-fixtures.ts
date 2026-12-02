@@ -30,6 +30,7 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     button: { label: 'Save changes', variant: 'primary' },
     link: { href: '#example', label: 'Read more' },
     heading: { label: 'Settings', description: 'Manage this workspace' },
+    flashbar: { 'accessible-label': 'Notifications' },
     toolbar: { 'accessible-label': 'Editor toolbar' },
     bezier: { 'curve-label': 'Curve control points', 'play-label': 'Play preview', 'pause-label': 'Pause preview', 'reset-label': 'Reset curve', 'x1-label': 'Point 1 X', 'y1-label': 'Point 1 Y', 'x2-label': 'Point 2 X', 'y2-label': 'Point 2 Y', 'preview-label': 'Motion preview' },
     timeline: { 'play-label': 'Play timeline', 'pause-label': 'Pause timeline', 'rewind-label': 'Return to start', 'add-keyframe-label': 'Add keyframe', 'playhead-label': 'Animation playhead', 'keyframe-label': '{track} keyframe at {time}', 'time-label': '{current} / {duration}' },

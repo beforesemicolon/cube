@@ -1,0 +1,57 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FlashbarBase",
+    "extends": "BaseComponent",
+    "description": "Maintain a queue of status messages, their actions, and timers.",
+    "props": {
+        "position": {
+            "type": "string",
+            "default": "top-end"
+        },
+        "maxVisible": {
+            "type": "number",
+            "default": 4
+        },
+        "messages": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        }
+    },
+    "events": {
+        "flashbarshow": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "flashbardismiss": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "flashbaraction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "state": {
+        "flashRows": []
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-flashbar-base",
+            "flashbarQueue": true,
+            "computed": {
+                "rows": {
+                    "op": "flashbar-rows",
+                    "value": {
+                        "get": "state.flashRows"
+                    }
+                }
+            }
+        }
+    }
+}
