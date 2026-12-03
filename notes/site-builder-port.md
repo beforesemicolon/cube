@@ -1,6 +1,6 @@
 # Cube's declarative Site Builder port
 
-## Goal for `next`
+## Original prerelease goal for `next`
 
 JSON is the only checked-in source for component implementations. Compare
 each port with the handwritten baseline before removing the old source from
@@ -34,7 +34,7 @@ DOM surfaces. They must not substitute a handwritten component view for JSON.
    build. Fail verification if a catalog component is missing or has a checked-in
    handwritten implementation. Keep the comparison baseline in Git history.
 
-## Release gates
+## Gates for the original prerelease
 
 1. Validate every actual tag, including Modal Renderer and both legacy
    sliders. Verify shared inheritance and an isolated Site Builder build

@@ -18,8 +18,8 @@ Import the full library, a category such as `@beforesemicolon/cube/action`, or a
 
 Read the [Cube agent skill](skills/beforesemicolon-cube/SKILL.md) and the [AI quick start](https://cube.beforesemicolon.com/documentation/build-with-ai).
 Find the index at `node_modules/@beforesemicolon/cube/ai/index.json`, or open the
-[version-pinned Cube 1.5.0-next index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.5.0-next/ai/index.json)
-after publication. Change the version in the URL only to match your installed release.
+[version-pinned Cube 1.6.0 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.6.0/ai/index.json)
+and change the version in the URL to match your installed release.
 The packaged skill includes the offline component guides and local examples for every tag.
 The index points to individual component records, and `custom-elements.json` supplies
 the Custom Elements Manifest. Neither is part of a runtime bundle.
@@ -63,8 +63,7 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 
 ## Site Builder component library
 
-The `next` branch prepares the Cube `1.5.0-next` prerelease. It will publish
-under npm's `next` tag, without moving the stable `latest` tag.
+Cube 1.6.0 includes the Site Builder component library in the stable npm package.
 
 Each component source is a JSON file named after its folder, such as
 `components/action/button/button.json`. Site Builder
@@ -77,15 +76,15 @@ Set `defaultTheme` to `cube:light`, `cube:dark`, or `cube:system`.
 
 Run `npm run build:site-builder` to validate the complete source catalog.
 Run `npm run test:site-builder` to compare generated and handwritten behavior
-in Chromium. Set `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. Before the
-new compiler is published, set `CUBE_SITE_BUILDER_ROOT` to a locally built
-Site Builder checkout when developing.
+in Chromium. Set `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try
+a local compiler during development, set `CUBE_SITE_BUILDER_ROOT` to your
+built Site Builder checkout.
 
 Packing and release verification require all component definitions and the
 unfiltered Chromium comparison with the locked compiler. A filtered run or
 local compiler override cannot pass the release gate.
 
-### Component source on `next`
+### Editing component source
 
 Edit the component definitions under `components/`. Keep shared behavior,
 styles, and templates in JSON base definitions, such as `base.json`. Write
