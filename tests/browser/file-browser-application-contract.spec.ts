@@ -60,6 +60,29 @@ test.beforeEach(async ({ page }) => {
     })
 })
 
+test('places the grid and table switch directly after the ghost refresh button', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1100, height: 800 })
+    const browser = page.locator('cb-file-browser')
+    const refresh = browser.locator('cb-button[part~="refresh"]')
+    const viewToggle = browser.locator('cb-segmented-control[part~="view-toggle"]')
+
+    await expect(refresh).toBeVisible()
+    await expect(refresh).toHaveAttribute('variant', 'ghost')
+    await expect(
+        browser.locator('[part~="refresh"] + [part~="view-toggle"]')
+    ).toBeVisible()
+    const [refreshBounds, switchBounds] = await Promise.all([
+        refresh.boundingBox(),
+        viewToggle.boundingBox(),
+    ])
+    if (!refreshBounds || !switchBounds) throw new Error('Missing toolbar controls')
+    expect(switchBounds.x).toBeGreaterThanOrEqual(
+        refreshBounds.x + refreshBounds.width
+    )
+})
+
 test('grid cards render generic entry metadata and include it in filtering', async ({
     page,
 }) => {

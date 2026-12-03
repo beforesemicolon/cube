@@ -64,7 +64,7 @@ test('release typography story demonstrates the default text and choice sizes', 
     await page.goto(storyUrl('typography-and-choices'))
     await expect(page.getByText('Your preferences apply to all projects in this workspace.')).toHaveCSS('font-size', '14px')
     const tab = page.getByRole('tab', { name: 'Notifications' })
-    await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '12px')
+    await expect(tab.locator('[part=tab-label]')).toHaveCSS('font-size', '14px')
     await expect(tab.locator('[part=tab-description]')).toHaveCSS('font-size', '10.2px')
     await expect(page.getByRole('textbox')).toHaveCSS('font-size', '14px')
     await expect(page.getByRole('spinbutton', { name: 'Width in a 50px column' })).toHaveValue('48')

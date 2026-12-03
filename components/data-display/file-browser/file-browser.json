@@ -712,10 +712,24 @@
                                         "label": "{{props.refreshLabel}}",
                                         "hidden": "{{computed.view.hideRefresh}}",
                                         "loading": "{{props.refreshing}}",
-                                        "disabled": "{{computed.view.disableRefresh}}"
+                                        "disabled": "{{computed.view.disableRefresh}}",
+                                        "variant": "ghost"
                                     },
                                     "events": {
                                         "action": "refresh"
+                                    }
+                                },
+                                {
+                                    "name": "SegmentedControl",
+                                    "attributes": {
+                                        "part": "view-toggle",
+                                        "accessible-label": "{{computed.view.accessible}}",
+                                        "value": "{{props.view}}",
+                                        "disabled": "{{computed.view.unavailable}}",
+                                        "items": "{{computed.view.views}}"
+                                    },
+                                    "events": {
+                                        "change": "view"
                                     }
                                 },
                                 {
@@ -761,19 +775,6 @@
                                         "truthy": {
                                             "get": "computed.view.hasSelectionActions"
                                         }
-                                    }
-                                },
-                                {
-                                    "name": "SegmentedControl",
-                                    "attributes": {
-                                        "part": "view-toggle",
-                                        "accessible-label": "{{computed.view.accessible}}",
-                                        "value": "{{props.view}}",
-                                        "disabled": "{{computed.view.unavailable}}",
-                                        "items": "{{computed.view.views}}"
-                                    },
-                                    "events": {
-                                        "change": "view"
                                     }
                                 }
                             ]

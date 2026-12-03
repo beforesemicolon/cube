@@ -3,6 +3,16 @@ import type { EditableList } from './index.js'
 import { componentContract } from '../../../tests/component-contract.js'
 
 componentContract('cb-editable-list', 'form--editable-list', async ({ host }) => {
+    await host.evaluate(node => {
+        const wrapper = document.createElement('div')
+        wrapper.style.inlineSize = '610px'
+        node.before(wrapper)
+        wrapper.append(node)
+    })
+    await expect(host).toHaveCSS('display', 'block')
+    await expect(host).toHaveCSS('width', '610px')
+    await host.evaluate(node => { node.parentElement!.style.inlineSize = '180px' })
+    await expect(host).toHaveCSS('width', '180px')
     await host.evaluate(node => { Object.assign(node, {"items":[{"id":"release","label":"Release item","value":"release"}]} satisfies Partial<EditableList>) })
     await expect(host.locator("[part=item-label]")).toHaveText("Release item")
     await host.evaluate(node => {

@@ -224,12 +224,12 @@
                     "margin-inline-end": "2px"
                 },
                 "[part=\"item\"]": {
-                    "--component-icon-size": "14px",
+                    "--component-icon-size": "var(--cb-segment-icon-size, 14px)",
                     "display": "inline-flex",
                     "align-items": "center",
                     "justify-content": "center",
                     "inline-size": "100%",
-                    "min-block-size": "var(--component-segmented-control-item-min-height, 28px)",
+                    "min-block-size": "var(--component-segmented-control-item-min-height, var(--cb-segment-height, var(--cb-height)))",
                     "padding": "0",
                     "border": "0",
                     "border-radius": "max(0px, calc(var(--radius-sm, 6px) - var(--component-segmented-control-group-padding, 2px)))",
@@ -238,7 +238,7 @@
                 },
                 "[part=\"item\"]::part(control)": {
                     "gap": "var(--spacing-xs, 4px)",
-                    "padding": "3px var(--component-segmented-control-item-padding-inline, 8px)"
+                    "padding": "var(--cb-segment-padding-block, 3px) var(--component-segmented-control-item-padding-inline, var(--cb-segment-padding-inline, 8px))"
                 },
                 "[part=\"item\"][aria-checked=\"true\"]": {
                     "background": "var(--color-surface, #fff)",
@@ -252,27 +252,52 @@
                     "background": "var(--component-segmented-control-item-pressed-background, var(--color-track, #d8dcde))"
                 },
                 "[part=\"item\"][data-icon-only]": {
-                    "min-inline-size": "24px"
+                    "min-inline-size": "var(--cb-segment-icon-only-width, 24px)"
                 },
                 "[part=\"item\"][data-icon-only]::part(control)": {
-                    "padding-inline": "4px"
+                    "padding-inline": "var(--cb-segment-icon-padding-inline, 4px)"
                 },
                 "[part=\"item\"]::part(icon)": {
                     "inline-size": "var(--component-icon-size, 14px)",
                     "block-size": "var(--component-icon-size, 14px)"
                 },
-                ":host([data-size=\"xs\"]) [part=\"item\"]": {
-                    "--component-icon-size": "12px",
-                    "min-block-size": "var(--component-segmented-control-item-min-height, 20px)"
+                ":host([data-size=\"tiny\"])": {
+                    "--cb-segment-height": "var(--component-control-height-tiny, 16px)",
+                    "--cb-segment-icon-size": "10px",
+                    "--cb-segment-padding-block": "1px",
+                    "--cb-segment-padding-inline": "4px",
+                    "--cb-segment-icon-only-width": "16px",
+                    "--cb-segment-icon-padding-inline": "2px"
                 },
-                ":host([data-size=\"xs\"]) [part=\"item\"]::part(control)": {
-                    "padding-block": "2px"
+                ":host([data-size=\"xs\"])": {
+                    "--cb-segment-height": "var(--component-segmented-control-xs-height, 20px)",
+                    "--cb-segment-icon-size": "12px",
+                    "--cb-segment-padding-block": "2px",
+                    "--cb-segment-padding-inline": "6px",
+                    "--cb-segment-icon-only-width": "18px",
+                    "--cb-segment-icon-padding-inline": "2px"
                 },
-                ":host([data-size=\"xs\"]) [part=\"item\"][data-icon-only]": {
-                    "min-inline-size": "18px"
+                ":host([data-size=\"md\"])": {
+                    "--cb-segment-icon-size": "16px",
+                    "--cb-segment-padding-block": "4px",
+                    "--cb-segment-padding-inline": "10px",
+                    "--cb-segment-icon-only-width": "32px",
+                    "--cb-segment-icon-padding-inline": "6px"
                 },
-                ":host([data-size=\"xs\"]) [part=\"item\"][data-icon-only]::part(control)": {
-                    "padding-inline": "2px"
+                ":host([data-size=\"lg\"])": {
+                    "--cb-segment-icon-size": "18px",
+                    "--cb-segment-padding-block": "5px",
+                    "--cb-segment-padding-inline": "12px",
+                    "--cb-segment-icon-only-width": "40px",
+                    "--cb-segment-icon-padding-inline": "8px"
+                },
+                ":host([data-size=\"xl\"])": {
+                    "--cb-segment-height": "var(--component-control-height-xl, 52px)",
+                    "--cb-segment-icon-size": "20px",
+                    "--cb-segment-padding-block": "6px",
+                    "--cb-segment-padding-inline": "14px",
+                    "--cb-segment-icon-only-width": "48px",
+                    "--cb-segment-icon-padding-inline": "10px"
                 },
                 "@media (max-width:480px)": {
                     ":host([data-icon-only-at=\"sm\"]) [part=\"item\"]": {

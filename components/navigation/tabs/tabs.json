@@ -186,7 +186,7 @@
                     }
                 },
                 ":host": {
-                    "--cb-tabs-label-font-size": "var(--component-tabs-label-font-size, var(--component-font-size, 12px))",
+                    "--cb-tabs-label-font-size": "var(--component-tabs-label-font-size, calc(var(--component-font-size, 12px) + 2px))",
                     "--cb-tabs-label-line-height": "var(--component-tabs-label-line-height, calc(var(--cb-tabs-label-font-size) * var(--component-line-height, 1.4)))",
                     "display": "block"
                 },
