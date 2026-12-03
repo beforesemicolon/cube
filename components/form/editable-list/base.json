@@ -1,0 +1,411 @@
+{
+    "schemaVersion": "1.0",
+    "name": "EditableListBase",
+    "extends": "FieldControlBase",
+    "description": "Manage editable or controlled collections with stable renderer rows and repeated form values.",
+    "props": {
+        "draftValue": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "autocomplete": {
+            "type": "string",
+            "default": ""
+        },
+        "addLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "editLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "saveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "cancelLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "moveUpLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "moveDownLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "inputLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "minimumItemsError": {
+            "type": "string",
+            "default": ""
+        },
+        "maximumItemsError": {
+            "type": "string",
+            "default": ""
+        },
+        "lockedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "helpText": {
+            "type": "string",
+            "default": ""
+        },
+        "controlled": {
+            "type": "boolean",
+            "default": false
+        },
+        "allowReorder": {
+            "type": "boolean",
+            "default": true
+        },
+        "adding": {
+            "type": "boolean",
+            "default": false
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "items": {
+            "type": "array",
+            "default": [],
+            "items": "object"
+        },
+        "minItems": {
+            "type": "number",
+            "default": 0
+        },
+        "maxItems": {
+            "oneOf": [
+                "number",
+                "null"
+            ],
+            "default": null
+        },
+        "variant": {
+            "type": "enum",
+            "options": [
+                "rows",
+                "chips"
+            ],
+            "default": "rows"
+        },
+        "inputType": {
+            "type": "string",
+            "default": "text"
+        }
+    },
+    "events": {
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "input": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "add": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "remove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-editable-list-base",
+            "hostAttributes": {
+                "data-variant": "props.variant"
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_editableList",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_entryView",
+                        "kind": "field",
+                        "value": "state({editing:'',draft:'',addition:'',reported:false,renderer:null})"
+                    },
+                    {
+                        "name": "_entrySet",
+                        "parameters": [
+                            "change"
+                        ],
+                        "body": "const old=this._entryView[0]();if(Object.keys(change).some(key=>change[key]!==old[key]))this._entryView[1]({...old,...change})"
+                    },
+                    {
+                        "name": "renderItem",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "return this._entryView[0]().renderer"
+                    },
+                    {
+                        "name": "renderItem",
+                        "kind": "set",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "this._entrySet({renderer:typeof value==='function'?value:null})"
+                    },
+                    {
+                        "name": "_entryText",
+                        "parameters": [
+                            "v",
+                            "fallback=''"
+                        ],
+                        "body": "return typeof v==='string'||typeof v==='number'||typeof v==='boolean'?String(v):fallback"
+                    },
+                    {
+                        "name": "_entrySource",
+                        "parameters": [],
+                        "body": "\n        const source=this.props.items(),renderer=this.renderItem\n        if(this._entrySourceRef===source&&this._entryRenderer===renderer&&this._entryItems)return this._entryItems\n        const ids=new Set(),prior=new Map((this._entryItems||[]).map(entry=>[entry.id,entry]))\n        this._entrySourceRef=source;this._entryRenderer=renderer\n        return this._entryItems=(Array.isArray(source)?source:[]).flatMap((raw,index)=>{\n            if(!raw||typeof raw!=='object'||Array.isArray(raw))return []\n            const base=this._entryText(raw.id).trim()||'item-'+(index+1)\n            let id=base,n=1\n            while(ids.has(id))id=base+'-'+(++n)\n            ids.add(id)\n            const label=this._entryText(raw.label),item={id,label,value:this._entryText(raw.value,label),\n                description:this._entryText(raw.description),disabled:this._choiceFlag(raw.disabled),icon:this._entryText(raw.icon),\n                removable:raw.removable!==false,removing:this._choiceFlag(raw.removing),removeLabel:this._entryText(raw.removeLabel)}\n            const existing=prior.get(id)\n            if(existing?.renderer===renderer&&Object.keys(item).every(key=>item[key]===existing.item[key]))return [existing]\n            let rendered=false,value\n            return [{id,item,renderer,render:renderer?()=>{\n                if(!rendered){value=renderer(item);rendered=true}\n                return value\n            }:null}]\n        })\n    "
+                    },
+                    {
+                        "name": "_entryLimits",
+                        "parameters": [],
+                        "body": "\n        const number=(value,fallback)=>value!==null&&value!==''&&Number.isFinite(Number(value))?Math.trunc(Number(value)):fallback\n        const min=Math.max(0,number(this.props.minItems(),0))\n        return {min,max:Math.max(min,number(this.props.maxItems(),Infinity))}\n    "
+                    },
+                    {
+                        "name": "_entryUnavailable",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())||this._formDisabledState[0]()"
+                    },
+                    {
+                        "name": "_entryLocked",
+                        "parameters": [],
+                        "body": "return this._entryUnavailable()||this._choiceFlag(this.props.readOnly())"
+                    },
+                    {
+                        "name": "_entryBusy",
+                        "parameters": [],
+                        "body": "return this._entryLocked()||this._choiceFlag(this.props.adding())||this._choiceFlag(this.props.loading())"
+                    },
+                    {
+                        "name": "_entryControlled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.controlled())"
+                    },
+                    {
+                        "name": "_entryMessage",
+                        "parameters": [],
+                        "body": "\n        const count=this._entrySource().length,{min,max}=this._entryLimits()\n        return this.props.errorText()||(count<min||this._choiceFlag(this.props.required())&&!count?\n            this.props.minimumItemsError():count>max?this.props.maximumItemsError():'')\n    "
+                    },
+                    {
+                        "name": "_entryModel",
+                        "parameters": [],
+                        "body": "\n        const state=this._entryView[0](),count=this._entrySource().length,limits=this._entryLimits(),blocked=this._entryBusy()||count>=limits.max,\n            draft=this._entryControlled()?this.props.draftValue():state.addition,accessible=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||'',\n            error=state.reported?this._entryMessage():this.props.errorText()\n        return {accessible,label:this.props.inputLabel()||accessible,error,description:[this.props.description(),this.props.helpText(),error].filter(Boolean).join(' '),\n            count,blocked,draft,addDisabled:blocked||!draft.trim(),editDraft:state.draft,variant:this.props.variant()==='chips'?'chips':'rows',\n            invalid:!!error||null,loading:this._choiceFlag(this.props.loading())||null}\n    "
+                    },
+                    {
+                        "name": "_entryRows",
+                        "parameters": [],
+                        "body": "\n        const entries=this._entrySource(),state=this._entryView[0](),controlled=this._entryControlled(),busy=this._entryBusy(),\n            min=this._entryLimits().min,showReorder=!controlled&&this._choiceFlag(this.props.allowReorder())\n        return entries.map((entry,index)=>{\n            const item=entry.item,field=key=>this.props[key]().replaceAll('{item}',item.label)\n            return {...entry,...item,slotBody:'item-content-'+item.id,slotActions:'item-actions-'+item.id,\n                editing:!controlled&&state.editing===item.id,custom:!!entry.render,showIcon:!!item.icon&&!entry.render,\n                showEdit:!controlled,showReorder,hiddenDescription:!item.description,disabled:busy||item.disabled,\n                upDisabled:busy||item.disabled||index===0,downDisabled:busy||item.disabled||index===entries.length-1,\n                removeDisabled:busy||item.disabled||!item.removable||item.removing||entries.length<=min,\n                editLabel:field('editLabel'),upLabel:field('moveUpLabel'),downLabel:field('moveDownLabel'),\n                removeLabel:item.removeLabel||field('removeLabel'),index}\n        })\n    "
+                    },
+                    {
+                        "name": "_entryCommit",
+                        "parameters": [
+                            "items",
+                            "reason",
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const detail={items,reason,id,value:items.map(item=>item.value??item.label),originalEvent}\n        if(!this._emit('beforechange',detail,true))return false\n        this.items=items;this._entrySet({reported:true});this._syncEditableList();this._emit('change',detail);return true\n    "
+                    },
+                    {
+                        "name": "addItem",
+                        "parameters": [
+                            "text",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const value=this._entryText(text).trim(),items=this._entrySource().map(entry=>entry.item)\n        if(!value||this._entryBusy()||items.length>=this._entryLimits().max)return false\n        const id='item-'+Date.now().toString(36)+'-'+(this._entrySequence=(this._entrySequence||0)+1)\n        if(this._entryControlled()){this._emit('add',{value,id,originalEvent});return true}\n        return this._entryCommit([...items,{id,label:value,value}],'add',id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "updateItem",
+                        "parameters": [
+                            "id",
+                            "text",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const label=this._entryText(text).trim(),items=this._entrySource().map(entry=>entry.item)\n        if(!label||this._entryLocked()||!items.some(item=>item.id===id&&!item.disabled))return false\n        return this._entryCommit(items.map(item=>item.id===id?{...item,label,value:label}:item),'edit',id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "removeItem",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const items=this._entrySource().map(entry=>entry.item)\n        if(this._entryBusy()||items.length<=this._entryLimits().min||!items.some(item=>item.id===id&&!item.disabled&&item.removable&&!item.removing))return false\n        if(this._entryControlled()){this._emit('remove',{id,originalEvent});return true}\n        return this._entryCommit(items.filter(item=>item.id!==id),'remove',id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "moveItem",
+                        "parameters": [
+                            "id",
+                            "offset",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(!this._choiceFlag(this.props.allowReorder())||this._entryLocked()||![-1,1].includes(offset))return false\n        const items=this._entrySource().map(entry=>entry.item),from=items.findIndex(item=>item.id===id&&!item.disabled),to=from+offset\n        if(from<0||to<0||to>=items.length||items[to].disabled)return false\n        items.splice(to,0,items.splice(from,1)[0]);return this._entryCommit(items,'reorder',id,originalEvent)\n    "
+                    },
+                    {
+                        "name": "_syncEditableList",
+                        "parameters": [],
+                        "body": "\n        const entries=this._entrySource(),data=new FormData(),pending=this._entryRemoveFocus\n        if(this.name)for(const {item} of entries)data.append(this.name,item.value??item.label)\n        this.internals?.setFormValue(this._entryUnavailable()?null:data,data)\n        const message=this._entryMessage()\n        this.toggleAttribute('data-invalid',!!(this._entryView[0]().reported?message:this.props.errorText()))\n        this.internals?.setValidity(message?{customError:true}:{},message)\n        if(pending&&!entries.some(entry=>entry.id===pending.id)){\n            this._entryRemoveFocus=undefined\n            queueMicrotask(()=>{\n                if(!this.isConnected)return\n                const controls=this.shadowRoot?.querySelectorAll('[part~=\"remove\"]')\n                const next=controls?.[Math.min(pending.index,controls.length-1)]\n                if(next)next.focus();else this.focus()\n            })\n        }\n    "
+                    },
+                    {
+                        "name": "_restoreEditableList",
+                        "parameters": [
+                            "value"
+                        ],
+                        "body": "\n        if(Array.isArray(value))this.items=value\n        else if(value instanceof FormData)this.items=value.getAll(this.name).filter(item=>typeof item==='string').map((label,index)=>({id:'item-'+(index+1),label,value:label}))\n        else this.items=typeof value==='string'&&value?[{id:'item-1',label:value,value}]:[]\n        this._entrySet({editing:'',draft:'',addition:'',reported:false});this._syncEditableList()\n    "
+                    },
+                    {
+                        "name": "_mountEditableList",
+                        "parameters": [],
+                        "body": "\n        const report=()=>this._entrySet({reported:true})\n        this.addEventListener('invalid',report)\n        const stop=effect(()=>{\n            this._syncEditableList()\n            const field=this.shadowRoot?.querySelector('[part~=\"add-input\"]'),draft=this.props.draftValue()\n            if(field&&this._entryControlled()&&field.value!==draft)field.value=draft\n        })\n        return ()=>{stop();this.removeEventListener('invalid',report);this._entryRemoveFocus=undefined}\n    "
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "const field=this.shadowRoot?.querySelector('[part~=\"add-input\"]');if(field)field.focus(options);else super.focus?.(options)"
+                    },
+                    {
+                        "name": "_entryAction",
+                        "parameters": [
+                            "action",
+                            "payload",
+                            "event"
+                        ],
+                        "body": "\n        const state=this._entryView[0](),item=this._entrySource().find(entry=>entry.id===payload?.id)?.item\n        if(action==='key-add'||action==='key-edit'){\n            if(event?.key==='Enter'&&!event.isComposing){event.preventDefault();action=action==='key-add'?'add':'save'}\n            else if(event?.key==='Escape'&&action==='key-edit'){event.preventDefault();action='cancel'}\n            else return\n        }\n        event?.stopPropagation()\n        if(action==='draft-add'){\n            const value=this._entryText(event?.detail?.value??event?.target?.value)\n            if(this._entryControlled())this._emit('input',{value,originalEvent:event});else this._entrySet({addition:value})\n        }else if(action==='draft-edit')this._entrySet({draft:this._entryText(event?.detail?.value??event?.target?.value)})\n        else if(action==='add'){\n            if(this.addItem(this._entryControlled()?this.props.draftValue():state.addition,event)&&!this._entryControlled())this._entrySet({addition:''})\n        }else if(action==='cancel')this._entrySet({editing:''})\n        else if(action==='edit'&&item&&!this._entryBusy()&&!item.disabled&&!this._entryControlled()){\n            this._entrySet({editing:item.id,draft:item.label})\n            queueMicrotask(()=>this.shadowRoot?.querySelector('[part~=\"edit-input\"]')?.focus())\n        }else if(action==='save'&&item){\n            if(this.updateItem(item.id,state.draft,event))this._entrySet({editing:''})\n        }else if(action==='remove'&&item){\n            if(this._entryControlled())this._entryRemoveFocus={id:item.id,index:this._entrySource().findIndex(entry=>entry.id===item.id)}\n            if(!this.removeItem(item.id,event))this._entryRemoveFocus=undefined\n        }else if(action==='up'&&item)this.moveItem(item.id,-1,event)\n        else if(action==='down'&&item)this.moveItem(item.id,1,event)\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "false"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"rows\": {\n        \"op\": \"editable-list-rows\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"list\": {\n        \"op\": \"editable-list-view\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "_formDisabledState",
+                        "kind": "field",
+                        "value": "state(false)"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-variant\": \"props.variant\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"items\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n        const disposeEditableList = this._mountEditableList()\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n            disposeEditableList()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"items\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : []\n        this[\"items\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"items\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"items\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"items\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect",
+                    "state"
+                ]
+            }
+        }
+    }
+}

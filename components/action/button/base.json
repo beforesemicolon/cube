@@ -1,0 +1,472 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ButtonBase",
+    "extends": "FormControlBase",
+    "description": "Shared action inputs, toggle state, and native form activation.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-button-base",
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "truthy": {
+                                    "get": "props.disabled"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "props.loading"
+                                }
+                            },
+                            {
+                                "truthy": {
+                                    "get": "form.disabled"
+                                }
+                            }
+                        ]
+                    },
+                    "then": true,
+                    "else": null
+                },
+                "data-variant": "computed.variant",
+                "data-icon-only": "props.iconOnly",
+                "data-icon-only-at": "computed.iconOnlyAt",
+                "data-wrap": "props.wrap"
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_controlElement",
+                        "parameters": [],
+                        "body": " return this.shadowRoot?.querySelector(\"[part~=\\\"control\\\"]\") "
+                    },
+                    {
+                        "name": "focus",
+                        "parameters": [
+                            "options"
+                        ],
+                        "body": "\n        if (this.hasAttribute('data-semantic-host')) return super.focus(options)\n        const control = this._controlElement()\n        return control ? control.focus(options) : super.focus(options)\n    "
+                    },
+                    {
+                        "name": "click",
+                        "parameters": [],
+                        "body": "\n        if (this.matches(':disabled') || this.props.disabled?.() || this.props.loading?.()) return\n        if (this.hasAttribute('data-semantic-host')) return super.click()\n        this._controlElement()?.click()\n    "
+                    },
+                    {
+                        "name": "toggle",
+                        "parameters": [],
+                        "body": "\n        if (typeof this.props[\"pressed\"]?.() === 'boolean' && !this.matches(':disabled') &&\n            !this.props.disabled?.() && !this.props.loading?.()) this._controlElement()?.click()\n    "
+                    },
+                    {
+                        "name": "_submitterOnly",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"variant\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        },\n        \"entries\": {\n            \"primary\": \"primary\",\n            \"secondary\": \"secondary\",\n            \"outline\": \"outline\",\n            \"ghost\": \"ghost\",\n            \"destructive\": \"destructive\",\n            \"link\": \"link\",\n            \"inline\": \"inline\"\n        },\n        \"fallback\": \"secondary\"\n    },\n    \"iconOnlyAt\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.iconOnlyAt\"\n        },\n        \"entries\": {\n            \"sm\": \"sm\",\n            \"md\": \"md\",\n            \"lg\": \"lg\"\n        },\n        \"fallback\": null\n    },\n    \"iconLabel\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    },\n    \"nextPressed\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.pressed\"\n        },\n        \"entries\": {\n            \"true\": false\n        },\n        \"fallback\": true\n    },\n    \"pressedAria\": {\n        \"op\": \"lookup\",\n        \"value\": {\n            \"get\": \"props.pressed\"\n        },\n        \"entries\": {\n            \"true\": \"true\",\n            \"false\": \"false\"\n        },\n        \"fallback\": null\n    },\n    \"ariaDescription\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.ariaDescription\"\n        },\n        \"fallback\": {\n            \"get\": \"props.indicatorLabel\"\n        }\n    },\n    \"actionAriaExpanded\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaExpanded\"\n        }\n    },\n    \"actionAriaSelected\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaSelected\"\n        }\n    },\n    \"actionAriaCurrent\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaCurrent\"\n        }\n    },\n    \"actionAriaChecked\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaChecked\"\n        }\n    },\n    \"actionAriaValuemin\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaValuemin\"\n        }\n    },\n    \"actionAriaValuemax\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaValuemax\"\n        }\n    },\n    \"actionAriaValuenow\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.ariaValuenow\"\n        }\n    }\n} }"
+                    },
+                    {
+                        "name": "form",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.form ?? null "
+                    },
+                    {
+                        "name": "labels",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.labels "
+                    },
+                    {
+                        "name": "willValidate",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.willValidate ?? false "
+                    },
+                    {
+                        "name": "validity",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validity "
+                    },
+                    {
+                        "name": "validationMessage",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " return this.internals?.validationMessage ?? '' "
+                    },
+                    {
+                        "name": "checkValidity",
+                        "parameters": [],
+                        "body": " return this.internals?.checkValidity() ?? true "
+                    },
+                    {
+                        "name": "reportValidity",
+                        "parameters": [],
+                        "body": "\n        if (this._radioGroup) {\n            this._radioReport = true\n            this._radioValidation[1](this.internals?.validationMessage ?? '')\n        }\n        if (this._editableText) { this._editReported = true; this._syncEditableText() }\n        if (this._selectField) { this.setState({selectReported:true}); this._syncSelectField() }\n        if (this._maskedInput) this._maskValidityShown[1](true)\n        if (this._temporalPicker) this._pickerReported[1](true)\n        if (this._sourceEditor) this._sourceReported[1](true)\n        return this.internals?.reportValidity() ?? true\n    "
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"any\": [\n                {\n                    \"truthy\": {\n                        \"get\": \"props.disabled\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"props.loading\"\n                    }\n                },\n                {\n                    \"truthy\": {\n                        \"get\": \"form.disabled\"\n                    }\n                }\n            ]\n        },\n        \"then\": true,\n        \"else\": null\n    },\n    \"name\": \"props.name\",\n    \"data-variant\": \"computed.variant\",\n    \"data-icon-only\": \"props.iconOnly\",\n    \"data-icon-only-at\": \"computed.iconOnlyAt\",\n    \"data-wrap\": \"props.wrap\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n        const semantic = this.hasAttribute('data-semantic-host')\n        const semanticClick = (event) => {\n            if (event.target === this) void this._invoke(\"activate\", undefined, event)\n        }\n        const semanticKey = (event) => {\n            if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return\n            event.preventDefault()\n            event.stopPropagation()\n            void this._invoke(\"activate\", undefined, event)\n        }\n        const stopSemantic = semantic ? effect(() => {\n            const unavailable = this.props.disabled?.() || this.props.loading?.() || this._formDisabledState?.[0]()\n            if (!this.hasAttribute('tabindex')) this.tabIndex = unavailable ? -1 : 0\n            if (!this.hasAttribute('role')) this.setAttribute('role', 'button')\n            const name = this.props.accessibleLabel?.() || this.props.label?.() || this.getAttribute('aria-label')\n            if (name) this.setAttribute('aria-label', name)\n            if (unavailable) this.setAttribute('aria-disabled', 'true')\n            else this.removeAttribute('aria-disabled')\n        }) : null\n        if (semantic) {\n            this.addEventListener('click', semanticClick)\n            this.addEventListener('keydown', semanticKey)\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        if (!this._initialFormValueCaptured) {\n            this._initialFormValueCaptured = true\n            this._initialFormValue = this._linkedValues ? this._ownLinkedValues() : this._sourceEditor ? this._sourceText() : this._gradientField ? (this._gradientAdopt(), this.cssValue()) : this[\"value\"]\n        }\n        const formValueListener = (event) => this._syncFormEvent(event)\n        this.addEventListener('input', formValueListener)\n        this.addEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.removeEventListener('input', formValueListener)\n            this.removeEventListener('change', formValueListener)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopSemantic?.()\n            this.removeEventListener('click', semanticClick)\n            this.removeEventListener('keydown', semanticKey)\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    },
+                    {
+                        "name": "formAssociatedCallback",
+                        "parameters": [
+                            "form"
+                        ],
+                        "body": "\n        if (this._codeEntry) this._syncCodeEntry()\n        else if (this._filePicker) this._syncFilePicker()\n        else if (this._selectField) this._syncSelectField()\n        else if (this._plainTextField) this._syncPlainText()\n        else if (this._linkedValues) this._syncLinkedValues()\n        else if (this._maskedInput) this._syncMasked()\n        else if (this._cssValue) this._syncCssValue()\n        else if (this._editableList) this._syncEditableList()\n        else if (this._richText) this._syncRichText()\n        else if (this._colorField) this._syncColorField()\n        else if (this._gradientField) this._syncGradientField()\n        else if (this._comboField) this._syncComboField()\n        else if (this._sourceEditor) this._syncSourceEditor()\n        else if (this._temporalPicker) this._syncTemporalPicker()\n        else if (this._calendarControl) this._syncCalendar()\n        else if (this._rangeControl) this._syncRangeField()\n        else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(this[\"value\"])\n\n    "
+                    },
+                    {
+                        "name": "formDisabledCallback",
+                        "parameters": [
+                            "disabled"
+                        ],
+                        "body": "\n        this._formDisabledState[1](disabled)\n\n    "
+                    },
+                    {
+                        "name": "formResetCallback",
+                        "parameters": [],
+                        "body": "\n        const value = (this._submitterOnly || this._choiceControl || this._numericControl || this._rangeControl || this._codeEntry || this._filePicker || this._selectField || this._plainTextField || this._linkedValues || this._maskedInput || this._calendarControl || this._temporalPicker || this._sourceEditor || this._comboField || this._gradientField || this._colorField || this._richText || this._editableList || this._cssValue || this._listControl || this._radioGroup || this._editableText || this._paletteChoice) && this._initialFormValueCaptured ? this._initialFormValue : \"\"\n        this[\"value\"] = value\n        if (this._radioGroup) { this._radioReport = false; this._radioValidation[1]('') }\n        if (this._editableText) { this._editReported = false; this.setState({ draft: value }) }\n        if (this._codeEntry) {\n            this._lastCaret = -1\n            this.setState({ reported: false })\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(value)\n        else if (this._selectField) { this.setState({selectReported:false}); this._selectRestore(value, true) }\n        else if (this._plainTextField) this._restorePlainText(value)\n        else if (this._linkedValues) this._restoreLinkedValues(value)\n        else if (this._maskedInput) this._restoreMask(value)\n        else if (this._cssValue) this._restoreCssValue(value)\n        else if (this._editableList) this._restoreEditableList(value)\n        else if (this._richText) this._restoreRichText(value)\n        else if (this._colorField) this._restoreColorField(value)\n        else if (this._gradientField) this._restoreGradientField(value)\n        else if (this._comboField) this._restoreComboField(value)\n        else if (this._sourceEditor) { this._sourceReported[1](false); this._sourceRestore(value) }\n        else if (this._temporalPicker) { this._pickerReported[1](false); this._restoreTemporalPicker(value) }\n        else if (this._calendarControl) this._restoreCalendar(value)\n        else if (this._rangeControl) {\n            if (this._initialRange) [this.startValue, this.endValue] = this._initialRange\n            this._syncRangeField()\n        } else if (this._choiceControl || this._numericControl) this._syncNativeField()\n        else if (this._listControl) this._syncListForm()\n        else if (this._radioGroup) this._syncRadioField()\n        else if (this._editableText) this._syncEditableText()\n        else if (this._paletteChoice) this._syncPaletteForm()\n        else this._syncFormValue(value)\n\n    "
+                    },
+                    {
+                        "name": "formStateRestoreCallback",
+                        "parameters": [
+                            "state",
+                            "mode"
+                        ],
+                        "body": "\n        if (this._codeEntry) {\n            this.value = this._cleanCode(state instanceof FormData ? state.get(this.name) : state)\n            this._syncCodeEntry()\n        } else if (this._filePicker) this._restoreFilePicker(state)\n        else if (this._selectField) this._selectRestore(state)\n        else if (this._plainTextField) this._restorePlainText(state)\n        else if (this._linkedValues) this._restoreLinkedValues(state)\n        else if (this._maskedInput) this._restoreMask(state)\n        else if (this._cssValue) this._restoreCssValue(state)\n        else if (this._editableList) this._restoreEditableList(state)\n        else if (this._richText) this._restoreRichText(state)\n        else if (this._colorField) this._restoreColorField(state)\n        else if (this._gradientField) this._restoreGradientField(state)\n        else if (this._comboField) this._restoreComboField(state)\n        else if (this._sourceEditor) this._sourceRestore(state)\n        else if (this._temporalPicker) this._restoreTemporalPicker(state)\n        else if (this._calendarControl) this._restoreCalendar(state)\n        else if (this._rangeControl) this._restoreRangeState(state)\n        else if (this._choiceControl) {\n            const checked = typeof state === 'boolean' ? state : state instanceof FormData ? state.has(this.name) : state != null && state !== ''\n            this[\"value\"] = checked\n            this._syncChoiceForm()\n        } else if (this._numericControl) {\n            this[\"value\"] = this._numericValue(state)\n            this._syncNumericForm()\n        } else if (this._listControl) {\n            this.value = state instanceof FormData ? state.getAll(this.name).filter(value => typeof value === 'string')\n                : state instanceof File ? state.name : state\n            this._syncListForm()\n        } else if (this._radioGroup) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncRadioField()\n        } else if (this._editableText) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this.setState({ draft: this.value })\n            this._syncEditableText()\n        } else if (this._paletteChoice) {\n            const value = state instanceof FormData ? state.get(this.name) : state\n            this.value = typeof value === 'string' ? value : ''\n            this._syncPaletteForm()\n        } else {\n            this[\"value\"] = state\n            this._syncFormValue(state)\n        }\n\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "props": {
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "secondary"
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        },
+        "iconSrc": {
+            "type": "string",
+            "default": ""
+        },
+        "iconOnly": {
+            "type": "boolean",
+            "default": false
+        },
+        "iconOnlyAt": {
+            "type": "enum",
+            "options": [
+                "",
+                "sm",
+                "md",
+                "lg"
+            ],
+            "default": ""
+        },
+        "wrap": {
+            "type": "boolean",
+            "default": false
+        },
+        "pressed": {
+            "type": "boolean"
+        },
+        "type": {
+            "type": "enum",
+            "options": [
+                "button",
+                "submit",
+                "reset"
+            ],
+            "default": "button"
+        },
+        "value": {
+            "type": "string",
+            "default": ""
+        },
+        "indicator": {
+            "type": "boolean",
+            "default": false
+        },
+        "indicatorLabel": {
+            "type": "string",
+            "default": "Modified"
+        },
+        "role": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaDescription": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaHaspopup": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaExpanded": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaControls": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaSelected": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaCurrent": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaChecked": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuemin": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuemax": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuenow": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaValuetext": {
+            "type": "string",
+            "default": ""
+        },
+        "ariaKeyshortcuts": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforechange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "change": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activate": [
+            {
+                "use": "component.button.togglePressed",
+                "when": {
+                    "any": [
+                        {
+                            "eq": [
+                                {
+                                    "get": "props.pressed"
+                                },
+                                true
+                            ]
+                        },
+                        {
+                            "eq": [
+                                {
+                                    "get": "props.pressed"
+                                },
+                                false
+                            ]
+                        }
+                    ]
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "use": "component.button.runAction",
+                "when": {
+                    "not": {
+                        "any": [
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    true
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    {
+                                        "get": "props.pressed"
+                                    },
+                                    false
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "props.loading"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "form.disabled"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "component.button.togglePressed": [
+            {
+                "use": "emit",
+                "with": {
+                    "name": "beforechange",
+                    "detail": {
+                        "value": "{{computed.nextPressed}}",
+                        "pressed": "{{computed.nextPressed}}",
+                        "previousValue": "{{props.pressed}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "component.props.toggle",
+                "path": "pressed"
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "change",
+                    "detail": {
+                        "value": "{{props.pressed}}",
+                        "pressed": "{{props.pressed}}",
+                        "previousValue": "{{computed.nextPressed}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "component.button.runAction": [
+            {
+                "use": "emit",
+                "with": {
+                    "name": "beforeaction",
+                    "detail": {
+                        "value": "{{props.value}}",
+                        "originalEvent": "{{event}}"
+                    },
+                    "stopOnCancel": true,
+                    "cancelOriginal": true
+                }
+            },
+            {
+                "use": "emit",
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "value": "{{props.value}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            },
+            {
+                "use": "component.form.reset",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "props.type"
+                        },
+                        "reset"
+                    ]
+                }
+            },
+            {
+                "use": "component.form.submit",
+                "when": {
+                    "eq": [
+                        {
+                            "get": "props.type"
+                        },
+                        "submit"
+                    ]
+                },
+                "with": {
+                    "name": "{{props.name}}",
+                    "value": "{{props.value}}",
+                    "formNoValidate": "{{props.formNoValidate}}"
+                }
+            }
+        ]
+    }
+}

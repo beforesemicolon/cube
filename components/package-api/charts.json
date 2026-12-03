@@ -1,0 +1,101 @@
+{
+  "modules": {
+    "charts/ChartBase.ts": {
+      "classes": [
+        [
+          "ChartBase",
+          "cube-chart-base.js"
+        ]
+      ],
+      "values": {
+        "ChartBase": [
+          "charts/ChartBase.ts",
+          "ChartBase"
+        ]
+      },
+      "css": false
+    },
+    "charts/cartesian-chart/CartesianChartBase.ts": {
+      "classes": [
+        [
+          "CartesianChartBase",
+          "cube-cartesian-chart-base.js"
+        ]
+      ],
+      "values": {
+        "CartesianChartBase": [
+          "charts/cartesian-chart/CartesianChartBase.ts",
+          "CartesianChartBase"
+        ]
+      },
+      "css": false
+    },
+    "charts/cartesian-chart/index.ts": {
+      "classes": [
+        [
+          "CartesianChart",
+          "cube-cartesian-chart.js"
+        ]
+      ],
+      "values": {
+        "CartesianChart": [
+          "charts/cartesian-chart/index.ts",
+          "CartesianChart"
+        ],
+        "CartesianChartBase": [
+          "charts/cartesian-chart/CartesianChartBase.ts",
+          "CartesianChartBase"
+        ]
+      },
+      "css": true
+    },
+    "charts/pie-chart/PieChartBase.ts": {
+      "classes": [
+        [
+          "PieChartBase",
+          "cube-pie-chart-base.js"
+        ]
+      ],
+      "values": {
+        "PieChartBase": [
+          "charts/pie-chart/PieChartBase.ts",
+          "PieChartBase"
+        ]
+      },
+      "css": false
+    },
+    "charts/pie-chart/index.ts": {
+      "classes": [
+        [
+          "PieChart",
+          "cube-pie-chart.js"
+        ]
+      ],
+      "values": {
+        "PieChart": [
+          "charts/pie-chart/index.ts",
+          "PieChart"
+        ],
+        "PieChartBase": [
+          "charts/pie-chart/PieChartBase.ts",
+          "PieChartBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "charts/ChartBase.d.ts": "import { Component, type CommonProps } from '../core/Component.js';\nimport type { ChartModel, ChartPoint, ChartSkin } from './model.js';\nexport interface ChartMessages {\n    accessibleLabel: string;\n    loadingText: string;\n    emptyText: string;\n    noMatchText: string;\n    errorText: string;\n    retryLabel: string;\n    showAllLabel: string;\n    legendLabel: string;\n    tableLabel: string;\n    seriesLabel: string;\n    categoryLabel: string;\n    valueLabel: string;\n    rangeLabel: string;\n    sizeLabel: string;\n    percentageLabel: string;\n    missingText: string;\n    navigateLabel: string;\n    instructionsText: string;\n    pinnedText: string;\n    unpinLabel: string;\n    zoomInLabel: string;\n    zoomOutLabel: string;\n    resetZoomLabel: string;\n}\nexport interface ChartProps extends CommonProps {\n    heading?: string;\n    description?: string;\n    status?: 'finished' | 'loading' | 'error';\n    height?: number;\n    visibleSeries?: string[] | null;\n    visibleSegments?: string[] | null;\n    zoomable?: boolean;\n    valueFormatter?: ((value: number) => string) | null;\n    patterns?: boolean;\n    accessibleLabel?: string;\n    loadingText?: string;\n    emptyText?: string;\n    noMatchText?: string;\n    errorText?: string;\n    retryLabel?: string;\n    showAllLabel?: string;\n    legendLabel?: string;\n    tableLabel?: string;\n    seriesLabel?: string;\n    categoryLabel?: string;\n    valueLabel?: string;\n    rangeLabel?: string;\n    sizeLabel?: string;\n    percentageLabel?: string;\n    missingText?: string;\n    navigateLabel?: string;\n    instructionsText?: string;\n    pinnedText?: string;\n    unpinLabel?: string;\n    zoomInLabel?: string;\n    zoomOutLabel?: string;\n    resetZoomLabel?: string;\n    messages?: Partial<ChartMessages> | null;\n}\nexport declare abstract class ChartBase<P extends ChartProps = ChartProps> extends Component<P> {\n    static observedAttributes: string[];\n    heading: string;\n    description: string;\n    status: 'finished' | 'loading' | 'error';\n    height: number | undefined;\n    visibleSeries: string[] | null;\n    visibleSegments: string[] | null;\n    zoomable: boolean;\n    valueFormatter: ((value: number) => string) | null;\n    patterns: boolean;\n    accessibleLabel: string;\n    loadingText: string;\n    emptyText: string;\n    noMatchText: string;\n    errorText: string;\n    retryLabel: string;\n    showAllLabel: string;\n    legendLabel: string;\n    tableLabel: string;\n    seriesLabel: string;\n    categoryLabel: string;\n    valueLabel: string;\n    rangeLabel: string;\n    sizeLabel: string;\n    percentageLabel: string;\n    missingText: string;\n    navigateLabel: string;\n    instructionsText: string;\n    pinnedText: string;\n    unpinLabel: string;\n    zoomInLabel: string;\n    zoomOutLabel: string;\n    resetZoomLabel: string;\n    messages: Partial<ChartMessages> | null;\n    private hiddenItems;\n    private readonly selectionKey;\n    private get currentKey();\n    private set currentKey(value);\n    private readonly pinnedState;\n    get pinned(): boolean;\n    set pinned(value: boolean);\n    private lastIssues;\n    abstract get kind(): 'cartesian' | 'pie';\n    protected abstract build(skin: ChartSkin, visible?: ReadonlySet<string>): ChartModel;\n    protected abstract display(): void;\n    refresh(): void;\n    protected update(_name: string): void;\n    getModel(skin: ChartSkin): ChartModel;\n    setItemVisible(id: string, visible: boolean, items: readonly string[]): void;\n    showAll(items: readonly string[]): void;\n    selected(model: ChartModel): ChartPoint | undefined;\n    select(point: ChartPoint, pinned?: boolean): void;\n    navigate(model: ChartModel, key: string): ChartPoint | undefined;\n    format(value: number | null | undefined): string;\n    pointText(point: ChartPoint): string;\n    message(key: keyof ChartMessages): string;\n    enginePoint(model: ChartModel, input: unknown): ChartPoint | undefined;\n}\n",
+    "charts/engine.d.ts": "export interface ChartInstance {\n    setOption(option: unknown, options?: {\n        notMerge?: boolean;\n        lazyUpdate?: boolean;\n    }): void;\n    resize(): void;\n    dispose(): void;\n    dispatchAction(action: Record<string, unknown>): void;\n    on(event: string, listener: (event: unknown) => void): void;\n}\nexport interface ChartEngine {\n    init(element: HTMLElement, theme?: unknown, options?: {\n        renderer?: 'svg' | 'canvas';\n    }): ChartInstance;\n}\n/** Configure before mounting charts. Shared by independently loaded Cube CDN bundles. */\nexport declare function configureChartEngine(next: () => Promise<ChartEngine>): void;\nexport declare function chartEngine(): Promise<ChartEngine>;\n",
+    "charts/index.d.ts": "export * from './cartesian-chart/index.js';\nexport * from './pie-chart/index.js';\nexport * from './ChartBase.js';\nexport * from './model.js';\nexport * from './engine.js';\n",
+    "charts/load-echarts.d.ts": "import type { ChartEngine } from './engine.js';\n/** Package imports are lazy. The CDN build substitutes a global-runtime adapter. */\nexport declare function loadECharts(): Promise<ChartEngine>;\n",
+    "charts/model.d.ts": "export type AxisType = 'linear' | 'category' | 'datetime' | 'logarithmic';\nexport interface Axis {\n    id?: string;\n    title?: string;\n    type?: AxisType;\n    min?: number;\n    max?: number;\n    categories?: string[];\n    valueFormatter?: (value: number | string) => string;\n}\nexport interface Datum {\n    x?: number | string | Date;\n    y?: number | null;\n    size?: number;\n    low?: number;\n    high?: number;\n}\nexport interface Series {\n    id?: string;\n    name?: string;\n    type?: 'line' | 'spline' | 'area' | 'areaspline' | 'bar' | 'column' | 'scatter' | 'bubble' | 'errorbar' | 'x-threshold' | 'y-threshold';\n    data?: Array<number | null | Datum>;\n    color?: string;\n    linkedTo?: string;\n    yAxis?: string;\n    value?: number;\n}\nexport interface Segment {\n    id?: string;\n    name?: string;\n    value?: number | null;\n    y?: number | null;\n    color?: string;\n}\nexport interface PieSeries {\n    id?: string;\n    name?: string;\n    type?: 'pie' | 'donut';\n    data?: Segment[];\n}\nexport interface ChartSkin {\n    palette: string[];\n    text: string;\n    muted: string;\n    border: string;\n    surface: string;\n    font: string;\n    fontSize: number;\n    reducedMotion: boolean;\n    motionDuration?: number;\n}\nexport interface ChartPoint {\n    key: string;\n    itemId: string;\n    seriesId: string;\n    seriesName: string;\n    index: number;\n    x: string | number;\n    y: number | null;\n    low?: number;\n    high?: number;\n    size?: number;\n    percentage?: number;\n}\nexport interface LegendItem {\n    id: string;\n    name: string;\n    color: string;\n    visible: boolean;\n}\nexport interface ChartModel {\n    option: Record<string, unknown>;\n    points: ChartPoint[];\n    legend: LegendItem[];\n    issues: string[];\n    empty: boolean;\n    noMatch: boolean;\n    pie: boolean;\n}\nexport interface CartesianOptions {\n    series?: Series[];\n    xAxis?: Axis;\n    yAxis?: Axis | Axis[];\n    inverted?: boolean;\n    stacking?: 'normal' | false;\n    zoomable?: boolean;\n    patterns?: boolean;\n}\nexport interface PieOptions {\n    series?: PieSeries | null;\n    variant?: 'pie' | 'donut';\n    innerTitle?: string;\n    innerDescription?: string;\n    patterns?: boolean;\n}\nexport declare function cartesianModel(input: CartesianOptions, skin: ChartSkin, visible?: ReadonlySet<string>): ChartModel;\nexport declare function pieModel(input: PieOptions, skin: ChartSkin, visible?: ReadonlySet<string>): ChartModel;\n",
+    "charts/view.d.ts": "import { type Template } from '../core/runtime.js';\nimport type { ChartBase } from './ChartBase.js';\nexport declare class ChartView {\n    private owner;\n    readonly root: Template;\n    private readonly currentModel;\n    private get model();\n    private set model(value);\n    private readonly failureState;\n    private get failure();\n    private set failure(value);\n    private readonly engineLoading;\n    private get loadingEngine();\n    private set loadingEngine(value);\n    private readonly keyboard;\n    private get keyboardActive();\n    private set keyboardActive(value);\n    private readonly hovering;\n    private get hoverActive();\n    private set hoverActive(value);\n    private node;\n    private get group();\n    private get plot();\n    private instance?;\n    private alive;\n    private revision;\n    private scheduled;\n    private observer?;\n    private mutations?;\n    private scheme?;\n    private reduced?;\n    private windowChange;\n    private zoomRange;\n    private statusText;\n    private unavailable;\n    private zoomVisible;\n    private detailsText;\n    constructor(owner: ChartBase);\n    mount(): void;\n    destroy(): void;\n    refresh(): void;\n    private skin;\n    private draw;\n    private pick;\n    private pin;\n    private showDetails;\n    private tableData;\n    private zoom;\n    private applyZoom;\n}\n",
+    "charts/cartesian-chart/CartesianChartBase.d.ts": "import { ChartBase, type ChartProps } from '../ChartBase.js';\nimport { type CartesianOptions, type Axis, type Series, type ChartSkin } from '../model.js';\nexport interface CartesianChartProps extends ChartProps, CartesianOptions {\n}\nexport declare abstract class CartesianChartBase extends ChartBase<CartesianChartProps> {\n    static observedAttributes: string[];\n    series: Series[];\n    xAxis: Axis;\n    yAxis: Axis | Axis[];\n    inverted: boolean;\n    stacking: 'normal' | false;\n    get kind(): 'cartesian';\n    protected build(skin: ChartSkin, visible?: ReadonlySet<string>): import(\"../model.js\").ChartModel;\n}\n",
+    "charts/cartesian-chart/base.d.ts": "export { CartesianChartBase } from './CartesianChartBase.js';\n",
+    "charts/cartesian-chart/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CartesianChartBase } from './CartesianChartBase.js';\nexport declare class CartesianChart extends CartesianChartBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected mount(): void;\n    protected display(): void;\n    protected unmount(): void;\n}\nexport { CartesianChartBase };\nexport type { CartesianChartProps } from './CartesianChartBase.js';\n",
+    "charts/pie-chart/PieChartBase.d.ts": "import { ChartBase, type ChartProps } from '../ChartBase.js';\nimport { type PieOptions, type PieSeries, type ChartSkin } from '../model.js';\nexport interface PieChartProps extends ChartProps, PieOptions {\n}\nexport declare abstract class PieChartBase extends ChartBase<PieChartProps> {\n    static observedAttributes: string[];\n    series: PieSeries | null;\n    variant: 'pie' | 'donut' | undefined;\n    innerTitle: string;\n    innerDescription: string;\n    get kind(): 'pie';\n    protected build(skin: ChartSkin, visible?: ReadonlySet<string>): import(\"../model.js\").ChartModel;\n}\n",
+    "charts/pie-chart/base.d.ts": "export { PieChartBase } from './PieChartBase.js';\n",
+    "charts/pie-chart/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PieChartBase } from './PieChartBase.js';\nexport declare class PieChart extends PieChartBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected mount(): void;\n    protected display(): void;\n    protected unmount(): void;\n}\nexport { PieChartBase };\nexport type { PieChartProps } from './PieChartBase.js';\n"
+  }
+}

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { posix, resolve } from 'node:path'
-import { compatibilityEntries, componentEntries, componentGroups } from './component-entries.js'
+import { compatibilityEntries, componentDocsEntries, componentEntries, componentGroups } from './component-entries.js'
 import { build } from 'esbuild'
 
 interface Manifest {
@@ -31,6 +31,7 @@ for (const scope of ['dependencies', 'devDependencies', 'peerDependencies', 'opt
 }
 assert.equal(manifest.publishConfig.access, 'public', 'Cube is a public scoped package')
 if (manifest.version.includes('-')) assert.notEqual(manifest.publishConfig.tag, 'latest', 'Prereleases must not default to the stable tag')
+if (manifest.version.endsWith('-next')) assert.equal(manifest.publishConfig.tag, 'next', 'The next prerelease must publish under the next dist-tag')
 const artifacts = resolve('release-artifacts')
 await mkdir(artifacts, { recursive: true })
 const [packed]: PackResult[] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', artifacts], { encoding: 'utf8' }))
@@ -40,6 +41,23 @@ const archive = resolve(artifacts, packed.filename)
 assert.equal(createHash('sha1').update(await readFile(archive)).digest('hex'), packed.shasum, 'The archive must match npm pack metadata')
 const archiveFiles = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n').filter(path => !path.endsWith('/')).map(path => path.replace(/^package\//, ''))
 assert.deepEqual(new Set(archiveFiles), files, 'Inspect the actual archive, not just npm metadata')
+interface SiteBuilderManifest {
+    schemaVersion: string
+    components: string[]
+    themes: string[]
+    assets?: string[]
+}
+const siteBuilderPath = 'dist/site-builder/manifest.json'
+const siteBuilder: SiteBuilderManifest = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/' + siteBuilderPath], { encoding: 'utf8' }))
+assert.equal(siteBuilder.schemaVersion, '1.0')
+const packedComponents = new Set(siteBuilder.components)
+assert.equal(packedComponents.size, siteBuilder.components.length, 'Packed Site Builder component entries must be unique')
+const missing = [...componentDocsEntries, ...compatibilityEntries]
+    .map(({ name }) => 'cb-' + name)
+    .filter(tag => !packedComponents.has(`dist/site-builder/components/${tag}.json`))
+assert.equal(missing.length, 0, `Packed Site Builder catalog is incomplete. Missing: ${missing.join(', ')}`)
+const siteBuilderFiles = new Set([siteBuilderPath, ...siteBuilder.components, ...siteBuilder.themes, ...(siteBuilder.assets ?? [])])
+for (const file of siteBuilderFiles) assert(files.has(file), `Missing Site Builder file in tarball: ${file}`)
 const documentation = new Set(['package.json', 'README.md', 'LICENSE', 'ai/index.json', 'ai/tokens.json', 'custom-elements.json'])
 const references = JSON.parse(await readFile('ai/index.json', 'utf8'))
 assert.equal(references.version, manifest.version)
@@ -98,7 +116,7 @@ try {
 assert.equal(references.records.length, componentEntries.length + 1)
 for (const record of references.records) documentation.add(`ai/${record.path}`)
 for (const file of files) {
-    assert(documentation.has(file) || /^ai\/assets\/(?:tone\.wav|studio\.webm|poster\.svg)$/.test(file) || /^dist\/(?:esm\/.+\.js|cjs\/(?:.+\.js|package\.json)|types\/.+\.d\.ts|(?:[a-z-]+-)?client\.js|themes\/[^/]+\.(?:css|json)|icons\/[^/]+\.(?:css|svg))$/.test(file), `Unexpected npm payload: ${file}`)
+    assert(siteBuilderFiles.has(file) || documentation.has(file) || /^ai\/assets\/(?:tone\.wav|studio\.webm|poster\.svg)$/.test(file) || /^dist\/(?:esm\/.+\.js|cjs\/(?:.+\.js|package\.json)|types\/.+\.d\.ts|(?:[a-z-]+-)?client\.js|themes\/[^/]+\.(?:css|json)|icons\/[^/]+\.(?:css|svg))$/.test(file), `Unexpected npm payload: ${file}`)
     assert(!/(?:\.spec\.|\/description-row\/|editor-dom|build-report|\.map$)/.test(file), `Unnecessary npm payload: ${file}`)
     assert(!/^dist\/(?:esm|cjs|types)\/(?:(?:[^/]+-)?client\.|core\/browser\.)/.test(file), `Browser bootstraps belong only in the flat browser bundles: ${file}`)
     if (/\.(?:js|ts)$/.test(file)) {

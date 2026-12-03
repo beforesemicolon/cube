@@ -1,0 +1,409 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Image",
+    "extends": "ImageBase",
+    "category": "media",
+    "description": "Display images with lazy loading and fallback content.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-image",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-variant\": \"computed.variant\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"--component-image-fit\": \"computed.fit\",\n    \"--component-image-position\": \"computed.position\",\n    \"--component-image-width\": \"props.width\",\n    \"--component-image-height\": \"props.height\",\n    \"--component-image-aspect-ratio\": \"props.aspectRatio\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n        const observedSlots = new Set([\n    \"fallback\"\n])\n        const elementOnlySlots = new Set([])\n        const syncSlot = (slot) => {\n            if (!(slot instanceof HTMLSlotElement)) return\n            const name = slot.getAttribute('data-bfs-observe-slot')\n            if (!observedSlots.has(name)) return\n            const present = elementOnlySlots.has(name) ? slot.assignedElements().length > 0 :\n                slot.assignedNodes().some(node => node.nodeType === 1 || Boolean(node.textContent?.trim()))\n            if (this._slotContentState[0]()[name] !== present)\n                this._slotContentState[1]({ ...this._slotContentState[0](), [name]: present })\n        }\n        const slotChange = (event) => syncSlot(event.target)\n        this.shadowRoot?.addEventListener('slotchange', slotChange)\n        this.shadowRoot?.querySelectorAll('slot[data-bfs-observe-slot]').forEach(syncSlot)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n        void this._invoke(\"resetImage\")\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            this.shadowRoot?.removeEventListener('slotchange', slotChange)\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    },
+                    {
+                        "name": "onUpdate",
+                        "parameters": [
+                            "name",
+                            "newValue",
+                            "oldValue"
+                        ],
+                        "body": "\n\n        void this._invoke([\n    {\n        \"use\": \"component.image.reset\",\n        \"when\": {\n            \"any\": [\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"input.name\"\n                        },\n                        \"src\"\n                    ]\n                },\n                {\n                    \"eq\": [\n                        {\n                            \"get\": \"input.name\"\n                        },\n                        \"fallbackSrc\"\n                    ]\n                }\n            ]\n        }\n    }\n], { name, newValue, oldValue })\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "position": "relative",
+                    "display": "inline-block",
+                    "inline-size": "var(--component-image-width, auto)",
+                    "block-size": "var(--component-image-height, auto)",
+                    "aspect-ratio": "var(--component-image-aspect-ratio, auto)",
+                    "overflow": "hidden",
+                    "vertical-align": "middle"
+                },
+                ":host([data-variant=\"thumbnail\"])": {
+                    "inline-size": "var(--component-image-thumbnail-size, 40px)",
+                    "block-size": "var(--component-image-thumbnail-size, 40px)",
+                    "aspect-ratio": "1",
+                    "border": "var(--component-image-thumbnail-border, 1px solid var(--color-separator))",
+                    "border-radius": "var(--component-image-thumbnail-radius, var(--radius-sm, 6px))",
+                    "background": "var(--component-image-thumbnail-background, var(--color-surface-muted))"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"tiny\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-tiny-size, 20px)"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"xs\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-xs-size, 28px)"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"sm\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-sm-size, 32px)"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"md\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-md-size, 40px)"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"lg\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-lg-size, 56px)"
+                },
+                ":host([data-variant=\"thumbnail\"][data-size=\"xl\"])": {
+                    "--component-image-thumbnail-size": "var(--component-image-thumbnail-xl-size, 88px)"
+                },
+                "[part~=image],[part~=loading],[part~=fallback]": {
+                    "inline-size": "100%",
+                    "block-size": "100%"
+                },
+                "[part~=image]": {
+                    "display": "block",
+                    "object-fit": "var(--component-image-fit, cover)",
+                    "object-position": "var(--component-image-position, center)"
+                },
+                "[part~=image][data-pending=true]": {
+                    "position": "absolute",
+                    "inset": "0",
+                    "opacity": "0",
+                    "pointer-events": "none"
+                },
+                "[part~=loading],[part~=fallback]": {
+                    "display": "grid",
+                    "place-items": "center",
+                    "color": "var(--component-image-placeholder-color, var(--color-muted-foreground))",
+                    "background": "var(--component-image-placeholder-background, var(--color-surface-muted))"
+                },
+                "[part~=spinner]": {
+                    "inline-size": "var(--component-image-spinner-size, 18px)",
+                    "block-size": "var(--component-image-spinner-size, 18px)",
+                    "border": "2px solid currentColor",
+                    "border-inline-end-color": "transparent",
+                    "border-radius": "50%",
+                    "animation": "cb-image-spin 0.8s linear infinite"
+                },
+                "@keyframes cb-image-spin": {
+                    "to": {
+                        "transform": "rotate(360deg)"
+                    }
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "img",
+            "attributes": {
+                "part": "image",
+                "src": "{{state.activeSource}}",
+                "alt": "{{props.alt}}",
+                "loading": "{{computed.loading}}",
+                "decoding": "{{computed.decoding}}",
+                "data-pending": {
+                    "$when": {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "loaded"
+                        ]
+                    },
+                    "then": "false",
+                    "else": "true"
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "loaded"
+                        ]
+                    },
+                    "then": null,
+                    "else": "true"
+                }
+            },
+            "when": {
+                "truthy": {
+                    "get": "state.activeSource"
+                }
+            },
+            "events": {
+                "load": "onImageLoad",
+                "error": "onImageError"
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "loading",
+                "role": "status",
+                "aria-label": "{{props.loadingLabel}}"
+            },
+            "children": [
+                {
+                    "name": "span",
+                    "attributes": {
+                        "part": "spinner",
+                        "aria-hidden": "true"
+                    }
+                }
+            ],
+            "when": {
+                "eq": [
+                    {
+                        "get": "state.status"
+                    },
+                    "loading"
+                ]
+            }
+        },
+        {
+            "name": "span",
+            "attributes": {
+                "part": "fallback",
+                "role": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": "img",
+                    "else": null
+                },
+                "aria-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": "{{props.alt}}",
+                    "else": null
+                },
+                "aria-hidden": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.alt"
+                        }
+                    },
+                    "then": null,
+                    "else": "true"
+                },
+                "title": "{{props.errorLabel}}"
+            },
+            "children": [
+                {
+                    "name": "slot",
+                    "attributes": {
+                        "data-bfs-observe-slot": "fallback"
+                    }
+                },
+                {
+                    "name": "Icon",
+                    "attributes": {
+                        "part": "fallback-icon",
+                        "name": "{{props.fallbackIcon}}",
+                        "hidden": {
+                            "$when": {
+                                "truthy": {
+                                    "get": "slots.fallback"
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        },
+                        "aria-hidden": "true"
+                    }
+                }
+            ],
+            "when": {
+                "any": [
+                    {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "empty"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            {
+                                "get": "state.status"
+                            },
+                            "error"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "@beforesemicolon/cube",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "description": "Cube by Before Semicolon — a design system and library of accessible, themeable web components",
   "license": "BSD-3-Clause",
@@ -9,8 +9,7 @@
     "node": "^22.18.0 || >=24.11.0"
   },
   "publishConfig": {
-    "access": "public",
-    "tag": "latest"
+    "access": "public"
   },
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -259,6 +258,7 @@
     "./themes/*": "./dist/themes/*",
     "./icons/*": "./dist/icons/*",
     "./dist/*": "./dist/*",
+    "./site-builder": "./dist/site-builder/manifest.json",
     "./package.json": "./package.json",
     "./ai/*": "./ai/*",
     "./custom-elements.json": "./custom-elements.json"
@@ -272,6 +272,8 @@
     "dist/*-client.js",
     "dist/themes/*.css",
     "dist/themes/*.json",
+    "dist/site-builder/**/*.json",
+    "dist/site-builder/assets/*.js",
     "dist/icons/*.svg",
     "dist/icons/*.css",
     "README.md",
@@ -301,13 +303,19 @@
     "./dist/cjs/icons/registry.js",
     "./components/overlay/modal/renderer.ts",
     "./dist/esm/overlay/modal/renderer.js",
-    "./dist/cjs/overlay/modal/renderer.js"
+    "./dist/cjs/overlay/modal/renderer.js",
+    "./components/.cube-compiled/*.ts",
+    "./components/**/*Base.ts",
+    "./dist/esm/.cube-compiled/*.js",
+    "./dist/cjs/.cube-compiled/*.js",
+    "./dist/esm/**/*Base.js",
+    "./dist/cjs/**/*Base.js"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.contracts.json",
+    "typecheck": "tsc --noEmit --declaration false && tsc -p tsconfig.contracts.json",
     "test": "tsc -p tsconfig.unit.json && node --test .test-output/tests/*.spec.js",
-    "build": "tsx scripts/build.ts && npm run build:ai",
-    "build:package": "npm run typecheck && npm test && npm run build",
+    "build": "npm run generate:components && node --import tsx scripts/build.ts && npm run build:ai",
+    "build:package": "npm run build && npm run typecheck && npm test",
     "storybook": "storybook dev -p 6006",
     "start": "storybook dev -p 6006",
     "build:storybook": "storybook build",
@@ -319,14 +327,18 @@
     "test:exports": "tsx scripts/check-exports.ts",
     "test:pack": "tsx scripts/check-package.ts",
     "audit:runtime": "npm audit --omit=dev",
-    "verify:release": "npm run build:package && npm run test:exports && npm run build:storybook && npm run test:catalog && npm run build:docs && npm run test:browser && npm run audit:runtime && npm run test:pack",
+    "verify:release": "npm run build:package && npm run verify:site-builder && npm run test:exports && npm run build:storybook && npm run test:catalog && npm run build:docs && npm run test:browser && npm run audit:runtime && npm run test:pack",
     "prepare": "npm run build",
-    "prepack": "npm run build:package && npm run test:exports",
+    "prepack": "npm run build:package && npm run build:site-builder -- --release && npm run test:exports",
     "prepublishOnly": "npm run verify:release",
     "build:docs": "tsx scripts/build-docs.ts",
     "build:site": "npm run build && npm run build:docs && npm run build:storybook -- --output-dir website/playground",
     "preview:site": "tsx scripts/preview-site.ts",
-    "build:ai": "node --import tsx scripts/build-ai.ts"
+    "build:ai": "node --import tsx scripts/build-ai.ts",
+    "build:site-builder": "node --import tsx scripts/build-site-builder-library.ts",
+    "test:site-builder": "node --import tsx scripts/test-site-builder.ts",
+    "verify:site-builder": "npm run build:site-builder -- --release && npm run test:site-builder -- --release",
+    "generate:components": "node --import tsx scripts/generate-component-sources.ts"
   },
   "dependencies": {
     "@beforesemicolon/web-component": "^1.21.1",
@@ -339,7 +351,8 @@
     "@babel/parser": "^8.0.7",
     "@babel/types": "^8.0.6",
     "@beforesemicolon/builder": "^2.0.1",
-    "@beforesemicolon/site-builder": "^1.15.0",
+    "@beforesemicolon/cube-native-oracle": "npm:@beforesemicolon/cube@1.5.0",
+    "@beforesemicolon/site-builder": "1.19.0",
     "@playwright/test": "^1.64.1",
     "@storybook/addon-a11y": "^11.0.0",
     "@storybook/addon-docs": "^11.0.0",

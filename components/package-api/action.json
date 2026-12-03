@@ -1,0 +1,119 @@
+{
+  "modules": {
+    "action/button/ButtonBase.ts": {
+      "classes": [
+        [
+          "ButtonBase",
+          "cube-button-base.js"
+        ]
+      ],
+      "values": {
+        "ButtonBase": [
+          "action/button/ButtonBase.ts",
+          "ButtonBase"
+        ]
+      },
+      "css": false
+    },
+    "action/button/index.ts": {
+      "classes": [
+        [
+          "Button",
+          "cube-button.js"
+        ]
+      ],
+      "values": {
+        "Button": [
+          "action/button/index.ts",
+          "Button"
+        ],
+        "ButtonBase": [
+          "action/button/ButtonBase.ts",
+          "ButtonBase"
+        ]
+      },
+      "css": true
+    },
+    "action/button-group/ButtonGroupBase.ts": {
+      "classes": [
+        [
+          "ButtonGroupBase",
+          "cube-button-group-base.js"
+        ]
+      ],
+      "values": {
+        "ButtonGroupBase": [
+          "action/button-group/ButtonGroupBase.ts",
+          "ButtonGroupBase"
+        ]
+      },
+      "css": false
+    },
+    "action/button-group/index.ts": {
+      "classes": [
+        [
+          "ButtonGroup",
+          "cube-button-group.js"
+        ]
+      ],
+      "values": {
+        "ButtonGroup": [
+          "action/button-group/index.ts",
+          "ButtonGroup"
+        ],
+        "ButtonGroupBase": [
+          "action/button-group/ButtonGroupBase.ts",
+          "ButtonGroupBase"
+        ]
+      },
+      "css": true
+    },
+    "action/split-button/SplitButtonBase.ts": {
+      "classes": [
+        [
+          "SplitButtonBase",
+          "cube-split-button-base.js"
+        ]
+      ],
+      "values": {
+        "SplitButtonBase": [
+          "action/split-button/SplitButtonBase.ts",
+          "SplitButtonBase"
+        ]
+      },
+      "css": false
+    },
+    "action/split-button/index.ts": {
+      "classes": [
+        [
+          "SplitButton",
+          "cube-split-button.js"
+        ]
+      ],
+      "values": {
+        "SplitButton": [
+          "action/split-button/index.ts",
+          "SplitButton"
+        ],
+        "SplitButtonBase": [
+          "action/split-button/SplitButtonBase.ts",
+          "SplitButtonBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "action/index.d.ts": "export * from './button/index.js';\nexport * from './split-button/index.js';\nexport * from './button-group/index.js';\n",
+    "action/button/ButtonBase.d.ts": "import { FormControlBase, type FormControlProps, type FormRestoreValue } from '../../form/FormControlBase.js';\nexport interface ActionAccessibilityProps {\n    role?: string;\n    ariaHaspopup?: string;\n    ariaExpanded?: string;\n    ariaControls?: string;\n    ariaSelected?: string;\n    ariaCurrent?: string;\n    ariaChecked?: string;\n    ariaValuemin?: string;\n    ariaValuemax?: string;\n    ariaValuenow?: string;\n    ariaValuetext?: string;\n    ariaDescription?: string;\n    ariaKeyshortcuts?: string;\n}\nexport type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'inline';\nexport type ButtonIconOnlyBreakpoint = '' | 'sm' | 'md' | 'lg';\nexport interface ButtonProps extends FormControlProps<string>, ActionAccessibilityProps {\n    variant?: ButtonVariant;\n    loading?: boolean;\n    icon?: string;\n    iconSrc?: string;\n    iconOnly?: boolean;\n    iconOnlyAt?: ButtonIconOnlyBreakpoint;\n    wrap?: boolean;\n    pressed?: boolean;\n    type?: 'button' | 'submit' | 'reset';\n    indicator?: boolean;\n    indicatorLabel?: string;\n}\nexport declare abstract class ButtonBase<P extends ButtonProps = ButtonProps> extends FormControlBase<P> {\n    static observedAttributes: string[];\n    variant: ButtonProps['variant'];\n    loading: boolean;\n    icon: string;\n    iconSrc: string;\n    iconOnly: boolean;\n    iconOnlyAt: ButtonIconOnlyBreakpoint;\n    wrap: boolean;\n    pressed: boolean | undefined;\n    type: ButtonProps['type'];\n    value: string;\n    indicator: boolean;\n    indicatorLabel: string;\n    protected abstract actionElement(): HTMLButtonElement | HTMLAnchorElement | undefined;\n    protected fieldElement(): HTMLButtonElement | undefined;\n    protected captureValue(): string;\n    protected restoreValue(value: string | FormRestoreValue): void;\n    protected syncFormValue(): void;\n    protected get unavailable(): boolean;\n    focus(options?: FocusOptions): void;\n    click(): void;\n    toggle(): void;\n    protected activate(event: Event): void;\n}\n",
+    "action/button/base.d.ts": "export { ButtonBase } from './ButtonBase.js';\nexport type { ButtonProps, ButtonVariant } from './ButtonBase.js';\n",
+    "action/button/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ButtonBase } from './ButtonBase.js';\nimport { buttonView } from './view.js';\nexport declare class Button extends ButtonBase {\n    stylesheet: string;\n    protected view?: ReturnType<typeof buttonView>;\n    render(): Template;\n    protected mount(): void;\n    protected actionElement(): HTMLAnchorElement | HTMLButtonElement | undefined;\n    protected syncView(): void;\n}\nexport { ButtonBase };\nexport type { ButtonProps, ButtonVariant, ButtonIconOnlyBreakpoint, } from './ButtonBase.js';\n",
+    "action/button/view.d.ts": "import { type Template } from '../../core/runtime.js';\nimport type { ButtonBase, ButtonProps } from './ButtonBase.js';\nexport declare function buttonView<P extends ButtonProps>(host: ButtonBase<P>, activate: (event: Event) => void, tag?: 'button' | 'a', link?: {\n    href: () => string | null;\n    target: () => string;\n    download: () => string;\n}): {\n    root: Template;\n    readonly control: HTMLAnchorElement | HTMLButtonElement | undefined;\n    update: () => void;\n};\n",
+    "action/button-group/ButtonGroupBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ActionItem, type NormalizedItem } from '../../core/items.js';\nimport type { ButtonVariant } from '../button/ButtonBase.js';\nexport interface ButtonGroupProps extends ComponentProps {\n    items?: ActionItem[];\n    variant?: ButtonVariant;\n}\n/** A labeled collection of related actions, independent of its concrete button renderer. */\nexport declare abstract class ButtonGroupBase<P extends ButtonGroupProps = ButtonGroupProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[];\n    variant: ButtonVariant;\n    protected get actions(): NormalizedItem[];\n    protected activate(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "action/button-group/base.d.ts": "export { ButtonGroupBase } from './ButtonGroupBase.js';\n",
+    "action/button-group/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ButtonGroupBase } from './ButtonGroupBase.js';\nexport declare class ButtonGroup extends ButtonGroupBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ButtonGroupBase };\nexport type { ButtonGroupProps } from './ButtonGroupBase.js';\n",
+    "action/split-button/SplitButtonBase.d.ts": "import { DropdownBase, type DropdownProps } from '../../overlay/dropdown/DropdownBase.js';\nexport type SplitButtonProps = DropdownProps;\n/** Primary-action behavior layered on the shared dropdown state machine. */\nexport declare abstract class SplitButtonBase<P extends SplitButtonProps = SplitButtonProps> extends DropdownBase<P> {\n    protected activatePrimary(originalEvent: Event): void;\n}\n",
+    "action/split-button/base.d.ts": "export { SplitButtonBase } from './SplitButtonBase.js';\n",
+    "action/split-button/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SplitButtonBase } from './SplitButtonBase.js';\nexport declare class SplitButton extends SplitButtonBase {\n    stylesheet: string;\n    protected triggerElement(): HTMLElement | undefined;\n    protected popupElement(): HTMLElement | undefined;\n    render(): Template;\n}\nexport { SplitButtonBase };\nexport type { SplitButtonProps } from './SplitButtonBase.js';\n"
+  }
+}

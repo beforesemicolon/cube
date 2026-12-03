@@ -90,3 +90,42 @@ for (const orientation of ['vertical', 'horizontal', 'rtl'] as const) {
         await expect(previous).toBeHidden()
     })
 }
+
+test('scrolls to the nearest visible edge after keyed menu rows reorder', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-menu')))
+    await page.evaluate(() => {
+        const host = document.createElement('cb-menu')
+        host.id = 'reordered-menu'
+        host.style.cssText = 'display:block;width:240px;height:98px'
+        const links = Array.from({ length: 8 }, (_, index) => ({
+            id: String(index), label: `Workspace ${index}`, href: '/workspace/' + index,
+        }))
+        Object.assign(host, { stacked: true, scrollControls: true, items: links })
+        document.querySelector('#fixture')?.append(host)
+    })
+    const host = page.locator('#reordered-menu')
+    const items = host.locator('[data-roving-item]')
+    await expect(items).toHaveCount(8)
+    await host.evaluate((node) => {
+        const menu = node as HTMLElement & { items: unknown[] }
+        menu.items = [...menu.items.slice(4), ...menu.items.slice(0, 4)]
+    })
+    await expect(items.first()).toHaveAttribute('aria-label', 'Workspace 4')
+    const menu = host.getByRole('menu')
+    const next = host.getByRole('button', { name: 'Scroll to next menu items' })
+    const previous = host.getByRole('button', { name: 'Scroll to previous menu items' })
+    const expectedOffset = await menu.evaluate((node) => {
+        const viewportEnd = node.getBoundingClientRect().top + node.clientHeight
+        const next = [...node.querySelectorAll('[part~="item"]')].find(
+            (row) => row.getBoundingClientRect().bottom > viewportEnd + 1
+        )
+        return Math.round((next?.getBoundingClientRect().bottom ?? viewportEnd) - viewportEnd)
+    })
+    expect(expectedOffset).toBeGreaterThan(0)
+    await next.click()
+    await expect.poll(() => menu.evaluate((node) => node.scrollTop)).toBe(expectedOffset)
+    await previous.click()
+    await expect.poll(() => menu.evaluate((node) => node.scrollTop)).toBe(0)
+})

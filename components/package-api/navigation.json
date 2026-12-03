@@ -1,0 +1,284 @@
+{
+  "modules": {
+    "navigation/ChoiceGroupBase.ts": {
+      "classes": [
+        [
+          "ChoiceGroupBase",
+          "cube-choice-group-base.js"
+        ]
+      ],
+      "values": {
+        "ChoiceGroupBase": [
+          "navigation/ChoiceGroupBase.ts",
+          "ChoiceGroupBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/breadcrumb/BreadcrumbBase.ts": {
+      "classes": [
+        [
+          "BreadcrumbBase",
+          "cube-breadcrumb-base.js"
+        ]
+      ],
+      "values": {
+        "BreadcrumbBase": [
+          "navigation/breadcrumb/BreadcrumbBase.ts",
+          "BreadcrumbBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/breadcrumb/index.ts": {
+      "classes": [
+        [
+          "Breadcrumb",
+          "cube-breadcrumb.js"
+        ]
+      ],
+      "values": {
+        "Breadcrumb": [
+          "navigation/breadcrumb/index.ts",
+          "Breadcrumb"
+        ],
+        "BreadcrumbBase": [
+          "navigation/breadcrumb/BreadcrumbBase.ts",
+          "BreadcrumbBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/link/LinkBase.ts": {
+      "classes": [
+        [
+          "LinkBase",
+          "cube-link-base.js"
+        ]
+      ],
+      "values": {
+        "LinkBase": [
+          "navigation/link/LinkBase.ts",
+          "LinkBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/link/index.ts": {
+      "classes": [
+        [
+          "Link",
+          "cube-link.js"
+        ]
+      ],
+      "values": {
+        "Link": [
+          "navigation/link/index.ts",
+          "Link"
+        ],
+        "LinkBase": [
+          "navigation/link/LinkBase.ts",
+          "LinkBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/menu/MenuBase.ts": {
+      "classes": [
+        [
+          "MenuBase",
+          "cube-menu-base.js"
+        ]
+      ],
+      "values": {
+        "MenuBase": [
+          "navigation/menu/MenuBase.ts",
+          "MenuBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/menu/index.ts": {
+      "classes": [
+        [
+          "Menu",
+          "cube-menu.js"
+        ]
+      ],
+      "values": {
+        "Menu": [
+          "navigation/menu/index.ts",
+          "Menu"
+        ],
+        "MenuBase": [
+          "navigation/menu/MenuBase.ts",
+          "MenuBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/pagination/PaginationBase.ts": {
+      "classes": [
+        [
+          "PaginationBase",
+          "cube-pagination-base.js"
+        ]
+      ],
+      "values": {
+        "PaginationBase": [
+          "navigation/pagination/PaginationBase.ts",
+          "PaginationBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/pagination/index.ts": {
+      "classes": [
+        [
+          "Pagination",
+          "cube-pagination.js"
+        ]
+      ],
+      "values": {
+        "Pagination": [
+          "navigation/pagination/index.ts",
+          "Pagination"
+        ],
+        "PaginationBase": [
+          "navigation/pagination/PaginationBase.ts",
+          "PaginationBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/progress-steps/ProgressStepsBase.ts": {
+      "classes": [
+        [
+          "ProgressStepsBase",
+          "cube-progress-steps-base.js"
+        ]
+      ],
+      "values": {
+        "ProgressStepsBase": [
+          "navigation/progress-steps/ProgressStepsBase.ts",
+          "ProgressStepsBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/progress-steps/index.ts": {
+      "classes": [
+        [
+          "ProgressSteps",
+          "cube-progress-steps.js"
+        ]
+      ],
+      "values": {
+        "ProgressSteps": [
+          "navigation/progress-steps/index.ts",
+          "ProgressSteps"
+        ],
+        "ProgressStepsBase": [
+          "navigation/progress-steps/ProgressStepsBase.ts",
+          "ProgressStepsBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/segmented-control/SegmentedControlBase.ts": {
+      "classes": [
+        [
+          "SegmentedControlBase",
+          "cube-segmented-control-base.js"
+        ]
+      ],
+      "values": {
+        "SegmentedControlBase": [
+          "navigation/segmented-control/SegmentedControlBase.ts",
+          "SegmentedControlBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/segmented-control/index.ts": {
+      "classes": [
+        [
+          "SegmentedControl",
+          "cube-segmented-control.js"
+        ]
+      ],
+      "values": {
+        "SegmentedControl": [
+          "navigation/segmented-control/index.ts",
+          "SegmentedControl"
+        ],
+        "SegmentedControlBase": [
+          "navigation/segmented-control/SegmentedControlBase.ts",
+          "SegmentedControlBase"
+        ]
+      },
+      "css": true
+    },
+    "navigation/tabs/TabsBase.ts": {
+      "classes": [
+        [
+          "TabsBase",
+          "cube-tabs-base.js"
+        ]
+      ],
+      "values": {
+        "TabsBase": [
+          "navigation/tabs/TabsBase.ts",
+          "TabsBase"
+        ]
+      },
+      "css": false
+    },
+    "navigation/tabs/index.ts": {
+      "classes": [
+        [
+          "Tabs",
+          "cube-tabs.js"
+        ]
+      ],
+      "values": {
+        "Tabs": [
+          "navigation/tabs/index.ts",
+          "Tabs"
+        ],
+        "TabsBase": [
+          "navigation/tabs/TabsBase.ts",
+          "TabsBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "navigation/ChoiceGroupBase.d.ts": "import { Component, type ComponentProps } from '../core/Component.js';\nimport { type ActionItem, type NormalizedItem } from '../core/items.js';\nexport interface ChoiceGroupProps extends ComponentProps {\n    items?: ActionItem[];\n    value?: string;\n    stacked?: boolean;\n}\n/** Single-selection behavior shared by segmented controls and tabs. */\nexport declare abstract class ChoiceGroupBase<P extends ChoiceGroupProps = ChoiceGroupProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[];\n    value: string;\n    stacked: boolean;\n    protected get navigationAxis(): 'horizontal' | 'vertical';\n    protected get choices(): NormalizedItem[];\n    protected choose(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "navigation/index.d.ts": "export * from './link/index.js';\nexport * from './segmented-control/index.js';\nexport * from './tabs/index.js';\nexport * from './breadcrumb/index.js';\nexport * from './menu/index.js';\nexport * from './pagination/index.js';\nexport * from './progress-steps/index.js';\n",
+    "navigation/breadcrumb/BreadcrumbBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ActionItem, type NormalizedItem } from '../../core/items.js';\nexport interface BreadcrumbProps extends ComponentProps {\n    items?: ActionItem[];\n    maxItems?: number;\n    expandLabel?: string;\n}\n/** Breadcrumb normalization and navigation events without choosing link rendering. */\nexport declare abstract class BreadcrumbBase<P extends BreadcrumbProps = BreadcrumbProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[];\n    maxItems: number;\n    expandLabel: string;\n    private readonly expandedState;\n    protected get expanded(): boolean;\n    protected set expanded(value: boolean);\n    protected get crumbs(): NormalizedItem[];\n    protected visibleCrumbs: () => Array<NormalizedItem | 'ellipsis'>;\n    protected navigate(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "navigation/breadcrumb/base.d.ts": "export { BreadcrumbBase } from './BreadcrumbBase.js';\n",
+    "navigation/breadcrumb/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { BreadcrumbBase } from './BreadcrumbBase.js';\nexport declare class Breadcrumb extends BreadcrumbBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { BreadcrumbBase };\nexport type { BreadcrumbProps } from './BreadcrumbBase.js';\n",
+    "navigation/link/LinkBase.d.ts": "import { ButtonBase, type ButtonProps } from '../../action/button/ButtonBase.js';\nexport type LinkProps = Omit<ButtonProps, 'pressed'> & {\n    href?: string;\n    target?: string;\n    download?: string;\n};\nexport declare abstract class LinkBase extends ButtonBase<LinkProps> {\n    static observedAttributes: string[];\n    href: string;\n    target: string;\n    download: string;\n    variant: ButtonProps['variant'];\n    protected activate(event: Event): void;\n}\n",
+    "navigation/link/base.d.ts": "export { LinkBase } from './LinkBase.js';\n",
+    "navigation/link/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { LinkBase } from './LinkBase.js';\nexport declare class Link extends LinkBase {\n    config: {\n        delegatesFocus: boolean;\n    };\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected actionElement(): HTMLAnchorElement | HTMLButtonElement | undefined;\n    protected syncView(): void;\n}\nexport { LinkBase };\nexport type { LinkProps } from './LinkBase.js';\n",
+    "navigation/menu/MenuBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport { type ActionItem, type NormalizedItem } from '../../core/items.js';\nexport type MenuVariant = 'icon' | 'label' | 'both';\nexport interface BaseMenuProps extends ComponentProps {\n    items?: ActionItem[];\n    loop?: boolean;\n    gap?: string;\n    active?: string;\n    variant?: MenuVariant;\n    stacked?: boolean;\n}\nexport interface MenuProps extends BaseMenuProps {\n    scrollControls?: boolean;\n}\n/** Menu item normalization and activation without choosing popup or inline rendering. */\nexport declare abstract class MenuBase<P extends BaseMenuProps = BaseMenuProps> extends Component<P> {\n    static observedAttributes: string[];\n    items: ActionItem[];\n    loop: boolean;\n    gap: string;\n    active: string;\n    variant: MenuVariant;\n    stacked: boolean;\n    get normalizedItems(): NormalizedItem[];\n    resolvedMenuLabel: () => string;\n    protected activate(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "navigation/menu/base.d.ts": "export { MenuBase } from './MenuBase.js';\nexport type { MenuProps, MenuVariant } from './MenuBase.js';\n",
+    "navigation/menu/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { MenuBase, type MenuProps } from './MenuBase.js';\nexport declare class Menu extends MenuBase<MenuProps> {\n    static observedAttributes: string[];\n    scrollControls: boolean;\n    stylesheet: string;\n    private view?;\n    private scrollControlsView?;\n    render(): Template;\n    private scrollToHiddenItem;\n    protected syncView(): void;\n    focus(options?: FocusOptions): void;\n}\nexport { MenuBase };\nexport type { MenuProps, MenuVariant } from './MenuBase.js';\nexport type { ActionItem } from '../../core/items.js';\n",
+    "navigation/menu/scroll-controls.d.ts": "type Direction = -1 | 1;\n/** Owns the overflow controls for an inline menu, not its item selection. */\nexport declare class MenuScrollControls {\n    private frame;\n    private menu;\n    private previous;\n    private next;\n    private vertical;\n    private enabled;\n    private focusItem;\n    private resizeObserver?;\n    private mutationObserver?;\n    private frameRequest?;\n    constructor(frame: HTMLElement, menu: HTMLElement, previous: () => HTMLElement | undefined, next: () => HTMLElement | undefined, vertical: () => boolean, enabled: () => boolean, focusItem: () => void);\n    mount(): () => void;\n    refresh(): void;\n    private stopObserving;\n    schedule: () => void;\n    reveal(direction: Direction): void;\n    private observeSizes;\n    private axis;\n    private extent;\n    private viewport;\n    private offset;\n    private bounds;\n    private update;\n}\nexport {};\n",
+    "navigation/menu/view.d.ts": "import { type Template } from '../../core/runtime.js';\nimport type { BaseMenuProps, MenuBase } from './MenuBase.js';\nexport interface MenuView {\n    root: Template;\n    menu?: HTMLElement;\n    update(): void;\n    focusFirst(): void;\n    focusCurrent(): void;\n}\nexport declare function createMenuView<P extends BaseMenuProps>(host: MenuBase<P>, onActivate: (item: MenuBase['normalizedItems'][number], event: Event) => void): MenuView;\n",
+    "navigation/pagination/PaginationBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface PaginationProps extends ComponentProps {\n    page?: number;\n    totalPages?: number;\n    siblings?: number;\n    previousLabel?: string;\n    nextLabel?: string;\n    pageLabel?: string;\n}\n/** Page-range calculation and cancelable selection behavior. */\nexport declare abstract class PaginationBase<P extends PaginationProps = PaginationProps> extends Component<P> {\n    static observedAttributes: string[];\n    page: number;\n    totalPages: number;\n    siblings: number;\n    previousLabel: string;\n    nextLabel: string;\n    pageLabel: string;\n    protected labelForPage(page: number): string;\n    protected get currentPage(): number;\n    protected get pageCount(): number;\n    protected get pages(): Array<number | 'ellipsis'>;\n    protected selectPage(page: number, originalEvent: Event): void;\n}\n",
+    "navigation/pagination/base.d.ts": "export { PaginationBase } from './PaginationBase.js';\n",
+    "navigation/pagination/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PaginationBase } from './PaginationBase.js';\nexport declare class Pagination extends PaginationBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { PaginationBase };\nexport type { PaginationProps } from './PaginationBase.js';\n",
+    "navigation/progress-steps/ProgressStepsBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ProgressStepsVariant = 'dots' | 'lines';\nexport interface ProgressStepsProps extends ComponentProps {\n    variant?: ProgressStepsVariant;\n    totalSteps?: number;\n    activeIndex?: number;\n    lastReachableIndex?: number;\n    stepLabel?: string;\n    stepLabels?: readonly string[];\n}\nexport interface ProgressStepsClickDetail {\n    /** Zero-based index of the activated step. */\n    index: number;\n    originalEvent: MouseEvent;\n}\n/** A controlled step indicator. Consumers decide whether to change the active step. */\nexport declare abstract class ProgressStepsBase extends Component<ProgressStepsProps> {\n    static observedAttributes: string[];\n    variant: ProgressStepsVariant;\n    totalSteps: number;\n    activeIndex: number;\n    lastReachableIndex: number;\n    stepLabel: string;\n    stepLabels: readonly string[];\n    protected get stepCount(): number;\n    protected get currentIndex(): number;\n    protected get indices(): number[];\n    protected labelForStep(index: number): string;\n    protected isStepDisabled(index: number): boolean;\n    protected progressName: () => string;\n    protected progressVariant: () => ProgressStepsVariant;\n    protected activateStep(index: number, event: Event): void;\n}\n",
+    "navigation/progress-steps/base.d.ts": "export { ProgressStepsBase } from './ProgressStepsBase.js';\nexport type { ProgressStepsClickDetail, ProgressStepsProps, ProgressStepsVariant } from './ProgressStepsBase.js';\n",
+    "navigation/progress-steps/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ProgressStepsBase } from './ProgressStepsBase.js';\nexport declare class ProgressSteps extends ProgressStepsBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ProgressStepsBase };\nexport type { ProgressStepsClickDetail, ProgressStepsProps, ProgressStepsVariant } from './ProgressStepsBase.js';\n",
+    "navigation/segmented-control/SegmentedControlBase.d.ts": "import { ChoiceGroupBase, type ChoiceGroupProps } from '../ChoiceGroupBase.js';\nimport type { ActionItem, NormalizedItem } from '../../core/items.js';\nexport type IconOnlyBreakpoint = '' | 'sm' | 'md' | 'lg';\nexport interface SegmentedItem extends ActionItem {\n    closable?: boolean;\n}\nexport interface SegmentedControlProps extends Omit<ChoiceGroupProps, 'items'> {\n    items?: SegmentedItem[];\n    closeLabel?: string;\n    iconOnly?: boolean;\n    iconOnlyAt?: IconOnlyBreakpoint;\n    allowEmpty?: boolean;\n    multiple?: boolean;\n    values?: string[];\n}\n/** Headless single- or multiple-selection model for compact related values. */\nexport declare abstract class SegmentedControlBase<P extends SegmentedControlProps = SegmentedControlProps> extends ChoiceGroupBase<P> {\n    static observedAttributes: string[];\n    items: SegmentedItem[];\n    closeLabel: string;\n    iconOnly: boolean;\n    iconOnlyAt: IconOnlyBreakpoint;\n    protected get normalizedIconOnlyBreakpoint(): IconOnlyBreakpoint;\n    /** Allow activating the current choice again to clear it. Opt-in. */\n    allowEmpty: boolean;\n    /** Multiple mode uses values; change includes the activated value and values. */\n    multiple: boolean;\n    values: string[];\n    protected selectedValues(): string[];\n    protected closeSegment(item: NormalizedItem, originalEvent: Event): boolean;\n    protected choose(item: NormalizedItem, originalEvent: Event): void;\n}\n",
+    "navigation/segmented-control/base.d.ts": "export { SegmentedControlBase } from './SegmentedControlBase.js';\nexport type { SegmentedControlProps, SegmentedItem, IconOnlyBreakpoint } from './SegmentedControlBase.js';\n",
+    "navigation/segmented-control/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { SegmentedControlBase } from './SegmentedControlBase.js';\nexport declare class SegmentedControl extends SegmentedControlBase {\n    stylesheet: string;\n    private readonly roving;\n    private selected;\n    private checked;\n    private focusable;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { SegmentedControlBase };\nexport type { SegmentedControlProps, SegmentedItem, IconOnlyBreakpoint, } from './SegmentedControlBase.js';\n",
+    "navigation/tabs/TabsBase.d.ts": "import { ChoiceGroupBase, type ChoiceGroupProps } from '../ChoiceGroupBase.js';\nimport type { ActionItem } from '../../core/items.js';\nimport type { Template } from '../../core/runtime.js';\nexport interface TabItem extends ActionItem {\n    closable?: boolean;\n    dirty?: boolean;\n    renderItem?: () => Template | Node;\n}\nexport interface TabsProps extends Omit<ChoiceGroupProps, 'items'> {\n    items?: TabItem[];\n    activation?: 'automatic' | 'manual';\n    closeLabel?: string;\n    fill?: boolean;\n}\n/** Headless tab selection and activation policy. */\nexport declare abstract class TabsBase<P extends TabsProps = TabsProps> extends ChoiceGroupBase<P> {\n    static observedAttributes: string[];\n    items: TabItem[];\n    activation: TabsProps['activation'];\n    closeLabel: string;\n    fill: boolean;\n    protected closeTab(item: TabItem, originalEvent: Event): boolean;\n}\n",
+    "navigation/tabs/base.d.ts": "export { TabsBase } from './TabsBase.js';\n",
+    "navigation/tabs/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { TabsBase } from './TabsBase.js';\nexport declare class Tabs extends TabsBase {\n    stylesheet: string;\n    private readonly roving;\n    private selected;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { TabsBase };\nexport type { TabsProps, TabItem } from './TabsBase.js';\n"
+  }
+}

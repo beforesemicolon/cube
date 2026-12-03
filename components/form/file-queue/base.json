@@ -1,0 +1,133 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileQueueBase",
+    "extends": "BaseComponent",
+    "description": "Controlled queued file rows and Blob preview ownership.",
+    "props": {
+        "accept": {
+            "type": "string",
+            "default": "*/*"
+        },
+        "fileLabel": {
+            "type": "string",
+            "default": "Choose files"
+        },
+        "fileRequirements": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": "No files in the queue"
+        },
+        "removeLabel": {
+            "type": "string",
+            "default": "Remove {file}"
+        },
+        "progressLabel": {
+            "type": "string",
+            "default": "Uploading {file}"
+        },
+        "pendingLabel": {
+            "type": "string",
+            "default": "Pending"
+        },
+        "completeLabel": {
+            "type": "string",
+            "default": "Complete"
+        },
+        "failureLabel": {
+            "type": "string",
+            "default": "Upload failed"
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": []
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": true
+        },
+        "pickerEnabled": {
+            "type": "boolean",
+            "default": true
+        },
+        "pickerPresentation": {
+            "type": "enum",
+            "options": [
+                "button",
+                "dropzone"
+            ],
+            "default": "button"
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-file-queue-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_filePreviewUrls",
+                        "kind": "field",
+                        "value": "new Map()"
+                    },
+                    {
+                        "name": "_releaseFilePreviews",
+                        "parameters": [
+                            "keep = new Set()"
+                        ],
+                        "body": "\n        for (const [file,url] of this._filePreviewUrls) if (!keep.has(file)) {\n            URL.revokeObjectURL(url); this._filePreviewUrls.delete(file)\n        }\n    "
+                    },
+                    {
+                        "name": "_fileQueueItems",
+                        "parameters": [],
+                        "body": "\n        const items = this.props.items(), ids = new Set()\n        return Array.isArray(items) ? items.filter(item => {\n            if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) return false\n            ids.add(item.id); return true\n        }) : []\n    "
+                    },
+                    {
+                        "name": "_fileQueueRows",
+                        "parameters": [],
+                        "body": "\n        const items = this._fileQueueItems()\n        this._releaseFilePreviews(new Set(items.map(item => item.file)))\n        const image = 'apng avif bmp gif ico jfif jpeg jpg png svg webp'.split(' ')\n        const icons = [\n            ['file-earmark-pdf','pdf'],['file-earmark-text','doc docx odt pages rtf txt log'],\n            ['table','csv numbers ods tsv xls xlsx xlsm'],['palette','ai eps fig indd psb psd sketch xd'],\n            ['archive','7z bz2 gz rar tar tgz xz zip'],['file-audio','aac aiff flac m4a mp3 ogg opus wav'],\n            ['file-video','avi m4v mkv mov mp4 mpeg mpg ogv webm'],\n            ['file-earmark-code','c cpp css go h htm html java js json jsx md mjs php py rb rs sh sql ts tsx xml yaml yml'],\n            ['file-presentation','key odp ppt pptx'],['image',image.join(' ')+' dng heic heif raw tif tiff']\n        ]\n        const mime = ['image/apng','image/avif','image/bmp','image/gif','image/jpeg','image/png','image/svg+xml','image/vnd.microsoft.icon','image/webp','image/x-icon']\n        const extension = name => /\\.([a-z0-9]+)$/i.exec(String(name??'').trim())?.[1]?.toLowerCase() ?? ''\n        const iconFor = suffix => icons.find(([,values]) => values.split(' ').includes(suffix))?.[0]\n        const text = value => ['string','number','boolean'].includes(typeof value) ? String(value) : ''\n        return items.map(item => {\n            const name = item.name || item.file?.name || item.id\n            const filename = item.file?.name || item.name\n            const suffix = extension(filename)\n            const progress = typeof item.progress === 'number' && Number.isFinite(item.progress)\n                ? Math.max(0,Math.min(100,item.progress)) : null\n            let source = ''\n            if (typeof item.thumbnail === 'string' && item.thumbnail.trim()) try {\n                const url = new URL(item.thumbnail,this.baseURI), known = extension(url.pathname)\n                if (['http:','https:'].includes(url.protocol) && (!known ||\n                    !(iconFor(known) || known === suffix) || image.includes(known))) source = url.href\n            } catch {}\n            if (!source && item.file instanceof File && typeof URL.createObjectURL === 'function' &&\n                (suffix && iconFor(suffix) ? image.includes(suffix) : mime.includes(item.file.type.toLowerCase()))) {\n                source = this._filePreviewUrls.get(item.file)\n                if (!source) { source = URL.createObjectURL(item.file); this._filePreviewUrls.set(item.file,source) }\n            }\n            return {id:item.id,name,source,icon:item.icon || iconFor(extension(name)) || 'file',\n                status:item.status ?? 'pending', progress:progress ?? 0, indeterminate:progress === null,\n                removable:item.removable !== false, error:item.error || this.props.failureLabel(),\n                removeLabel:text(this.props.removeLabel()).replaceAll('{file}',name),\n                progressLabel:text(this.props.progressLabel()).replaceAll('{file}',name)}\n        })\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"queue\": {\n        \"op\": \"file-queue-rows\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"label\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    },\n    \"picker\": {\n        \"op\": \"boolean-attribute\",\n        \"value\": {\n            \"get\": \"props.pickerEnabled\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n        const stopFileQueue = effect(() => this._releaseFilePreviews(new Set(this._fileQueueItems().map(item => item.file))))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n            stopFileQueue(); this._releaseFilePreviews()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "filesrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "removerequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "dependencies": {
+        "localSources": {
+            "img-src": [
+                "blob:"
+            ]
+        }
+    }
+}

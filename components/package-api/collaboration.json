@@ -1,0 +1,192 @@
+{
+  "modules": {
+    "collaboration/activity-feed/ActivityFeedBase.ts": {
+      "classes": [
+        [
+          "ActivityFeedBase",
+          "cube-activity-feed-base.js"
+        ]
+      ],
+      "values": {
+        "ActivityFeedBase": [
+          "collaboration/activity-feed/ActivityFeedBase.ts",
+          "ActivityFeedBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/activity-feed/index.ts": {
+      "classes": [
+        [
+          "ActivityFeed",
+          "cube-activity-feed.js"
+        ]
+      ],
+      "values": {
+        "ActivityFeed": [
+          "collaboration/activity-feed/index.ts",
+          "ActivityFeed"
+        ],
+        "ActivityFeedBase": [
+          "collaboration/activity-feed/ActivityFeedBase.ts",
+          "ActivityFeedBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/comment-pin/CommentPinBase.ts": {
+      "classes": [
+        [
+          "CommentPinBase",
+          "cube-comment-pin-base.js"
+        ]
+      ],
+      "values": {
+        "CommentPinBase": [
+          "collaboration/comment-pin/CommentPinBase.ts",
+          "CommentPinBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/comment-pin/index.ts": {
+      "classes": [
+        [
+          "CommentPin",
+          "cube-comment-pin.js"
+        ]
+      ],
+      "values": {
+        "CommentPin": [
+          "collaboration/comment-pin/index.ts",
+          "CommentPin"
+        ],
+        "CommentPinBase": [
+          "collaboration/comment-pin/CommentPinBase.ts",
+          "CommentPinBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/comment-thread/CommentThreadBase.ts": {
+      "classes": [
+        [
+          "CommentThreadBase",
+          "cube-comment-thread-base.js"
+        ]
+      ],
+      "values": {
+        "CommentThreadBase": [
+          "collaboration/comment-thread/CommentThreadBase.ts",
+          "CommentThreadBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/comment-thread/index.ts": {
+      "classes": [
+        [
+          "CommentThread",
+          "cube-comment-thread.js"
+        ]
+      ],
+      "values": {
+        "CommentThread": [
+          "collaboration/comment-thread/index.ts",
+          "CommentThread"
+        ],
+        "CommentThreadBase": [
+          "collaboration/comment-thread/CommentThreadBase.ts",
+          "CommentThreadBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/presence/PresenceBase.ts": {
+      "classes": [
+        [
+          "PresenceBase",
+          "cube-presence-base.js"
+        ]
+      ],
+      "values": {
+        "PresenceBase": [
+          "collaboration/presence/PresenceBase.ts",
+          "PresenceBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/presence/index.ts": {
+      "classes": [
+        [
+          "Presence",
+          "cube-presence.js"
+        ]
+      ],
+      "values": {
+        "Presence": [
+          "collaboration/presence/index.ts",
+          "Presence"
+        ],
+        "PresenceBase": [
+          "collaboration/presence/PresenceBase.ts",
+          "PresenceBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/remote-cursor/RemoteCursorBase.ts": {
+      "classes": [
+        [
+          "RemoteCursorBase",
+          "cube-remote-cursor-base.js"
+        ]
+      ],
+      "values": {
+        "RemoteCursorBase": [
+          "collaboration/remote-cursor/RemoteCursorBase.ts",
+          "RemoteCursorBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/remote-cursor/index.ts": {
+      "classes": [
+        [
+          "RemoteCursor",
+          "cube-remote-cursor.js"
+        ]
+      ],
+      "values": {
+        "RemoteCursor": [
+          "collaboration/remote-cursor/index.ts",
+          "RemoteCursor"
+        ],
+        "RemoteCursorBase": [
+          "collaboration/remote-cursor/RemoteCursorBase.ts",
+          "RemoteCursorBase"
+        ]
+      },
+      "css": true
+    }
+  },
+  "declarations": {
+    "collaboration/index.d.ts": "export * from './presence/index.js';\nexport * from './remote-cursor/index.js';\nexport * from './comment-pin/index.js';\nexport * from './comment-thread/index.js';\nexport * from './activity-feed/index.js';\n",
+    "collaboration/activity-feed/ActivityFeedBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { Template } from '../../core/runtime.js';\nexport interface ActivityFeedItem {\n    id: string;\n    actor?: string;\n    avatarSrc?: string;\n    initials?: string;\n    timestamp?: string;\n    timestampLabel?: string;\n    description?: string;\n    renderDescription?: () => Template | Node | string;\n}\nexport interface ActivityFeedProps extends ComponentProps {\n    items?: readonly ActivityFeedItem[];\n    emptyLabel?: string;\n}\n/** An ordered, read-only stream of activity supplied by the application. */\nexport declare abstract class ActivityFeedBase extends Component<ActivityFeedProps> {\n    static observedAttributes: string[];\n    items: readonly ActivityFeedItem[];\n    emptyLabel: string;\n    protected activityItems: () => readonly ActivityFeedItem[];\n    protected hasItems: () => boolean;\n}\n",
+    "collaboration/activity-feed/base.d.ts": "export { ActivityFeedBase } from './ActivityFeedBase.js';\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
+    "collaboration/activity-feed/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ActivityFeedBase } from './ActivityFeedBase.js';\nexport declare class ActivityFeed extends ActivityFeedBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ActivityFeedBase };\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
+    "collaboration/comment-pin/CommentPinBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentPinProps extends ComponentProps {\n}\n/** Headless behavior for the Comment pin component. */\nexport declare abstract class CommentPinBase extends Component<CommentPinProps> {\n    readonly componentName = \"comment-pin\";\n    readonly componentKind: StudioKind;\n}\n",
+    "collaboration/comment-pin/base.d.ts": "export { CommentPinBase } from './CommentPinBase.js';\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
+    "collaboration/comment-pin/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentPinBase } from './CommentPinBase.js';\nexport declare class CommentPin extends CommentPinBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentPinBase };\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
+    "collaboration/comment-thread/CommentThreadBase.d.ts": "import { CollectionBase, type CollectionProps } from '../../data-display/CollectionBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentThreadProps extends CollectionProps {\n}\n/** Headless behavior for the Comment thread component. */\nexport declare abstract class CommentThreadBase extends CollectionBase<CommentThreadProps> {\n    readonly componentName = \"comment-thread\";\n    readonly componentKind: StudioKind;\n}\n",
+    "collaboration/comment-thread/base.d.ts": "export { CommentThreadBase } from './CommentThreadBase.js';\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
+    "collaboration/comment-thread/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentThreadBase } from './CommentThreadBase.js';\nexport declare class CommentThread extends CommentThreadBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentThreadBase };\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
+    "collaboration/presence/PresenceBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { AvatarStatus } from '../../data-display/avatar/AvatarBase.js';\nexport interface PresenceItem {\n    id: string;\n    label: string;\n    accessibleLabel?: string;\n    description?: string;\n    src?: string;\n    initials?: string;\n    color?: string;\n    status?: AvatarStatus;\n    statusLabel?: string;\n    disabled?: boolean;\n    removable?: boolean;\n    removeLabel?: string;\n}\nexport interface PresenceSelectionDetail {\n    readonly item: PresenceItem;\n    readonly value: string;\n    readonly originalEvent?: Event;\n}\nexport interface PresenceProps extends ComponentProps {\n    items?: readonly PresenceItem[];\n    maxVisible?: number;\n    summary?: string;\n    overflowLabel?: string;\n    emptyLabel?: string;\n    selection?: boolean;\n    choices?: readonly PresenceItem[];\n    addLabel?: string;\n    removeLabel?: string;\n}\n/** Headless collaborator-list behavior shared by Presence renderers. */\nexport declare abstract class PresenceBase extends Component<PresenceProps> {\n    static observedAttributes: string[];\n    items: readonly PresenceItem[];\n    maxVisible: number;\n    summary: string;\n    overflowLabel: string;\n    emptyLabel: string;\n    selection: boolean;\n    choices: readonly PresenceItem[];\n    addLabel: string;\n    removeLabel: string;\n    get presenceItems(): readonly PresenceItem[];\n    get visibleItems(): readonly PresenceItem[];\n    get hiddenItems(): readonly PresenceItem[];\n    get summaryText(): string;\n    get emptyText(): string;\n    get presenceLabel(): string;\n    overflowText(count?: number): string;\n    protected availableChoices: () => readonly PresenceItem[];\n    protected canRemove(item: PresenceItem): boolean;\n    protected itemRemoveLabel(item: PresenceItem): string;\n    addChoice(id: string, originalEvent?: Event): boolean;\n    removeSelection(id: string, originalEvent?: Event): boolean;\n    activate(item: PresenceItem, originalEvent?: Event): boolean;\n    activateOverflow(originalEvent?: Event): boolean;\n}\n",
+    "collaboration/presence/base.d.ts": "export { PresenceBase } from './PresenceBase.js';\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",
+    "collaboration/presence/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PresenceBase } from './PresenceBase.js';\nexport declare class Presence extends PresenceBase {\n    stylesheet: string;\n    render(): Template;\n    private presenceList;\n    private selectionList;\n    private addPickerLabel;\n    private noEnabledChoices;\n    private pickerItems;\n    private pickerRow;\n}\nexport { PresenceBase };\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",
+    "collaboration/remote-cursor/RemoteCursorBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface RemoteCursorProps extends ComponentProps {\n}\n/** Headless behavior for the Remote cursor component. */\nexport declare abstract class RemoteCursorBase extends Component<RemoteCursorProps> {\n    readonly componentName = \"remote-cursor\";\n    readonly componentKind: StudioKind;\n}\n",
+    "collaboration/remote-cursor/base.d.ts": "export { RemoteCursorBase } from './RemoteCursorBase.js';\nexport type { RemoteCursorProps } from './RemoteCursorBase.js';\n",
+    "collaboration/remote-cursor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RemoteCursorBase } from './RemoteCursorBase.js';\nexport declare class RemoteCursor extends RemoteCursorBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { RemoteCursorBase };\nexport type { RemoteCursorProps } from './RemoteCursorBase.js';\n"
+  }
+}

@@ -1,0 +1,656 @@
+{
+    "schemaVersion": "1.0",
+    "name": "FileBrowserBase",
+    "extends": "BaseComponent",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-file-browser-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_resourceBrowser",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "pendingFolderSelection",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "_resourceTools",
+                        "kind": "field",
+                        "value": "(() => {\nconst scalarText=(value,fallback='')=>['string','number','boolean'].includes(typeof value)?String(value):fallback;\nconst bool=value=>this._choiceFlag(value);\nconst safeHref=(value,base)=>{try{return typeof value==='string'&&value.trim()&&['https:','http:'].includes(new URL(value,base).protocol)?value:''}catch{return ''}};\nconst normalizeAction = (action) => {\n  const id = scalarText(action.id).trim();\n  const label = scalarText(action.label).trim();\n  if (!id || !label) return null;\n  return {\n    id,\n    label,\n    icon: scalarText(action.icon),\n    description: scalarText(action.description),\n    tone: action.tone === \"danger\" ? \"danger\" : \"default\",\n    group: scalarText(action.group),\n    disabled: bool(action.disabled),\n    hidden: bool(action.hidden),\n    selection: action.selection === \"single\" ? \"single\" : \"any\"\n  };\n};\nconst normalizeActions = (actions) => Array.isArray(actions) ? actions.flatMap((action) => {\n  const normalized = normalizeAction(action);\n  return normalized ? [normalized] : [];\n}) : [];\nconst normalizeEntries = (entries) => {\n  const ids = /* @__PURE__ */ new Set();\n  return Array.isArray(entries) ? entries.flatMap((entry) => {\n    if (!entry || typeof entry !== \"object\") return [];\n    const id = scalarText(entry.id).trim();\n    const name = scalarText(entry.name).trim();\n    if (!id || !name || ids.has(id)) return [];\n    ids.add(id);\n    return [\n      {\n        id,\n        name,\n        type: entry.type === \"folder\" ? \"folder\" : \"file\",\n        parentId: scalarText(entry.parentId),\n        path: scalarText(entry.path) || id,\n        size: typeof entry.size === \"number\" && Number.isFinite(entry.size) ? Math.max(0, entry.size) : void 0,\n        modified: scalarText(entry.modified),\n        mime: scalarText(entry.mime),\n        thumbnail: scalarText(entry.thumbnail),\n        description: scalarText(entry.description),\n        metadata: Array.isArray(entry.metadata) ? entry.metadata.map((item) => scalarText(item).trim()).filter(Boolean) : [],\n        icon: scalarText(entry.icon),\n        selectable: typeof entry.selectable === \"boolean\" ? entry.selectable : entry.type === \"file\",\n        disabled: bool(entry.disabled),\n        actions: normalizeActions(entry.actions),\n        data: entry.data\n      }\n    ];\n  }) : [];\n};\nconst imageExtensions = /* @__PURE__ */ new Set([\n  \"apng\",\n  \"avif\",\n  \"bmp\",\n  \"gif\",\n  \"ico\",\n  \"jfif\",\n  \"jpeg\",\n  \"jpg\",\n  \"png\",\n  \"svg\",\n  \"webp\"\n]);\nconst imageMimeTypes = /* @__PURE__ */ new Set([\n  \"image/apng\",\n  \"image/avif\",\n  \"image/bmp\",\n  \"image/gif\",\n  \"image/jpeg\",\n  \"image/png\",\n  \"image/svg+xml\",\n  \"image/vnd.microsoft.icon\",\n  \"image/webp\",\n  \"image/x-icon\"\n]);\nconst fileIcons = [\n  [\"file-earmark-pdf\", /* @__PURE__ */ new Set([\"pdf\"])],\n  [\"file-earmark-text\", /* @__PURE__ */ new Set([\"doc\", \"docx\", \"odt\", \"pages\", \"rtf\", \"txt\", \"log\"])],\n  [\"table\", /* @__PURE__ */ new Set([\"csv\", \"numbers\", \"ods\", \"tsv\", \"xls\", \"xlsx\", \"xlsm\"])],\n  [\"palette\", /* @__PURE__ */ new Set([\"ai\", \"eps\", \"fig\", \"indd\", \"psb\", \"psd\", \"sketch\", \"xd\"])],\n  [\"archive\", /* @__PURE__ */ new Set([\"7z\", \"bz2\", \"gz\", \"rar\", \"tar\", \"tgz\", \"xz\", \"zip\"])],\n  [\"file-audio\", /* @__PURE__ */ new Set([\"aac\", \"aiff\", \"flac\", \"m4a\", \"mp3\", \"ogg\", \"opus\", \"wav\"])],\n  [\"file-video\", /* @__PURE__ */ new Set([\"avi\", \"m4v\", \"mkv\", \"mov\", \"mp4\", \"mpeg\", \"mpg\", \"ogv\", \"webm\"])],\n  [\"file-earmark-code\", /* @__PURE__ */ new Set([\n    \"c\",\n    \"cpp\",\n    \"css\",\n    \"go\",\n    \"h\",\n    \"htm\",\n    \"html\",\n    \"java\",\n    \"js\",\n    \"json\",\n    \"jsx\",\n    \"md\",\n    \"mjs\",\n    \"php\",\n    \"py\",\n    \"rb\",\n    \"rs\",\n    \"sh\",\n    \"sql\",\n    \"ts\",\n    \"tsx\",\n    \"xml\",\n    \"yaml\",\n    \"yml\"\n  ])],\n  [\"file-presentation\", /* @__PURE__ */ new Set([\"key\", \"odp\", \"ppt\", \"pptx\"])],\n  [\"image\", /* @__PURE__ */ new Set([...imageExtensions, \"dng\", \"heic\", \"heif\", \"raw\", \"tif\", \"tiff\"])]\n];\nfunction extensionOf(name) {\n  return /\\.([a-z0-9]+)$/i.exec(name.trim())?.[1]?.toLowerCase() ?? \"\";\n}\nfunction iconForExtension(extension) {\n  return fileIcons.find(([, extensions]) => extensions.has(extension))?.[0];\n}\nfunction fileThumbnailIcon(name, type = \"file\") {\n  return type === \"folder\" ? \"folder\" : iconForExtension(extensionOf(name)) ?? \"file\";\n}\nfunction fileThumbnailUrl(value, base, filename = \"\") {\n  const safe = safeHref(value, base);\n  if (!safe) return \"\";\n  const url = new URL(safe, base);\n  if (url.protocol !== \"http:\" && url.protocol !== \"https:\") return \"\";\n  const suffix = extensionOf(url.pathname);\n  const unsupportedOriginal = suffix && (iconForExtension(suffix) || suffix === extensionOf(filename));\n  return unsupportedOriginal && !imageExtensions.has(suffix) ? \"\" : safe;\n}\n\nreturn {normalizeEntries,normalizeActions,scalarText,bool,fileThumbnailUrl,fileThumbnailIcon}\n})()"
+                    },
+                    {
+                        "name": "entriesInput",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "entriesCache",
+                        "kind": "field",
+                        "value": "[]"
+                    },
+                    {
+                        "name": "selectionInput",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "selectionEntriesInput",
+                        "kind": "field",
+                        "value": "null"
+                    },
+                    {
+                        "name": "selectionCache",
+                        "kind": "field",
+                        "value": "[]"
+                    },
+                    {
+                        "name": "normalizedEntries",
+                        "parameters": [],
+                        "body": "\n    if (this.entriesInput !== this.entries) {\n      this.entriesInput = this.entries;\n      this.entriesCache = this._resourceTools.normalizeEntries(this.entries);\n    }\n    return this.entriesCache;\n  "
+                    },
+                    {
+                        "name": "selectedEntries",
+                        "kind": "field",
+                        "value": "() => {\n    const normalized = this.normalizedEntries();\n    if (this.selectionInput !== this.selectedIds || this.selectionEntriesInput !== normalized) {\n      const entries = new Map(\n        normalized.map((entry) => [entry.id, entry])\n      );\n      this.selectionInput = this.selectedIds;\n      this.selectionEntriesInput = normalized;\n      this.selectionCache = [...new Set(this.selectedIds)].flatMap(\n        (id) => {\n          const entry = entries.get(id);\n          return entry ? [entry] : [];\n        }\n      );\n    }\n    return this.selectionCache;\n  }"
+                    },
+                    {
+                        "name": "selectionCount",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "\n    return this.selectedEntries().length;\n  "
+                    },
+                    {
+                        "name": "selectionLimit",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "\n    if (this.selectionMode === \"single\") return 1;\n    const limit = Number(this.maxSelections);\n    return Number.isFinite(limit) && limit > 0 ? Math.max(1, Math.floor(limit)) : 0;\n  "
+                    },
+                    {
+                        "name": "selectionSummary",
+                        "kind": "field",
+                        "value": "() => this._resourceTools.scalarText(\n    this.selectionLimit ? this.selectionLimitLabel || this.selectionCountLabel : this.selectionCountLabel\n  ).replaceAll(\"{count}\", String(this.selectionCount)).replaceAll(\"{max}\", String(this.selectionLimit))"
+                    },
+                    {
+                        "name": "entrySelectable",
+                        "kind": "field",
+                        "value": "(entry) => this.selectionMode !== \"none\" && entry.selectable !== false && !entry.disabled"
+                    },
+                    {
+                        "name": "entryDisabled",
+                        "kind": "field",
+                        "value": "(entry) => this.unavailable || !!entry.disabled || this.selectionMode !== \"single\" && this.selectionMode !== \"none\" && this.selectionLimit > 0 && this.selectionCount >= this.selectionLimit && !this.selectedIds.includes(entry.id)"
+                    },
+                    {
+                        "name": "visibleSelection",
+                        "kind": "field",
+                        "value": "(ids) => {\n    if (this.selectionMode !== \"multiple\" && this.selectionMode !== \"actions\")\n      return ids;\n    const visible = new Set(this.visibleEntries().map((entry) => entry.id));\n    return [...this.selectedIds.filter((id) => !visible.has(id)), ...ids];\n  }"
+                    },
+                    {
+                        "name": "validSelection",
+                        "kind": "field",
+                        "value": "(ids) => !this.selectionLimit || this.allowedSelection(ids).length <= this.selectionLimit"
+                    },
+                    {
+                        "name": "allowedSelection",
+                        "parameters": [
+                            "ids"
+                        ],
+                        "body": "\n    const entries = new Map(\n      this.normalizedEntries().map((entry) => [entry.id, entry])\n    );\n    return [...new Set(ids)].flatMap((id) => {\n      const entry = entries.get(id);\n      return entry && (this.entrySelectable(entry) || this.selectedIds.includes(id)) ? [entry] : [];\n    });\n  "
+                    },
+                    {
+                        "name": "visibleEntries",
+                        "kind": "field",
+                        "value": "() => {\n    const query = this._resourceTools.scalarText(this.query).trim().toLocaleLowerCase();\n    const normalized = this.normalizedEntries();\n    const hierarchical = normalized.some(\n      (entry) => this._resourceTools.scalarText(entry.parentId)\n    );\n    const entries = (hierarchical ? normalized.filter(\n      (entry) => this._resourceTools.scalarText(entry.parentId) === this._resourceTools.scalarText(this.currentFolderId)\n    ) : normalized).filter(\n      (entry) => !query || `${entry.name} ${entry.description ?? \"\"} ${entry.mime ?? \"\"} ${(entry.metadata ?? []).join(\" \")}`.toLocaleLowerCase().includes(query)\n    );\n    const direction = this.sortDirection === \"desc\" ? -1 : 1;\n    const sort = this.sortBy;\n    return [...entries].sort((left, right) => {\n      if (left.type !== right.type) return left.type === \"folder\" ? -1 : 1;\n      if (sort === \"size\")\n        return direction * ((left.size ?? -1) - (right.size ?? -1));\n      return direction * this._resourceTools.scalarText(left[sort]).localeCompare(\n        this._resourceTools.scalarText(right[sort]),\n        this.documentLanguage(),\n        {\n          numeric: true,\n          sensitivity: \"base\"\n        }\n      );\n    });\n  }"
+                    },
+                    {
+                        "name": "resolvedPathItems",
+                        "parameters": [],
+                        "body": "\n    const folderId = this._resourceTools.scalarText(this.currentFolderId);\n    const suppliedPath = Array.isArray(this.pathItems) ? this.pathItems : [];\n    const currentIndex = suppliedPath.findIndex(\n      (item) => item.id === folderId\n    );\n    if (currentIndex >= 0) return suppliedPath.slice(0, currentIndex + 1);\n    if (folderId && suppliedPath.length) return suppliedPath;\n    const byId = new Map(\n      this.normalizedEntries().filter((entry) => entry.type === \"folder\").map((entry) => [entry.id, entry])\n    );\n    const result = [\n      { id: \"\", label: this._resourceTools.scalarText(this.rootLabel).trim() || \"/\" }\n    ];\n    const chain = [];\n    const visited = /* @__PURE__ */ new Set();\n    let id = folderId;\n    while (id && !visited.has(id)) {\n      visited.add(id);\n      const entry = byId.get(id);\n      if (!entry) break;\n      chain.unshift({ id: entry.id, label: entry.name });\n      id = this._resourceTools.scalarText(entry.parentId);\n    }\n    return [...result, ...chain];\n  "
+                    },
+                    {
+                        "name": "setQuery",
+                        "parameters": [
+                            "query",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable) return false;\n    const next = this._resourceTools.scalarText(query);\n    if (next === this.query) return true;\n    const detail = { query: next, originalEvent };\n    if (!this._emit(\"beforefilterchange\", detail, true)) return false;\n    this.query = next;\n    this.syncView();\n    this._emit(\"filterchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "setView",
+                        "parameters": [
+                            "view",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || view === this.view || ![\"grid\", \"table\"].includes(view))\n      return false;\n    const detail = { view, originalEvent };\n    if (!this._emit(\"beforeviewchange\", detail, true)) return false;\n    this.view = view;\n    this.syncView();\n    this._emit(\"viewchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "navigate",
+                        "parameters": [
+                            "folderId",
+                            "originalEvent"
+                        ],
+                        "body": "\n    const id = this._resourceTools.scalarText(folderId);\n    const entry = this.normalizedEntries().find(\n      (candidate) => candidate.id === id\n    );\n    const pathTarget = this.resolvedPathItems().some(\n      (item) => item.id === id\n    );\n    if (this.unavailable || id && !pathTarget && (!entry || entry.type !== \"folder\" || entry.disabled))\n      return false;\n    const detail = { folderId: id, entry, originalEvent };\n    if (!this._emit(\"beforenavigate\", detail, true)) return false;\n    this.currentFolderId = id;\n    this.query = \"\";\n    this.syncView();\n    this._emit(\"navigate\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "select",
+                        "parameters": [
+                            "entry",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (!this.entrySelectable(entry) || this.entryDisabled(entry))\n      return false;\n    const current = new Set(\n      Array.isArray(this.selectedIds) ? this.selectedIds.map(String) : []\n    );\n    if (this.selectionMode === \"single\") {\n      if (current.has(entry.id)) current.clear();\n      else {\n        current.clear();\n        current.add(entry.id);\n      }\n    } else if (current.has(entry.id)) current.delete(entry.id);\n    else current.add(entry.id);\n    return this.setSelection([...current], originalEvent);\n  "
+                    },
+                    {
+                        "name": "setSelection",
+                        "parameters": [
+                            "ids",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || this.selectionMode === \"none\") return false;\n    const allowed = this.allowedSelection(\n      Array.isArray(ids) ? ids.map(String) : []\n    );\n    const selectedEntries = this.selectionMode === \"single\" ? allowed.slice(0, 1) : allowed;\n    if ((this.selectionMode === \"multiple\" || this.selectionMode === \"actions\") && !this.validSelection(ids))\n      return false;\n    const selectedIds = selectedEntries.map((entry) => entry.id);\n    const detail = { selectedIds, selectedEntries, originalEvent };\n    if (!this._emit(\"beforeselectionchange\", detail, true)) return false;\n    this.selectedIds = selectedIds;\n    this.syncView();\n    this._emit(\"selectionchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "activate",
+                        "parameters": [
+                            "entry",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || entry.disabled) return false;\n    if (entry.type === \"folder\")\n      return this.navigate(entry.id, originalEvent);\n    const detail = { entry, originalEvent };\n    if (!this._emit(\"beforeentryopen\", detail, true)) return false;\n    this._emit(\"entryopen\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "changeSort",
+                        "parameters": [
+                            "sortBy",
+                            "sortDirection",
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable) return false;\n    const detail = { sortBy, sortDirection, originalEvent };\n    if (!this._emit(\"beforesortchange\", detail, true)) return false;\n    this.sortBy = sortBy;\n    this.sortDirection = sortDirection;\n    this.syncView();\n    this._emit(\"sortchange\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "requestCreateFolder",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || !this.createFolderEnabled || this.createFolderDisabled)\n      return false;\n    this._emit(\"createfolderrequest\", {\n      folderId: this._resourceTools.scalarText(this.currentFolderId),\n      originalEvent\n    });\n    return true;\n  "
+                    },
+                    {
+                        "name": "requestUpload",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || !this.uploadEnabled || this.uploadDisabled || this._resourceTools.bool(this.uploading))\n      return false;\n    this._emit(\"uploadrequest\", {\n      folderId: this._resourceTools.scalarText(this.currentFolderId),\n      originalEvent\n    });\n    return true;\n  "
+                    },
+                    {
+                        "name": "requestRefresh",
+                        "parameters": [
+                            "originalEvent"
+                        ],
+                        "body": "\n    if (this.unavailable || !this.refreshEnabled || this.refreshDisabled || this._resourceTools.bool(this.refreshing))\n      return false;\n    this._emit(\"refreshrequest\", {\n      folderId: this._resourceTools.scalarText(this.currentFolderId),\n      originalEvent\n    });\n    return true;\n  "
+                    },
+                    {
+                        "name": "entryActions",
+                        "parameters": [
+                            "entry"
+                        ],
+                        "body": "\n    return this._resourceTools.normalizeActions(entry.actions).filter(\n      (action) => !action.hidden\n    );\n  "
+                    },
+                    {
+                        "name": "selectionActions",
+                        "kind": "field",
+                        "value": "() => {\n    const selected = this.selectedEntries();\n    return this._resourceTools.normalizeActions(this.actions).filter((action) => !action.hidden).map((action) => ({\n      ...action,\n      disabled: action.disabled || !selected.length || action.selection === \"single\" && selected.length !== 1 || selected.some(\n        (entry) => this.entryActions(entry).every(\n          (candidate) => candidate.id !== action.id\n        )\n      )\n    }));\n  }"
+                    },
+                    {
+                        "name": "triggerAction",
+                        "parameters": [
+                            "action",
+                            "entry",
+                            "originalEvent"
+                        ],
+                        "body": "\n    const available = entry ? this.entryActions(entry) : this.selectionActions();\n    const resolved = available.find(\n      (candidate) => candidate.id === action.id\n    );\n    if (!resolved || resolved.disabled) return false;\n    const selectedEntries = entry ? [entry] : this.selectedEntries();\n    const detail = {\n      action: resolved,\n      scope: entry ? \"entry\" : \"selection\",\n      entry,\n      selectedIds: selectedEntries.map((candidate) => candidate.id),\n      selectedEntries,\n      originalEvent\n    };\n    this._emit(\"action\", detail);\n    return true;\n  "
+                    },
+                    {
+                        "name": "entryThumbnail",
+                        "parameters": [
+                            "entry"
+                        ],
+                        "body": "\n    return entry.type === \"file\" ? this._resourceTools.fileThumbnailUrl(entry.thumbnail, this.baseURI, entry.name) : \"\";\n  "
+                    },
+                    {
+                        "name": "entryIcon",
+                        "parameters": [
+                            "entry"
+                        ],
+                        "body": "\n    return entry.icon || this._resourceTools.fileThumbnailIcon(entry.name, entry.type);\n  "
+                    },
+                    {
+                        "name": "entryForId",
+                        "parameters": [
+                            "id"
+                        ],
+                        "body": "\n    return this.visibleEntries().find((entry) => entry.id === id);\n  "
+                    },
+                    {
+                        "name": "engageEntry",
+                        "parameters": [
+                            "entry",
+                            "event"
+                        ],
+                        "body": "\n    if (entry.type === \"folder\") {\n      if (this.pendingFolderSelection)\n        clearTimeout(this.pendingFolderSelection);\n      this.pendingFolderSelection = setTimeout(() => {\n        this.pendingFolderSelection = null;\n        if (this.entrySelectable(entry)) this.select(entry, event);\n        else this.activate(entry, event);\n      }, 220);\n      return;\n    }\n    if (this.entrySelectable(entry)) this.select(entry, event);\n    else this.activate(entry, event);\n  "
+                    },
+                    {
+                        "name": "openEntry",
+                        "parameters": [
+                            "entry",
+                            "event"
+                        ],
+                        "body": "\n    if (this.pendingFolderSelection) {\n      clearTimeout(this.pendingFolderSelection);\n      this.pendingFolderSelection = null;\n    }\n    this.activate(entry, event);\n  "
+                    },
+                    {
+                        "name": "entryActionLabel",
+                        "parameters": [
+                            "entry",
+                            "selected"
+                        ],
+                        "body": "\n    const template = this.entrySelectable(entry) ? selected ? this.deselectEntryLabel : this.selectEntryLabel : this.openEntryLabel;\n    return this._resourceTools.scalarText(template).replaceAll(\"{entry}\", entry.name);\n  "
+                    },
+                    {
+                        "name": "unavailable",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "accessibleName",
+                        "kind": "field",
+                        "value": "()=>this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')||''"
+                    },
+                    {
+                        "name": "documentLanguage",
+                        "parameters": [],
+                        "body": "return this.closest('[lang]')?.getAttribute('lang')||this.ownerDocument.documentElement.lang||undefined"
+                    },
+                    {
+                        "name": "syncView",
+                        "parameters": [],
+                        "body": "this.toggleAttribute('data-disabled',this.unavailable)"
+                    },
+                    {
+                        "name": "_mountResourceBrowser",
+                        "parameters": [],
+                        "body": "\n        const stop=effect(()=>{this.props.disabled();this.props.loading();this.syncView()})\n        return ()=>{stop();if(this.pendingFolderSelection)clearTimeout(this.pendingFolderSelection);this.pendingFolderSelection=null}\n    "
+                    },
+                    {
+                        "name": "_resourceView",
+                        "parameters": [],
+                        "body": "\n        const terms=this._resourceTools.scalarText\n        const loading=this._choiceFlag(this.props.loading()),table=this.props.view()==='table',unavailable=this.unavailable\n        const selected=this.selectionCount,countLabel=(terms(this.selectionCountLabel).trim()||'{count} selected').replaceAll('{count}',String(selected)).replaceAll('{max}',String(this.selectionLimit))\n        const toolbar=this._choiceFlag(this.props.toolbarEnabled()),showSelection=this.selectionMode!=='none'&&selected>0,entries=this.visibleEntries()\n        const selectionActions=this.selectionActions()\n        return {accessible:this.accessibleName(),loading,table,empty:!loading&&!entries.length,showGrid:!loading&&entries.length>0&&!table,showTable:!loading&&entries.length>0&&table,\n            loadingVariant:table?'table':'card',emptyHeading:terms(this.query).trim()?this.noMatchLabel:this.emptyLabel,toolbar,\n            hideSearch:!this._choiceFlag(this.props.searchable()),disableRefresh:unavailable||this.refreshDisabled||this.refreshing,\n            disableCreate:unavailable||this.createFolderDisabled,disableUpload:unavailable||this.uploadDisabled||this.uploading,\n            hideRefresh:!this.refreshEnabled,hideCreate:!this.createFolderEnabled,hideUpload:!this.uploadEnabled,\n            paths:this.resolvedPathItems().map(item=>({id:item.id?'folder:'+item.id:'root:',label:item.label})),\n            views:[{id:'grid',label:this.gridViewLabel,icon:'grid'},{id:'table',label:this.tableViewLabel,icon:'layers'}],\n            showSelection,selectInToolbar:toolbar&&showSelection,selectStandalone:!toolbar&&showSelection,\n            countLabel,listLabel:terms(this.selectedFilesLabel).trim()||'Selected files',selectStatus:this.selectionSummary()||countLabel,\n            hideClear:!this.clearSelectionLabel,selectionActions,hasSelectionActions:!!selectionActions.length,unavailable,\n            gridRole:this.selectionMode==='none'?'list':'listbox',multi:['multiple','actions'].includes(this.selectionMode)?true:null,\n            selectRowLabel:terms(this.selectEntryLabel).replaceAll('{entry}','{row}'),deselectRowLabel:terms(this.deselectEntryLabel).replaceAll('{entry}','{row}'),\n            tableSelection:this.selectionMode==='actions'?'multiple':this.selectionMode}\n    "
+                    },
+                    {
+                        "name": "_resourceEntries",
+                        "parameters": [],
+                        "body": "\n        const selected=new Set(this.props.selectedIds())\n        return this.visibleEntries().map(entry=>{\n            const actions=this.entryActions(entry),isSelected=selected.has(entry.id),thumbnail=this.entryThumbnail(entry),icon=this.entryIcon(entry)\n            return {id:entry.id,name:entry.name,thumbnail,icon,hasImage:!!thumbnail,actions,hasActions:!!actions.length,\n                role:this.selectionMode==='none'?'listitem':'option',isSelected,ariaSelected:this.entrySelectable(entry)?String(isSelected):null,\n                disabled:this.entryDisabled(entry),label:this.entryActionLabel(entry,isSelected),meta:[entry.description||entry.mime||entry.type,...(entry.metadata??[])].filter(Boolean).join(' · ')}\n        })\n    "
+                    },
+                    {
+                        "name": "_resourceSelected",
+                        "parameters": [],
+                        "body": "\n        return this.selectedEntries().map(entry=>({id:entry.id,name:entry.name,\n            label:(this._resourceTools.scalarText(this.removeSelectionLabel).trim()||'Remove {entry}').replaceAll('{entry}',entry.name)}))\n    "
+                    },
+                    {
+                        "name": "_resourceRows",
+                        "parameters": [],
+                        "body": "\n        return this.visibleEntries().map(entry=>({id:entry.id,name:entry.name,type:entry.type,size:entry.size??'',modified:entry.modified??'',selectable:this.entrySelectable(entry)&&!this.entryDisabled(entry)}))\n    "
+                    },
+                    {
+                        "name": "_resourceColumns",
+                        "parameters": [],
+                        "body": "\n        const doc=this.ownerDocument,columns=[\n            {id:'name',header:this.nameLabel,field:'name',sortable:true,minWidth:200,cell:({item})=>{\n                const entry=this.entryForId(item.id),span=doc.createElement('span'),icon=doc.createElement('cb-icon')\n                span.setAttribute('part','file-name')\n                icon.setAttribute('part','icon');icon.setAttribute('decorative','')\n                icon.setAttribute('name',entry?this.entryIcon(entry):this._resourceTools.fileThumbnailIcon(item.name))\n                span.append(icon,doc.createTextNode(item.name));return span}},\n            {id:'type',header:this.typeLabel,field:'type',sortable:true,width:120},\n            {id:'size',header:this.sizeLabel,field:'size',sortable:true,align:'end',width:120},\n            {id:'modified',header:this.modifiedLabel,field:'modified',sortable:true,width:160},\n        ]\n        if(this.visibleEntries().some(entry=>this.entryActions(entry).length))columns.push({\n            id:'actions',header:'',ariaLabel:this.actionMenuLabel,width:48,cell:({item})=>{\n                const entry=this.entryForId(item.id),actions=entry&&this.entryActions(entry)\n                if(!actions?.length)return ''\n                const dropdown=doc.createElement('cb-dropdown')\n                dropdown.setAttribute('part','table-actions')\n                Object.assign(dropdown,{label:this.actionMenuLabel,items:actions,size:'sm',icon:'more',iconOnly:true})\n                dropdown.addEventListener('change',event=>{event.stopPropagation();this.triggerAction(event.detail?.item,entry,event)})\n                return dropdown\n            },\n        })\n        return columns\n    "
+                    },
+                    {
+                        "name": "_resourceSelectionChange",
+                        "parameters": [
+                            "ids",
+                            "event"
+                        ],
+                        "body": "\n        if(!this.setSelection(ids,event))return\n        queueMicrotask(()=>{\n            const root=this.shadowRoot\n            const candidates=this.selectionCount?['remove-selection','selection-count']:['search','entry','browser']\n            candidates.map(part=>root?.querySelector('[part~=\"'+part+'\"]')).find(node=>node instanceof HTMLElement&&node.isConnected&&!node.hidden)?.focus()\n        })\n    "
+                    },
+                    {
+                        "name": "_resourceAction",
+                        "parameters": [
+                            "action",
+                            "payload",
+                            "event"
+                        ],
+                        "body": "\n        if(action==='escape'){\n            if(event?.key==='Escape')this.shadowRoot?.querySelector('[part~=\"selection-count\"]')?.focus()\n            return\n        }\n        event?.stopPropagation()\n        const detail=event?.detail??{},entry=payload?.id?this.entryForId(payload.id):undefined\n        if(action==='query')this.setQuery(detail.value,event)\n        else if(action==='view')this.setView(detail.value,event)\n        else if(action==='refresh')this.requestRefresh(event)\n        else if(action==='create')this.requestCreateFolder(event)\n        else if(action==='upload')this.requestUpload(event)\n        else if(action==='navigate'&&typeof detail.id==='string')this.navigate(detail.id.startsWith('folder:')?detail.id.slice(7):'',event)\n        else if(action==='engage'&&entry)this.engageEntry(entry,event)\n        else if(action==='open'&&entry)this.openEntry(entry,event)\n        else if(action==='action'&&detail.item)this.triggerAction(detail.item,entry,event)\n        else if(action==='selection-candidate'&&!this.validSelection(this.visibleSelection(detail.selectedKeys??[])))event?.preventDefault()\n        else if(action==='selection-change')this.setSelection(this.visibleSelection(detail.selectedKeys??[]),event)\n        else if(action==='row-open'){const row=this.entryForId(detail.key);if(row)this.activate(row,event)}\n        else if(action==='sort')this.changeSort(detail.sortBy,detail.sortDirection,event)\n        else if(action==='clear')this._resourceSelectionChange([],event)\n        else if(action==='remove')this._resourceSelectionChange(this.selectedIds.filter(id=>id!==payload?.id),event)\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"resource-browser-view\",\n        \"value\": null\n    },\n    \"entries\": {\n        \"op\": \"resource-browser-entries\",\n        \"value\": null\n    },\n    \"picked\": {\n        \"op\": \"resource-browser-selected\",\n        \"value\": null\n    },\n    \"rows\": {\n        \"op\": \"resource-browser-rows\",\n        \"value\": null\n    },\n    \"columns\": {\n        \"op\": \"resource-browser-columns\",\n        \"value\": null\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeResourceBrowser = this._mountResourceBrowser()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeResourceBrowser()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "props": {
+        "entries": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "pathItems": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "actions": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "currentFolderId": {
+            "type": "string",
+            "default": ""
+        },
+        "query": {
+            "type": "string",
+            "default": ""
+        },
+        "view": {
+            "type": "string",
+            "default": "grid"
+        },
+        "sortBy": {
+            "type": "string",
+            "default": "name"
+        },
+        "sortDirection": {
+            "type": "string",
+            "default": "asc"
+        },
+        "selectionMode": {
+            "type": "string",
+            "default": "single"
+        },
+        "selectedIds": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "string"
+            }
+        },
+        "maxSelections": {
+            "type": "number",
+            "default": 0
+        },
+        "selectionCountLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectionLimitLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectedFilesLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "clearSelectionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "removeSelectionLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchable": {
+            "type": "boolean",
+            "default": true
+        },
+        "loading": {
+            "type": "boolean",
+            "default": false
+        },
+        "toolbarEnabled": {
+            "type": "boolean",
+            "default": true
+        },
+        "createFolderEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "createFolderLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "createFolderDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "uploading": {
+            "type": "boolean",
+            "default": false
+        },
+        "uploadDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshEnabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "refreshing": {
+            "type": "boolean",
+            "default": false
+        },
+        "refreshDisabled": {
+            "type": "boolean",
+            "default": false
+        },
+        "actionMenuLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectionActionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "searchPlaceholder": {
+            "type": "string",
+            "default": ""
+        },
+        "gridViewLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "tableViewLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "breadcrumbLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "expandPathLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rootLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "nameLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "typeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "modifiedLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyIcon": {
+            "type": "string",
+            "default": "folder"
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "noMatchLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "loadingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "openEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "selectEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "deselectEntryLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortAscendingLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sortDescendingLabel": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "events": {
+        "beforefilterchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "filterchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeviewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "viewchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforenavigate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "navigate": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeselectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "selectionchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeentryopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "entryopen": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforesortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "sortchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "createfolderrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "uploadrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "refreshrequest": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

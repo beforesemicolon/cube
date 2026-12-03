@@ -1,0 +1,560 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Viewport",
+    "extends": "ViewportBase",
+    "description": "Editor viewport with pan, zoom, and contextual action controls.",
+    "category": "editor",
+    "config": {
+        "webComponent": {
+            "tag": "cb-viewport",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeViewport = this._mountViewport()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeViewport()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "min-inline-size": "0",
+                    "container-type": "inline-size"
+                },
+                "[part~=viewport]": {
+                    "position": "relative",
+                    "isolation": "isolate",
+                    "overflow": "hidden",
+                    "min-block-size": "var(--component-viewport-height,420px)",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "touch-action": "none",
+                    "user-select": "none"
+                },
+                "[part~=viewport][data-grid]": {
+                    "background-image": "linear-gradient(var(--color-separator, #DAE0E4) 1px, transparent 1px),\n    linear-gradient(\n      90deg,\n      var(--color-separator, #DAE0E4) 1px,\n      transparent 1px)",
+                    "background-size": "var(--component-viewport-grid-size,20px) var(--component-viewport-grid-size,20px)"
+                },
+                "[part~=world]": {
+                    "position": "absolute",
+                    "inset-block-start": "50%",
+                    "inset-inline-start": "50%",
+                    "transform": "translate(-50%, -50%) translate(var(--cb-pan-x), var(--cb-pan-y)) scale(var(--cb-zoom))",
+                    "transform-origin": "center",
+                    "will-change": "transform"
+                },
+                "[part~=viewport][data-pan-tool]": {
+                    "cursor": "grab"
+                },
+                "[part~=viewport][data-panning]": {
+                    "cursor": "grabbing"
+                },
+                "[part~=pan-surface]": {
+                    "position": "absolute",
+                    "inset": "0",
+                    "z-index": "1",
+                    "cursor": "inherit",
+                    "touch-action": "none"
+                },
+                "[part~=controls],[part~=actions],[part~=top-center]": {
+                    "position": "absolute",
+                    "z-index": "2",
+                    "inset-inline-end": "var(--spacing-sm,8px)",
+                    "inset-block-end": "var(--spacing-sm,8px)",
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "2px",
+                    "padding": "2px",
+                    "border": "1px solid var(--color-separator, #DAE0E4)",
+                    "border-radius": "var(--radius-md,10px)",
+                    "background": "color-mix(in srgb, var(--color-surface-raised, #FFFFFF) 92%, transparent)",
+                    "box-shadow": "none",
+                    "max-inline-size": "calc(100% - 16px)",
+                    "overflow": "auto",
+                    "cursor": "default"
+                },
+                "[part~=actions]": {
+                    "inset-block-start": "var(--spacing-sm,8px)",
+                    "inset-block-end": "auto"
+                },
+                "[part~=top-left]": {
+                    "inset-inline-start": "var(--spacing-sm,8px)",
+                    "inset-inline-end": "auto"
+                },
+                "[part~=zoom-out],[part~=reset],[part~=zoom-in]": {
+                    "--component-control-height-sm": "30px"
+                },
+                "[part~=status]": {
+                    "min-inline-size": "58px",
+                    "text-align": "center",
+                    "font-variant-numeric": "tabular-nums",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "pointer-events": "none"
+                },
+                "[part~=position]": {
+                    "position": "absolute",
+                    "z-index": "2",
+                    "inset-inline-start": "var(--spacing-sm,8px)",
+                    "inset-block-end": "var(--spacing-sm,8px)",
+                    "margin": "0",
+                    "padding": "3px 6px",
+                    "border-radius": "var(--radius-sm,6px)",
+                    "background": "color-mix(in srgb, var(--color-surface-raised, #FFFFFF) 88%, transparent)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "font": "var(--component-code-font,11px/1.4 ui-monospace,monospace)",
+                    "font-variant-numeric": "tabular-nums",
+                    "pointer-events": "none"
+                },
+                ":host([data-disabled]) [part~=viewport]": {
+                    "opacity": "var(--component-disabled-opacity,.5)",
+                    "cursor": "not-allowed"
+                },
+                "@container (max-width:420px)": {
+                    "[part~=viewport]": {
+                        "min-block-size": "300px"
+                    },
+                    "[part~=position]": {
+                        "display": "none"
+                    }
+                },
+                "[part~=top-center]": {
+                    "inset-block-start": "var(--spacing-sm,8px)",
+                    "inset-block-end": "auto",
+                    "inset-inline-start": "50%",
+                    "inset-inline-end": "auto",
+                    "transform": "translateX(-50%)",
+                    "flex-wrap": "nowrap",
+                    "max-inline-size": "max(100px, calc(100% - 224px))"
+                },
+                "[part~=top-center][hidden]": {
+                    "display": "none"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "viewport canvas",
+                "role": "region",
+                "tabindex": "{{computed.view.tabIndex}}",
+                "aria-label": "{{computed.view.accessible}}",
+                "aria-disabled": "{{computed.view.disabledText}}",
+                "data-grid": "{{computed.view.grid}}",
+                "data-pan-tool": {
+                    "$when": {
+                        "truthy": {
+                            "get": "computed.view.panTool"
+                        }
+                    },
+                    "then": "",
+                    "else": null
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "world"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "part": "content"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "when": {
+                        "truthy": {
+                            "get": "computed.view.panTool"
+                        }
+                    },
+                    "attributes": {
+                        "part": "pan-surface",
+                        "aria-hidden": "true"
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "top-center",
+                        "hidden": "{{computed.view.topHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "top-center"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions top-left",
+                        "hidden": "{{computed.view.topLeftHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.topLeft}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions top-right",
+                        "hidden": "{{computed.view.topRightHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.topRight}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "controls",
+                        "hidden": "{{computed.view.bottomHidden}}"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "repeat": {
+                                "items": "{{computed.view.bottomRight}}",
+                                "item": "item",
+                                "key": "{{item.id}}"
+                            },
+                            "attributes": {
+                                "part": "action",
+                                "data-action-id": "{{item.id}}",
+                                "data-viewport-command": "action",
+                                "exportparts": "control:action-control,icon:action-icon,label:action-label,button-label:action-label",
+                                "icon": "{{item.icon}}",
+                                "icon-src": "{{item.iconSrc}}",
+                                "icon-only": "{{item.iconOnly}}",
+                                "label": "{{item.label}}",
+                                "accessible-label": "{{item.label}}",
+                                "name": "{{item.name}}",
+                                "size": "sm",
+                                "variant": "ghost",
+                                "title": "{{item.title}}",
+                                "aria-keyshortcuts": "{{item.shortcut}}",
+                                "pressed": "{{item.pressed}}",
+                                "disabled": "{{item.unavailable}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "zoom-out",
+                                "exportparts": "control:zoom-out-control,label:zoom-out-label,button-label:zoom-out-label,icon:zoom-out-icon,description:zoom-out-description",
+                                "data-viewport-command": "zoom-out",
+                                "icon-only": true,
+                                "icon": "minus",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.zoomOutLabel}}",
+                                "title": "{{computed.view.zoomOutHint}}",
+                                "disabled": "{{computed.view.zoomOutDisabled}}",
+                                "data-shortcut": "{{props.zoomOutShortcut}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "reset",
+                                "exportparts": "control:reset-control,label:reset-label,button-label:reset-label,icon:reset-icon,description:reset-description",
+                                "data-viewport-command": "reset",
+                                "icon-only": true,
+                                "icon": "reset",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.resetLabel}}",
+                                "title": "{{computed.view.resetHint}}",
+                                "disabled": "{{computed.view.disabled}}",
+                                "data-shortcut": "{{props.resetShortcut}}"
+                            }
+                        },
+                        {
+                            "name": "output",
+                            "attributes": {
+                                "part": "status"
+                            },
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "children": [
+                                "{{computed.view.status}}"
+                            ]
+                        },
+                        {
+                            "name": "Button",
+                            "when": {
+                                "truthy": {
+                                    "get": "computed.view.controls"
+                                }
+                            },
+                            "attributes": {
+                                "part": "zoom-in",
+                                "exportparts": "control:zoom-in-control,label:zoom-in-label,button-label:zoom-in-label,icon:zoom-in-icon,description:zoom-in-description",
+                                "data-viewport-command": "zoom-in",
+                                "icon-only": true,
+                                "icon": "plus",
+                                "variant": "ghost",
+                                "accessible-label": "{{props.zoomInLabel}}",
+                                "title": "{{computed.view.zoomInHint}}",
+                                "disabled": "{{computed.view.zoomInDisabled}}",
+                                "data-shortcut": "{{props.zoomInShortcut}}"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "output",
+                    "attributes": {
+                        "part": "position",
+                        "hidden": {
+                            "$when": {
+                                "not": {
+                                    "truthy": {
+                                        "get": "computed.view.position"
+                                    }
+                                }
+                            },
+                            "then": true,
+                            "else": null
+                        }
+                    },
+                    "children": [
+                        "{{computed.view.position}}"
+                    ]
+                }
+            ]
+        }
+    ]
+}

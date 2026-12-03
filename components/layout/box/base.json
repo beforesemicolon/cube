@@ -1,0 +1,140 @@
+{
+    "schemaVersion": "1.0",
+    "name": "BoxBase",
+    "extends": "BaseComponent",
+    "description": "Shared sizing, spacing, appearance and overflow for Cube surfaces.",
+    "props": {
+        "inline": {
+            "type": "boolean",
+            "default": false
+        },
+        "inlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "blockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "minInlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "maxInlineSize": {
+            "type": "string",
+            "default": ""
+        },
+        "minBlockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "maxBlockSize": {
+            "type": "string",
+            "default": ""
+        },
+        "padding": {
+            "type": "string",
+            "default": ""
+        },
+        "margin": {
+            "type": "string",
+            "default": ""
+        },
+        "gap": {
+            "type": "string",
+            "default": ""
+        },
+        "background": {
+            "type": "string",
+            "default": ""
+        },
+        "border": {
+            "type": "string",
+            "default": ""
+        },
+        "radius": {
+            "type": "string",
+            "default": ""
+        },
+        "shadow": {
+            "type": "string",
+            "default": ""
+        },
+        "overflow": {
+            "type": "string",
+            "default": ""
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "height": {
+            "type": "string",
+            "default": ""
+        },
+        "minWidth": {
+            "type": "string",
+            "default": ""
+        },
+        "maxWidth": {
+            "type": "string",
+            "default": ""
+        },
+        "minHeight": {
+            "type": "string",
+            "default": ""
+        },
+        "maxHeight": {
+            "type": "string",
+            "default": ""
+        },
+        "bg": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-box-base",
+            "hostStyles": {
+                "inline-size": "computed.inlineSize",
+                "block-size": "computed.blockSize",
+                "min-inline-size": "computed.minInlineSize",
+                "max-inline-size": "computed.maxInlineSize",
+                "min-block-size": "computed.minBlockSize",
+                "max-block-size": "computed.maxBlockSize",
+                "padding": "computed.padding",
+                "margin": "computed.margin",
+                "gap": "computed.gap",
+                "background": "computed.background",
+                "border": "computed.border",
+                "border-radius": "computed.radius",
+                "box-shadow": "computed.shadow",
+                "overflow": "computed.overflow"
+            },
+            "hostAttributes": {
+                "data-inline": "props.inline"
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"width\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.width\"\n        }\n    },\n    \"inlineSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.inlineSize\"\n        }\n    },\n    \"inlineSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.inlineSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.width\"\n        }\n    },\n    \"height\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.height\"\n        }\n    },\n    \"blockSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.blockSize\"\n        }\n    },\n    \"blockSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.blockSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.height\"\n        }\n    },\n    \"minWidth\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.minWidth\"\n        }\n    },\n    \"minInlineSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.minInlineSize\"\n        }\n    },\n    \"minInlineSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.minInlineSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.minWidth\"\n        }\n    },\n    \"maxWidth\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.maxWidth\"\n        }\n    },\n    \"maxInlineSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.maxInlineSize\"\n        }\n    },\n    \"maxInlineSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.maxInlineSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.maxWidth\"\n        }\n    },\n    \"minHeight\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.minHeight\"\n        }\n    },\n    \"minBlockSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.minBlockSize\"\n        }\n    },\n    \"minBlockSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.minBlockSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.minHeight\"\n        }\n    },\n    \"maxHeight\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.maxHeight\"\n        }\n    },\n    \"maxBlockSizeRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.maxBlockSize\"\n        }\n    },\n    \"maxBlockSize\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.maxBlockSizeRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.maxHeight\"\n        }\n    },\n    \"padding\": {\n        \"op\": \"tokens\",\n        \"value\": {\n            \"get\": \"props.padding\"\n        },\n        \"entries\": {\n            \"0\": \"0\",\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"limit\": 4\n    },\n    \"margin\": {\n        \"op\": \"tokens\",\n        \"value\": {\n            \"get\": \"props.margin\"\n        },\n        \"entries\": {\n            \"0\": \"0\",\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"limit\": 4\n    },\n    \"gap\": {\n        \"op\": \"tokens\",\n        \"value\": {\n            \"get\": \"props.gap\"\n        },\n        \"entries\": {\n            \"0\": \"0\",\n            \"none\": \"0\",\n            \"xs\": \"var(--spacing-xs,4px)\",\n            \"s\": \"var(--spacing-sm,8px)\",\n            \"sm\": \"var(--spacing-sm,8px)\",\n            \"m\": \"var(--spacing-md,14px)\",\n            \"md\": \"var(--spacing-md,14px)\",\n            \"l\": \"var(--spacing-lg,16px)\",\n            \"lg\": \"var(--spacing-lg,16px)\",\n            \"xl\": \"var(--spacing-xl,24px)\",\n            \"2xl\": \"var(--spacing-2xl,32px)\",\n            \"3xl\": \"var(--spacing-3xl,48px)\"\n        },\n        \"limit\": 4\n    },\n    \"bg\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.bg\"\n        }\n    },\n    \"backgroundRaw\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.background\"\n        }\n    },\n    \"background\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"computed.backgroundRaw\"\n        },\n        \"fallback\": {\n            \"get\": \"computed.bg\"\n        }\n    },\n    \"border\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.border\"\n        }\n    },\n    \"radius\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.radius\"\n        }\n    },\n    \"shadow\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.shadow\"\n        }\n    },\n    \"overflow\": {\n        \"op\": \"scalar\",\n        \"value\": {\n            \"get\": \"props.overflow\"\n        }\n    },\n    \"accessibleName\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\",\n    \"data-inline\": \"props.inline\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n        const stopHostStyles = effect(() => {\n            for (const [property, path] of Object.entries({\n    \"inline-size\": \"computed.inlineSize\",\n    \"block-size\": \"computed.blockSize\",\n    \"min-inline-size\": \"computed.minInlineSize\",\n    \"max-inline-size\": \"computed.maxInlineSize\",\n    \"min-block-size\": \"computed.minBlockSize\",\n    \"max-block-size\": \"computed.maxBlockSize\",\n    \"padding\": \"computed.padding\",\n    \"margin\": \"computed.margin\",\n    \"gap\": \"computed.gap\",\n    \"background\": \"computed.background\",\n    \"border\": \"computed.border\",\n    \"border-radius\": \"computed.radius\",\n    \"box-shadow\": \"computed.shadow\",\n    \"overflow\": \"computed.overflow\"\n})) {\n                if (typeof path !== 'string') continue\n                const value = this._read(path)\n                if ((typeof value === 'string' && value) || (typeof value === 'number' && Number.isFinite(value))) this.style.setProperty(property, String(value))\n                else this.style.removeProperty(property)\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n            stopHostStyles()\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    }
+}

@@ -18,8 +18,8 @@ Import the full library, a category such as `@beforesemicolon/cube/action`, or a
 
 Read the [Cube agent skill](skills/beforesemicolon-cube/SKILL.md) and the [AI quick start](https://cube.beforesemicolon.com/documentation/build-with-ai).
 Find the index at `node_modules/@beforesemicolon/cube/ai/index.json`, or open the
-[version-pinned Cube 1.5.0 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.5.0/ai/index.json)
-after publication. Change the version in the URL only to match your installed release.
+[version-pinned Cube 1.6.0 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.6.0/ai/index.json)
+and change the version in the URL to match your installed release.
 The packaged skill includes the offline component guides and local examples for every tag.
 The index points to individual component records, and `custom-elements.json` supplies
 the Custom Elements Manifest. Neither is part of a runtime bundle.
@@ -60,3 +60,49 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 - **Files and command shortcuts:** Compare image previews and file type icons,
   pick or remove files without uploading them, and try the action dropdown.
 - **Typography and choices:** Compare body and form text, icon tabs, and the checkbox and radio sizing.
+
+## Site Builder component library
+
+Cube 1.6.0 includes the Site Builder component library in the stable npm package.
+
+Each component source is a JSON file named after its folder, such as
+`components/action/button/button.json`. Site Builder
+generates JavaScript from the definitions, emits each shared base once, and
+includes only the components the site uses. Existing Cube imports are unchanged.
+
+Register `"cube": "@beforesemicolon/cube/site-builder"` in
+`componentLibraries`, and use a component such as `"name": "cube:Toolbar"`.
+Set `defaultTheme` to `cube:light`, `cube:dark`, or `cube:system`.
+
+Run `npm run build:site-builder` to validate the complete source catalog.
+Run `npm run test:site-builder` to compare generated and handwritten behavior
+in Chromium. Set `CUBE_SITE_BUILDER_CASES=toolbar` for a focused run. To try
+a local compiler during development, set `CUBE_SITE_BUILDER_ROOT` to your
+built Site Builder checkout.
+
+Packing and release verification require all component definitions and the
+unfiltered Chromium comparison with the locked compiler. A filtered run or
+local compiler override cannot pass the release gate.
+
+### Editing component source
+
+Edit the component definitions under `components/`. Keep shared behavior,
+styles, and templates in JSON base definitions, such as `base.json`. Write
+styles as selector and at-rule objects with declaration keys and values. The
+`styles` array preserves cascade order: use a new entry when the same selector
+or at-rule must appear again. Do not edit the generated TypeScript files or
+build output.
+
+Run `npm run generate:components` to compile the component source. A clean
+`npm run build` generates it automatically and then emits the existing npm
+and classic browser entries. Storybook and the original tests use the same
+generated source. Compatibility declarations in `components/package-api/`
+preserve existing imports and types. The browser attribute contract in
+`components/package-contracts/` preserves the public attribute names, order,
+and Playground controls. Neither contains component logic.
+
+Before a prerelease, run `npm run verify:release`. Run
+`node --import tsx scripts/compare-production-storybook.ts` with a built local
+Storybook to check its stories and Docs pages against the deployed Playground
+in both themes and both viewport sizes. The Site Builder parity suite also compares generated code to
+the pinned native Cube release, not another generated build.

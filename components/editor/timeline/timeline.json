@@ -1,0 +1,497 @@
+{
+    "schemaVersion": "1.0",
+    "name": "Timeline",
+    "extends": "TimelineBase",
+    "description": "Display a time ruler, animation tracks, and editable keyframes.",
+    "category": "editor",
+    "config": {
+        "webComponent": {
+            "tag": "cb-timeline",
+            "client": {
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeTimeline = this._mountTimeline()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeTimeline()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":where(button,a[href],area[href],summary,select,label,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "pointer"
+                },
+                ":host(:is([role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem]))": {
+                    "cursor": "pointer"
+                },
+                ":disabled,[aria-disabled=true],label:has(:disabled)": {
+                    "cursor": "not-allowed"
+                },
+                ":host(:is([data-disabled],[aria-disabled=true]))": {
+                    "cursor": "not-allowed"
+                },
+                ":host([data-disabled]) :where(button,a[href],summary,select,label,input,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=option],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=treeitem])": {
+                    "cursor": "not-allowed"
+                },
+                ":host": {
+                    "display": "inline-block",
+                    "max-inline-size": "100%",
+                    "color": "var(--color-foreground, #20262B)",
+                    "font": "400 var(--component-font-size,12px)/var(--component-line-height,1.4) var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "--cb-height": "var(--component-control-height,28px)",
+                    "vertical-align": "middle"
+                },
+                ":host([hidden])": {
+                    "display": "none !important"
+                },
+                ":host([data-size=xs])": {
+                    "--cb-height": "var(--component-control-height-xs,24px)"
+                },
+                ":host([data-size=sm])": {
+                    "--cb-height": "var(--component-control-height-sm,28px)"
+                },
+                ":host([data-size=md])": {
+                    "--cb-height": "var(--component-control-height-md,36px)"
+                },
+                ":host([data-size=lg])": {
+                    "--cb-height": "var(--component-control-height-lg,44px)"
+                },
+                "[hidden]": {
+                    "display": "none !important"
+                },
+                "button,input,select,textarea": {
+                    "font": "inherit",
+                    "color": "inherit"
+                },
+                "button,a,input,select,textarea,[tabindex]": {
+                    "-webkit-tap-highlight-color": "transparent"
+                },
+                "button,[part~=control]": {
+                    "min-block-size": "var(--toolbar-control-height, var(--cb-height))",
+                    "border": "1px solid var(--color-border, #8A959F)",
+                    "border-radius": "var(--toolbar-control-radius, var(--radius-sm, 6px))",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "padding": "var(--toolbar-control-padding-block, var(--spacing-xs,4px)) var(--toolbar-control-padding-inline, var(--spacing-md,14px))",
+                    "font-size": "var(--toolbar-control-font-size, inherit)",
+                    "margin": "0"
+                },
+                "button,a": {
+                    "touch-action": "manipulation"
+                },
+                "button": {
+                    "cursor": "pointer",
+                    "white-space": "nowrap"
+                },
+                "button:hover:not(:disabled)": {
+                    "background": "var(--color-active, #E8ECEE)"
+                },
+                "button:active:not(:disabled)": {
+                    "background": "var(--color-track, #D8DCDE)"
+                },
+                "button:disabled,[aria-disabled=true]": {
+                    "cursor": "not-allowed",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "button:disabled": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                ":focus-visible": {
+                    "outline": "var(--component-focus-width,2px) solid var(--color-focus, #2563EB)",
+                    "outline-offset": "var(--component-focus-offset,2px)"
+                }
+            }
+        },
+        {
+            "content": {
+                "button,[part~=control]": {
+                    "transition": "background-color var(--motion-duration-fast, 100ms) ease-out, border-color var(--motion-duration-fast, 100ms) ease-out"
+                },
+                "[part~=row]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-sm,8px)",
+                    "min-inline-size": "0"
+                },
+                "[part~=label]": {
+                    "font-weight": "500"
+                },
+                "[part~=description],[part~=hint]": {
+                    "font-size": "var(--component-caption-font-size,11px)",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "margin": "0"
+                },
+                "[part~=error]": {
+                    "color": "var(--color-danger, #B4233C)",
+                    "margin": "0"
+                },
+                "[part~=icon]": {
+                    "inline-size": "var(--component-icon-size,16px)",
+                    "block-size": "var(--component-icon-size,16px)",
+                    "flex": "none",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "1.5",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                },
+                "[part~=sr-only]": {
+                    "position": "absolute",
+                    "inline-size": "1px",
+                    "block-size": "1px",
+                    "overflow": "hidden",
+                    "clip-path": "inset(50%)",
+                    "white-space": "nowrap"
+                },
+                "@media (pointer:coarse)": {
+                    ":host,:host([data-size])": {
+                        "--cb-height": "var(--component-control-touch-height, 44px)"
+                    }
+                },
+                "@media (prefers-reduced-motion:reduce)": {
+                    "*,*::before,*::after": {
+                        "transition": "none !important",
+                        "animation": "none !important",
+                        "scroll-behavior": "auto !important"
+                    }
+                },
+                "@media (forced-colors:active)": {
+                    "button,[part~=control]": {
+                        "border-color": "ButtonText"
+                    },
+                    "button:disabled": {
+                        "color": "GrayText"
+                    },
+                    "[aria-selected=true],[aria-checked=true],[aria-pressed=true]": {
+                        "outline": "2px solid Highlight",
+                        "outline-offset": "-2px"
+                    }
+                },
+                ":host": {
+                    "display": "block",
+                    "inline-size": "100%",
+                    "min-inline-size": "0",
+                    "container-type": "inline-size"
+                },
+                "[part~=root]": {
+                    "display": "grid",
+                    "overflow": "hidden",
+                    "border": "1px solid var(--color-separator, #DAE0E4)",
+                    "border-radius": "var(--radius-lg,12px)",
+                    "background": "var(--color-surface, #FFFFFF)"
+                },
+                "[part~=toolbar]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "gap": "var(--spacing-xs,4px)",
+                    "padding": "var(--spacing-sm,8px)",
+                    "border-block-end": "1px solid var(--color-separator, #DAE0E4)",
+                    "background": "var(--color-surface-raised, #FFFFFF)"
+                },
+                "[part~=time]": {
+                    "margin-inline-start": "auto",
+                    "min-inline-size": "88px",
+                    "text-align": "end",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "font": "var(--component-code-font,11px/1.4 ui-monospace,monospace)",
+                    "font-variant-numeric": "tabular-nums"
+                },
+                "[part~=editor]": {
+                    "position": "relative",
+                    "overflow": "auto",
+                    "min-block-size": "var(--component-timeline-height,280px)"
+                },
+                "[part~=ruler-row],[part~=track]": {
+                    "display": "grid",
+                    "grid-template-columns": "var(--component-timeline-label-width,112px) minmax(420px, 1fr)"
+                },
+                "[part~=ruler-label],[part~=track-label]": {
+                    "position": "sticky",
+                    "z-index": "4",
+                    "inset-inline-start": "0",
+                    "padding": "var(--spacing-sm,8px)",
+                    "border-inline-end": "1px solid var(--color-separator, #DAE0E4)",
+                    "background": "var(--color-surface-raised, #FFFFFF)"
+                },
+                "[part~=ruler]": {
+                    "position": "relative",
+                    "block-size": "34px",
+                    "border-block-end": "1px solid var(--color-separator, #DAE0E4)",
+                    "background": "var(--color-surface-muted, #F5F6F5)",
+                    "cursor": "pointer"
+                },
+                "[part~=tick]": {
+                    "position": "absolute",
+                    "inset-block-end": "0",
+                    "block-size": "8px",
+                    "border-inline-start": "1px solid var(--color-border, #8A959F)"
+                },
+                "[part~=tick-label]": {
+                    "position": "absolute",
+                    "inset-block-start": "4px",
+                    "translate": "-50% 0",
+                    "color": "var(--color-muted-foreground, #606B73)",
+                    "font": "var(--component-code-font,9px/1 ui-monospace,monospace)",
+                    "font-variant-numeric": "tabular-nums"
+                },
+                "[part~=track]": {
+                    "min-block-size": "48px",
+                    "border-block-end": "1px solid var(--color-separator, #DAE0E4)"
+                },
+                "[part~=track-label]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "overflow": "hidden",
+                    "text-overflow": "ellipsis",
+                    "white-space": "nowrap",
+                    "color": "var(--color-muted-foreground, #606B73)"
+                },
+                "[part~=lane]": {
+                    "position": "relative",
+                    "background": "linear-gradient(\n      90deg,\n      color-mix(in srgb, var(--color-separator, #DAE0E4) 62%, transparent) 1px,\n      transparent 1px)",
+                    "background-size": "calc(100% / var(--cb-duration)) 100%",
+                    "cursor": "crosshair"
+                },
+                "[part~=lane]::before": {
+                    "content": "\"\"",
+                    "position": "absolute",
+                    "inset-inline": "0",
+                    "inset-block-start": "50%",
+                    "block-size": "1px",
+                    "background": "var(--color-separator, #DAE0E4)"
+                },
+                "[part~=keyframe]": {
+                    "position": "absolute",
+                    "z-index": "2",
+                    "inset-block-start": "50%",
+                    "inset-inline-start": "var(--cb-keyframe-position)",
+                    "inline-size": "14px",
+                    "min-inline-size": "14px",
+                    "block-size": "14px",
+                    "min-block-size": "14px",
+                    "--component-control-height-sm": "14px",
+                    "translate": "-50% -50%",
+                    "rotate": "45deg",
+                    "cursor": "ew-resize"
+                },
+                "[part~=keyframe]::part(control)": {
+                    "inline-size": "14px",
+                    "min-inline-size": "14px",
+                    "block-size": "14px",
+                    "min-block-size": "14px",
+                    "padding": "0",
+                    "border": "2px solid var(--color-primary, #2563EB)",
+                    "border-radius": "2px",
+                    "background": "var(--color-surface-raised, #FFFFFF)"
+                },
+                "[part~=keyframe][data-selected]::part(control)": {
+                    "background": "var(--color-primary, #2563EB)",
+                    "box-shadow": "0 0 0 2px color-mix(in srgb, var(--color-focus, #2563EB) 42%, transparent)"
+                },
+                "[part~=playhead]": {
+                    "position": "absolute",
+                    "z-index": "3",
+                    "inset-block-start": "0",
+                    "inset-block-end": "0",
+                    "inset-inline-start": "calc(var(--component-timeline-label-width,112px) + (100% - var(--component-timeline-label-width,112px)) * var(--cb-playhead))",
+                    "inline-size": "1px",
+                    "background": "var(--color-danger, #B4233C)",
+                    "pointer-events": "none"
+                },
+                "[part~=playhead]::before": {
+                    "content": "\"\"",
+                    "position": "absolute",
+                    "inset-block-start": "0",
+                    "inset-inline-start": "50%",
+                    "translate": "-50% 0",
+                    "border-inline": "5px solid transparent",
+                    "border-block-start": "8px solid var(--color-danger, #B4233C)"
+                },
+                ":host([data-disabled]) [part~=root]": {
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                "@container (max-width:520px)": {
+                    "[part~=ruler-row],[part~=track]": {
+                        "grid-template-columns": "84px minmax(360px, 1fr)"
+                    },
+                    "[part~=playhead]": {
+                        "inset-inline-start": "calc(84px + (100% - 84px) * var(--cb-playhead))"
+                    }
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "section",
+            "attributes": {
+                "part": "root editor"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "toolbar",
+                        "role": "toolbar"
+                    },
+                    "children": [
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "rewind",
+                                "exportparts": "control:rewind-control,label:rewind-label,button-label:rewind-label,icon:rewind-icon,description:rewind-description",
+                                "icon-only": true,
+                                "icon": "reset",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{props.rewindLabel}}",
+                                "title": "{{props.rewindLabel}}",
+                                "disabled": "{{computed.view.rewindDisabled}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "play",
+                                "exportparts": "control:play-control,label:play-label,button-label:play-label,icon:play-icon,description:play-description",
+                                "icon-only": true,
+                                "icon": "{{computed.view.playIcon}}",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{computed.view.playLabel}}",
+                                "title": "{{computed.view.playLabel}}",
+                                "disabled": "{{computed.view.disabled}}"
+                            }
+                        },
+                        {
+                            "name": "Button",
+                            "attributes": {
+                                "part": "add-keyframe",
+                                "exportparts": "control:add-keyframe-control,label:add-keyframe-label,button-label:add-keyframe-label,icon:add-keyframe-icon,description:add-keyframe-description",
+                                "icon-only": true,
+                                "icon": "plus",
+                                "variant": "ghost",
+                                "size": "sm",
+                                "accessible-label": "{{props.addKeyframeLabel}}",
+                                "title": "{{props.addKeyframeLabel}}",
+                                "disabled": "{{computed.view.addDisabled}}"
+                            }
+                        },
+                        {
+                            "name": "output",
+                            "attributes": {
+                                "part": "time"
+                            },
+                            "children": [
+                                "{{computed.view.time}}"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "editor"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "ruler-row"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "ruler-label"
+                                    }
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "ruler",
+                                        "role": "slider",
+                                        "tabindex": "{{computed.view.tabIndex}}",
+                                        "aria-label": "{{props.playheadLabel}}",
+                                        "aria-valuemin": 0,
+                                        "aria-valuemax": "{{computed.view.duration}}",
+                                        "aria-valuenow": "{{computed.view.current}}",
+                                        "aria-valuetext": "{{computed.view.currentText}}"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "span",
+                            "attributes": {
+                                "part": "playhead"
+                            }
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "track",
+                                "data-track-id": "{{track.id}}"
+                            },
+                            "children": [
+                                {
+                                    "name": "span",
+                                    "attributes": {
+                                        "part": "track-label"
+                                    },
+                                    "children": [
+                                        "{{track.label}}"
+                                    ]
+                                },
+                                {
+                                    "name": "div",
+                                    "attributes": {
+                                        "part": "lane",
+                                        "data-track-id": "{{track.id}}"
+                                    },
+                                    "children": [
+                                        {
+                                            "name": "Button",
+                                            "attributes": {
+                                                "part": "keyframe",
+                                                "exportparts": "control:keyframe-control,label:keyframe-label",
+                                                "icon-only": true,
+                                                "variant": "ghost",
+                                                "data-keyframe-id": "{{frame.id}}",
+                                                "data-position": "{{frame.position}}",
+                                                "pressed": "{{frame.selected}}",
+                                                "data-selected": "{{frame.selectedData}}",
+                                                "accessible-label": "{{frame.targetLabel}}",
+                                                "title": "{{frame.targetLabel}}",
+                                                "disabled": "{{frame.unavailable}}"
+                                            },
+                                            "repeat": {
+                                                "items": "{{track.keyframes}}",
+                                                "item": "frame",
+                                                "key": "{{frame.id}}"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ],
+                            "repeat": {
+                                "items": "{{computed.rows}}",
+                                "item": "track",
+                                "key": "{{track.id}}"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

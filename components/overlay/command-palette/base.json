@@ -1,0 +1,104 @@
+{
+    "schemaVersion": "1.0",
+    "name": "CommandPaletteBase",
+    "extends": "BaseComponent",
+    "description": "Modal open state, command filtering and cancelable action events.",
+    "props": {
+        "query": {
+            "type": "string",
+            "default": ""
+        },
+        "placeholder": {
+            "type": "string",
+            "default": ""
+        },
+        "emptyLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    "object",
+                    "string"
+                ]
+            },
+            "default": []
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-command-palette-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_commandPalette",
+                        "kind": "field",
+                        "value": "true"
+                    },
+                    {
+                        "name": "_commandResults",
+                        "parameters": [],
+                        "body": "\n        const options = this._computed('commandItems') ?? []\n        const query = String(this.props.query() ?? '').trim().toLocaleLowerCase()\n        return options.filter(item => !item.separator && (!query ||\n            (item.label+' '+item.description+' '+(item.shortcut??'')).toLocaleLowerCase().includes(query)))\n    "
+                    },
+                    {
+                        "name": "_requestCommandPalette",
+                        "parameters": [
+                            "open"
+                        ],
+                        "body": "\n        if (this._choiceFlag(this.props.open()) === open) return\n        this.open = open\n        this._syncCommandDialog?.()\n        this._emit('openchange',{open})\n    "
+                    },
+                    {
+                        "name": "show",
+                        "parameters": [],
+                        "body": " this._requestCommandPalette(true) "
+                    },
+                    {
+                        "name": "close",
+                        "parameters": [],
+                        "body": " this._requestCommandPalette(false) "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"commandItems\": {\n        \"op\": \"keyed-items\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    },\n    \"commandResults\": {\n        \"op\": \"command-results\",\n        \"value\": {\n            \"get\": \"props.query\"\n        }\n    },\n    \"accessible\": {\n        \"op\": \"coalesce\",\n        \"value\": {\n            \"get\": \"props.accessibleLabel\"\n        },\n        \"fallback\": {\n            \"get\": \"props.label\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": \"props.disabled\"\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const commandRoot = this.shadowRoot\n        const commandDialog = commandRoot?.querySelector('dialog[part~=\"dialog\"]')\n        const syncCommandDialog = () => {\n            if (!commandDialog || !this.isConnected) return\n            const open = this._choiceFlag(this.props.open())\n            if (this.hasAttribute('open') !== open) {\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add('open')\n                try { this.toggleAttribute('open',open) } finally { reflecting.delete('open') }\n            }\n            if (open && !commandDialog.open) {\n                try { commandDialog.showModal(); commandRoot.querySelector('[part~=\"input\"]')?.focus() }\n                catch(error) { this.onError?.(error) }\n            } else if (!open && commandDialog.open) commandDialog.close()\n        }\n        this._syncCommandDialog = syncCommandDialog\n        const stopCommandDialog = effect(() => {\n            this.props.open()\n            queueMicrotask(syncCommandDialog)\n        })\n        const disposeCommandDialog = () => {\n            stopCommandDialog()\n            this._syncCommandDialog = undefined\n            if (commandDialog?.open) commandDialog.close()\n        }\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n            disposeCommandDialog()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    },
+    "events": {
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "openchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    }
+}

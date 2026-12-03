@@ -110,7 +110,14 @@ globalThis.customElements = {
     },
 } as CustomElementRegistry
 await import(pathToFileURL(resolve('dist/esm/index.js')).href)
-assert.deepEqual([...constructors.keys()].sort(), [...registered.keys()].sort(), 'Built export registration changed')
+const privateRegistrations = new Set<string>()
+for (const source of sources.values()) visit(source.ast, node => {
+    if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression' ||
+        nameOf(node.callee.object) !== 'customElements' || nameOf(node.callee.property) !== 'define') return
+    const tag = nameOf(node.arguments[0])
+    if (tag?.startsWith('cb-cube-')) privateRegistrations.add(tag)
+})
+assert.deepEqual([...constructors.keys()].sort(), [...registered.keys(), ...(typeof document === 'undefined' ? [] : privateRegistrations)].sort(), 'Built export registration changed')
 
 function members(klass: Klass) {
     const properties: Property[] = []
@@ -177,65 +184,59 @@ function privateImports(start: Source, include: (path: string) => boolean): Sour
     return [...result.values()]
 }
 
-function eventsFor(klass: Klass): Event[] {
+type AuthoredComponent = {
+    name: string; extends?: string; config?: { webComponent?: { tag?: string } }
+    events?: Record<string, { bubbles?: boolean; composed?: boolean; cancelable?: boolean; detail?: unknown }>
+    slots?: Record<string, unknown>
+}
+const authored = new Map<string, AuthoredComponent>()
+const authoredTags = new Map<string, AuthoredComponent>()
+const metadata = JSON.parse(await readFile('dist/site-builder/manifest.json', 'utf8')) as { components: string[] }
+for (const path of metadata.components) {
+    const component: AuthoredComponent = JSON.parse(await readFile(path, 'utf8'))
+    authored.set(component.name, component)
+    const tag = component.config?.webComponent?.tag
+    if (tag) authoredTags.set(tag, component)
+}
+function authoredLineage(tag: string): AuthoredComponent[] {
+    const result: AuthoredComponent[] = []
+    let definition = authoredTags.get(tag)
+    while (definition) {
+        assert(!result.includes(definition), 'Circular authored component reference: ' + tag)
+        result.unshift(definition)
+        definition = definition.extends ? authored.get(definition.extends) : undefined
+    }
+    assert(result.length, 'Component registration without JSON declaration: ' + tag)
+    return result
+}
+function eventsFor(tag: string): Event[] {
     const events: Event[] = []
-    const chain = lineage(klass)
-    const sourceUnits: { node: t.Node; source: Source }[] = chain.flatMap(({ node, source }, index) =>
-        node.body.body.filter(member => {
-            if (member.type !== 'ClassMethod' || member.computed) return true
-            // An overriding method can deliberately retain its parent behavior.
-            // Keep such inherited events only if the override calls super.
-            const method = nameOf(member.key)
-            return chain.slice(index + 1).every(({ node: subclass, source: lower }) => {
-                const override = subclass.body.body.find(child => child.type === 'ClassMethod' && nameOf(child.key) === method)
-                return !override || lower.text.slice(override.start!, override.end!).includes(`super.${method}(`)
-            })
-        }).map(node => ({ node, source }))
-    )
-    const chart = klass.source.path.startsWith('charts/')
-    const modal = klass.source.path === 'overlay/modal/index.ts'
-    for (const path of [...(chart ? ['charts/view.ts'] : []), ...(modal ? ['overlay/modal/service.ts'] : [])]) {
-        const source = sources.get(path)
-        assert(source, `Missing semantic event source ${path}`)
-        sourceUnits.push({ node: source.ast, source })
+    for (const declaration of authoredLineage(tag)) for (const [name, event] of Object.entries(declaration.events ?? {})) {
+        events.push({ name, bubbles: !!event.bubbles, composed: !!event.composed, cancelable: !!event.cancelable,
+            ...(event.detail ? { detail: JSON.stringify(event.detail) } : {}) })
     }
-    for (const { node, source } of sourceUnits) visit(node, token => {
-        if (token.type === 'CallExpression') {
-            const called = memberName(token.callee)
-            if (called !== 'emit' && called !== 'request') return
-            const names: string[] = []
-            visit(token.arguments[0], node => {
-                if (node.type === 'StringLiteral' && /^[a-z][a-z0-9-]*$/.test(node.value)) names.push(node.value)
-            })
-            for (const name of names) events.push({
-                name, detail: sourceText(source, token.arguments[1]),
-                bubbles: true, composed: true, cancelable: called === 'request',
-            })
-        } else if (token.type === 'NewExpression' && nameOf(token.callee) === 'CustomEvent' && token.arguments[0]?.type === 'StringLiteral') {
-            const options = token.arguments[1]
-            const fields = options?.type === 'ObjectExpression' ? options.properties.filter(isObjectProperty) : []
+    if (tag === 'cb-modal') {
+        const source = sources.get('overlay/modal/service.ts')!
+        visit(source.ast, node => {
+            if (node.type === 'CallExpression' && memberName(node.callee) === 'emit' && node.arguments[0]?.type === 'StringLiteral') {
+                events.push({ name: node.arguments[0].value, detail: sourceText(source, node.arguments[1]), bubbles: true, composed: true, cancelable: false })
+                return
+            }
+            if (node.type !== 'NewExpression' || nameOf(node.callee) !== 'CustomEvent' ||
+                node.arguments[0]?.type !== 'StringLiteral' || node.arguments[1]?.type !== 'ObjectExpression') return
+            const fields = node.arguments[1].properties.filter(isObjectProperty)
             const flag = (name: string) => fields.some(p => nameOf(p.key) === name && p.value.type === 'BooleanLiteral' && p.value.value)
-            events.push({ name: token.arguments[0].value, detail: sourceText(source, fields.find(p => nameOf(p.key) === 'detail')?.value), bubbles: flag('bubbles'), composed: flag('composed'), cancelable: flag('cancelable') })
-        }
-    })
-    const stateEvent = events.filter(e => ['beforechange', 'change'].includes(e.name))
-    for (const event of stateEvent) {
-        if (event.detail === 'changeDetail') event.detail = 'value, previousValue, originalEvent, and component-specific values'
-        if (klass.node.id?.name === 'RangeInput') event.detail = 'value, previousValue, originalEvent; double mode uses [start, end] pairs and adds thumb (start or end) for interactions'
-        if (klass.node.id?.name === 'Button') event.detail = 'pressed, value, previousValue, originalEvent (pressed toggle only)'
-    }
-    if (klass.node.id?.name === 'RemoteCursor') {
-        const file = sources.get('studio/templates.ts')!
-        let detail: string | undefined
-        visit(file.ast, node => {
-            if (node.type === 'CallExpression' && memberName(node.callee) === 'emit' && nameOf(node.arguments[0]) === 'nudge') detail = sourceText(file, node.arguments[1])
+            events.push({ name: node.arguments[0].value, detail: sourceText(source, fields.find(p => nameOf(p.key) === 'detail')?.value),
+                bubbles: flag('bubbles'), composed: flag('composed'), cancelable: flag('cancelable') })
         })
-        assert(detail, 'Review the shared remote cursor nudge event')
-        events.push({ name: 'nudge', detail, bubbles: true, composed: true, cancelable: false })
     }
-    if (klass.node.id?.name === 'List') events.push({ name: 'scroll', bubbles: false, composed: false, cancelable: false })
+    for (const event of events.filter(e => ['beforechange', 'change'].includes(e.name))) {
+        if (tag === 'cb-range-input') event.detail = 'value, previousValue, originalEvent; double mode uses [start, end] pairs and adds thumb (start or end) for interactions'
+        if (tag === 'cb-button') event.detail = 'pressed, value, previousValue, originalEvent (pressed toggle only)'
+    }
+    if (tag === 'cb-list') events.push({ name: 'scroll', bubbles: false, composed: false, cancelable: false })
     const publicEvents = new Set<string>(cubeEventNames)
-    return unique(events.filter(event => publicEvents.has(event.name) && !(klass.node.id?.name === 'Link' && ['beforechange', 'change'].includes(event.name))))
+    return unique(events.filter(event => publicEvents.has(event.name) && !(tag === 'cb-link' && ['beforechange', 'change'].includes(event.name))))
 }
 
 function viewsFor(klass: Klass): Source[] {
@@ -246,59 +247,21 @@ function viewsFor(klass: Klass): Source[] {
     return [...viewFiles.values()]
 }
 
-async function hooksFor(klass: Klass): Promise<{ slots: Slot[]; parts: Part[]; cssProperties: Named[] }> {
+async function hooksFor(klass: Klass, tag: string): Promise<{ slots: Slot[]; parts: Part[]; cssProperties: Named[] }> {
     const chain = lineage(klass)
     const slots: Slot[] = [], parts: Part[] = [], cssProperties: Named[] = []
     const scanPart = (name: string) => {
         if (/^[a-z][\w-]*$/.test(name)) parts.push({ name })
     }
     const hookSources = viewsFor(klass).map(source => source.text)
-    const workspace = klass.node.id?.name === 'Workspace'
-    if (workspace) {
-        const panelNames = [...klass.source.text.matchAll(/this\.panelTemplate\('([a-z-]+)'\)/g)].map(match => match[1]!)
-        assert(panelNames.length && /<slot name=\$\{panel\}/.test(klass.source.text), 'Review Workspace panel slot generation')
-        for (const panel of panelNames) {
-            slots.push({ name: panel })
-            for (const [, template] of klass.source.text.matchAll(/\bpart=\$\{`([^`]+)`\}/g)) {
-                const candidates = template!.replaceAll('${panel}', panel).split(/\s+/)
-                for (const candidate of candidates) scanPart(candidate)
-            }
-        }
-    }
-    const studioView = klass.source.text.includes('createStudioView(')
-    if (studioView) {
-        const kind = chain.map(item => /\bcomponentKind(?:\s*:\s*StudioKind)?\s*=\s*'([a-z]+)'/.exec(item.source.text)?.[1]).find(Boolean)
-        assert(kind, `Studio control ${klass.node.id?.name} has no known view kind`)
-        const template = sources.get('studio/templates.ts')!
-        // Only inspect the branch selected by this component's source-declared
-        // studio kind. Opening all branches would label nonexistent hooks.
-        const branch = ['text', 'textarea', 'number', 'range'].includes(kind)
-            ? 'primitive'
-            : kind === 'collaboration'
-                ? 'collection'
-                : kind === 'progress'
-                    ? 'status'
-                    : ['choice', 'tokens', 'file', 'collection', 'display', 'status', 'canvas'].includes(kind)
-                        ? kind
-                        : 'panel'
-        const names = new Set([branch, 'root'])
-        if (branch === 'primitive') names.add('input')
-        if (branch === 'panel') names.add('field')
-        visit(template.ast, node => {
-            if (node.type !== 'VariableDeclarator' || !names.has(nameOf(node.id) ?? '') || !node.init) return
-            let text = template.text.slice(node.init.start!, node.init.end!)
-            const owner = klass.node.id?.name
-            if (branch === 'choice' && owner !== 'Switch') text = text.replace(/part="switch-(?:track|thumb)"/g, '')
-            if (branch === 'primitive' && owner !== 'Stepper') text = text.replace(/part="(?:field-shell stepper|stepper-button (?:decrement|increment)-button)"/g, '')
-            if (branch === 'primitive' && owner !== 'UnitInput') text = text.replace(/part="(?:field-affix unit unit-static|unit unit-select)"/g, '')
-            hookSources.push(text)
-        })
+    for (const definition of authoredLineage(tag)) {
+        for (const name of Object.keys(definition.slots ?? {})) slots.push({ name: name === 'default' ? '' : name })
     }
     for (const text of hookSources) {
         // Match named and default slots in actual template literals; no guessed dynamic names.
         for (const [, attrs] of text.matchAll(/<slot(?=\s|>)([^>]*)>/g)) {
-            const name = /\bname\s*=\s*["']([\w-]+)["']/.exec(attrs)?.[1]
-            if (name || !/\bname\s*=/.test(attrs)) slots.push({ name: name ?? '' })
+            const name = /\bname\s*=\s*["']([\w-]*)["']/.exec(attrs)?.[1]
+            if (name !== undefined || !/\bname\s*=/.test(attrs)) slots.push({ name: name ?? '' })
         }
         for (const [, names] of text.matchAll(/(?<![-\w])part\s*=\s*["']([\w -]+)["']/g)) names.split(/\s+/).forEach(scanPart)
         for (const [, names] of text.matchAll(/\bexportparts\s*=\s*["']([^"'${]+)["']/g)) {
@@ -311,10 +274,9 @@ async function hooksFor(klass: Klass): Promise<{ slots: Slot[]; parts: Part[]; c
             tokenSources.push(await readFile(resolve('components', dirname(source.path), file!), 'utf8'))
         for (const text of tokenSources) for (const [, property] of text.matchAll(/var\((--[\w-]+)/g)) cssProperties.push({ name: property! })
     }
-    if (klass.node.id?.name === 'RangeInput') {
-        const thumbParts = [...klass.source.text.matchAll(/'control ((?:start|end)-thumb)'/g)]
-        assert.equal(thumbParts.length, 2, 'Review RangeInput thumb part generation')
-        for (const [, name] of thumbParts) scanPart(name!)
+    if (tag === 'cb-range-input') {
+        assert(parts.some(part => part.name === 'start-thumb') && parts.some(part => part.name === 'end-thumb'),
+            'Both generated Range Input thumb parts must be documented')
     }
     if (chain.some(item => item.node.id?.name === 'ButtonBase')) parts.push({ name: 'label' })
     return { slots: unique(slots), parts: unique(parts), cssProperties: unique(cssProperties) }
@@ -412,7 +374,16 @@ for (const entry of componentDocsEntries) {
     const exampleCategories = [...new Set(exampleEntries.map(entry => entry.split('/')[0]!))]
     const scripts = [...new Map(exampleCategories.flatMap(scriptsFor).map(script => [scriptURL(script), script])).values()]
     // ECharts must be ready before mounting a chart, not before the Cube runtime.
-    const ordered = scripts.sort((a, b) => Number(a.package === manifest.name) - Number(b.package === manifest.name))
+    const categoryPriority = (script: ClientScript) => {
+        if (script.package !== manifest.name) return -1
+        // Action controls render icons, and form controls render both. Keep
+        // those dependencies ready before composed media and display scripts.
+        if (script.path === 'dist/icons-client.js') return 0
+        if (script.path === 'dist/action-client.js') return 1
+        if (script.path === 'dist/form-client.js') return 2
+        return 3
+    }
+    const ordered = scripts.sort((a, b) => categoryPriority(a) - categoryPriority(b))
     await Promise.all([
         access(`dist/types/${path}/index.d.ts`),
         access(`dist/esm/${path}/index.js`),
@@ -423,9 +394,9 @@ for (const entry of componentDocsEntries) {
 
     const { properties, methods } = members(klass)
     const attributes = attributesFor(tag, properties)
-    const events = eventsFor(klass)
+    const events = eventsFor(tag)
     events.forEach(event => indexedEvents.add(event.name))
-    const hooks = await hooksFor(klass)
+    const hooks = await hooksFor(klass, tag)
     if (extra.rules?.accessibleNameAttributes) for (const attr of extra.rules.accessibleNameAttributes)
         assert(attributes.some(item => item.name === attr), `Stale accessible-name attribute ${tag}/${attr}`)
     const links = [

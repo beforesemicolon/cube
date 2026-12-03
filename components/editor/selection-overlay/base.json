@@ -1,0 +1,253 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SelectionOverlayBase",
+    "extends": "EditorSurfaceBase",
+    "description": "Move, resize, rotate and act on the selected object.",
+    "props": {
+        "rect": {
+            "type": "object",
+            "default": {
+                "x": 0,
+                "y": 0,
+                "width": 120,
+                "height": 80
+            }
+        },
+        "rotation": {
+            "type": "number",
+            "default": 0
+        },
+        "movable": {
+            "type": "boolean",
+            "default": true
+        },
+        "resizable": {
+            "type": "boolean",
+            "default": true
+        },
+        "rotatable": {
+            "type": "boolean",
+            "default": false
+        },
+        "moveStep": {
+            "type": "number",
+            "default": 1
+        },
+        "minWidth": {
+            "type": "number",
+            "default": 1
+        },
+        "minHeight": {
+            "type": "number",
+            "default": 1
+        },
+        "showSize": {
+            "type": "boolean",
+            "default": true
+        },
+        "moveLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "resizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "rotateLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "sizeLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "handleLabels": {
+            "type": "object",
+            "default": {}
+        },
+        "actions": {
+            "type": "array",
+            "default": [],
+            "items": {
+                "type": "object"
+            }
+        },
+        "actionsLabel": {
+            "type": "string",
+            "default": ""
+        },
+        "actionsAlign": {
+            "type": "string",
+            "default": "center"
+        }
+    },
+    "events": {
+        "beforerectchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "rectchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforerotationchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "rotationchange": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "beforeaction": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true,
+            "cancelable": true
+        },
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-selection-overlay-base",
+            "hostAttributes": {
+                "data-disabled": {
+                    "when": {
+                        "truthy": {
+                            "get": "props.disabled"
+                        }
+                    },
+                    "then": true,
+                    "else": null
+                }
+            },
+            "client": {
+                "members": [
+                    {
+                        "name": "_selectionHandles",
+                        "kind": "field",
+                        "value": "['nw','n','ne','e','se','s','sw','w']"
+                    },
+                    {
+                        "name": "_selectionNum",
+                        "parameters": [
+                            "value",
+                            "fallback=0"
+                        ],
+                        "body": "return typeof value==='number'&&Number.isFinite(value)?value:fallback"
+                    },
+                    {
+                        "name": "_selectionText",
+                        "parameters": [
+                            "value",
+                            "fallback=''"
+                        ],
+                        "body": "return typeof value==='string'||typeof value==='boolean'||typeof value==='number'?String(value):fallback"
+                    },
+                    {
+                        "name": "_selectionDisabled",
+                        "parameters": [],
+                        "body": "return this._choiceFlag(this.props.disabled())"
+                    },
+                    {
+                        "name": "_selectionRect",
+                        "parameters": [
+                            "rect"
+                        ],
+                        "body": "\n        return {x:this._selectionNum(rect?.x),y:this._selectionNum(rect?.y),\n            width:Math.max(0,this._selectionNum(rect?.width)),height:Math.max(0,this._selectionNum(rect?.height))}\n    "
+                    },
+                    {
+                        "name": "currentRect",
+                        "parameters": [],
+                        "body": "return this._selectionRect(this.props.rect())"
+                    },
+                    {
+                        "name": "_selectionApply",
+                        "parameters": [
+                            "rect",
+                            "reason",
+                            "originalEvent",
+                            "handle"
+                        ],
+                        "body": "\n        const next=this._selectionRect(rect),detail={rect:next,reason,handle,originalEvent}\n        if(!this._emit('beforerectchange',detail,true))return false\n        this.rect=next;this._emit('rectchange',detail);return true\n    "
+                    },
+                    {
+                        "name": "moveBy",
+                        "parameters": [
+                            "dx",
+                            "dy",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._selectionDisabled()||!this._choiceFlag(this.props.movable()))return false\n        const rect=this.currentRect()\n        return this._selectionApply({...rect,x:rect.x+this._selectionNum(dx),y:rect.y+this._selectionNum(dy)},'move',originalEvent)\n    "
+                    },
+                    {
+                        "name": "resizeBy",
+                        "parameters": [
+                            "handle",
+                            "dx",
+                            "dy",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._selectionDisabled()||!this._choiceFlag(this.props.resizable())||!this._selectionHandles.includes(handle))return false\n        let {x,y,width,height}=this.currentRect()\n        const minWidth=Math.max(0,this._selectionNum(this.props.minWidth(),1)),minHeight=Math.max(0,this._selectionNum(this.props.minHeight(),1))\n        if(handle.includes('e'))width=Math.max(minWidth,width+this._selectionNum(dx))\n        if(handle.includes('s'))height=Math.max(minHeight,height+this._selectionNum(dy))\n        if(handle.includes('w')){const next=Math.max(minWidth,width-this._selectionNum(dx));x+=width-next;width=next}\n        if(handle.includes('n')){const next=Math.max(minHeight,height-this._selectionNum(dy));y+=height-next;height=next}\n        return this._selectionApply({x,y,width,height},'resize',originalEvent,handle)\n    "
+                    },
+                    {
+                        "name": "setRotation",
+                        "parameters": [
+                            "rotation",
+                            "originalEvent"
+                        ],
+                        "body": "\n        if(this._selectionDisabled()||!this._choiceFlag(this.props.rotatable()))return false\n        const next=(this._selectionNum(rotation)%360+360)%360,detail={rotation:next,originalEvent}\n        if(!this._emit('beforerotationchange',detail,true))return false\n        this.rotation=next;this._emit('rotationchange',detail);return true\n    "
+                    },
+                    {
+                        "name": "_selectionActions",
+                        "parameters": [],
+                        "body": "\n        const raw=this.props.actions(),ids=new Set()\n        return (Array.isArray(raw)?raw:[]).flatMap(action=>{\n            if(!action||typeof action!=='object')return []\n            const id=this._selectionText(action.id).trim(),label=this._selectionText(action.label).trim()\n            if(!id||!label||ids.has(id))return []\n            ids.add(id)\n            return [{id,label,name:this._selectionText(action.name),icon:this._selectionText(action.icon),disabled:this._choiceFlag(action.disabled),\n                ...(action.shortcut?{shortcut:this._selectionText(action.shortcut)}:{}),...(action.iconSrc?{iconSrc:this._selectionText(action.iconSrc)}:{}),\n                ...(action.indicator!==undefined?{indicator:this._choiceFlag(action.indicator),indicatorLabel:this._selectionText(action.indicatorLabel)||'Modified'}:{})}]\n        })\n    "
+                    },
+                    {
+                        "name": "activateAction",
+                        "parameters": [
+                            "id",
+                            "originalEvent"
+                        ],
+                        "body": "\n        const action=this._selectionActions().find(item=>item.id===id)\n        if(!action||action.disabled||this._selectionDisabled())return false\n        const detail={action,rect:this.currentRect(),rotation:this._selectionNum(this.props.rotation()),originalEvent}\n        if(!this._emit('beforeaction',detail,true))return false\n        this._emit('action',detail);return true\n    "
+                    },
+                    {
+                        "name": "_selectionView",
+                        "parameters": [],
+                        "body": "\n        const disabled=this._selectionDisabled(),movable=this._choiceFlag(this.props.movable())&&!disabled\n        const rect=this.currentRect(),accessible=this.props.accessibleLabel()||this.props.label()||this.getAttribute('aria-label')\n        return {disabled,movable:String(movable),tabIndex:movable?0:-1,moveName:this.props.moveLabel()||accessible,\n            actionsName:this.props.actionsLabel()||accessible,\n            hideSize:!this._choiceFlag(this.props.showSize()),hideRotate:!this._choiceFlag(this.props.rotatable()),\n            size:this.props.sizeLabel().replaceAll('{width}',String(Math.round(rect.width))).replaceAll('{height}',String(Math.round(rect.height))),\n            handles:this._selectionHandles.map(id=>({id,part:'handle handle-'+id,hide:!this._choiceFlag(this.props.resizable()),\n                label:this.props.resizeLabel().replaceAll('{handle}',this._selectionText(this.props.handleLabels()?.[id],id))})),\n            actions:this._selectionActions().map(a=>({...a,disabled:disabled||a.disabled,iconOnly:!!(a.icon||a.iconSrc),\n                title:a.label+(a.shortcut?' ('+a.shortcut+')':'')}))}\n    "
+                    },
+                    {
+                        "name": "_mountSelectionOverlay",
+                        "parameters": [],
+                        "body": "\n        const root=this.shadowRoot,outline=root?.querySelector('[part~=outline]'),toolbar=root?.querySelector('cb-toolbar[part=controls]')\n        if(!root||!outline||!toolbar)return ()=>{}\n        const slot=toolbar.querySelector('slot[name=actions-end]'),life=new AbortController(),{signal}=life\n        const chrome=this._editorChrome(toolbar,()=>this._selectionActions().length>0||slot?.assignedElements({flatten:true}).length>0,\n            ()=>this._choiceFlag(this.props.rotatable())?32:8,false,()=>this.props.actionsAlign())\n        const sync=effect(()=>{\n            const rect=this.currentRect(),rotation=this._selectionNum(this.props.rotation())\n            for(const [key,value] of Object.entries({left:rect.x,top:rect.y,width:rect.width,height:rect.height}))this.style[key]=value+'px'\n            this.style.rotate=rotation+'deg'\n            this._selectionActions();this.props.rotatable();this.props.actionsAlign()\n            chrome.refresh()\n        })\n        slot?.addEventListener('slotchange',chrome.refresh,{signal})\n        const path=e=>e.composedPath().find(node=>node instanceof HTMLElement&&node.getRootNode()===root&&node.matches('[part~=outline],[part~=handle],[part=rotate]'))\n        for(const type of ['pointerdown','click','dblclick','keydown','beforeaction','action'])toolbar.addEventListener(type,event=>{\n            event.stopPropagation()\n            const action=event.composedPath().find(node=>node instanceof HTMLElement&&node.getRootNode()===root&&node.matches('cb-button[part=action]'))\n            if(type==='action'&&action)this.activateAction(action.dataset.actionId,event.detail?.originalEvent)\n        },{signal})\n        for(const type of ['action','beforeaction'])root.addEventListener(type,event=>{if(path(event))event.stopPropagation()},{signal})\n        let drag=null\n        root.addEventListener('pointerdown',event=>{\n            const target=path(event)\n            if(!target||event.button!==0||this._selectionDisabled())return\n            const handle=target.dataset.handle,reason=target===outline?'move':handle?'resize':'rotate'\n            if(reason==='move'&&!this._choiceFlag(this.props.movable()))return\n            if(reason!=='move')event.stopPropagation()\n            drag={target,handle,reason,id:event.pointerId,x:event.clientX,y:event.clientY}\n            target.setPointerCapture(event.pointerId)\n        },{signal})\n        root.addEventListener('pointermove',event=>{\n            if(!drag||drag.id!==event.pointerId)return\n            if(drag.reason==='rotate'){\n                const box=this.getBoundingClientRect()\n                this.setRotation(Math.atan2(event.clientY-box.top-box.height/2,event.clientX-box.left-box.width/2)*180/Math.PI+90,event)\n            }else if(drag.reason==='move')this.moveBy(event.clientX-drag.x,event.clientY-drag.y,event)\n            else this.resizeBy(drag.handle,event.clientX-drag.x,event.clientY-drag.y,event)\n            drag.x=event.clientX;drag.y=event.clientY\n        },{signal})\n        const end=event=>{\n            if(!drag||drag.id!==event.pointerId)return\n            const {target}=drag;drag=null\n            if(target.hasPointerCapture(event.pointerId))target.releasePointerCapture(event.pointerId)\n        }\n        root.addEventListener('pointerup',end,{signal});root.addEventListener('pointercancel',end,{signal})\n        root.addEventListener('keydown',event=>{\n            const target=path(event),direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key]\n            if(!target||!Array.isArray(direction))return\n            const step=Math.max(.1,this._selectionNum(this.props.moveStep(),1))*(event.shiftKey?10:1)\n            if(target.matches('[part=rotate]')){\n                if(!direction[0])return\n                event.preventDefault();this.setRotation(this._selectionNum(this.props.rotation())+direction[0]*step,event)\n            }else{\n                event.preventDefault()\n                if(target===outline)this.moveBy(direction[0]*step,direction[1]*step,event)\n                else this.resizeBy(target.dataset.handle,direction[0]*step,direction[1]*step,event)\n            }\n        },{signal})\n        chrome.refresh()\n        return ()=>{life.abort();sync();chrome.dispose()}\n    "
+                    },
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"view\": {\n        \"op\": \"selection-overlay-view\",\n        \"value\": {\n            \"get\": \"props.rect\"\n        }\n    }\n} }"
+                    }
+                ],
+                "callbacks": [
+                    {
+                        "name": "onMount",
+                        "parameters": [],
+                        "body": "\n\n        for (const name of this.constructor.booleanAttributes ?? []) {\n            if (this.getAttribute(name) === '') this.attributeChangedCallback(name, null, '')\n        }\n\n        const stopHostAttributes = effect(() => {\n            for (const [name, binding] of Object.entries({\n    \"data-size\": \"props.size\",\n    \"disabled\": \"props.disabled\",\n    \"data-disabled\": {\n        \"when\": {\n            \"truthy\": {\n                \"get\": \"props.disabled\"\n            }\n        },\n        \"then\": true,\n        \"else\": null\n    }\n})) {\n                const path = typeof binding === 'string' ? binding : binding?.get\n                // A reflected attribute may feed into the WebComponent prop parser.\n                // Only a direct read of the same prop can write an observed attribute.\n                if (this.constructor.observedAttributes?.includes(name)) {\n                    const propName = name.replace(/-([a-z])/g, (_, character) => character.toUpperCase())\n                    const source = String(path || '').replace(/^\\{\\{\\s*|\\s*\\}\\}$/g, '')\n                    if (source !== 'props.' + propName) continue\n                }\n                const resolveBranch = (branch) => branch && typeof branch === 'object' ? this._read(branch.get) : branch\n                const value = path\n                    ? this._read(path)\n                    : binding && typeof binding === 'object'\n                        ? this._condition(binding.when)\n                            ? (Object.hasOwn(binding, 'then') ? resolveBranch(binding.then) : true)\n                            : (Object.hasOwn(binding, 'else') ? resolveBranch(binding.else) : null)\n                        : binding\n                const previous = this.getAttribute(name)\n                const next = value === false || value == null\n                    ? null\n                    : value === true\n                        ? ''\n                        : typeof value === 'string' || typeof value === 'number' ? String(value) : previous\n                if (previous === next) continue\n                const reflecting = this._reflectingHostAttrs ??= new Set()\n                reflecting.add(name)\n                try {\n                    if (next === null) this.removeAttribute(name)\n                    else this.setAttribute(name, next)\n                } finally {\n                    reflecting.delete(name)\n                }\n            }\n        })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        const disposeSelectionOverlay = this._mountSelectionOverlay()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n        return () => {\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            disposeSelectionOverlay()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n            stopHostAttributes()\n\n\n        }\n    "
+                    }
+                ],
+                "lifecycle": "custom",
+                "runtime": [
+                    "effect"
+                ]
+            }
+        }
+    }
+}

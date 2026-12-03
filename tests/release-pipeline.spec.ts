@@ -20,9 +20,19 @@ test('the release gate builds generated artifacts before checking or consuming t
     requires('test:browser', 'build:storybook')
     requires('test:pack', 'build:package')
     requires('test:pack', 'test:browser')
+    requires('verify:site-builder', 'build:package')
+    requires('test:pack', 'verify:site-builder')
 })
 
 test('CI and the prepublish hook invoke the same complete release gate', () => {
     assert.equal(manifest.scripts['prepublishOnly'], 'npm run verify:release')
     assert.match(readFileSync('.github/workflows/cube.yml', 'utf8'), /run:\s+npm run verify:release\s*(?:\n|$)/)
+})
+
+
+test('Cube packages cannot use the partial Site Builder prototype as a release', () => {
+    assert.equal(manifest.scripts['verify:site-builder'],
+        'npm run build:site-builder -- --release && npm run test:site-builder -- --release')
+    assert.match(manifest.scripts.prepack, /npm run build:site-builder -- --release(?:\s|$)/)
+    assert.doesNotMatch(manifest.scripts['verify:site-builder'] + manifest.scripts.prepack, /--allow-incomplete/)
 })
