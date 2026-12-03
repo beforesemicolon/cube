@@ -578,7 +578,7 @@
                                             "$when": {
                                                 "eq": [
                                                     {
-                                                        "get": "props.value"
+                                                        "get": "component.selection"
                                                     },
                                                     {
                                                         "get": "option.value"

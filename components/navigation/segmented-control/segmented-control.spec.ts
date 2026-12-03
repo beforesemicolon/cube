@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { SegmentedControl } from './index.js'
 import { componentContract } from '../../../tests/component-contract.js'
 
@@ -150,4 +150,52 @@ componentContract('cb-segmented-control', 'navigation--segmented-control', async
     await host.getByRole('button', { name: 'Close Second', exact: true }).click()
     await expect(host.getByRole('checkbox')).toHaveCount(0)
     await expect(host).toHaveJSProperty('values', [])
+})
+
+test('segmented control keeps keyboard focus when selecting and replacing a radio', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.evaluate(async () => {
+        await customElements.whenDefined('cb-segmented-control')
+        const control = document.createElement('cb-segmented-control') as SegmentedControl
+        const choices = [
+            { id: 'page', label: 'Page' },
+            { id: 'component', label: 'Component', closable: true },
+        ]
+        Object.assign(control, {
+            accessibleLabel: 'Editor views',
+            items: choices,
+            value: 'component',
+        } satisfies Partial<SegmentedControl>)
+        control.addEventListener('change', () => {
+            control.items = choices.map(choice => ({ ...choice }))
+        })
+        document.querySelector('#fixture')?.append(control)
+    })
+    const group = page.getByRole('radiogroup', { name: 'Editor views' })
+    const pageRadio = group.getByRole('radio', { name: 'Page', exact: true })
+    const component = group.getByRole('radio', { name: 'Component', exact: true })
+    await component.focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(pageRadio).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(pageRadio).toHaveAttribute('aria-checked', 'true')
+    await expect(pageRadio).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(component).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(component).toHaveAttribute('aria-checked', 'true')
+    await expect(component).toBeFocused()
+
+    await page.locator('cb-segmented-control').evaluate(control => {
+        const outside = document.createElement('button')
+        outside.textContent = 'Outside control'
+        control.after(outside)
+        control.addEventListener('change', () => outside.focus(), { once: true })
+    })
+    await page.keyboard.press('ArrowLeft')
+    await expect(pageRadio).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(pageRadio).toHaveAttribute('aria-checked', 'true')
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    await expect(page.getByRole('button', { name: 'Outside control', exact: true })).toBeFocused()
 })

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import type { Accordion } from '../../components/data-display/accordion/index.js'
 
 async function start(page: Page): Promise<void> {
     await page.goto('/tests/browser/fixture.html')
@@ -113,4 +114,49 @@ test('has no automatic accessibility violations', async ({ page }) => {
     await mountAccordion(page)
     const results = await new AxeBuilder({ page }).include('#fixture').analyze()
     expect(results.violations).toEqual([])
+})
+
+test('retains the focused editor while a reactive item action changes state', async ({ page }) => {
+    await start(page)
+    await page.evaluate(async () => {
+        const runtimePath = '/components/core/browser.ts'
+        const runtime: typeof import('../../components/core/browser.js') = await import(runtimePath)
+        const { html, state } = runtime.browserRuntime()
+        const [dirty, setDirty] = state(false)
+        const accordion = document.createElement('cb-accordion') as Accordion
+        accordion.items = [{
+            id: 'text',
+            label: 'Text',
+            actions: [{
+                id: 'reset',
+                label: 'Reset text',
+                get disabled() { return !dirty() },
+            }],
+            renderItem: () => html`<input aria-label="Style value" oninput="${() => setDirty(true)}">`,
+        }]
+        accordion.expandedIds = ['text']
+        accordion.addEventListener('itemaction', () => setDirty(false))
+        document.querySelector('#fixture')!.append(accordion)
+    })
+
+    const accordion = page.locator('cb-accordion')
+    const reset = accordion.getByRole('button', { name: 'Reset text' })
+    const input = accordion.getByRole('textbox', { name: 'Style value' })
+    await expect(reset).toBeDisabled()
+    await input.focus()
+    const original = await input.elementHandle()
+    await page.keyboard.press('1')
+    await expect(reset).toBeEnabled()
+    await expect(input).toBeFocused()
+    await page.keyboard.press('8')
+    await expect(input).toHaveValue('18')
+    expect(await input.evaluate((node, original) => node === original, original)).toBe(true)
+    await accordion.evaluate(node => {
+        const holder = node as Accordion
+        holder.items = [...holder.items]
+    })
+    await expect(input).toBeFocused()
+    expect(await input.evaluate((node, original) => node === original, original)).toBe(true)
+    await reset.click()
+    await expect(reset).toBeDisabled()
 })

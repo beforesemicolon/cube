@@ -90,6 +90,11 @@
                         "value": "new Map()"
                     },
                     {
+                        "name": "_accordionItemsState",
+                        "kind": "field",
+                        "value": "state([])"
+                    },
+                    {
                         "name": "_accordionLabels",
                         "kind": "field",
                         "value": "new WeakMap()"
@@ -104,7 +109,7 @@
                     {
                         "name": "_mountAccordion",
                         "parameters": [],
-                        "body": "\n        // Use each runtime's effect for caller-owned reactive text. Update the\n        // header without invalidating keyed rows or touching focused content.\n        const external=globalThis.BFS?.MARKUP?.effect\n        let stopLabels=[]\n        const stop=effect(()=>{\n            const items=this._accordionItems(),current=new Set(items)\n            for(const [item,body] of this._accordionContent)if(!current.has(item)){\n                body.dispose?.();this._accordionContent.delete(item)\n            }\n            for(const cleanup of stopLabels)cleanup()\n            stopLabels=[]\n            for(const item of items)if(typeof item.label==='function'||typeof item.description==='function'){\n                const sync=()=>this._syncAccordionLabels(item)\n                stopLabels.push(effect(sync))\n                if(typeof external==='function'&&external!==effect)stopLabels.push(external(sync))\n            }\n        })\n        return ()=>{\n            stop();for(const cleanup of stopLabels)cleanup()\n            for(const body of this._accordionContent.values())body.dispose?.()\n            this._accordionContent.clear()\n        }\n    "
+                        "body": "\n        // Use each runtime's effect for caller-owned reactive text. Update the\n        // header without invalidating keyed rows or touching focused content.\n        const external=globalThis.BFS?.MARKUP?.effect\n        // Consumers can supply equivalent arrays of immutable items from reactive filters.\n        // Retain the mounted rows until their actual members or order change.\n        let previous=this._accordionItemsState[0]()\n        const stopItems=effect(()=>{\n            const items=this._readAccordionItems()\n            if(items.length===previous.length&&items.every((item,index)=>item===previous[index]))return\n            previous=items;this._accordionItemsState[1](items)\n        })\n        let stopLabels=[]\n        const stop=effect(()=>{\n            const items=this._accordionItems(),current=new Set(items)\n            for(const [item,body] of this._accordionContent)if(!current.has(item)){\n                body.dispose?.();this._accordionContent.delete(item)\n            }\n            for(const cleanup of stopLabels)cleanup()\n            stopLabels=[]\n            for(const item of items)if(typeof item.label==='function'||typeof item.description==='function'){\n                const sync=()=>this._syncAccordionLabels(item)\n                stopLabels.push(effect(sync))\n                if(typeof external==='function'&&external!==effect)stopLabels.push(external(sync))\n            }\n        })\n        return ()=>{\n            stopItems();stop();for(const cleanup of stopLabels)cleanup()\n            for(const body of this._accordionContent.values())body.dispose?.()\n            this._accordionContent.clear()\n        }\n    "
                     },
                     {
                         "name": "_accordionText",
@@ -116,6 +121,11 @@
                     },
                     {
                         "name": "_accordionItems",
+                        "parameters": [],
+                        "body": "return this._accordionItemsState[0]()"
+                    },
+                    {
+                        "name": "_readAccordionItems",
                         "parameters": [],
                         "body": "\n        const items=this.props.items(), seen=new Set()\n        return Array.isArray(items)?items.filter(item=>{\n            if(!item||typeof item!=='object'||Array.isArray(item))return false\n            const id=this._accordionText(item.id).trim()\n            if(!id||seen.has(id))return false\n            seen.add(id);return true\n        }):[]\n    "
                     },
@@ -129,7 +139,7 @@
                     {
                         "name": "_accordionExpanded",
                         "parameters": [],
-                        "body": "\n        const items=this._accordionItems(),available=new Set(items.map(item=>item.id)),source=this.props.expandedIds()\n        let expanded=Array.isArray(source)?[...new Set(source.map(String).filter(id=>available.has(id)))]:[]\n        if(!this._accordionReady&&items.length){\n            this._accordionReady=true\n            if(!expanded.length)expanded=items.filter(item=>this._choiceFlag(item.expanded)&&!this._accordionDisabled(item)).map(item=>item.id)\n        }\n        if(!this._choiceFlag(this.props.multiple()))expanded=expanded.slice(0,1)\n        if(!this._choiceFlag(this.props.collapsible())&&!expanded.length){\n            const first=items.find(item=>!this._accordionDisabled(item))\n            if(first)expanded=[first.id]\n        }\n        if(!Array.isArray(source)||source.length!==expanded.length||source.some((id,index)=>id!==expanded[index]))this.expandedIds=expanded\n        return expanded\n    "
+                        "body": "\n        const items=this._accordionItems(),available=new Set(items.map(item=>item.id)),source=this.props.expandedIds()\n        if(!items.length&&!this._accordionReady)return []\n        let expanded=Array.isArray(source)?[...new Set(source.map(String).filter(id=>available.has(id)))]:[]\n        if(!this._accordionReady&&items.length){\n            this._accordionReady=true\n            if(!expanded.length)expanded=items.filter(item=>this._choiceFlag(item.expanded)&&!this._accordionDisabled(item)).map(item=>item.id)\n        }\n        if(!this._choiceFlag(this.props.multiple()))expanded=expanded.slice(0,1)\n        if(!this._choiceFlag(this.props.collapsible())&&!expanded.length){\n            const first=items.find(item=>!this._accordionDisabled(item))\n            if(first)expanded=[first.id]\n        }\n        if(!Array.isArray(source)||source.length!==expanded.length||source.some((id,index)=>id!==expanded[index]))this.expandedIds=expanded\n        return expanded\n    "
                     },
                     {
                         "name": "_accordionView",
@@ -149,7 +159,7 @@
                     {
                         "name": "_accordionRows",
                         "parameters": [],
-                        "body": "\n        const expandedIds=this._accordionExpanded(),items=this._accordionItems()\n        return items.map((item,index)=>{\n            const id=item.id,expanded=expandedIds.includes(id),disabled=this._accordionDisabled(item),key=this._accordionId+'-'+id,\n                labels=this._accordionLabels.get(item),label=labels?.label??(typeof item.label==='function'?id:this._accordionText(item.label,id)),\n                description=labels?.description??(typeof item.description==='function'?'':this._accordionText(item.description)),reason=disabled?item.disabledReason||'':''\n            const actions=(Array.isArray(item.actions)?item.actions:[]).filter(action=>action?.id?.trim()&&action?.label?.trim())\n                .map(action=>({...action,variant:action.variant||'ghost',isIcon:!!(action.icon||action.iconSrc),disabled:disabled||this._choiceFlag(action.disabled)}))\n            return {id,item,index,label,description,hideDescription:!description,accessible:[label,description].filter(Boolean).join(' '),disabled,\n                disabledData:disabled?'':null,expanded:String(expanded),expandedData:expanded?'':null,collapsed:String(!expanded),inert:!expanded,\n                triggerId:key+'-trigger',panelId:key+'-panel',reasonId:key+'-reason',reasonRef:reason?key+'-reason':null,hideReason:!reason,reason,\n                slotName:this._accordionText(item.slot).trim()||'item-'+id,actionSlot:'actions-'+id,actions,\n                renderContent:()=>this._accordionRender(item,index,expanded,false),renderActions:()=>this._accordionRender(item,index,expanded,true)}\n        })\n    "
+                        "body": "\n        const expandedIds=this._accordionExpanded(),items=this._accordionItems()\n        return items.map((item,index)=>{\n            const id=item.id,expanded=expandedIds.includes(id),disabled=this._accordionDisabled(item),key=this._accordionId+'-'+id,\n                labels=this._accordionLabels.get(item),label=labels?.label??(typeof item.label==='function'?id:this._accordionText(item.label,id)),\n                description=labels?.description??(typeof item.description==='function'?'':this._accordionText(item.description)),reason=disabled?item.disabledReason||'':''\n            const actions=(Array.isArray(item.actions)?item.actions:[]).filter(action=>action?.id?.trim()&&action?.label?.trim())\n                .map(action=>({id:action.id,label:action.label,icon:action.icon,iconSrc:action.iconSrc,variant:action.variant||'ghost',isIcon:!!(action.icon||action.iconSrc),\n                    // A caller may derive this flag from an editor inside the panel. Read it at the button so edits never invalidate the whole row.\n                    disabled:()=>disabled||this._choiceFlag(action.disabled)}))\n            return {id,item,index,label,description,hideDescription:!description,accessible:[label,description].filter(Boolean).join(' '),disabled,\n                disabledData:disabled?'':null,expanded:String(expanded),expandedData:expanded?'':null,collapsed:String(!expanded),inert:!expanded,\n                triggerId:key+'-trigger',panelId:key+'-panel',reasonId:key+'-reason',reasonRef:reason?key+'-reason':null,hideReason:!reason,reason,\n                slotName:this._accordionText(item.slot).trim()||'item-'+id,actionSlot:'actions-'+id,actions,\n                renderContent:()=>this._accordionRender(item,index,expanded,false),renderActions:()=>this._accordionRender(item,index,expanded,true)}\n        })\n    "
                     },
                     {
                         "name": "itemExpanded",
@@ -236,7 +246,7 @@
                     {
                         "name": "_computedDefinitions",
                         "kind": "field",
-                        "value": "{ ...this._computedDefinitions, ...{\n    \"disclosure\": {\n        \"op\": \"accordion-view\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"accordion-rows\",\n        \"value\": {\n            \"get\": \"props.items\"\n        }\n    }\n} }"
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"disclosure\": {\n        \"op\": \"accordion-view\",\n        \"value\": {\n            \"get\": \"props.variant\"\n        }\n    },\n    \"rows\": {\n        \"op\": \"accordion-rows\"\n    }\n} }"
                     }
                 ],
                 "callbacks": [
@@ -248,7 +258,8 @@
                 ],
                 "lifecycle": "custom",
                 "runtime": [
-                    "effect"
+                    "effect",
+                    "state"
                 ]
             }
         }

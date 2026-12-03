@@ -168,3 +168,15 @@ test('a long unit label does not take the number’s space in a 50px column', as
     expect(space).toBeGreaterThanOrEqual(0)
     expect(await unit.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
 })
+
+test('text controls keep literal attributes with apostrophes and backticks', async ({ page }) => {
+    await mount(page)
+    for (const [tag, control] of [['cb-text-input', 'input'], ['cb-textarea', 'textarea']]) {
+        const host = page.locator(tag).first()
+        for (const literal of ["User's code", 'Use `example`', 'true', '123', '{"label":"Text"}']) {
+            await host.evaluate((node, value) => node.setAttribute('value', value), literal)
+            await expect(host).toHaveJSProperty('value', literal)
+            await expect(host.locator(control)).toHaveValue(literal)
+        }
+    }
+})

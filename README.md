@@ -18,7 +18,7 @@ Import the full library, a category such as `@beforesemicolon/cube/action`, or a
 
 Read the [Cube agent skill](skills/beforesemicolon-cube/SKILL.md) and the [AI quick start](https://cube.beforesemicolon.com/documentation/build-with-ai).
 Find the index at `node_modules/@beforesemicolon/cube/ai/index.json`, or open the
-[version-pinned Cube 1.6.0 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.6.0/ai/index.json)
+[version-pinned Cube 1.6.1 index](https://cdn.jsdelivr.net/npm/@beforesemicolon/cube@1.6.1/ai/index.json)
 and change the version in the URL to match your installed release.
 The packaged skill includes the offline component guides and local examples for every tag.
 The index points to individual component records, and `custom-elements.json` supplies
@@ -63,7 +63,7 @@ Open **What’s new in 1.4** in the Playground sidebar for interactive demos:
 
 ## Site Builder component library
 
-Cube 1.6.0 includes the Site Builder component library in the stable npm package.
+Cube 1.6.1 includes the Site Builder component library in the stable npm package.
 
 Each component source is a JSON file named after its folder, such as
 `components/action/button/button.json`. Site Builder
