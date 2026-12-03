@@ -60,3 +60,40 @@ test('presence selection uses a keyboard picker and emits controlled requests', 
     await expect(host).toHaveAttribute('data-removed', 'maya')
     await expect(host.locator('[part~=selected-avatar]')).toHaveCount(2)
 })
+
+test('presence can re-add a removed member by clicking a non-active custom menu row', async ({ page }) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.evaluate(async () => {
+        await customElements.whenDefined('cb-presence')
+        const node = document.createElement('cb-presence') as Presence
+        const partner = { id: 'partner', label: 'Design Partner' }
+        const owner = { id: 'owner', label: 'Task Owner' }
+        const update = (items: Presence['items']) => Object.assign(node, { items, maxVisible: items.length })
+        Object.assign(node, {
+            addLabel: 'Add assignee',
+            selection: true,
+            choices: [partner, owner],
+        } satisfies Partial<Presence>)
+        update([owner])
+        node.addEventListener('remove', () => update([]))
+        node.addEventListener('add', event => {
+            if (event instanceof CustomEvent && event.detail.value === owner.id) update([owner])
+        })
+        const dialog = document.createElement('dialog')
+        dialog.append(node)
+        document.querySelector('#fixture')?.append(dialog)
+        dialog.showModal()
+    })
+    const host = page.locator('cb-presence')
+    const remove = host.getByRole('button', { name: 'Remove Task Owner', exact: true })
+    const add = host.getByRole('button', { name: 'Add assignee', exact: true })
+    await remove.click()
+    await expect(remove).toHaveCount(0)
+    await add.click()
+    const partner = host.getByRole('menuitem', { name: 'Design Partner', exact: true })
+    const owner = host.getByRole('menuitem', { name: 'Task Owner', exact: true })
+    await expect(partner).toHaveAttribute('tabindex', '0')
+    await expect(owner).toHaveAttribute('tabindex', '-1')
+    await owner.getByText('Task Owner', { exact: true }).click()
+    await expect(remove).toBeVisible()
+})

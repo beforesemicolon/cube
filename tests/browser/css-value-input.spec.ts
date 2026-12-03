@@ -15,6 +15,31 @@ test.beforeEach(async ({ page }) => {
     })
 })
 
+test('binds bare unitless attributes without losing the CSS value or accessible name', async ({ page }) => {
+    await page.evaluate(() => {
+        const form = document.createElement('form')
+        form.innerHTML = '<cb-css-value-input name="line-height" accessible-label="Line height" css-property="line-height" value="1.5" default-unit="" step="0.1"></cb-css-value-input>'
+        document.querySelector('#fixture')!.append(form)
+        const cssValue = form.querySelector<CssValueInput>('cb-css-value-input')!
+        cssValue.suggestions = ['normal']
+        cssValue.units = [{ value: '', label: '×' }, 'em']
+    })
+    const host = page.locator('cb-css-value-input[name="line-height"]')
+    const input = host.getByRole('combobox', { name: 'Line height', exact: true })
+    await expect(input).toHaveValue('1.5')
+    await input.press('ArrowUp')
+    await expect(input).toHaveValue('1.6')
+    expect(await host.evaluate(node => new FormData((node as CssValueInput).form!).get('line-height'))).toBe('1.6')
+    await input.fill('normal')
+    await expect(input).toHaveValue('normal')
+    await expect(host.locator('cb-select')).toHaveCount(0)
+    await host.evaluate(node => (node as CssValueInput).form!.reset())
+    await expect(input).toHaveValue('1.5')
+    await input.blur()
+    await host.evaluate(node => node.setAttribute('value', '2'))
+    await expect(input).toHaveValue('2')
+})
+
 test('numeric values reveal units; text suggests keywords with keyboard selection', async ({ page }) => {
     const host = page.locator('cb-css-value-input').first(), input = host.getByRole('combobox', { name: 'Width', exact: true })
     await expect(input).toHaveValue('320')

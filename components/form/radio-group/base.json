@@ -67,10 +67,16 @@
                         "body": " return this._computed('options') ?? [] "
                     },
                     {
+                        "name": "_radioValue",
+                        "kind": "get",
+                        "parameters": [],
+                        "body": " const value = this.props.value(); return typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value) ? String(value) : '' "
+                    },
+                    {
                         "name": "selection",
                         "kind": "get",
                         "parameters": [],
-                        "body": "\n        const value = this.props.value()\n        return this.normalizedOptions.some(option => option.value === value) ? value : ''\n    "
+                        "body": "\n        const value = this._radioValue\n        return this.normalizedOptions.some(option => option.value === value) ? value : ''\n    "
                     },
                     {
                         "name": "focus",
@@ -85,7 +91,7 @@
                             "value",
                             "originalEvent"
                         ],
-                        "body": "\n        const option = this.normalizedOptions.find(candidate => candidate.value === value)\n        const previousValue = this.props.value()\n        const detail = { value, previousValue, originalEvent }\n        if (!option || option.disabled || this.controlUnavailable() || this._choiceFlag(this.props.readOnly?.()) ||\n            Object.is(previousValue, value) || !this._emit('beforechange', detail, true)) {\n            this._syncRadioField()\n            return false\n        }\n        this.value = value\n        this._syncRadioField()\n        this._emit('change', detail)\n        return true\n    "
+                        "body": "\n        const option = this.normalizedOptions.find(candidate => candidate.value === value)\n        const previousValue = this._radioValue\n        const detail = { value, previousValue, originalEvent }\n        if (!option || option.disabled || this.controlUnavailable() || this._choiceFlag(this.props.readOnly?.()) ||\n            Object.is(previousValue, value) || !this._emit('beforechange', detail, true)) {\n            this._syncRadioField()\n            return false\n        }\n        this.value = value\n        this._syncRadioField()\n        this._emit('change', detail)\n        return true\n    "
                     },
                     {
                         "name": "setCustomValidity",
