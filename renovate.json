@@ -12,12 +12,20 @@
   "prCreation": "immediate",
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
-  "automerge": false,
   "platformAutomerge": false,
   "packageRules": [
     {
-      "matchPackageNames": [
-        "*"
+      "matchUpdateTypes": [
+        "patch",
+        "minor",
+        "pin",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
       ],
       "automerge": false
     }
