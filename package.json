@@ -351,7 +351,7 @@
     "@babel/parser": "^8.0.7",
     "@babel/types": "^8.0.6",
     "@beforesemicolon/builder": "^2.0.1",
-    "@beforesemicolon/cube-native-oracle": "npm:@beforesemicolon/cube@1.5.0",
+    "@beforesemicolon/cube-native-oracle": "npm:@beforesemicolon/cube@1.6.1",
     "@beforesemicolon/site-builder": "1.19.0",
     "@playwright/test": "^1.64.1",
     "@storybook/addon-a11y": "^11.0.0",
