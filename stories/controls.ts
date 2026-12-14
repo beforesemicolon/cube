@@ -309,6 +309,10 @@ const tagOptions: Readonly<
         variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'inline'],
         size: ['tiny', 'xs', 'sm', 'md', 'lg'],
     },
+    'cb-split-button': {
+        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link', 'inline'],
+        size: ['tiny', 'xs', 'sm', 'md', 'lg'],
+    },
     'cb-dropdown': {
         variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
         caretPosition: ['', 'start', 'end'],

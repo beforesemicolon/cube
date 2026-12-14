@@ -193,14 +193,6 @@
                     "--component-button-radius-start-start": "0",
                     "--component-button-radius-end-start": "0"
                 },
-                "[part=trigger]::part(control)": {
-                    "background": "var(--color-primary,#2563EB)",
-                    "color": "var(--color-primary-foreground,#fff)",
-                    "border-color": "transparent"
-                },
-                "[part=trigger]::part(control):hover": {
-                    "background": "var(--color-primary-hover,#1D50B3)"
-                },
                 "[part=primary]:focus-within,[part=trigger]:focus-within": {
                     "z-index": "1"
                 },
@@ -256,7 +248,11 @@
                         "accessible-label": "{{computed.label}}",
                         "disabled": "{{props.disabled}}",
                         "loading": "{{props.loading}}",
-                        "variant": "primary"
+                        "variant": "{{props.variant}}",
+                        "size": "{{props.size}}",
+                        "icon-only": "{{props.iconOnly}}",
+                        "icon-only-at": "{{props.iconOnlyAt}}",
+                        "wrap": "{{props.wrap}}"
                     },
                     "events": {
                         "beforeaction": "stop",
@@ -270,7 +266,7 @@
                         "exportparts": "control:trigger-control,label:trigger-label,icon:trigger-icon,spinner:trigger-spinner",
                         "icon": "down",
                         "icon-only": true,
-                        "variant": "primary",
+                        "variant": "{{props.variant}}",
                         "accessible-label": "{{computed.label}}",
                         "disabled": "{{props.disabled}}",
                         "aria-haspopup": "menu",
@@ -282,7 +278,8 @@
                                 "then": "true",
                                 "else": null
                             }
-                        }
+                        },
+                        "size": "{{props.size}}"
                     },
                     "events": {
                         "beforeaction": "stop",
@@ -313,5 +310,20 @@
                 }
             ]
         }
-    ]
+    ],
+    "props": {
+        "variant": {
+            "type": "enum",
+            "options": [
+                "secondary",
+                "primary",
+                "outline",
+                "ghost",
+                "destructive",
+                "link",
+                "inline"
+            ],
+            "default": "primary"
+        }
+    }
 }

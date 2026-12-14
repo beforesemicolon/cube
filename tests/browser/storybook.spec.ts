@@ -491,3 +491,10 @@ test('built Storybook: composition examples are responsive, interactive, and dis
     await expect(dialog).toBeHidden()
 })
 
+
+test('built Storybook: Split Button honors the Ghost variant in the URL', async ({ page }) => {
+    await page.goto('http://127.0.0.1:6006/?path=/story/action--split-button&args=variant:ghost')
+    const split = page.frameLocator('#storybook-preview-iframe').locator('cb-split-button[data-story-component]')
+    await expect(split.locator('cb-button[part=primary]')).toHaveAttribute('data-variant', 'ghost', { timeout: 20_000 })
+    await expect(split.locator('cb-button[part=trigger]')).toHaveAttribute('data-variant', 'ghost')
+})
