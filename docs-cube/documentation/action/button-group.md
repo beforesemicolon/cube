@@ -8,6 +8,8 @@ layout: document
 
 # Button Group
 
+Each item can specify `loading`, `iconOnly`, and `accessibleLabel`. Use a distinct accessible label for icon-only items. These settings apply to that item only.
+
 Group related actions. Supply each entry as an item with an ID and label, and set `stacked` for a vertical group.
 
 `<cb-button-group>` · `@beforesemicolon/cube/action/button-group`

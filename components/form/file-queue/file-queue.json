@@ -257,7 +257,8 @@
                 "accept": "{{props.accept}}",
                 "multiple": "{{props.multiple}}",
                 "disabled": "{{props.disabled}}",
-                "icon": "upload"
+                "icon": "upload",
+                "size": "{{props.size}}"
             },
             "when": {
                 "truthy": {

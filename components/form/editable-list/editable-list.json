@@ -800,7 +800,8 @@
                                         "part": "edit-input",
                                         "accessible-label": "{{computed.list.label}}",
                                         "value": "{{computed.list.editDraft}}",
-                                        "disabled": "{{row.disabled}}"
+                                        "disabled": "{{row.disabled}}",
+                                        "size": "{{props.size}}"
                                     },
                                     "events": {
                                         "change": "draft-edit",
@@ -823,7 +824,8 @@
                                             "attributes": {
                                                 "part": "save",
                                                 "label": "{{props.saveLabel}}",
-                                                "exportparts": "control:save-control,label:save-label,button-label:save-label,icon:save-icon,description:save-description"
+                                                "exportparts": "control:save-control,label:save-label,button-label:save-label,icon:save-icon,description:save-description",
+                                                "size": "{{props.size}}"
                                             },
                                             "events": {
                                                 "action": "save"
@@ -834,7 +836,8 @@
                                             "attributes": {
                                                 "part": "cancel",
                                                 "label": "{{props.cancelLabel}}",
-                                                "exportparts": "control:cancel-control,label:cancel-label,button-label:cancel-label,icon:cancel-icon,description:cancel-description"
+                                                "exportparts": "control:cancel-control,label:cancel-label,button-label:cancel-label,icon:cancel-icon,description:cancel-description",
+                                                "size": "{{props.size}}"
                                             },
                                             "events": {
                                                 "action": "cancel"
@@ -904,7 +907,8 @@
                                         "disabled": "{{computed.list.blocked}}",
                                         "placeholder": "{{props.placeholder}}",
                                         "type": "{{props.inputType}}",
-                                        "autocomplete": "{{props.autocomplete}}"
+                                        "autocomplete": "{{props.autocomplete}}",
+                                        "size": "{{props.size}}"
                                     },
                                     "events": {
                                         "change": "draft-add",
@@ -925,7 +929,8 @@
                                         "icon": "plus",
                                         "disabled": "{{computed.list.addDisabled}}",
                                         "exportparts": "control:add-control,label:add-label,button-label:add-label,icon:add-icon,description:add-description",
-                                        "loading": "{{props.adding}}"
+                                        "loading": "{{props.adding}}",
+                                        "size": "{{props.size}}"
                                     },
                                     "events": {
                                         "action": "add"

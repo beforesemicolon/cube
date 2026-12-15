@@ -388,7 +388,8 @@
                                 "variant": "ghost",
                                 "label": "{{props.formatLabel}}",
                                 "accessible-label": "{{props.formatLabel}}",
-                                "disabled": "{{computed.view.formatDisabled}}"
+                                "disabled": "{{computed.view.formatDisabled}}",
+                                "size": "{{props.size}}"
                             }
                         }
                     ]
@@ -410,7 +411,8 @@
                         "disabled": "{{computed.view.unavailable}}",
                         "read-only": "{{props.readOnly}}",
                         "required": "{{props.required}}",
-                        "error-text": "{{computed.view.message}}"
+                        "error-text": "{{computed.view.message}}",
+                        "size": "{{props.size}}"
                     }
                 }
             ]

@@ -167,3 +167,34 @@ test('dropdown, menu, pagination and tooltip expose canonical accessible interac
     await page.getByRole('button', { name: 'Duplicate' }).hover(); await expect(page.getByRole('tooltip')).toBeVisible()
     const audit = await new AxeBuilder({ page }).include('#fixture').analyze(); expect(audit.violations).toEqual([])
 })
+
+test('split button exposes distinct accessible controls and matches the full width', async ({page}) => {
+    await start(page)
+    await page.locator('#fixture').evaluate(fixture => {
+        fixture.innerHTML = '<cb-split-button label="Upload documents" description="Choose a local document" menu-label="More upload options" match-trigger-width items="Template"></cb-split-button>'
+    })
+    const split = page.locator('cb-split-button')
+    await expect(split.getByRole('button', {name:'Upload documents',exact:true})).toHaveAccessibleDescription('Choose a local document')
+    const trigger = split.getByRole('button', {name:'More upload options'})
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded','true')
+    const popup = split.locator('[part=popup]')
+    await expect(popup).toBeVisible()
+    expect((await popup.boundingBox())?.width).toBeGreaterThanOrEqual((await split.locator('[part=group]').boundingBox())!.width - 1)
+    await page.keyboard.press('Escape')
+    await expect(popup).toBeHidden()
+    await expect(trigger).toBeFocused()
+})
+
+test('button group exposes individual icon, accessible name and loading state', async ({page}) => {
+    await start(page)
+    await page.locator('#fixture').evaluate(fixture => {
+        const group = document.createElement('cb-button-group')
+        Object.assign(group,{items:[{id:'upload',label:'Upload',loading:true},{id:'delete',label:'Delete',icon:'trash',iconOnly:true,accessibleLabel:'Delete draft'}]})
+        fixture.append(group)
+    })
+    const group = page.locator('cb-button-group')
+    await expect(group.getByRole('button',{name:'Upload'})).toHaveAttribute('aria-busy','true')
+    await expect(group.getByRole('button',{name:'Delete draft'})).toBeVisible()
+    await expect(group.locator('cb-button').last()).toHaveAttribute('data-icon-only','')
+})

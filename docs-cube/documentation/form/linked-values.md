@@ -10,6 +10,8 @@ layout: document
 
 Edit related values such as width and height. Supply comma-separated `values`, `field-labels`, and `names`.
 
+Use `names` and `values` for this two-field control. The singular `name` and `value` do not set or submit the pair. The containing form rejects values below `min` or above `max`, and rejects the pair when `error-text` is supplied. Disabled pairs are not submitted; read-only pairs are submitted without validation.
+
 `<cb-linked-values>` · `@beforesemicolon/cube/form/linked-values`
 
 :::component

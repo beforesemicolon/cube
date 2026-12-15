@@ -1547,7 +1547,7 @@ export async function exerciseSplitButton(page: Page): Promise<object> {
         node.addEventListener('beforechange', event => event.preventDefault(), { once: true })
     })
     const primary = host.locator('cb-button[part=primary]').getByRole('button', { name: 'Send' })
-    const trigger = host.locator('cb-button[part=trigger]').getByRole('button', { name: 'Send' })
+    const trigger = host.locator('cb-button[part=trigger]').getByRole('button', { name: 'More actions' })
     await primary.click()
     await expect(host).not.toHaveAttribute('data-primary')
     await primary.press('Enter')
