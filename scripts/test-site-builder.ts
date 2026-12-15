@@ -26,6 +26,10 @@ const require = createRequire(import.meta.url)
 // Test against the pinned, handwritten distribution. Comparing a generated
 // next build with itself would hide compiler regressions.
 const native = join(repo, 'node_modules/@beforesemicolon/cube-native-oracle/dist')
+// These changes intentionally differ from the pinned public release. Compare
+// their standalone package controls with the Site Builder-compiled controls;
+// retain the independent release oracle for every unchanged component.
+const currentPackageCases = new Set(['select', 'split-button'])
 const originFor = (mode: Appearance | 'minimum'): string => `https://cube-${mode}-parity.test`
 const publicFiles: Readonly<Record<string, string>> = {
     '/__fixtures/studio.webm': join(repo, 'design/fixtures/studio.webm'),
@@ -33,6 +37,7 @@ const publicFiles: Readonly<Record<string, string>> = {
     '/__native/web-component.js': join(repo, 'node_modules/@beforesemicolon/web-component/dist/client.js'),
     '/__native/echarts.js': require.resolve('echarts/dist/echarts.min.js'),
     '/__native/cube.js': join(native, 'client.js'),
+    '/__native/current-cube.js': join(repo, 'dist/client.js'),
     '/__native/theme-light.css': join(native, 'themes/light.css'),
     '/__native/theme-dark.css': join(native, 'themes/dark.css'),
 }
@@ -117,7 +122,11 @@ async function serve(context: BrowserContext, outputs: ReadonlyMap<string, strin
         if (native) {
             const fixture = nativeCases[native[1]]
             return fixture
-                ? route.fulfill({ contentType: mime['.html'], body: nativeDocument(fixture, url.origin === originFor('dark') ? 'dark' : 'light') })
+                ? route.fulfill({
+                    contentType: mime['.html'],
+                    body: nativeDocument(fixture, url.origin === originFor('dark') ? 'dark' : 'light')
+                        .replace('/__native/cube.js', currentPackageCases.has(native[1]) ? '/__native/current-cube.js' : '/__native/cube.js'),
+                })
                 : route.fulfill({ status: 404 })
         }
         const generated = /^\/cases\/([^/]+)\/?$/.exec(pathname)
