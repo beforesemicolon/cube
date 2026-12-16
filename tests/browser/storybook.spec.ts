@@ -36,7 +36,13 @@ test('built Storybook: Split Button exposes its complete interactive API',async(
     await expect(panel).toContainText('items',{timeout:20000})
     await expect(panel.getByText('value',{exact:true})).toBeVisible()
     await expect(panel.getByText('loading',{exact:true})).toBeVisible()
-    await expect(panel.getByText('menuLabel',{exact:true})).toHaveCount(0)
+    await expect(panel.getByText('menuLabel',{exact:true})).toBeVisible()
+    const split=page.frameLocator('#storybook-preview-iframe').locator('cb-split-button[data-story-component]')
+    await expect(split.getByRole('button',{name:'Split button',exact:true})).toBeVisible()
+    await expect(split.getByRole('button',{name:'More actions',exact:true})).toBeVisible()
+    const menuLabelControl=panel.getByRole('row').filter({hasText:'menuLabel'}).getByRole('textbox')
+    await menuLabelControl.fill('More split options')
+    await expect(split.getByRole('button',{name:'More split options',exact:true})).toBeVisible()
     await expect(panel.getByText('actionValue',{exact:true})).toHaveCount(0)
     await expect(panel.locator('button[aria-label="add a new item to the \'items\' array"]')).toBeVisible()
 })
@@ -491,3 +497,10 @@ test('built Storybook: composition examples are responsive, interactive, and dis
     await expect(dialog).toBeHidden()
 })
 
+
+test('built Storybook: Split Button honors the Ghost variant in the URL', async ({ page }) => {
+    await page.goto('http://127.0.0.1:6006/?path=/story/action--split-button&args=variant:ghost')
+    const split = page.frameLocator('#storybook-preview-iframe').locator('cb-split-button[data-story-component]')
+    await expect(split.locator('cb-button[part=primary]')).toHaveAttribute('data-variant', 'ghost', { timeout: 20_000 })
+    await expect(split.locator('cb-button[part=trigger]')).toHaveAttribute('data-variant', 'ghost')
+})

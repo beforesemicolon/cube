@@ -309,6 +309,10 @@ const tagOptions: Readonly<
         variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'inline'],
         size: ['tiny', 'xs', 'sm', 'md', 'lg'],
     },
+    'cb-split-button': {
+        variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link', 'inline'],
+        size: ['tiny', 'xs', 'sm', 'md', 'lg'],
+    },
     'cb-dropdown': {
         variant: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
         caretPosition: ['', 'start', 'end'],
@@ -1097,7 +1101,7 @@ const taggedDefaults: Readonly<
     'cb-button': { variant: 'secondary', size: 'md' },
     'cb-heading': { variant: 'h2' },
     'cb-button-group': { variant: 'secondary' },
-    'cb-split-button': { popupMaxWidth: '320px', popupMaxHeight: '360px' },
+    'cb-split-button': { variant: 'primary', popupMaxWidth: '320px', popupMaxHeight: '360px' },
     'cb-link': { variant: 'primary' },
     'cb-menu': { variant: 'both', stacked: true },
     'cb-color-swatch': { variant: 'boxy' },

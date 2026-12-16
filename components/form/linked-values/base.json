@@ -163,7 +163,7 @@
                     {
                         "name": "_syncLinkedValues",
                         "parameters": [],
-                        "body": "\n        const names=this._linkedCSV(this.props.names()),values=this._ownLinkedValues(),data=new FormData()\n        values.forEach((value,index)=>{const name=names[index];if(name)data.append(String(name),String(value))})\n        this.internals?.setFormValue(this.controlUnavailable()?null:data,data)\n    "
+                        "body": "\n        const names=this._linkedCSV(this.props.names()),values=this._ownLinkedValues(),data=new FormData()\n        values.forEach((value,index)=>{const name=names[index];if(name)data.append(String(name),String(value))})\n        this.internals?.setFormValue(this.controlUnavailable()?null:data,data)\n    \n        const min=this._linkedFinite(this.props.min(),-Infinity)\n        const max=this._linkedFinite(this.props.max(),Infinity)\n        const error=this.props.errorText()\n        const index=values.findIndex(value=>value<min||value>max)\n        const editable=!this.controlUnavailable()&&!this._choiceFlag(this.props.readOnly())\n        const flags=!editable?{}:error?{customError:true}:index<0?{}:values[index]<min?{rangeUnderflow:true}:{rangeOverflow:true}\n        const anchor=this.shadowRoot?.querySelector(index===1?'[part~=\"second\"]':'[part~=\"first\"]')\n        const message=error||(values[index]<min?'Enter a value of at least '+min+'.':'Enter a value of at most '+max+'.')\n        if(Object.keys(flags).length)this.internals?.setValidity(flags,message,anchor??undefined)\n        else this.internals?.setValidity({})\n    "
                     },
                     {
                         "name": "_restoreLinkedValues",
@@ -175,7 +175,7 @@
                     {
                         "name": "_linkedView",
                         "parameters": [],
-                        "body": "\n        const [first,second]=this._ownLinkedValues(), labels=this._linkedCSV(this.props.fieldLabels())\n        const linked=this._choiceFlag(this.props.linked())\n        return {first,second,firstLabel:labels[0]??'',secondLabel:labels[1]??'',linked,\n            min:this.props.min()??'-Infinity',max:this.props.max()??'Infinity',\n            buttonDisabled:!this._canLinkValue(),disabled:this.controlUnavailable(),\n            toggleLabel:linked?this.props.unlinkLabel():this.props.linkLabel(),toggleIcon:linked?'link':'unlink'}\n    "
+                        "body": "\n        const [first,second]=this._ownLinkedValues(), labels=this._linkedCSV(this.props.fieldLabels())\n        const linked=this._choiceFlag(this.props.linked())\n        return {first,second,firstLabel:labels[0]??'',secondLabel:labels[1]??'',linked,\n            min:this.props.min()??'-Infinity',max:this.props.max()??'Infinity',\n            error:this._canLinkValue()?this.props.errorText():'',buttonDisabled:!this._canLinkValue(),disabled:this.controlUnavailable(),\n            toggleLabel:linked?this.props.unlinkLabel():this.props.linkLabel(),toggleIcon:linked?'link':'unlink'}\n    "
                     },
                     {
                         "name": "_submitterOnly",

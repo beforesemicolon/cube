@@ -24,7 +24,7 @@ Choose a value from structured `options`. Use `multi` to allow multiple selectio
 
 {{t.cube.selectBody}}
 
-Pass reactive Markup getters for `options` and `value` to update the rendered choices and selection. The custom trigger accepts the Cube button variants. Set `caret-position="start|end"` to move the caret. Native mode uses the browser control.
+Pass reactive Markup getters for `options` and `value` to update the rendered choices and selection. The custom trigger accepts the Cube button variants. Set `caret-position="start|end"` to move the caret on either single-select trigger. Native mode still opens the browser picker. In forced-colors mode, the browser draws and positions its own caret.
 
 ## Popup sizing
 

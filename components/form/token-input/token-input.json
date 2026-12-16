@@ -1267,7 +1267,8 @@
                                             },
                                             "then": true,
                                             "else": null
-                                        }
+                                        },
+                                        "size": "{{props.size}}"
                                     },
                                     "repeat": {
                                         "items": "{{computed.rows}}",

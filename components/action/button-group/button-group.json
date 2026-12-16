@@ -258,7 +258,10 @@
                             },
                             "then": true,
                             "else": null
-                        }
+                        },
+                        "loading": "{{item.loading}}",
+                        "icon-only": "{{item.iconOnly}}",
+                        "accessible-label": "{{item.accessibleLabel}}"
                     },
                     "events": {
                         "beforeaction": [

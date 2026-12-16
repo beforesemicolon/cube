@@ -318,13 +318,6 @@
         },
         {
             "content": {
-                "@media (forced-colors:active)": {
-                    ":where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])": {
-                        "border-color": "ButtonText",
-                        "background": "Canvas",
-                        "box-shadow": "none"
-                    }
-                },
                 ":host": {
                     "display": "inline-block",
                     "inline-size": "var(--component-select-width,240px)"
@@ -482,6 +475,51 @@
                     "inline-size": "100%",
                     "appearance": "auto",
                     "color-scheme": "inherit"
+                },
+                "[part~=native]:not([multiple])": {
+                    "appearance": "none",
+                    "padding-inline-end": "calc(var(--cb-field-padding-inline) + var(--component-icon-size,16px) + var(--spacing-xs,4px))"
+                },
+                "[part~=native-indicator]": {
+                    "display": "none",
+                    "position": "absolute",
+                    "inset-block": "0",
+                    "margin-block": "auto",
+                    "inset-inline-end": "calc(1px + var(--cb-field-padding-inline))",
+                    "pointer-events": "none",
+                    "color": "var(--color-foreground)"
+                },
+                "[part~=native]:not([hidden],[multiple]) + [part~=native-indicator]": {
+                    "display": "block"
+                },
+                "[part~=native]:disabled + [part~=native-indicator]": {
+                    "color": "var(--color-muted-foreground,#606B73)",
+                    "opacity": "var(--component-disabled-opacity,.5)"
+                },
+                "[part~=root][data-caret-position=start] [part~=native]:not([multiple])": {
+                    "padding-inline-end": "var(--cb-field-padding-inline)",
+                    "padding-inline-start": "calc(var(--cb-field-padding-inline) + var(--component-icon-size,16px) + var(--spacing-xs,4px))"
+                },
+                "[part~=root][data-caret-position=start] [part~=native-indicator]": {
+                    "inset-inline-end": "auto",
+                    "inset-inline-start": "calc(1px + var(--cb-field-padding-inline))"
+                },
+                "@media (forced-colors:active)": {
+                    ":where(input,textarea,select,[part~=input-shell],[part~=shell],[part~=token-list],cb-button[part~=trigger][part~=control])": {
+                        "border-color": "ButtonText",
+                        "background": "Canvas",
+                        "box-shadow": "none"
+                    },
+                    "[part~=native]:not([multiple])": {
+                        "appearance": "auto",
+                        "padding-inline": "var(--cb-field-padding-inline)"
+                    },
+                    "[part~=root][data-caret-position] [part~=native]:not([multiple])": {
+                        "padding-inline": "var(--cb-field-padding-inline)"
+                    },
+                    "[part~=native]:not([hidden],[multiple]) + [part~=native-indicator]": {
+                        "display": "none"
+                    }
                 }
             }
         }
@@ -979,6 +1017,15 @@
                     "events": {
                         "change": "native",
                         "blur": "report"
+                    }
+                },
+                {
+                    "name": "Icon",
+                    "attributes": {
+                        "part": "native-indicator",
+                        "name": "down",
+                        "decorative": true,
+                        "aria-hidden": "true"
                     }
                 }
             ]

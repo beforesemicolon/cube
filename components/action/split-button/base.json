@@ -20,5 +20,11 @@
                 ]
             }
         }
+    },
+    "props": {
+        "menuLabel": {
+            "type": "string",
+            "default": "More actions"
+        }
     }
 }

@@ -129,3 +129,66 @@ test('file controls submit File values and clear them on form reset',async({page
     expect(await page.locator('form').evaluate((form:HTMLFormElement)=>new FormData(form).has('assets'))).toBe(false)
     await expect(page.locator('cb-file-picker input[type=file]')).toHaveValue('')
 })
+
+test('Linked Values validates the pair and exposes configured form errors', async ({page}) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-linked-values')))
+    const result = await page.locator('#fixture').evaluate(async fixture => {
+        const render = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+        fixture.innerHTML='<form><cb-linked-values names="width,height" values="2,12" min="1" max="10"></cb-linked-values></form>'
+        const form = fixture.querySelector('form')!
+        const pair = form.querySelector('cb-linked-values') as HTMLElement & {values:number[];validationMessage:string}
+        await render()
+        const overflow = form.checkValidity()
+        let submitCount = 0
+        form.addEventListener('submit',event=>{event.preventDefault(); submitCount++})
+        form.requestSubmit()
+        pair.setAttribute('max','15')
+        await render()
+        const repaired = form.checkValidity()
+        form.requestSubmit()
+        pair.setAttribute('min','3')
+        await render()
+        const underflow = form.checkValidity()
+        pair.values=[4,6]
+        pair.setAttribute('error-text','Check dimensions')
+        await render()
+        const message = pair.validationMessage
+        const visibleError = pair.shadowRoot?.querySelector('[part=error]')?.textContent?.trim()
+        const custom = form.checkValidity()
+        pair.removeAttribute('error-text')
+        await render()
+        const cleared = form.checkValidity()
+        pair.setAttribute('max','5')
+        pair.setAttribute('read-only','')
+        await render()
+        const readOnly = form.checkValidity()
+        pair.removeAttribute('read-only')
+        await render()
+        const reenabled = form.checkValidity()
+        const submitted=Object.fromEntries(new FormData(form))
+        pair.toggleAttribute('disabled',true)
+        await render()
+        return {overflow,repaired,submitCount,underflow,message,visibleError,custom,cleared,readOnly,reenabled,submitted,disabled:form.checkValidity(),disabledData:[...new FormData(form)]}
+    })
+    expect(result).toEqual({overflow:false,repaired:true,submitCount:1,underflow:false,message:'Check dimensions',visibleError:'Check dimensions',custom:false,cleared:true,readOnly:true,reenabled:false,submitted:{width:'4',height:'6'},disabled:true,disabledData:[]})
+})
+
+test('compound controls forward their size to their main controls', async ({page}) => {
+    await page.goto('/tests/browser/fixture.html')
+    await page.waitForFunction(() => Boolean(customElements.get('cb-file-queue')))
+    await page.locator('#fixture').evaluate(fixture => {
+        fixture.innerHTML = '<cb-json-editor size="xs"></cb-json-editor><cb-file-queue size="xs"></cb-file-queue><cb-token-input size="xs"></cb-token-input><cb-editable-list size="xs"></cb-editable-list>'
+        Object.assign(fixture.querySelector('cb-token-input')!,{items:[{id:'sample',label:'Sample'}]})
+    })
+    for (const selector of [
+        'cb-json-editor [part=format]', 'cb-json-editor [part=editor]', 'cb-file-queue [part=picker]',
+        'cb-token-input [part=token]', 'cb-editable-list [part=add-input]', 'cb-editable-list [part=add]'
+    ]) {
+        const control = page.locator(selector).first()
+        await expect(control).toHaveAttribute('size','xs')
+        await control.evaluate(node => node.getRootNode() instanceof ShadowRoot && (node.getRootNode() as ShadowRoot).host.setAttribute('size','lg'))
+        await expect(control).toHaveAttribute('size','lg')
+        await control.evaluate(node => (node.getRootNode() as ShadowRoot).host.setAttribute('size','xs'))
+    }
+})

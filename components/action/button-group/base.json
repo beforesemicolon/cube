@@ -19,7 +19,10 @@
                             "icon": "string",
                             "iconSrc": "string",
                             "disabled": "boolean",
-                            "separator": "boolean"
+                            "separator": "boolean",
+                            "loading": "boolean",
+                            "iconOnly": "boolean",
+                            "accessibleLabel": "string"
                         }
                     }
                 ]

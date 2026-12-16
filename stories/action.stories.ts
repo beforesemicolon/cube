@@ -11,6 +11,6 @@ export const Button: Story = componentStory('cb-button', { label: 'Button', valu
 
 export const ButtonIcon: Story = componentStory('cb-button', { label: 'Settings', accessibleLabel: 'Settings', value: 'settings', variant: 'secondary', icon: 'settings', iconOnly: true, loading: false })
 
-export const SplitButton: Story = componentStory('cb-split-button', { label: 'Split button', value: 'create', items, open: false, placement: 'bottom-start', loading: false })
+export const SplitButton: Story = componentStory('cb-split-button', { label: 'Split button', menuLabel: 'More actions', variant: 'primary', value: 'create', items, open: false, placement: 'bottom-start', loading: false })
 
 export const ButtonGroup: Story = componentStory('cb-button-group', { label: 'Clipboard actions', variant: 'secondary', items: [{ id: 'copy', label: 'Copy' }, { id: 'paste', label: 'Paste' }, { id: 'duplicate', label: 'Duplicate' }] })
