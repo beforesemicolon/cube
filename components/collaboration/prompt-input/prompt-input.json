@@ -12,6 +12,9 @@
     "styles": [
         {
             "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
                 ":host": {
                     "display": "block",
                     "min-inline-size": "0",

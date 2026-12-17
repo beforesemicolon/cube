@@ -12,11 +12,14 @@
     "styles": [
         {
             "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
                 ":host": {
                     "display": "block",
                     "min-inline-size": "0",
                     "font-family": "var(--typography-body-font-family, Inter, system-ui, sans-serif)",
-                "max-inline-size": "100%"
+                    "max-inline-size": "100%"
                 },
                 ":host([hidden])": {
                     "display": "none"
@@ -32,7 +35,6 @@
                     "align-items": "flex-end"
                 },
                 "[part=body]": {
-                    "box-sizing": "border-box",
                     "max-inline-size": "min(100%, var(--component-chat-bubble-max-width, 36rem))",
                     "padding": "var(--component-chat-bubble-padding, 8px 12px)",
                     "background": "var(--component-chat-bubble-background, var(--color-surface-muted, #f5f6f5))",

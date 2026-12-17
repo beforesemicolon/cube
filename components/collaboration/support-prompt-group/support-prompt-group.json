@@ -12,11 +12,14 @@
     "styles": [
         {
             "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
                 ":host": {
                     "display": "block",
                     "min-inline-size": "0",
                     "font-family": "var(--typography-body-font-family, Inter, system-ui, sans-serif)",
-                "max-inline-size": "100%"
+                    "max-inline-size": "100%"
                 },
                 ":host([hidden])": {
                     "display": "none"
