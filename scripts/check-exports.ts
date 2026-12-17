@@ -24,6 +24,10 @@ for (const file of files.filter(file => /^(esm|cjs)\//.test(file) && file.endsWi
 assert(!files.some(file => file.includes('/description-row/')), 'The removed Description Row component must not ship')
 for (const path of [
     'navigation/progress-steps',
+    'collaboration/chat-bubble',
+    'collaboration/chat-input',
+    'collaboration/chat-suggestions',
+
     'form/range-input',
     'form/slider',
     'form/range-slider',

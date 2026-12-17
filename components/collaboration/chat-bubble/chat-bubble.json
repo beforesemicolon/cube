@@ -1,0 +1,124 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChatBubble",
+    "extends": "ChatBubbleBase",
+    "category": "collaboration",
+    "description": "Display an incoming or outgoing chat message with optional metadata and actions.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-chat-bubble"
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":host": {
+                    "display": "block",
+                    "min-inline-size": "0",
+                    "font-family": "var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "max-inline-size": "100%"
+                },
+                ":host([hidden])": {
+                    "display": "none"
+                },
+                "[part=message]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "align-items": "flex-start",
+                    "min-inline-size": "0",
+                    "gap": "var(--spacing-xs, 4px)"
+                },
+                "[part=message][data-direction=outgoing]": {
+                    "align-items": "flex-end"
+                },
+                "[part=body]": {
+                    "max-inline-size": "min(100%, var(--component-chat-bubble-max-width, 36rem))",
+                    "padding": "var(--component-chat-bubble-padding, 8px 12px)",
+                    "background": "var(--component-chat-bubble-background, var(--color-surface-muted, #f5f6f5))",
+                    "color": "var(--component-chat-bubble-color, var(--color-foreground, #20262b))",
+                    "border": "0",
+                    "border-radius": "var(--component-chat-bubble-radius, 16px)",
+                    "border-end-start-radius": "var(--component-chat-bubble-corner, 4px)",
+                    "overflow-wrap": "anywhere"
+                },
+                "[data-direction=outgoing] [part=body]": {
+                    "background": "var(--component-chat-bubble-outgoing-background, var(--color-selection, #eaf1ff))",
+                    "border-end-start-radius": "var(--component-chat-bubble-radius, 16px)",
+                    "border-end-end-radius": "var(--component-chat-bubble-corner, 4px)"
+                },
+                "[part=meta]": {
+                    "color": "var(--color-muted-foreground, #606b73)",
+                    "font-size": "var(--component-caption-font-size, 0.75rem)",
+                    "overflow-wrap": "anywhere"
+                },
+                "[part=actions]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xxs, 2px)",
+                    "min-inline-size": "0",
+                    "--component-control-height-md": "var(--component-chat-action-height, 24px)"
+                },
+                "slot[name=actions]": {
+                    "display": "contents"
+                },
+                ":host(:not(:has(> [slot=meta]))) [part=meta], :host(:not(:has(> [slot=actions]))) [part=actions]": {
+                    "display": "none"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "message",
+                "data-direction": "{{props.direction}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "body"
+                    },
+                    "children": [
+                        {
+                            "name": "slot"
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "meta"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "meta"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "actions"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "actions"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

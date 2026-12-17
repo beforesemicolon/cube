@@ -34,6 +34,108 @@
       },
       "css": true
     },
+    "collaboration/chat-bubble/ChatBubbleBase.ts": {
+      "classes": [
+        [
+          "ChatBubbleBase",
+          "cube-chat-bubble-base.js"
+        ]
+      ],
+      "values": {
+        "ChatBubbleBase": [
+          "collaboration/chat-bubble/ChatBubbleBase.ts",
+          "ChatBubbleBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/chat-bubble/index.ts": {
+      "classes": [
+        [
+          "ChatBubble",
+          "cube-chat-bubble.js"
+        ]
+      ],
+      "values": {
+        "ChatBubble": [
+          "collaboration/chat-bubble/index.ts",
+          "ChatBubble"
+        ],
+        "ChatBubbleBase": [
+          "collaboration/chat-bubble/ChatBubbleBase.ts",
+          "ChatBubbleBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/chat-input/ChatInputBase.ts": {
+      "classes": [
+        [
+          "ChatInputBase",
+          "cube-chat-input-base.js"
+        ]
+      ],
+      "values": {
+        "ChatInputBase": [
+          "collaboration/chat-input/ChatInputBase.ts",
+          "ChatInputBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/chat-input/index.ts": {
+      "classes": [
+        [
+          "ChatInput",
+          "cube-chat-input.js"
+        ]
+      ],
+      "values": {
+        "ChatInput": [
+          "collaboration/chat-input/index.ts",
+          "ChatInput"
+        ],
+        "ChatInputBase": [
+          "collaboration/chat-input/ChatInputBase.ts",
+          "ChatInputBase"
+        ]
+      },
+      "css": true
+    },
+    "collaboration/chat-suggestions/ChatSuggestionsBase.ts": {
+      "classes": [
+        [
+          "ChatSuggestionsBase",
+          "cube-chat-suggestions-base.js"
+        ]
+      ],
+      "values": {
+        "ChatSuggestionsBase": [
+          "collaboration/chat-suggestions/ChatSuggestionsBase.ts",
+          "ChatSuggestionsBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/chat-suggestions/index.ts": {
+      "classes": [
+        [
+          "ChatSuggestions",
+          "cube-chat-suggestions.js"
+        ]
+      ],
+      "values": {
+        "ChatSuggestions": [
+          "collaboration/chat-suggestions/index.ts",
+          "ChatSuggestions"
+        ],
+        "ChatSuggestionsBase": [
+          "collaboration/chat-suggestions/ChatSuggestionsBase.ts",
+          "ChatSuggestionsBase"
+        ]
+      },
+      "css": true
+    },
     "collaboration/comment-pin/CommentPinBase.ts": {
       "classes": [
         [
@@ -172,16 +274,25 @@
     }
   },
   "declarations": {
-    "collaboration/index.d.ts": "export * from './presence/index.js';\nexport * from './remote-cursor/index.js';\nexport * from './comment-pin/index.js';\nexport * from './comment-thread/index.js';\nexport * from './activity-feed/index.js';\n",
     "collaboration/activity-feed/ActivityFeedBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { Template } from '../../core/runtime.js';\nexport interface ActivityFeedItem {\n    id: string;\n    actor?: string;\n    avatarSrc?: string;\n    initials?: string;\n    timestamp?: string;\n    timestampLabel?: string;\n    description?: string;\n    renderDescription?: () => Template | Node | string;\n}\nexport interface ActivityFeedProps extends ComponentProps {\n    items?: readonly ActivityFeedItem[];\n    emptyLabel?: string;\n}\n/** An ordered, read-only stream of activity supplied by the application. */\nexport declare abstract class ActivityFeedBase extends Component<ActivityFeedProps> {\n    static observedAttributes: string[];\n    items: readonly ActivityFeedItem[];\n    emptyLabel: string;\n    protected activityItems: () => readonly ActivityFeedItem[];\n    protected hasItems: () => boolean;\n}\n",
     "collaboration/activity-feed/base.d.ts": "export { ActivityFeedBase } from './ActivityFeedBase.js';\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
     "collaboration/activity-feed/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ActivityFeedBase } from './ActivityFeedBase.js';\nexport declare class ActivityFeed extends ActivityFeedBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ActivityFeedBase };\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
+    "collaboration/chat-bubble/ChatBubbleBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ChatBubbleDirection = 'incoming' | 'outgoing';\nexport interface ChatBubbleProps extends ComponentProps {\n    direction?: ChatBubbleDirection;\n}\nexport declare abstract class ChatBubbleBase extends Component<ChatBubbleProps> {\n    direction: ChatBubbleDirection;\n}\n",
+    "collaboration/chat-bubble/base.d.ts": "export { ChatBubbleBase } from './ChatBubbleBase.js';\nexport type { ChatBubbleProps, ChatBubbleDirection } from './ChatBubbleBase.js';\n",
+    "collaboration/chat-bubble/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { ChatBubbleBase } from './ChatBubbleBase.js';\nexport declare class ChatBubble extends ChatBubbleBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ChatBubbleBase };\nexport type { ChatBubbleProps, ChatBubbleDirection } from './ChatBubbleBase.js';\n",
+    "collaboration/chat-input/ChatInputBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface ChatInputAction {\n    readonly id: string;\n    readonly label: string;\n    readonly icon?: string;\n    readonly iconOnly?: boolean;\n    readonly disabled?: boolean;\n}\nexport interface ChatInputActionDetail {\n    readonly id: string;\n    readonly value: string;\n    readonly item: ChatInputAction;\n    readonly originalEvent: CustomEvent;\n}\nexport interface ChatInputAttachment {\n    readonly id: string;\n    readonly name: string;\n    readonly type: string;\n    readonly icon?: string;\n    readonly description?: string;\n    readonly removeLabel?: string;\n}\nexport interface ChatInputMention {\n    readonly id: string;\n    readonly name: string;\n    readonly group?: string;\n    readonly description?: string;\n    readonly icon?: string;\n    readonly image?: string;\n    readonly insertText?: string;\n}\nexport interface ChatInputAttachmentRemoveDetail {\n    readonly id: string;\n    readonly item: ChatInputAttachment;\n    readonly originalEvent: CustomEvent;\n}\nexport interface ChatInputMentionSelectDetail {\n    readonly id: string;\n    readonly item: ChatInputMention;\n    readonly range: Readonly<{ start: number; end: number; query: string }>;\n    readonly originalEvent: Event;\n}\nexport interface ChatInputProps extends ComponentProps {\n    actions?: readonly ChatInputAction[];\n    attachments?: readonly ChatInputAttachment[];\n    mentions?: readonly ChatInputMention[];\n    attachmentsLabel?: string;\n    mentionLabel?: string;\n}\nexport declare abstract class ChatInputBase extends Component<ChatInputProps> {\n    actions: readonly ChatInputAction[];\n    attachments: readonly ChatInputAttachment[];\n    mentions: readonly ChatInputMention[];\n    attachmentsLabel: string;\n    mentionLabel: string;\n}\n",
+    "collaboration/chat-input/base.d.ts": "export { ChatInputBase } from './ChatInputBase.js';\nexport type { ChatInputAction, ChatInputActionDetail, ChatInputAttachment, ChatInputAttachmentRemoveDetail, ChatInputMention, ChatInputMentionSelectDetail, ChatInputProps } from './ChatInputBase.js';\n",
+    "collaboration/chat-input/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { ChatInputBase } from './ChatInputBase.js';\nexport declare class ChatInput extends ChatInputBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ChatInputBase };\nexport type { ChatInputAction, ChatInputActionDetail, ChatInputAttachment, ChatInputAttachmentRemoveDetail, ChatInputMention, ChatInputMentionSelectDetail, ChatInputProps } from './ChatInputBase.js';\n",
+    "collaboration/chat-suggestions/ChatSuggestionsBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface ChatSuggestionsProps extends ComponentProps {\n}\nexport declare abstract class ChatSuggestionsBase extends Component<ChatSuggestionsProps> {\n}\n",
+    "collaboration/chat-suggestions/base.d.ts": "export { ChatSuggestionsBase } from './ChatSuggestionsBase.js';\nexport type { ChatSuggestionsProps } from './ChatSuggestionsBase.js';\n",
+    "collaboration/chat-suggestions/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { ChatSuggestionsBase } from './ChatSuggestionsBase.js';\nexport declare class ChatSuggestions extends ChatSuggestionsBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ChatSuggestionsBase };\nexport type { ChatSuggestionsProps } from './ChatSuggestionsBase.js';\n",
     "collaboration/comment-pin/CommentPinBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentPinProps extends ComponentProps {\n}\n/** Headless behavior for the Comment pin component. */\nexport declare abstract class CommentPinBase extends Component<CommentPinProps> {\n    readonly componentName = \"comment-pin\";\n    readonly componentKind: StudioKind;\n}\n",
     "collaboration/comment-pin/base.d.ts": "export { CommentPinBase } from './CommentPinBase.js';\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
     "collaboration/comment-pin/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentPinBase } from './CommentPinBase.js';\nexport declare class CommentPin extends CommentPinBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentPinBase };\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
     "collaboration/comment-thread/CommentThreadBase.d.ts": "import { CollectionBase, type CollectionProps } from '../../data-display/CollectionBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentThreadProps extends CollectionProps {\n}\n/** Headless behavior for the Comment thread component. */\nexport declare abstract class CommentThreadBase extends CollectionBase<CommentThreadProps> {\n    readonly componentName = \"comment-thread\";\n    readonly componentKind: StudioKind;\n}\n",
     "collaboration/comment-thread/base.d.ts": "export { CommentThreadBase } from './CommentThreadBase.js';\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
     "collaboration/comment-thread/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentThreadBase } from './CommentThreadBase.js';\nexport declare class CommentThread extends CommentThreadBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentThreadBase };\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
+    "collaboration/index.d.ts": "export * from './presence/index.js';\nexport * from './remote-cursor/index.js';\nexport * from './comment-pin/index.js';\nexport * from './comment-thread/index.js';\nexport * from './activity-feed/index.js';\nexport * from './chat-bubble/index.js';\nexport * from './chat-input/index.js';\nexport * from './chat-suggestions/index.js';\n",
     "collaboration/presence/PresenceBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { AvatarStatus } from '../../data-display/avatar/AvatarBase.js';\nexport interface PresenceItem {\n    id: string;\n    label: string;\n    accessibleLabel?: string;\n    description?: string;\n    src?: string;\n    initials?: string;\n    color?: string;\n    status?: AvatarStatus;\n    statusLabel?: string;\n    disabled?: boolean;\n    removable?: boolean;\n    removeLabel?: string;\n}\nexport interface PresenceSelectionDetail {\n    readonly item: PresenceItem;\n    readonly value: string;\n    readonly originalEvent?: Event;\n}\nexport interface PresenceProps extends ComponentProps {\n    items?: readonly PresenceItem[];\n    maxVisible?: number;\n    summary?: string;\n    overflowLabel?: string;\n    emptyLabel?: string;\n    selection?: boolean;\n    choices?: readonly PresenceItem[];\n    addLabel?: string;\n    removeLabel?: string;\n}\n/** Headless collaborator-list behavior shared by Presence renderers. */\nexport declare abstract class PresenceBase extends Component<PresenceProps> {\n    static observedAttributes: string[];\n    items: readonly PresenceItem[];\n    maxVisible: number;\n    summary: string;\n    overflowLabel: string;\n    emptyLabel: string;\n    selection: boolean;\n    choices: readonly PresenceItem[];\n    addLabel: string;\n    removeLabel: string;\n    get presenceItems(): readonly PresenceItem[];\n    get visibleItems(): readonly PresenceItem[];\n    get hiddenItems(): readonly PresenceItem[];\n    get summaryText(): string;\n    get emptyText(): string;\n    get presenceLabel(): string;\n    overflowText(count?: number): string;\n    protected availableChoices: () => readonly PresenceItem[];\n    protected canRemove(item: PresenceItem): boolean;\n    protected itemRemoveLabel(item: PresenceItem): string;\n    addChoice(id: string, originalEvent?: Event): boolean;\n    removeSelection(id: string, originalEvent?: Event): boolean;\n    activate(item: PresenceItem, originalEvent?: Event): boolean;\n    activateOverflow(originalEvent?: Event): boolean;\n}\n",
     "collaboration/presence/base.d.ts": "export { PresenceBase } from './PresenceBase.js';\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",
     "collaboration/presence/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PresenceBase } from './PresenceBase.js';\nexport declare class Presence extends PresenceBase {\n    stylesheet: string;\n    render(): Template;\n    private presenceList;\n    private selectionList;\n    private addPickerLabel;\n    private noEnabledChoices;\n    private pickerItems;\n    private pickerRow;\n}\nexport { PresenceBase };\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",

@@ -140,6 +140,12 @@ docs-cube/_template/template.config.js
 /components/charts/pie-chart/index.ts
 /components/collaboration/activity-feed/ActivityFeedBase.ts
 /components/collaboration/activity-feed/index.ts
+/components/collaboration/chat-suggestions/ChatSuggestionsBase.ts
+/components/collaboration/chat-suggestions/index.ts
+/components/collaboration/chat-input/ChatInputBase.ts
+/components/collaboration/chat-input/index.ts
+/components/collaboration/chat-bubble/ChatBubbleBase.ts
+/components/collaboration/chat-bubble/index.ts
 /components/collaboration/comment-pin/CommentPinBase.ts
 /components/collaboration/comment-pin/index.ts
 /components/collaboration/comment-thread/CommentThreadBase.ts

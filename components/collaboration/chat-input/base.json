@@ -1,0 +1,146 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChatInputBase",
+    "extends": "BaseComponent",
+    "description": "Compose a message with keyed accessory actions and existing form controls.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-chat-input-base",
+            "client": {
+                "members": [
+                    {
+                        "name": "_computedDefinitions",
+                        "kind": "field",
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"attachments\": {\"op\":\"keyed-items\",\"value\":{\"get\":\"props.attachments\"},\"omitSeparators\":true},\n    \"actions\": {\n        \"op\": \"keyed-items\",\n        \"value\": {\n            \"get\": \"props.actions\"\n        },\n        \"omitSeparators\": true\n    }\n} }"
+                    }
+                ]
+            }
+        }
+    },
+    "props": {
+        "actions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "label": "string",
+                    "icon": "string",
+                    "iconOnly": "boolean",
+                    "disabled": "boolean"
+                }
+            },
+            "default": []
+        },
+        "attachments": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "name": "string",
+                    "type": "string",
+                    "description": "string",
+                    "icon": "string",
+                    "removeLabel": "string"
+                }
+            },
+            "default": []
+        },
+        "mentions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "name": "string",
+                    "group": "string",
+                    "description": "string",
+                    "icon": "string",
+                    "image": "string",
+                    "insertText": "string"
+                }
+            },
+            "default": []
+        },
+        "mentionLabel": {
+            "type": "string",
+            "default": "Mentions"
+        },
+        "attachmentsLabel": {
+            "type": "string",
+            "default": "Attachments"
+        }
+    },
+    "events": {
+        "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "attachmentremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "mentionselect": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        }
+    },
+    "handlers": {
+        "activateItem": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "any": [
+                        {
+                            "truthy": {
+                                "get": "props.disabled"
+                            }
+                        },
+                        {
+                            "truthy": {
+                                "get": "item.disabled"
+                            }
+                        }
+                    ]
+                },
+                "with": {
+                    "name": "action",
+                    "detail": {
+                        "id": "{{item.id}}",
+                        "value": "{{item.id}}",
+                        "item": "{{item}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "removeAttachment": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "props.disabled"
+                    }
+                },
+                "with": {
+                    "name": "attachmentremove",
+                    "detail": {
+                        "id": "{{item.id}}",
+                        "item": "{{item}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ]
+    }
+}

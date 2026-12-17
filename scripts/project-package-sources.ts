@@ -299,4 +299,4 @@ for (const [file, source] of files) {
     await mkdir(posix.dirname(destination), { recursive: true })
     await writeFile(destination, source)
 }
-console.log(`Projected 114 registered components into ${files.size} generated package files`)
+console.log(`Projected ${publishedTags.size} registered components into ${files.size} generated package files`)

@@ -1,0 +1,116 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChatSuggestions",
+    "extends": "ChatSuggestionsBase",
+    "category": "collaboration",
+    "description": "Present suggested chat prompts as a wrapping group of buttons.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-chat-suggestions"
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host,:host::before,:host::after,*,*::before,*::after": {
+                    "box-sizing": "border-box"
+                },
+                ":host": {
+                    "display": "block",
+                    "min-inline-size": "0",
+                    "font-family": "var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                    "max-inline-size": "100%"
+                },
+                ":host([hidden])": {
+                    "display": "none"
+                },
+                "[part=group]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "gap": "var(--component-chat-suggestions-label-gap, var(--spacing-xs, 4px))",
+                    "min-inline-size": "0"
+                },
+                "[part=label]": {
+                    "color": "var(--component-chat-suggestions-label-color, var(--color-muted-foreground, #606b73))",
+                    "font-size": "var(--component-chat-suggestions-label-font-size, var(--component-caption-font-size, 0.75rem))",
+                    "font-weight": "500"
+                },
+                "[part=prompts]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--component-chat-suggestions-gap, var(--component-support-prompt-gap, var(--spacing-xs, 4px)))",
+                    "min-inline-size": "0"
+                },
+                "slot": {
+                    "display": "contents"
+                },
+                "::slotted(cb-button)": {
+                    "max-inline-size": "100%",
+                    "--component-control-height-md": "var(--component-chat-suggestions-height, 24px)",
+                    "--component-control-height-xs": "var(--component-chat-suggestions-height, 24px)",
+                    "--component-button-font-size": "var(--component-chat-suggestions-font-size, var(--component-caption-font-size, 0.75rem))",
+                    "--toolbar-control-padding-inline": "var(--component-chat-suggestions-inline-padding, var(--spacing-sm, 8px))",
+                    "--component-field-background": "var(--component-chat-suggestions-background, var(--color-selection, #eaf1ff))",
+                    "--component-field-hover": "var(--component-chat-suggestions-hover-background, var(--color-selection, #eaf1ff))",
+                    "--component-field-border": "var(--component-chat-suggestions-border-color, var(--color-selection, #eaf1ff))",
+                    "--component-field-border-hover": "var(--component-chat-suggestions-hover-border-color, var(--color-focus, #2255aa))",
+                    "--color-foreground": "var(--component-chat-suggestions-color, var(--color-signal-text, #1d50b3))",
+                    "--component-button-radius-start-start": "var(--component-chat-suggestions-radius, var(--radius-sm, 6px))",
+                    "--component-button-radius-start-end": "var(--component-chat-suggestions-radius, var(--radius-sm, 6px))",
+                    "--component-button-radius-end-start": "var(--component-chat-suggestions-radius, var(--radius-sm, 6px))",
+                    "--component-button-radius-end-end": "var(--component-chat-suggestions-radius, var(--radius-sm, 6px))"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "group",
+                "role": "group",
+                "aria-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.accessibleLabel"
+                        }
+                    },
+                    "then": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "else": {
+                        "get": "props.label"
+                    }
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "label",
+                        "aria-hidden": "true"
+                    },
+                    "children": [
+                        "{{props.label}}"
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "props.label"
+                        }
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "prompts"
+                    },
+                    "children": [
+                        {
+                            "name": "slot"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

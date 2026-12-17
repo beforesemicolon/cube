@@ -2,6 +2,7 @@
 export const cubeEventNames = [
     'action',
     'add',
+    'attachmentremove',
     'beforepreviewchange',
     'previewchange',
     'uploadrequest',
@@ -92,6 +93,7 @@ export const cubeEventNames = [
     'marqueeend',
     'marqueestart',
     'mediachange',
+    'mentionselect',
     'modalaction',
     'navigate',
     'nudge',

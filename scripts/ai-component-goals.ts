@@ -77,6 +77,9 @@ export const componentGoals: Record<string, readonly [intent: string, tags: stri
     collaboration: [
         ['Show collaborators and their pointers or open a threaded discussion', 'presence remote-cursor comment-pin comment-thread'],
         ['Display audit or activity entries with actor, time, and description', 'activity-feed'],
+        ['Display incoming and outgoing messages with optional metadata and actions', 'chat-bubble'],
+        ['Arrange a chat composer with multiline input, attachments, and a send action', 'chat-input'],
+        ['Offer a group of suggested prompts under a chat', 'chat-suggestions'],
     ],
     icons: [
         ['Render a built-in, image, or custom SVG icon', 'icon'],

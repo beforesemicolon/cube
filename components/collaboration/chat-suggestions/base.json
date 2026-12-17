@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChatSuggestionsBase",
+    "extends": "BaseComponent",
+    "description": "Provide a named group for suggested prompts.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-chat-suggestions-base"
+        }
+    }
+}
