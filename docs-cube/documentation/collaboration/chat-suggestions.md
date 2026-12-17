@@ -23,3 +23,5 @@ Put Cube buttons in the default slot. The group wraps as space changes. Use `lab
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/collaboration--chat-suggestions)
 
 Listen for the buttons' `action` events in your application. Cube does not run prompts or submit a message when a suggestion is selected. Style `::part(group)`, `::part(label)`, and `::part(prompts)`, or set `--component-support-prompt-gap` to change spacing.
+
+Suggested buttons use a compact tinted style. Set `--component-chat-suggestions-height`, `--component-chat-suggestions-font-size`, `--component-chat-suggestions-gap`, or `--component-chat-suggestions-radius` for size and spacing. Set `--component-chat-suggestions-background`, `--component-chat-suggestions-color`, `--component-chat-suggestions-border-color`, `--component-chat-suggestions-hover-background`, and `--component-chat-suggestions-hover-border-color` to change the tint without changing other Cube buttons.

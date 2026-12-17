@@ -61,12 +61,14 @@ export const ChatBubble: Story = {
 
 export const ChatInput: Story = {
     render: () => chatExample(html`
-        <form style="max-inline-size:38rem">
+        <form style="max-inline-size:38rem; margin-block-start:12rem">
             <cb-chat-input data-story-component accessible-label="Message composer"
-                actions='[{"id":"attach","label":"Attach a file","icon":"paperclip"},{"id":"spellcheck","label":"Check spelling"},{"id":"record","label":"Record audio","disabled":true}]'>
+                actions='[{"id":"attach","label":"Attach a file","icon":"paperclip"},{"id":"spellcheck","label":"Check spelling"},{"id":"record","label":"Record audio","icon":"file-audio","disabled":true}]'
+                attachments='[{"id":"brief","name":"Project brief.pdf","type":"PDF","icon":"file","removeLabel":"Remove Project brief.pdf"}]'
+                mentions='[{"id":"ana","name":"Ana Silva","group":"People","description":"Project manager","icon":"person"},{"id":"roadmap","name":"Roadmap","group":"Projects","description":"Q1 planning"}]'>
                 <cb-textarea accessible-label="Message" name="message" placeholder="Write a message…" rows="3" max-rows="7"></cb-textarea>
                 <cb-button slot="actions" variant="ghost" label="Use template"></cb-button>
-                <cb-button slot="submit" type="submit" variant="primary" label="Send"></cb-button>
+                <cb-button slot="submit" type="submit" variant="primary" label="Send" icon="arrow-up" icon-only></cb-button>
             </cb-chat-input>
         </form>`),
 }

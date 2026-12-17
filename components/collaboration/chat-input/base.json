@@ -11,7 +11,7 @@
                     {
                         "name": "_computedDefinitions",
                         "kind": "field",
-                        "value": "{ ...this._computedDefinitions, ...{\n    \"actions\": {\n        \"op\": \"keyed-items\",\n        \"value\": {\n            \"get\": \"props.actions\"\n        },\n        \"omitSeparators\": true\n    }\n} }"
+                        "value": "{ ...this._computedDefinitions, ...{\n    \"attachments\": {\"op\":\"keyed-items\",\"value\":{\"get\":\"props.attachments\"},\"omitSeparators\":true},\n    \"actions\": {\n        \"op\": \"keyed-items\",\n        \"value\": {\n            \"get\": \"props.actions\"\n        },\n        \"omitSeparators\": true\n    }\n} }"
                     }
                 ]
             }
@@ -31,10 +31,59 @@
                 }
             },
             "default": []
+        },
+        "attachments": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "name": "string",
+                    "type": "string",
+                    "description": "string",
+                    "icon": "string",
+                    "removeLabel": "string"
+                }
+            },
+            "default": []
+        },
+        "mentions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": "string",
+                    "name": "string",
+                    "group": "string",
+                    "description": "string",
+                    "icon": "string",
+                    "image": "string",
+                    "insertText": "string"
+                }
+            },
+            "default": []
+        },
+        "mentionLabel": {
+            "type": "string",
+            "default": "Mentions"
+        },
+        "attachmentsLabel": {
+            "type": "string",
+            "default": "Attachments"
         }
     },
     "events": {
         "action": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "attachmentremove": {
+            "type": "CustomEvent",
+            "bubbles": true,
+            "composed": true
+        },
+        "mentionselect": {
             "type": "CustomEvent",
             "bubbles": true,
             "composed": true
@@ -66,6 +115,27 @@
                     "detail": {
                         "id": "{{item.id}}",
                         "value": "{{item.id}}",
+                        "item": "{{item}}",
+                        "originalEvent": "{{event}}"
+                    }
+                }
+            }
+        ],
+        "removeAttachment": [
+            {
+                "use": "component.event.stop"
+            },
+            {
+                "use": "emit",
+                "unless": {
+                    "truthy": {
+                        "get": "props.disabled"
+                    }
+                },
+                "with": {
+                    "name": "attachmentremove",
+                    "detail": {
+                        "id": "{{item.id}}",
                         "item": "{{item}}",
                         "originalEvent": "{{event}}"
                     }

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { componentContract } from '../../../tests/component-contract.js'
 import type { ChatInput, ChatInputActionDetail } from './index.js'
 
@@ -66,4 +66,64 @@ componentContract('cb-chat-input', 'collaboration--chat-input', async ({ host })
     await expect(templates).toBeDisabled()
     await host.evaluate((element: ChatInput) => { element.actions = [] })
     await expect(host.locator('[part=footer]')).toBeHidden()
+})
+
+test.describe('Composer frame, attachments and mentions', () => {
+    componentContract('cb-chat-input', 'collaboration--chat-input', async ({ host, page }) => {
+        const field = host.getByRole('textbox', { name: 'Message' })
+        const composer = host.locator('[part=composer]')
+        const attachment = host.locator('[part=attachment]')
+        const attach = host.getByRole('button', { name: 'Attach a file' })
+        const send = host.getByRole('button', { name: 'Send' })
+        await expect(attachment).toContainText('Project brief.pdf')
+        await expect(attachment).toContainText('PDF')
+        for (const child of [attachment, field, attach, send]) {
+            const outer = await composer.boundingBox()
+            const inner = await child.boundingBox()
+            expect(outer && inner && inner.x >= outer.x && inner.y >= outer.y &&
+                inner.x + inner.width <= outer.x + outer.width &&
+                inner.y + inner.height <= outer.y + outer.height).toBe(true)
+        }
+        expect((await composer.evaluate(element => getComputedStyle(element).borderTopWidth))).toBe('1px')
+        expect((await field.evaluate(element => getComputedStyle(element).borderTopWidth))).toBe('0px')
+        expect((await attachment.boundingBox())!.y).toBeLessThan((await field.boundingBox())!.y)
+        await host.evaluate((element: ChatInput) => {
+            element.addEventListener('attachmentremove', event => {
+                const { id } = (event as CustomEvent<{ id: string }>).detail
+                element.setAttribute('data-removed', id)
+            })
+            element.addEventListener('mentionselect', event => {
+                const { id } = (event as CustomEvent<{ id: string }>).detail
+                element.setAttribute('data-mentioned', id)
+            })
+        })
+        await host.getByRole('button', { name: 'Remove Project brief.pdf' }).click()
+        await expect(host).toHaveAttribute('data-removed', 'brief')
+        await expect(attachment).toHaveCount(1)
+        await host.evaluate((element: ChatInput) => { element.attachments = [] })
+        await expect(attachment).toHaveCount(0)
+        await attach.hover()
+        await expect(page.getByRole('tooltip')).toHaveText('Attach a file')
+        await field.fill('Ask @ana')
+        const suggestions = page.getByRole('listbox', { name: 'Mentions' })
+        await expect(suggestions.getByRole('option')).toHaveCount(1)
+        await expect(suggestions.getByRole('option')).toContainText('People')
+        await expect(suggestions.getByRole('option')).toContainText('Project manager')
+        const list = (await suggestions.boundingBox())!
+        expect(list.y + list.height).toBeLessThan((await field.boundingBox())!.y)
+        await field.press('Enter')
+        await expect(field).toHaveValue('Ask @Ana Silva ')
+        await expect(host).toHaveAttribute('data-mentioned', 'ana')
+        await field.fill('user@ana')
+        await expect(suggestions).toHaveCount(0)
+        await field.fill('@road')
+        await expect(suggestions).toBeVisible()
+        await field.press('Escape')
+        await expect(suggestions).toHaveCount(0)
+        await field.fill('@roadm')
+        await expect(suggestions).toBeVisible()
+        await field.press('Tab')
+        await expect(suggestions).toHaveCount(0)
+        await expect(attach).toBeFocused()
+    })
 })

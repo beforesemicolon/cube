@@ -40,6 +40,8 @@ const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     'chat-input': {
         'accessible-label': 'Message composer',
         actions: '[{"id":"attach","label":"Attach","icon":"paperclip"}]',
+        attachments: '[{"id":"brief","name":"Brief.pdf","type":"PDF"}]',
+        mentions: '[{"id":"ana","name":"Ana Silva","group":"People"}]',
     },
     'chat-suggestions': { label: 'Suggested prompts' },
     link: { href: '#example', label: 'Read more' },

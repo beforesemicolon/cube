@@ -1,29 +1,39 @@
 ---
 name: "Chat input"
 title: "Chat input"
-description: "Arrange a chat field with configurable accessory actions, attachments, and submit controls."
+description: "Compose a message with attachments, accessory actions, and mention suggestions."
 order: 1231
 layout: document
 ---
 
 # Chat input
 
-Use a named `cb-textarea` with an accessible label in the default slot. Put selected attachments in `attachments` and the send or stop control in `submit`. Set the `actions` property to a list of accessory commands, or supply the same list as a JSON attribute. Add a bespoke leading control in the `actions` slot if a command needs a custom UI. Configured actions appear before slotted actions. Right-to-left conversations keep the same logical order.
+The composer uses one border around the attachment previews, draft field, and footer. Put a named, labeled `cb-textarea` in the default slot, and a Send or Stop control in `submit`. The footer places accessory actions at the start and the submit control at the end.
 
 `<cb-chat-input>` · `@beforesemicolon/cube/collaboration/chat-input`
 
 :::component
 <cb-chat-input accessible-label="Message composer"
-    actions='[{"id":"attach","label":"Attach a file","icon":"paperclip"},{"id":"record","label":"Record audio","disabled":true}]'>
+    actions='[{"id":"attach","label":"Attach a file","icon":"paperclip"}]'
+    attachments='[{"id":"brief","name":"Project brief.pdf","type":"PDF","icon":"document","removeLabel":"Remove Project brief.pdf"}]'
+    mentions='[{"id":"ana","name":"Ana Silva","group":"People","description":"Project manager","icon":"user"}]'>
     <cb-textarea accessible-label="Message" name="message" placeholder="Write a message…" rows="3" max-rows="7"></cb-textarea>
-    <cb-button slot="submit" variant="primary" label="Send"></cb-button>
+    <cb-button slot="submit" variant="primary" label="Send" icon="arrow-up" icon-only></cb-button>
 </cb-chat-input>
 :::
 
 [{{t.cubeReference.openPlayground}}](/playground/?path=/story/collaboration--chat-input)
 
-Each configured action has a stable, unique `id`, a `label`, and optional `icon`, `iconOnly`, and `disabled`. An icon makes the control icon-only unless `iconOnly` is explicitly false. All configured actions use Cube ghost buttons. With individual imports, load the Cube button entry point and load the icon entry point if you use icons. Handle each selected action once on the Chat Input's `action` event; `event.detail.id` and `event.detail.value` both identify it, and `event.detail.item` provides the action. A configured action does not submit the form. Custom controls in slots keep their own events and disabled state. In a listener on Chat Input, test `event.target === chatInput` to handle only events from the configured list.
+Set each list as a JavaScript property or a JSON attribute. Use stable, unique IDs within each list:
 
-The layout does not own or clear the draft. Its slotted field retains its value, validation, native form behavior, and keyboard behavior. Use a real form and a Cube button with `type="submit"` to submit. Enter in the multiline field inserts a new line. Handle any explicit keyboard shortcuts, sending, loading, and errors in the application, and set disabled states on the actual controls.
+- **Actions:** `id`, `label`, optional `icon`, `disabled`, and `iconOnly`. An icon makes the ghost button icon-only unless `iconOnly` is false. The label names both the accessible control and the tooltip. The composer emits `action` with `{ id, value, item, originalEvent }`. Listen on the host and check `event.target === chatInput` to exclude events from slotted controls.
+- **Attachments:** `id`, `name`, `type`, optional `description`, `icon`, and `removeLabel`. When supplied, `removeLabel` enables the removal control. The composer emits `attachmentremove` with `{ id, item, originalEvent }`. The application handles file selection, removal, upload, and replaces the list.
+- **Mentions:** `id`, `name`, optional `group`, `description`, `icon`, `image`, and `insertText`. With a slotted Cube Textarea, typing `@` opens suggestions above the field where space permits. Use Arrow Up/Down and Enter, or click a result. Escape closes the list. The default insertion is `@name` plus a space. The composer emits `mentionselect` with `{ id, item, range, originalEvent }`; use the ID, not the display string, for identity. Set `mention-label` and `attachments-label` to localize the group names. Existing textarea mention settings are used when no composer list is supplied.
 
-Style `::part(composer)`, `::part(field)`, `::part(attachments)`, `::part(footer)`, `::part(actions)`, `::part(action)`, or `::part(submit)`. `--component-chat-input-gap` controls the vertical spacing.
+The optional `attachments` and `actions` slots support custom controls, after configured items. With individual imports, load Cube Textarea, Button, Tooltip, and Icon when used.
+
+The composer does not send or clear the draft. Submit with a real form and a Cube button with `type="submit"`. Enter inserts a new line unless it selects a mention. Slotted controls keep their own events and disabled state.
+
+Style `::part(composer)`, `::part(field)`, `::part(attachments)`, `::part(attachment)`, `::part(footer)`, `::part(actions)`, `::part(action)`, or `::part(submit)`. Use `--component-chat-input-gap` to adjust vertical spacing.
+
+Theme hooks use `--component-chat-input-` followed by `background`, `border-color`, `border-width`, `focus-color`, `radius`, `padding`, `field-padding`, `footer-gap`, `action-size`, `action-hover-background`, `submit-size`, `submit-radius`, or `attachment-background`, `attachment-color`, `attachment-radius`, `attachment-padding`, and `attachment-font-size`. The mention list also accepts the `--component-chat-input-mentions-` prefix with `background`, `color`, `border-color`, `radius`, `font`, `padding`, and `max-height`. The defaults follow the active Cube theme.
