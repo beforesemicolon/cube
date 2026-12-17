@@ -1,12 +1,12 @@
 {
     "schemaVersion": "1.0",
-    "name": "SupportPromptGroup",
-    "extends": "SupportPromptGroupBase",
+    "name": "ChatSuggestions",
+    "extends": "ChatSuggestionsBase",
     "category": "collaboration",
     "description": "Present suggested chat prompts as a wrapping group of buttons.",
     "config": {
         "webComponent": {
-            "tag": "cb-support-prompt-group"
+            "tag": "cb-chat-suggestions"
         }
     },
     "styles": [

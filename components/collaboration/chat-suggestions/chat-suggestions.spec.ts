@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { componentContract } from '../../../tests/component-contract.js'
 
-componentContract('cb-support-prompt-group', 'collaboration--support-prompt-group', async ({ host, page }) => {
+componentContract('cb-chat-suggestions', 'collaboration--chat-suggestions', async ({ host, page }) => {
     await page.setViewportSize({ width: 280, height: 640 })
     const group = host.getByRole('group', { name: 'Suggested prompts' })
     await expect(group).toBeVisible()

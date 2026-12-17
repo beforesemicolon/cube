@@ -30,7 +30,7 @@ const native = join(repo, 'node_modules/@beforesemicolon/cube-native-oracle/dist
 // their standalone package controls with the Site Builder-compiled controls;
 // retain the independent release oracle for every unchanged component.
 const currentPackageCases = new Set([
-    'select', 'split-button', 'chat-bubble', 'prompt-input', 'support-prompt-group',
+    'select', 'split-button', 'chat-bubble', 'chat-input', 'chat-suggestions',
 ])
 const originFor = (mode: Appearance | 'minimum'): string => `https://cube-${mode}-parity.test`
 const publicFiles: Readonly<Record<string, string>> = {

@@ -1,12 +1,12 @@
 {
     "schemaVersion": "1.0",
-    "name": "PromptInput",
-    "extends": "PromptInputBase",
+    "name": "ChatInput",
+    "extends": "ChatInputBase",
     "category": "collaboration",
-    "description": "Compose a chat prompt with a slotted field, attachments and submit controls.",
+    "description": "Compose a chat message with a slotted field, configurable accessory actions, attachments and submit controls.",
     "config": {
         "webComponent": {
-            "tag": "cb-prompt-input"
+            "tag": "cb-chat-input"
         }
     },
     "styles": [
@@ -26,7 +26,7 @@
                 "[part=composer]": {
                     "display": "flex",
                     "flex-direction": "column",
-                    "gap": "var(--component-prompt-input-gap, var(--spacing-xs, 4px))"
+                    "gap": "var(--component-chat-input-gap, var(--spacing-xs, 4px))"
                 },
                 "[part=field]": {
                     "min-inline-size": "0"
@@ -70,7 +70,7 @@
                 "slot[name=actions], slot[name=attachments], slot[name=submit]": {
                     "display": "contents"
                 },
-                ":host(:not(:has(> [slot=attachments]))) [part=attachments], :host(:not(:has(> [slot=actions], > [slot=submit]))) [part=footer]": {
+                ":host(:not(:has(> [slot=attachments]))) [part=attachments], :host(:not(:has(> [slot=actions], > [slot=submit]))) [part=footer]:not(:has([part=action]))": {
                     "display": "none"
                 }
             }
@@ -122,6 +122,72 @@
                                 "part": "actions"
                             },
                             "children": [
+                                {
+                                    "name": "Button",
+                                    "repeat": {
+                                        "items": "{{computed.actions}}",
+                                        "item": "item",
+                                        "key": "item.id"
+                                    },
+                                    "attributes": {
+                                        "part": "action",
+                                        "label": "{{item.label}}",
+                                        "accessible-label": "{{item.label}}",
+                                        "value": "{{item.id}}",
+                                        "icon": "{{item.icon}}",
+                                        "variant": "ghost",
+                                        "type": "button",
+                                        "icon-only": {
+                                            "$when": {
+                                                "all": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "item.icon"
+                                                        }
+                                                    },
+                                                    {
+                                                        "not": {
+                                                            "eq": [
+                                                                {
+                                                                    "get": "item.iconOnly"
+                                                                },
+                                                                false
+                                                            ]
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        },
+                                        "disabled": {
+                                            "$when": {
+                                                "any": [
+                                                    {
+                                                        "truthy": {
+                                                            "get": "props.disabled"
+                                                        }
+                                                    },
+                                                    {
+                                                        "truthy": {
+                                                            "get": "item.disabled"
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "then": true,
+                                            "else": null
+                                        }
+                                    },
+                                    "events": {
+                                        "beforeaction": [
+                                            {
+                                                "use": "component.event.stop"
+                                            }
+                                        ],
+                                        "action": "activateItem"
+                                    }
+                                },
                                 {
                                     "name": "slot",
                                     "attributes": {

@@ -37,8 +37,11 @@ const chartAttributes = {
 const sampleAttributes: Readonly<Record<string, Record<string, string>>> = {
     button: { label: 'Save changes', variant: 'primary' },
     'chat-bubble': { direction: 'outgoing' },
-    'prompt-input': { 'accessible-label': 'Message composer' },
-    'support-prompt-group': { label: 'Suggested prompts' },
+    'chat-input': {
+        'accessible-label': 'Message composer',
+        actions: '[{"id":"attach","label":"Attach","icon":"paperclip"}]',
+    },
+    'chat-suggestions': { label: 'Suggested prompts' },
     link: { href: '#example', label: 'Read more' },
     heading: { label: 'Settings', description: 'Manage this workspace' },
     flashbar: { 'accessible-label': 'Notifications' },
@@ -124,11 +127,11 @@ export function componentFixture(entry: CubeCase): FixtureNode {
             ? [{ name: 'span', children: ['See you on Friday.'] },
                 { name: 'time', attributes: { slot: 'meta', datetime: '2026-12-16T14:10:00Z' }, children: ['2:10 PM'] },
                 cubeNode('button', { slot: 'actions', label: 'Copy', variant: 'ghost' })]
-        : entry.slug === 'prompt-input'
+        : entry.slug === 'chat-input'
             ? [cubeNode('textarea', { 'accessible-label': 'Message', name: 'message', rows: '2' }),
                 cubeNode('button', { slot: 'actions', label: 'Attach', variant: 'ghost' }),
                 cubeNode('button', { slot: 'submit', label: 'Send', variant: 'primary' })]
-        : entry.slug === 'support-prompt-group'
+        : entry.slug === 'chat-suggestions'
             ? [cubeNode('button', { label: 'Draft a reply' }), cubeNode('button', { label: 'List the next steps' })]
         : entry.slug === 'action-bar'
             ? [cubeNode('button', { slot: 'actions', label: 'Save' })]

@@ -25,8 +25,8 @@ assert(!files.some(file => file.includes('/description-row/')), 'The removed Des
 for (const path of [
     'navigation/progress-steps',
     'collaboration/chat-bubble',
-    'collaboration/prompt-input',
-    'collaboration/support-prompt-group',
+    'collaboration/chat-input',
+    'collaboration/chat-suggestions',
 
     'form/range-input',
     'form/slider',

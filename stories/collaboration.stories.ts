@@ -59,22 +59,23 @@ export const ChatBubble: Story = {
         </div>`),
 }
 
-export const PromptInput: Story = {
+export const ChatInput: Story = {
     render: () => chatExample(html`
         <form style="max-inline-size:38rem">
-            <cb-prompt-input data-story-component accessible-label="Message composer">
+            <cb-chat-input data-story-component accessible-label="Message composer"
+                actions='[{"id":"attach","label":"Attach a file","icon":"paperclip"},{"id":"spellcheck","label":"Check spelling"},{"id":"record","label":"Record audio","disabled":true}]'>
                 <cb-textarea accessible-label="Message" name="message" placeholder="Write a message…" rows="3" max-rows="7"></cb-textarea>
-                <cb-button slot="actions" variant="ghost" icon="paperclip" icon-only accessible-label="Attach a file"></cb-button>
+                <cb-button slot="actions" variant="ghost" label="Use template"></cb-button>
                 <cb-button slot="submit" type="submit" variant="primary" label="Send"></cb-button>
-            </cb-prompt-input>
+            </cb-chat-input>
         </form>`),
 }
 
-export const SupportPromptGroup: Story = {
+export const ChatSuggestions: Story = {
     render: () => chatExample(html`
-        <cb-support-prompt-group data-story-component label="Suggested prompts" style="max-inline-size:38rem">
+        <cb-chat-suggestions data-story-component label="Suggested prompts" style="max-inline-size:38rem">
             <cb-button label="Summarize this conversation" variant="secondary" wrap></cb-button>
             <cb-button label="Draft a reply" variant="secondary" wrap></cb-button>
             <cb-button label="List the next steps" variant="secondary" wrap></cb-button>
-        </cb-support-prompt-group>`),
+        </cb-chat-suggestions>`),
 }
