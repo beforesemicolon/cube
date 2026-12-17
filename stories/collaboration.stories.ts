@@ -37,6 +37,8 @@ export const ActivityFeed: Story = componentStory('cb-activity-feed', {
 
 function chatExample(template: Template): HTMLElement {
     const root = document.createElement('div')
+    root.style.cssText = 'padding:12px;background:var(--color-surface,#fff);color:var(--color-foreground,#20262b)'
+
     template.render(root)
     root.querySelector('form')?.addEventListener('submit', event => event.preventDefault())
     return root
