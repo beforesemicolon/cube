@@ -1,0 +1,21 @@
+{
+    "schemaVersion": "1.0",
+    "name": "ChatBubbleBase",
+    "extends": "BaseComponent",
+    "description": "Message direction for incoming and outgoing chat bubbles.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-chat-bubble-base"
+        }
+    },
+    "props": {
+        "direction": {
+            "type": "enum",
+            "options": [
+                "incoming",
+                "outgoing"
+            ],
+            "default": "incoming"
+        }
+    }
+}

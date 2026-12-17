@@ -26,6 +26,9 @@ const { valid, diagnostics } = validateComponents(definitions)
 assert(valid, diagnostics.map(({ path, message }) => `${path.join('.')}: ${message}`).join('\n'))
 
 const baseTags = new Set([
+    'cb-cube-chat-bubble-base',
+    'cb-cube-prompt-input-base',
+    'cb-cube-support-prompt-group-base',
     'cb-cube-component-base', 'cb-cube-toolbar-base',
     'cb-cube-badge-base', 'cb-cube-progress-base', 'cb-cube-progress-indicator-base', 'cb-cube-spinner-base', 'cb-cube-heading-base',
     'cb-cube-divider-base', 'cb-cube-shortcut-base', 'cb-cube-skeleton-base', 'cb-cube-icon-base', 'cb-cube-form-control-base', 'cb-cube-button-base', 'cb-cube-link-base', 'cb-cube-action-bar-base',

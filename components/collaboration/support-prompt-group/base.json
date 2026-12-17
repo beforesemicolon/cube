@@ -1,0 +1,11 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SupportPromptGroupBase",
+    "extends": "BaseComponent",
+    "description": "Provide a named group for suggested prompts.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-cube-support-prompt-group-base"
+        }
+    }
+}

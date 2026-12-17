@@ -34,6 +34,40 @@
       },
       "css": true
     },
+    "collaboration/chat-bubble/ChatBubbleBase.ts": {
+      "classes": [
+        [
+          "ChatBubbleBase",
+          "cube-chat-bubble-base.js"
+        ]
+      ],
+      "values": {
+        "ChatBubbleBase": [
+          "collaboration/chat-bubble/ChatBubbleBase.ts",
+          "ChatBubbleBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/chat-bubble/index.ts": {
+      "classes": [
+        [
+          "ChatBubble",
+          "cube-chat-bubble.js"
+        ]
+      ],
+      "values": {
+        "ChatBubble": [
+          "collaboration/chat-bubble/index.ts",
+          "ChatBubble"
+        ],
+        "ChatBubbleBase": [
+          "collaboration/chat-bubble/ChatBubbleBase.ts",
+          "ChatBubbleBase"
+        ]
+      },
+      "css": true
+    },
     "collaboration/comment-pin/CommentPinBase.ts": {
       "classes": [
         [
@@ -136,6 +170,40 @@
       },
       "css": true
     },
+    "collaboration/prompt-input/PromptInputBase.ts": {
+      "classes": [
+        [
+          "PromptInputBase",
+          "cube-prompt-input-base.js"
+        ]
+      ],
+      "values": {
+        "PromptInputBase": [
+          "collaboration/prompt-input/PromptInputBase.ts",
+          "PromptInputBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/prompt-input/index.ts": {
+      "classes": [
+        [
+          "PromptInput",
+          "cube-prompt-input.js"
+        ]
+      ],
+      "values": {
+        "PromptInput": [
+          "collaboration/prompt-input/index.ts",
+          "PromptInput"
+        ],
+        "PromptInputBase": [
+          "collaboration/prompt-input/PromptInputBase.ts",
+          "PromptInputBase"
+        ]
+      },
+      "css": true
+    },
     "collaboration/remote-cursor/RemoteCursorBase.ts": {
       "classes": [
         [
@@ -169,24 +237,67 @@
         ]
       },
       "css": true
+    },
+    "collaboration/support-prompt-group/SupportPromptGroupBase.ts": {
+      "classes": [
+        [
+          "SupportPromptGroupBase",
+          "cube-support-prompt-group-base.js"
+        ]
+      ],
+      "values": {
+        "SupportPromptGroupBase": [
+          "collaboration/support-prompt-group/SupportPromptGroupBase.ts",
+          "SupportPromptGroupBase"
+        ]
+      },
+      "css": false
+    },
+    "collaboration/support-prompt-group/index.ts": {
+      "classes": [
+        [
+          "SupportPromptGroup",
+          "cube-support-prompt-group.js"
+        ]
+      ],
+      "values": {
+        "SupportPromptGroup": [
+          "collaboration/support-prompt-group/index.ts",
+          "SupportPromptGroup"
+        ],
+        "SupportPromptGroupBase": [
+          "collaboration/support-prompt-group/SupportPromptGroupBase.ts",
+          "SupportPromptGroupBase"
+        ]
+      },
+      "css": true
     }
   },
   "declarations": {
-    "collaboration/index.d.ts": "export * from './presence/index.js';\nexport * from './remote-cursor/index.js';\nexport * from './comment-pin/index.js';\nexport * from './comment-thread/index.js';\nexport * from './activity-feed/index.js';\n",
     "collaboration/activity-feed/ActivityFeedBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { Template } from '../../core/runtime.js';\nexport interface ActivityFeedItem {\n    id: string;\n    actor?: string;\n    avatarSrc?: string;\n    initials?: string;\n    timestamp?: string;\n    timestampLabel?: string;\n    description?: string;\n    renderDescription?: () => Template | Node | string;\n}\nexport interface ActivityFeedProps extends ComponentProps {\n    items?: readonly ActivityFeedItem[];\n    emptyLabel?: string;\n}\n/** An ordered, read-only stream of activity supplied by the application. */\nexport declare abstract class ActivityFeedBase extends Component<ActivityFeedProps> {\n    static observedAttributes: string[];\n    items: readonly ActivityFeedItem[];\n    emptyLabel: string;\n    protected activityItems: () => readonly ActivityFeedItem[];\n    protected hasItems: () => boolean;\n}\n",
     "collaboration/activity-feed/base.d.ts": "export { ActivityFeedBase } from './ActivityFeedBase.js';\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
     "collaboration/activity-feed/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { ActivityFeedBase } from './ActivityFeedBase.js';\nexport declare class ActivityFeed extends ActivityFeedBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ActivityFeedBase };\nexport type { ActivityFeedItem, ActivityFeedProps } from './ActivityFeedBase.js';\n",
+    "collaboration/chat-bubble/ChatBubbleBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport type ChatBubbleDirection = 'incoming' | 'outgoing';\nexport interface ChatBubbleProps extends ComponentProps {\n    direction?: ChatBubbleDirection;\n}\nexport declare abstract class ChatBubbleBase extends Component<ChatBubbleProps> {\n    direction: ChatBubbleDirection;\n}\n",
+    "collaboration/chat-bubble/base.d.ts": "export { ChatBubbleBase } from './ChatBubbleBase.js';\nexport type { ChatBubbleProps, ChatBubbleDirection } from './ChatBubbleBase.js';\n",
+    "collaboration/chat-bubble/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { ChatBubbleBase } from './ChatBubbleBase.js';\nexport declare class ChatBubble extends ChatBubbleBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { ChatBubbleBase };\nexport type { ChatBubbleProps, ChatBubbleDirection } from './ChatBubbleBase.js';\n",
     "collaboration/comment-pin/CommentPinBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentPinProps extends ComponentProps {\n}\n/** Headless behavior for the Comment pin component. */\nexport declare abstract class CommentPinBase extends Component<CommentPinProps> {\n    readonly componentName = \"comment-pin\";\n    readonly componentKind: StudioKind;\n}\n",
     "collaboration/comment-pin/base.d.ts": "export { CommentPinBase } from './CommentPinBase.js';\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
     "collaboration/comment-pin/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentPinBase } from './CommentPinBase.js';\nexport declare class CommentPin extends CommentPinBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentPinBase };\nexport type { CommentPinProps } from './CommentPinBase.js';\n",
     "collaboration/comment-thread/CommentThreadBase.d.ts": "import { CollectionBase, type CollectionProps } from '../../data-display/CollectionBase.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface CommentThreadProps extends CollectionProps {\n}\n/** Headless behavior for the Comment thread component. */\nexport declare abstract class CommentThreadBase extends CollectionBase<CommentThreadProps> {\n    readonly componentName = \"comment-thread\";\n    readonly componentKind: StudioKind;\n}\n",
     "collaboration/comment-thread/base.d.ts": "export { CommentThreadBase } from './CommentThreadBase.js';\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
     "collaboration/comment-thread/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { CommentThreadBase } from './CommentThreadBase.js';\nexport declare class CommentThread extends CommentThreadBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { CommentThreadBase };\nexport type { CommentThreadProps } from './CommentThreadBase.js';\n",
+    "collaboration/index.d.ts": "export * from './presence/index.js';\nexport * from './remote-cursor/index.js';\nexport * from './comment-pin/index.js';\nexport * from './comment-thread/index.js';\nexport * from './activity-feed/index.js';\nexport * from './chat-bubble/index.js';\nexport * from './prompt-input/index.js';\nexport * from './support-prompt-group/index.js';\n",
     "collaboration/presence/PresenceBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { AvatarStatus } from '../../data-display/avatar/AvatarBase.js';\nexport interface PresenceItem {\n    id: string;\n    label: string;\n    accessibleLabel?: string;\n    description?: string;\n    src?: string;\n    initials?: string;\n    color?: string;\n    status?: AvatarStatus;\n    statusLabel?: string;\n    disabled?: boolean;\n    removable?: boolean;\n    removeLabel?: string;\n}\nexport interface PresenceSelectionDetail {\n    readonly item: PresenceItem;\n    readonly value: string;\n    readonly originalEvent?: Event;\n}\nexport interface PresenceProps extends ComponentProps {\n    items?: readonly PresenceItem[];\n    maxVisible?: number;\n    summary?: string;\n    overflowLabel?: string;\n    emptyLabel?: string;\n    selection?: boolean;\n    choices?: readonly PresenceItem[];\n    addLabel?: string;\n    removeLabel?: string;\n}\n/** Headless collaborator-list behavior shared by Presence renderers. */\nexport declare abstract class PresenceBase extends Component<PresenceProps> {\n    static observedAttributes: string[];\n    items: readonly PresenceItem[];\n    maxVisible: number;\n    summary: string;\n    overflowLabel: string;\n    emptyLabel: string;\n    selection: boolean;\n    choices: readonly PresenceItem[];\n    addLabel: string;\n    removeLabel: string;\n    get presenceItems(): readonly PresenceItem[];\n    get visibleItems(): readonly PresenceItem[];\n    get hiddenItems(): readonly PresenceItem[];\n    get summaryText(): string;\n    get emptyText(): string;\n    get presenceLabel(): string;\n    overflowText(count?: number): string;\n    protected availableChoices: () => readonly PresenceItem[];\n    protected canRemove(item: PresenceItem): boolean;\n    protected itemRemoveLabel(item: PresenceItem): string;\n    addChoice(id: string, originalEvent?: Event): boolean;\n    removeSelection(id: string, originalEvent?: Event): boolean;\n    activate(item: PresenceItem, originalEvent?: Event): boolean;\n    activateOverflow(originalEvent?: Event): boolean;\n}\n",
     "collaboration/presence/base.d.ts": "export { PresenceBase } from './PresenceBase.js';\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",
     "collaboration/presence/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { PresenceBase } from './PresenceBase.js';\nexport declare class Presence extends PresenceBase {\n    stylesheet: string;\n    render(): Template;\n    private presenceList;\n    private selectionList;\n    private addPickerLabel;\n    private noEnabledChoices;\n    private pickerItems;\n    private pickerRow;\n}\nexport { PresenceBase };\nexport type { PresenceItem, PresenceProps, PresenceSelectionDetail } from './PresenceBase.js';\n",
+    "collaboration/prompt-input/PromptInputBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface PromptInputProps extends ComponentProps {\n}\nexport declare abstract class PromptInputBase extends Component<PromptInputProps> {\n}\n",
+    "collaboration/prompt-input/base.d.ts": "export { PromptInputBase } from './PromptInputBase.js';\nexport type { PromptInputProps } from './PromptInputBase.js';\n",
+    "collaboration/prompt-input/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { PromptInputBase } from './PromptInputBase.js';\nexport declare class PromptInput extends PromptInputBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { PromptInputBase };\nexport type { PromptInputProps } from './PromptInputBase.js';\n",
     "collaboration/remote-cursor/RemoteCursorBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nimport type { StudioKind } from '../../studio/types.js';\nexport interface RemoteCursorProps extends ComponentProps {\n}\n/** Headless behavior for the Remote cursor component. */\nexport declare abstract class RemoteCursorBase extends Component<RemoteCursorProps> {\n    readonly componentName = \"remote-cursor\";\n    readonly componentKind: StudioKind;\n}\n",
     "collaboration/remote-cursor/base.d.ts": "export { RemoteCursorBase } from './RemoteCursorBase.js';\nexport type { RemoteCursorProps } from './RemoteCursorBase.js';\n",
-    "collaboration/remote-cursor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RemoteCursorBase } from './RemoteCursorBase.js';\nexport declare class RemoteCursor extends RemoteCursorBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { RemoteCursorBase };\nexport type { RemoteCursorProps } from './RemoteCursorBase.js';\n"
+    "collaboration/remote-cursor/index.d.ts": "import { type Template } from '../../core/runtime.js';\nimport { RemoteCursorBase } from './RemoteCursorBase.js';\nexport declare class RemoteCursor extends RemoteCursorBase {\n    stylesheet: string;\n    private view?;\n    render(): Template;\n    protected syncView(): void;\n}\nexport { RemoteCursorBase };\nexport type { RemoteCursorProps } from './RemoteCursorBase.js';\n",
+    "collaboration/support-prompt-group/SupportPromptGroupBase.d.ts": "import { Component, type ComponentProps } from '../../core/Component.js';\nexport interface SupportPromptGroupProps extends ComponentProps {\n}\nexport declare abstract class SupportPromptGroupBase extends Component<SupportPromptGroupProps> {\n}\n",
+    "collaboration/support-prompt-group/base.d.ts": "export { SupportPromptGroupBase } from './SupportPromptGroupBase.js';\nexport type { SupportPromptGroupProps } from './SupportPromptGroupBase.js';\n",
+    "collaboration/support-prompt-group/index.d.ts": "import type { Template } from '../../core/runtime.js';\nimport { SupportPromptGroupBase } from './SupportPromptGroupBase.js';\nexport declare class SupportPromptGroup extends SupportPromptGroupBase {\n    stylesheet: string;\n    render(): Template;\n}\nexport { SupportPromptGroupBase };\nexport type { SupportPromptGroupProps } from './SupportPromptGroupBase.js';\n"
   }
 }

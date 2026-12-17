@@ -1,0 +1,100 @@
+{
+    "schemaVersion": "1.0",
+    "name": "SupportPromptGroup",
+    "extends": "SupportPromptGroupBase",
+    "category": "collaboration",
+    "description": "Present suggested chat prompts as a wrapping group of buttons.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-support-prompt-group"
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host": {
+                    "display": "block",
+                    "min-inline-size": "0",
+                    "font-family": "var(--typography-body-font-family, Inter, system-ui, sans-serif)",
+                "max-inline-size": "100%"
+                },
+                ":host([hidden])": {
+                    "display": "none"
+                },
+                "[part=group]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "gap": "var(--spacing-sm, 8px)",
+                    "min-inline-size": "0"
+                },
+                "[part=label]": {
+                    "color": "var(--color-muted-foreground, #606b73)",
+                    "font-size": "var(--component-caption-font-size, 0.75rem)",
+                    "font-weight": "500"
+                },
+                "[part=prompts]": {
+                    "display": "flex",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--component-support-prompt-gap, var(--spacing-sm, 8px))",
+                    "min-inline-size": "0"
+                },
+                "slot": {
+                    "display": "contents"
+                },
+                "::slotted(cb-button)": {
+                    "max-inline-size": "100%"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "group",
+                "role": "group",
+                "aria-label": {
+                    "$when": {
+                        "truthy": {
+                            "get": "props.accessibleLabel"
+                        }
+                    },
+                    "then": {
+                        "get": "props.accessibleLabel"
+                    },
+                    "else": {
+                        "get": "props.label"
+                    }
+                }
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "label",
+                        "aria-hidden": "true"
+                    },
+                    "children": [
+                        "{{props.label}}"
+                    ],
+                    "when": {
+                        "truthy": {
+                            "get": "props.label"
+                        }
+                    }
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "prompts"
+                    },
+                    "children": [
+                        {
+                            "name": "slot"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,149 @@
+{
+    "schemaVersion": "1.0",
+    "name": "PromptInput",
+    "extends": "PromptInputBase",
+    "category": "collaboration",
+    "description": "Compose a chat prompt with a slotted field, attachments and submit controls.",
+    "config": {
+        "webComponent": {
+            "tag": "cb-prompt-input"
+        }
+    },
+    "styles": [
+        {
+            "content": {
+                ":host": {
+                    "display": "block",
+                    "min-inline-size": "0",
+                    "max-inline-size": "100%"
+                },
+                ":host([hidden])": {
+                    "display": "none"
+                },
+                "[part=composer]": {
+                    "display": "flex",
+                    "flex-direction": "column",
+                    "gap": "var(--component-prompt-input-gap, var(--spacing-xs, 4px))"
+                },
+                "[part=field]": {
+                    "min-inline-size": "0"
+                },
+                "[part=field] ::slotted(cb-textarea), [part=field] ::slotted(textarea)": {
+                    "display": "block",
+                    "box-sizing": "border-box",
+                    "inline-size": "100%"
+                },
+                "[part=attachments]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xxs, 2px)",
+                    "min-inline-size": "0"
+                },
+                "[part=footer]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "gap": "var(--spacing-sm, 8px)"
+                },
+                "[part=actions], [part=submit]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xxs, 2px)",
+                    "min-inline-size": "0",
+                    "--component-control-height-md": "var(--component-chat-action-height, 24px)"
+                },
+                "[part=submit]": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "flex-wrap": "wrap",
+                    "gap": "var(--spacing-xxs, 2px)",
+                    "min-inline-size": "0",
+                    "--component-control-height-md": "var(--component-chat-action-height, 24px)",
+                    "margin-inline-start": "auto",
+                    "flex-shrink": "0"
+                },
+                "slot[name=actions], slot[name=attachments], slot[name=submit]": {
+                    "display": "contents"
+                },
+                ":host(:not(:has(> [slot=attachments]))) [part=attachments], :host(:not(:has(> [slot=actions], > [slot=submit]))) [part=footer]": {
+                    "display": "none"
+                }
+            }
+        }
+    ],
+    "content": [
+        {
+            "name": "div",
+            "attributes": {
+                "part": "composer",
+                "role": "group",
+                "aria-label": "{{props.accessibleLabel}}"
+            },
+            "children": [
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "field"
+                    },
+                    "children": [
+                        {
+                            "name": "slot"
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "attachments"
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "attributes": {
+                                "name": "attachments"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "div",
+                    "attributes": {
+                        "part": "footer"
+                    },
+                    "children": [
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "actions"
+                            },
+                            "children": [
+                                {
+                                    "name": "slot",
+                                    "attributes": {
+                                        "name": "actions"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "div",
+                            "attributes": {
+                                "part": "submit"
+                            },
+                            "children": [
+                                {
+                                    "name": "slot",
+                                    "attributes": {
+                                        "name": "submit"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
