@@ -228,5 +228,5 @@ try {
 } finally {
     await rm(directory, { recursive: true, force: true })
 }
-await writeFile(resolve(artifacts, 'package-check.json'), JSON.stringify({ version: manifest.version, ...packed }, null, 2) + '\n')
+await writeFile(resolve(artifacts, 'package-check.json'), JSON.stringify(packed, null, 2) + '\n')
 console.log(`${packed.filename}: ${files.size} allowed files; ${packed.size} packed bytes; installed ESM/CJS and all component declarations verified.`)
