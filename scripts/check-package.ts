@@ -18,6 +18,8 @@ interface Manifest {
     readonly publishConfig: { readonly access: string; readonly tag: string }
 }
 interface PackResult {
+    readonly name: string
+    readonly version: string
     readonly filename: string
     readonly size: number
     readonly unpackedSize: number
@@ -34,8 +36,16 @@ if (manifest.version.includes('-')) assert.notEqual(manifest.publishConfig.tag, 
 if (manifest.version.endsWith('-next')) assert.equal(manifest.publishConfig.tag, 'next', 'The next prerelease must publish under the next dist-tag')
 const artifacts = resolve('release-artifacts')
 await mkdir(artifacts, { recursive: true })
-const [packed]: PackResult[] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', artifacts], { encoding: 'utf8' }))
-assert(packed, 'npm pack must produce one tarball')
+const packResults: PackResult[] | Record<string, PackResult> = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', artifacts], { encoding: 'utf8' }))
+assert(packResults && typeof packResults === 'object', 'npm pack must produce structured metadata')
+// npm 10/11 return an array; npm 12 returns records keyed by package name.
+if (!Array.isArray(packResults)) assert.deepEqual(Object.keys(packResults), [manifest.name], 'npm pack must produce exactly this package')
+const packedResults = Array.isArray(packResults) ? packResults : Object.values(packResults)
+assert.equal(packedResults.length, 1, 'npm pack must produce one tarball')
+const [packed] = packedResults
+assert(packed && typeof packed === 'object', 'npm pack must produce tarball metadata')
+assert.equal(packed.name, manifest.name)
+assert.equal(packed.version, manifest.version)
 const files = new Set(packed.files.map(file => file.path))
 const archive = resolve(artifacts, packed.filename)
 assert.equal(createHash('sha1').update(await readFile(archive)).digest('hex'), packed.shasum, 'The archive must match npm pack metadata')
@@ -218,5 +228,5 @@ try {
 } finally {
     await rm(directory, { recursive: true, force: true })
 }
-await writeFile(resolve(artifacts, 'package-check.json'), JSON.stringify({ version: manifest.version, ...packed }, null, 2) + '\n')
+await writeFile(resolve(artifacts, 'package-check.json'), JSON.stringify(packed, null, 2) + '\n')
 console.log(`${packed.filename}: ${files.size} allowed files; ${packed.size} packed bytes; installed ESM/CJS and all component declarations verified.`)
