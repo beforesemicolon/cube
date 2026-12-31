@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 const storyUrl = (name: string): string =>
-    `http://127.0.0.1:6006/iframe.html?id=what-s-new-in-1-4--${name}&viewMode=story`
+    `http://127.0.0.1:6006/iframe.html?id=examples--${name}&viewMode=story`
 
-test('release workspace supports team selection and a collapsible activity panel', async ({ page }) => {
+test('workspace example supports team selection and a collapsible activity panel', async ({ page }) => {
     await page.goto(storyUrl('project-workspace'))
     const team = page.locator('cb-presence')
     const panel = page.locator('cb-resizable-panel')
@@ -36,7 +36,7 @@ test('release workspace supports team selection and a collapsible activity panel
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 
-test('release files story shows shortcuts and updates the local file queue', async ({ page }) => {
+test('files example shows shortcuts and updates the local file queue', async ({ page }) => {
     await page.goto(storyUrl('file-workflow'))
     const dropdown = page.locator('cb-dropdown')
     await dropdown.getByRole('button', { name: 'Actions', exact: true }).click()
@@ -60,7 +60,7 @@ test('release files story shows shortcuts and updates the local file queue', asy
     await expect(queue.getByText('demo.txt', { exact: true })).toHaveCount(0)
 })
 
-test('release typography story demonstrates the default text and choice sizes', async ({ page }) => {
+test('typography example demonstrates the default text and choice sizes', async ({ page }) => {
     await page.goto(storyUrl('typography-and-choices'))
     await expect(page.getByText('Your preferences apply to all projects in this workspace.')).toHaveCSS('font-size', '14px')
     const tab = page.getByRole('tab', { name: 'Notifications' })

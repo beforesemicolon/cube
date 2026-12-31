@@ -7,7 +7,7 @@ import { html, state } from '../components/core/runtime.js'
 import './setup.js'
 
 const meta = {
-    title: 'What’s new in 1.4',
+    title: 'Examples',
     parameters: { layout: 'padded' },
 } satisfies Meta
 export default meta
